@@ -116,10 +116,12 @@ export default function WaitlistSection() {
             setConsent(false);
             return;
           }
-          if (result.err === "missingName") {
+          if (result.err.__kind__ === "missingName") {
             setError("Please enter your name.");
-          } else if (result.err === "missingEmail") {
+          } else if (result.err.__kind__ === "missingEmail") {
             setError("Please enter your email address.");
+          } else if (result.err.__kind__ === "rateLimited") {
+            setError(result.err.rateLimited.message);
           } else {
             setError("Please enter a valid email address.");
           }

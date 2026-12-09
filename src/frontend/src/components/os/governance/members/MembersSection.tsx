@@ -1,12 +1,12 @@
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
-import { Inbox, Plus, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Inbox, Plus, ShieldCheck, Users } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import type { Principal } from "@icp-sdk/core/principal";
 
 import {
   GovernanceCapability,
-  GovernanceError,
+  type GovernanceError,
   type GovernanceRole,
   type JoinRequest,
   JoinRequestStatus,
@@ -17,6 +17,7 @@ import { useActiveNation } from "@/components/os/attachments/useActiveNation";
 import CensusSummaryCard from "@/components/os/governance/members/CensusSummaryCard";
 import CustomRoleEditor from "@/components/os/governance/members/CustomRoleEditor";
 import DelegationsPanel from "@/components/os/governance/members/DelegationsPanel";
+import GeneralInvitationLinkCard from "@/components/os/governance/members/GeneralInvitationLinkCard";
 import InviteMemberForm from "@/components/os/governance/members/InviteMemberForm";
 import JoinRequestForm from "@/components/os/governance/members/JoinRequestForm";
 import JoinRequestList from "@/components/os/governance/members/JoinRequestList";
@@ -159,14 +160,16 @@ export default function MembersSection() {
     () =>
       joinRequests.filter(
         (request) =>
-          request.status === "pendingReview" ||
-          request.status === "underReview",
+          request.status === JoinRequestStatus.pendingReview ||
+          request.status === JoinRequestStatus.underReview,
       ).length,
     [joinRequests],
   );
 
   const canApprove = capabilities.includes(GovernanceCapability.approve);
   const canModify = capabilities.includes(GovernanceCapability.modify);
+  // Only an approver in a writable Nation can actually review the queue.
+  const canReviewRequests = canApprove && !readOnly;
   const isLoading =
     membersQuery.isLoading ||
     rolesQuery.isLoading ||
@@ -239,7 +242,14 @@ export default function MembersSection() {
           capabilities: input.capabilities,
         },
         {
-          onSuccess: () => setEditorOpen(false),
+          onSuccess: (result) => {
+            if (result.__kind__ === "err") {
+              setRoleError(joinRefusalMessage(result.err));
+              return;
+            }
+            setRoleError(null);
+            setEditorOpen(false);
+          },
           onError: () =>
             setRoleError("That change could not be saved. Please try again."),
         },
@@ -253,7 +263,14 @@ export default function MembersSection() {
           capabilities: input.capabilities,
         },
         {
-          onSuccess: () => setEditorOpen(false),
+          onSuccess: (result) => {
+            if (result.__kind__ === "err") {
+              setRoleError(joinRefusalMessage(result.err));
+              return;
+            }
+            setRoleError(null);
+            setEditorOpen(false);
+          },
           onError: () =>
             setRoleError(
               "That role could not be created. Check the name and try again.",
@@ -349,7 +366,39 @@ export default function MembersSection() {
       <VotingEligibilityCard
         eligibility={eligibilityQuery.data ?? null}
         isLoading={eligibilityQuery.isLoading}
+        isError={eligibilityQuery.isError}
+        onRetry={() => void eligibilityQuery.refetch()}
       />
+
+      {canReviewRequests && openRequestCount > 0 && view !== "requests" ? (
+        <button
+          type="button"
+          data-ocid="os.governance.members.pending_requests_banner"
+          onClick={() => setView("requests")}
+          className="os-focus-ring shell-panel flex w-full items-center gap-3 border-primary/40 p-4 text-left transition-smooth hover:border-primary hover:bg-primary/5"
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          >
+            <Inbox className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">
+              {openRequestCount === 1
+                ? "1 person is waiting to join"
+                : `${openRequestCount} people are waiting to join`}
+            </span>
+            <span className="block text-xs leading-relaxed text-muted-foreground">
+              Review their requests and approve or decline.
+            </span>
+          </span>
+          <ArrowRight
+            className="size-5 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+        </button>
+      ) : null}
 
       <div
         data-ocid="os.governance.members.view_tabs"
@@ -407,6 +456,12 @@ export default function MembersSection() {
             />
           ) : null}
 
+          <GeneralInvitationLinkCard
+            nationId={nationId}
+            canManage={canApprove}
+            readOnly={readOnly}
+          />
+
           {members.length === 0 ? (
             <p
               data-ocid="os.governance.members.empty_state"
@@ -450,23 +505,38 @@ export default function MembersSection() {
             </p>
           ) : null}
 
-          {canApprove && !readOnly ? (
+          {canReviewRequests ? (
             <JoinRequestList
               requests={joinRequests}
-              canApprove={canApprove && !readOnly}
+              canApprove={canReviewRequests}
               reviewingId={reviewingId}
               onApprove={handleApproveRequest}
               onReject={handleRejectRequest}
             />
           ) : caller && !readOnly ? (
-            <JoinRequestForm
-              ownRequest={ownRequest}
-              isSubmitting={submitJoinRequest.isPending}
-              isWithdrawing={withdrawJoinRequest.isPending}
-              error={joinError}
-              onSubmit={handleSubmitJoinRequest}
-              onWithdraw={handleWithdrawJoinRequest}
-            />
+            <div className="space-y-5">
+              <p
+                data-ocid="os.governance.members.requests_no_permission"
+                className="shell-panel flex items-start gap-3 p-4 text-sm leading-relaxed text-muted-foreground"
+              >
+                <ShieldCheck
+                  className="mt-0.5 size-5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>
+                  Only someone with approval permission can review join
+                  requests. You can still ask to join below.
+                </span>
+              </p>
+              <JoinRequestForm
+                ownRequest={ownRequest}
+                isSubmitting={submitJoinRequest.isPending}
+                isWithdrawing={withdrawJoinRequest.isPending}
+                error={joinError}
+                onSubmit={handleSubmitJoinRequest}
+                onWithdraw={handleWithdrawJoinRequest}
+              />
+            </div>
           ) : (
             <p
               data-ocid="os.governance.members.requests_signed_out"
@@ -552,14 +622,18 @@ function ViewTab({
 
 /** A plain-language message for each refusal the backend can return. */
 function joinRefusalMessage(error: GovernanceError): string {
-  switch (error) {
-    case GovernanceError.notAuthorized:
+  switch (error.__kind__) {
+    case "notAuthorized":
       return "You are not able to ask to join this organization right now.";
-    case GovernanceError.unknownNation:
+    case "unknownNation":
       return "This organization could not be found.";
-    case GovernanceError.missingName:
+    case "missingName":
       return "Please add your name before sending the request.";
-    case GovernanceError.alreadyActivated:
+    case "nameTooLong":
+      return `That name is too long (${Number(error.nameTooLong).toLocaleString()} characters maximum).`;
+    case "textTooLong":
+      return `That message is too long (${Number(error.textTooLong).toLocaleString()} characters maximum).`;
+    case "alreadyActivated":
       return "You are already a member of this organization.";
     default:
       return "Your request could not be sent. You may already be a member or have a request pending.";

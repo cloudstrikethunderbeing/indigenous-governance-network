@@ -134,6 +134,8 @@ export type SequenceStep = {
   eyebrow: string;
   title: string;
   body: string;
+  /** The one authored line narrated (and captioned) for this step. */
+  narration: string;
 };
 
 /** The guided visual sequence that ends in the full-screen reveal. */
@@ -143,35 +145,47 @@ export const SEQUENCE_STEPS: SequenceStep[] = [
     eyebrow: "Step 01",
     title: "Your Digital Community",
     body: "A private home for your people — members, roles and a shared place to work, with nothing public until you decide it is.",
+    narration:
+      "This is your digital community: a private home for your people, with nothing public until you decide it is.",
   },
   {
     id: "constitution",
     eyebrow: "Step 02",
     title: "Your Constitution",
     body: "Write the rules once, in plain language. Thresholds, safeguards and amendment paths become the reference for every decision.",
+    narration:
+      "Next, your constitution. You write the rules once, in plain language, and every decision follows them.",
   },
   {
     id: "authorities",
     eyebrow: "Step 03",
     title: "Your Founding Authorities",
     body: "Three distinct people accept before anything activates. No single administrator can switch a Nation on alone.",
+    narration:
+      "Three founding authorities each accept before anything activates. No single administrator can switch a Nation on alone.",
   },
   {
     id: "membership",
     eyebrow: "Step 04",
     title: "Your Membership",
     body: "Join requests, approvals and roles flow through one auditable path, so everyone knows exactly how they belong.",
+    narration:
+      "Join requests, approvals and roles flow through one auditable path, so everyone knows how they belong.",
   },
   {
     id: "governance",
     eyebrow: "Step 05",
     title: "Your Governance",
     body: "Proposals, debate and voting with a clear tally — enforced by the constitution, not by whoever holds the keys.",
+    narration:
+      "Proposals, debate and voting are enforced by your constitution, not by whoever holds the keys.",
   },
   {
     id: "ecosystem",
     eyebrow: "Step 06",
     title: "Your Sovereign Digital Ecosystem",
     body: "Constitution, authorities, members, treasury and collaboration, connected around one sovereign core you control.",
+    narration:
+      "Together, this is your sovereign digital ecosystem, connected around one core you control.",
   },
 ];

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T23:59:19.211Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      },
+      {
+        "name": "scrollTo",
+        "summary": "scroll region \"Transcripts\" in \"Knowledge & Transcripts\" into view",
+        "target": {
+          "role": "region",
+          "name": "Transcripts",
+          "within": "Knowledge & Transcripts"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap heading \"Transcripts\"",
+        "target": {
+          "role": "heading",
+          "name": "Transcripts"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap searchbox \"Search transcripts\"",
+        "target": {
+          "role": "searchbox",
+          "name": "Search transcripts",
+          "placeholder": "Search what was said…"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "living-conversation-retained.e2e.ts::living-conversation-retained",
+      "targetId": "web",
+      "instructionDigest": "8944c7cd0f4c2a58c81e18b68a40941ab3e7032d3826ba9ba098bf98419c52b9",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Dismissed the onboarding dialog (Skip Introduction) and scrolled to the Transcripts view on /os/knowledge. The Transcripts region is visible with Export readable/Export structured buttons, a \"Search transcripts\" searchbox, and the message \"No conversations have been retained yet.\"",
+    "startPath": "/os/knowledge",
+    "endPath": "/os/knowledge",
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Skip the introduction"
+      },
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to contribute today?"
+      },
+      {
+        "text": "Pick a path to begin. You can change your mind at any time."
+      },
+      {
+        "text": "Explore"
+      },
+      {
+        "text": "Look around a fully populated example Nation."
+      },
+      {
+        "text": "Participate"
+      },
+      {
+        "text": "Vote on open proposals and answer the community challenge."
+      }
+    ],
+    "endWaitMs": 13491,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

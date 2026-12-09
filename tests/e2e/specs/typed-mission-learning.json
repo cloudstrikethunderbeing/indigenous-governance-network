@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "typed-mission-learning",
+    "kind": "interactive",
+    "goal": "With Transcripts off and Knowledge on, typed mission statements are learned; the newer mission is current and the older one moves to Earlier, whether or not the Meet your Kin sheet or the outside AI notice was already dismissed",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Memory",
+      "Turn on the Knowledge switch",
+      "Close the Memory panel",
+      "Press Type a message and send the message My mission is to protect salmon rivers, first pressing I understand and agree if the outside AI notice is shown",
+      "Send the message My mission is to restore cedar forests",
+      "Open the More options menu",
+      "Press Memory",
+      "Open the Earlier section"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Knowledge"
+      },
+      {
+        "afterStep": 3,
+        "expectRole": {
+          "role": "switch",
+          "name": "Knowledge: on"
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectRole": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Noted your mission"
+      },
+      {
+        "afterStep": 6,
+        "expectText": "restore cedar forests"
+      },
+      {
+        "afterStep": 7,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 8,
+        "expectText": "restore cedar forests"
+      },
+      {
+        "afterStep": 9,
+        "expectText": "protect salmon rivers"
+      }
+    ],
+    "mocks": {
+      "inference": [
+        {
+          "match": "mission",
+          "reply": "Noted your mission."
+        }
+      ]
+    }
+  }
+}

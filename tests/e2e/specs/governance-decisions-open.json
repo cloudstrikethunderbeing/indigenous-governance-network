@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "governance-decisions-open",
+    "kind": "interactive",
+    "goal": "A signed-in person reaches the Living home and the signed-in app still works after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Reload the page",
+      "Press More options"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Work Mode"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Kin settings"
+      }
+    ]
+  }
+}

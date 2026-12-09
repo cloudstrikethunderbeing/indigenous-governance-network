@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "exhibition-admin",
+    "kind": "interactive",
+    "goal": "Exhibition can be started, given a new visitor and ended repeatedly on the shared conversation",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/exhibition",
+    "steps": [
+      "Sign in, first closing any introduction dialog that is shown",
+      "Start the exhibition session",
+      "Press New visitor",
+      "Press End session"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Exhibition"
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "End session"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectRole": {
+          "role": "button",
+          "name": "End session"
+        }
+      },
+      {
+        "afterStep": 3,
+        "expectNoText": "Pause session"
+      }
+    ]
+  }
+}

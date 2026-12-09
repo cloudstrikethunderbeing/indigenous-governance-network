@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T07:58:44.884Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Replay the guided tour\" in \"Help\"",
+        "target": {
+          "role": "button",
+          "name": "Replay the guided tour",
+          "within": "Help"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "explore-tour.e2e.ts::explore-tour",
+      "targetId": "web",
+      "instructionDigest": "c15844e8cde6fe4677efa17eff6f26b47a7d611b3aeb9ffc47903f573c90ed57",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed \"Replay the guided tour\" in the Help dialog; the Help dialog closed and the guided tour started, showing the \"Welcome\" step with Back/Pause/Next/Replay/Skip the tour controls and the Guardian Program story panel.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Help"
+      },
+      {
+        "text": "What is a Nation workspace?"
+      },
+      {
+        "text": "Open the Sample Nation to explore a fully populated example workspace."
+      },
+      {
+        "text": "Apps marked with a dashed gold ring are Preview — not yet working functionality."
+      },
+      {
+        "role": "button",
+        "name": "Replay the guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Replay the introduction"
+      },
+      {
+        "text": "You are signed in"
+      },
+      {
+        "role": "link",
+        "name": "Explore the Sample Nation"
+      }
+    ],
+    "endWaitMs": 11282,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

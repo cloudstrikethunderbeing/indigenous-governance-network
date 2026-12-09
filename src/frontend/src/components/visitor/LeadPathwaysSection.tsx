@@ -1,6 +1,6 @@
 import {
   FundingSupportType,
-  LeadError,
+  type LeadError,
   OrganizationType,
   type SubmitLeadResult,
 } from "@/backend";
@@ -70,19 +70,21 @@ const budgetRanges = [
 
 /** Map a backend lead error to a visitor-facing message. */
 function leadErrorMessage(error: LeadError): string {
-  switch (error) {
-    case LeadError.invalidEmail:
+  switch (error.__kind__) {
+    case "invalidEmail":
       return "Please enter a valid email address.";
-    case LeadError.missingEmail:
+    case "missingEmail":
       return "Please enter your email address.";
-    case LeadError.missingName:
+    case "missingName":
       return "Please enter your name.";
-    case LeadError.missingOrganization:
+    case "missingOrganization":
       return "Please enter your organization.";
-    case LeadError.missingConsent:
+    case "missingConsent":
       return "Please confirm you agree to be contacted.";
-    case LeadError.notAuthorized:
+    case "notAuthorized":
       return "This submission could not be accepted. Please try again later.";
+    case "rateLimited":
+      return error.rateLimited.message;
     default:
       return "Something went wrong. Please try again.";
   }

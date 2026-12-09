@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T23:53:45.537Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Sign in with Internet Identity\" in \"Your Kin is waiting. Sign in to begin.\"",
+        "target": {
+          "role": "button",
+          "name": "Sign in with Internet Identity",
+          "within": "Your Kin is waiting. Sign in to begin."
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "living-surface-loads.e2e.ts::living-surface-loads",
+      "targetId": "web",
+      "instructionDigest": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Sign-in worked: Internet Identity finished in about 7 seconds. The app now shows the signed-in Kin welcome screen, which says \"Kin is here. Tap the microphone to talk, or type.\" Below it are the conversation buttons: Type a message, Talk with Kin, Open camera and Quiet Work.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin"
+      },
+      {
+        "text": "Welcome"
+      },
+      {
+        "text": "Kin is here. Tap the microphone to talk, or type."
+      },
+      {
+        "role": "button",
+        "name": "Type a message"
+      },
+      {
+        "role": "button",
+        "name": "Talk with Kin"
+      },
+      {
+        "role": "button",
+        "name": "Open camera"
+      },
+      {
+        "role": "button",
+        "name": "Quiet Work"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Your Kin is waiting. Sign in to begin."
+      },
+      {
+        "role": "button",
+        "name": "Sign in with Internet Identity"
+      },
+      {
+        "role": "region",
+        "name": "Sign in"
+      }
+    ],
+    "endWaitMs": 22727,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

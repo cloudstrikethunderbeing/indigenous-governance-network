@@ -1,5 +1,15 @@
-import { FolderOpen, FolderPlus, HardDrive, Info, Upload } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import {
+  Download,
+  FileSpreadsheet,
+  FileText,
+  FolderOpen,
+  FolderPlus,
+  HardDrive,
+  Info,
+  Printer,
+  Upload,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type {
   FileError,
@@ -8,6 +18,10 @@ import type {
   NationFolderId,
   NationId,
 } from "@/backend";
+import { ShareResourceKind } from "@/backend";
+import ShareDialog, {
+  type ShareTarget,
+} from "@/components/os/collective/ShareDialog";
 import ConfirmDialog from "@/components/os/files/ConfirmDialog";
 import FileGrid from "@/components/os/files/FileGrid";
 import FileList from "@/components/os/files/FileList";
@@ -56,6 +70,207 @@ function supportsDirectoryImport(): boolean {
   return "webkitdirectory" in input;
 }
 
+/** Name of the folder Kin saves conversational documents and visuals into. */
+const CONVERSATIONAL_FOLDER = "conversational files";
+
+type DocAction = "download" | "print" | "csv";
+
+function isTextual(file: NationFile): boolean {
+  const type = file.contentType.toLowerCase();
+  return (
+    type.startsWith("text/") ||
+    type.includes("json") ||
+    type.includes("csv") ||
+    type.includes("markdown") ||
+    /\.(txt|md|markdown|csv|tsv|json)$/i.test(file.name)
+  );
+}
+
+async function readBytes(file: NationFile): Promise<Uint8Array<ArrayBuffer>> {
+  const bytes = await file.content.getBytes();
+  const copy = new Uint8Array(new ArrayBuffer(bytes.length));
+  copy.set(bytes);
+  return copy;
+}
+
+async function readText(file: NationFile): Promise<string> {
+  return new TextDecoder().decode(await readBytes(file));
+}
+
+function cellText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function rowsFromRecords(records: unknown[]): string[][] | null {
+  if (records.length === 0) return null;
+  if (records.every(Array.isArray)) {
+    return (records as unknown[][]).map((row) => row.map(cellText));
+  }
+  if (!records.every((r) => r !== null && typeof r === "object")) return null;
+  const headers: string[] = [];
+  for (const record of records) {
+    for (const key of Object.keys(record as object)) {
+      if (!headers.includes(key)) headers.push(key);
+    }
+  }
+  return [
+    headers,
+    ...records.map((record) =>
+      headers.map((h) => cellText((record as Record<string, unknown>)[h])),
+    ),
+  ];
+}
+
+function tableFromJson(value: unknown, depth = 0): string[][] | null {
+  if (Array.isArray(value)) return rowsFromRecords(value);
+  if (!value || typeof value !== "object" || depth > 3) return null;
+  const obj = value as Record<string, unknown>;
+  const columns = obj.columns ?? obj.headers;
+  if (Array.isArray(columns) && Array.isArray(obj.rows)) {
+    const keys = columns.map((c) =>
+      c !== null && typeof c === "object"
+        ? cellText(
+            (c as Record<string, unknown>).key ??
+              (c as Record<string, unknown>).label,
+          )
+        : cellText(c),
+    );
+    const labels = columns.map((c, i) =>
+      c !== null && typeof c === "object"
+        ? cellText((c as Record<string, unknown>).label ?? keys[i])
+        : keys[i],
+    );
+    const rows = obj.rows.map((row) =>
+      Array.isArray(row)
+        ? row.map(cellText)
+        : keys.map((k) => cellText((row as Record<string, unknown>)?.[k])),
+    );
+    return [labels, ...rows];
+  }
+  for (const nested of Object.values(obj)) {
+    const table = tableFromJson(nested, depth + 1);
+    if (table) return table;
+  }
+  return null;
+}
+
+function tableFromMarkdown(text: string): string[][] | null {
+  const lines = text.split(/\r?\n/).map((line) => line.trim());
+  const split = (line: string) =>
+    line
+      .replace(/^\||\|$/g, "")
+      .split("|")
+      .map((cell) => cell.trim());
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].includes("|")) continue;
+    if (!/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/.test(lines[i + 1])) {
+      continue;
+    }
+    const rows = [split(lines[i])];
+    for (let j = i + 2; j < lines.length && lines[j].includes("|"); j++) {
+      rows.push(split(lines[j]));
+    }
+    return rows;
+  }
+  return null;
+}
+
+/** Table rows for tabular content, or null when the document has no table. */
+function extractTable(file: NationFile, text: string): string[][] | null {
+  const type = file.contentType.toLowerCase();
+  const name = file.name.toLowerCase();
+  if (type.includes("csv") || name.endsWith(".csv")) {
+    return text
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== "")
+      .map((line) => line.split(","));
+  }
+  if (type.includes("tab-separated") || name.endsWith(".tsv")) {
+    return text
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== "")
+      .map((line) => line.split("\t"));
+  }
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    try {
+      return tableFromJson(JSON.parse(trimmed));
+    } catch {
+      return tableFromMarkdown(text);
+    }
+  }
+  return tableFromMarkdown(text);
+}
+
+function toCsv(rows: string[][]): string {
+  return rows
+    .map((row) =>
+      row
+        .map((cell) =>
+          /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,
+        )
+        .join(","),
+    )
+    .join("\r\n");
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function triggerDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** Prints an HTML body through a hidden iframe so embedded views keep focus. */
+function printDocument(title: string, body: string, cleanupUrl?: string) {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.position = "fixed";
+  frame.style.width = "0";
+  frame.style.height = "0";
+  frame.style.border = "0";
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  if (!doc || !win) {
+    frame.remove();
+    throw new Error("Printing is not available in this browser.");
+  }
+  doc.open();
+  doc.write(
+    `<!doctype html><html><head><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5}pre{white-space:pre-wrap;word-break:break-word;font-family:inherit}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 8px;text-align:left;font-size:12px}img{max-width:100%}</style></head><body><h1 style="font-size:18px">${escapeHtml(title)}</h1>${body}</body></html>`,
+  );
+  doc.close();
+  const cleanup = () => {
+    frame.remove();
+    if (cleanupUrl) URL.revokeObjectURL(cleanupUrl);
+  };
+  const go = () => {
+    win.addEventListener("afterprint", () => window.setTimeout(cleanup, 500));
+    win.focus();
+    win.print();
+    window.setTimeout(cleanup, 120_000);
+  };
+  const img = doc.querySelector("img");
+  if (img && !img.complete) img.addEventListener("load", go);
+  else go();
+}
+
 /**
  * The Finder-inspired file browser for one Nation. It owns every folder and
  * file query and mutation, so it is only mounted once the active Nation id is
@@ -101,6 +316,7 @@ export default function FilesBrowser({
     null,
   );
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -144,6 +360,126 @@ export default function FilesBrowser({
         ),
     [files, query, preference.sort, preference.direction],
   );
+
+  // The Conversational Files folder and every folder nested beneath it.
+  const conversationalFolderIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const folder of folders) {
+      let cursor: NationFolder | undefined = folder;
+      while (cursor) {
+        if (cursor.name.trim().toLowerCase() === CONVERSATIONAL_FOLDER) {
+          ids.add(folder.id.toString());
+          break;
+        }
+        const parentId: NationFolderId | undefined = cursor.parent;
+        cursor =
+          parentId === undefined
+            ? undefined
+            : folders.find((f) => f.id === parentId);
+      }
+    }
+    return ids;
+  }, [folders]);
+
+  const conversationalFiles = useMemo(
+    () =>
+      visibleFiles.filter(
+        (file) =>
+          file.folder !== undefined &&
+          conversationalFolderIds.has(file.folder.toString()),
+      ),
+    [visibleFiles, conversationalFolderIds],
+  );
+
+  // Which conversational documents hold a table, detected once per file.
+  const [tabular, setTabular] = useState<Record<string, boolean>>({});
+  const inspectedRef = useRef(new Set<string>());
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  useEffect(() => {
+    for (const file of conversationalFiles) {
+      const key = file.id.toString();
+      if (inspectedRef.current.has(key)) continue;
+      inspectedRef.current.add(key);
+      if (!isTextual(file)) continue;
+      void readText(file)
+        .then((text) => {
+          const table = extractTable(file, text);
+          setTabular((current) => ({
+            ...current,
+            [key]: table !== null && table.length > 1,
+          }));
+        })
+        .catch(() => undefined);
+    }
+  }, [conversationalFiles]);
+
+  async function runDocAction(file: NationFile, action: DocAction) {
+    const key = `${file.id}:${action}`;
+    setBusyAction(key);
+    setError(null);
+    try {
+      if (action === "download") {
+        const bytes = await readBytes(file);
+        triggerDownload(
+          new Blob([bytes], {
+            type: file.contentType || "application/octet-stream",
+          }),
+          file.name,
+        );
+      } else if (action === "csv") {
+        const table = extractTable(file, await readText(file));
+        if (!table) throw new Error("This document has no table to export.");
+        const base = file.name.replace(/\.[^.]+$/, "") || "table";
+        triggerDownload(
+          new Blob([`\uFEFF${toCsv(table)}`], {
+            type: "text/csv;charset=utf-8",
+          }),
+          `${base}.csv`,
+        );
+      } else if (file.contentType.toLowerCase().startsWith("image/")) {
+        const bytes = await readBytes(file);
+        const url = URL.createObjectURL(
+          new Blob([bytes], { type: file.contentType }),
+        );
+        printDocument(
+          file.name,
+          `<img src="${url}" alt="${escapeHtml(file.name)}">`,
+          url,
+        );
+      } else if (isTextual(file)) {
+        const text = await readText(file);
+        const table = extractTable(file, text);
+        const body = table
+          ? `<table>${table
+              .map(
+                (row, i) =>
+                  `<tr>${row
+                    .map((cell) =>
+                      i === 0
+                        ? `<th>${escapeHtml(cell)}</th>`
+                        : `<td>${escapeHtml(cell)}</td>`,
+                    )
+                    .join("")}</tr>`,
+              )
+              .join("")}</table>`
+          : `<pre>${escapeHtml(text)}</pre>`;
+        printDocument(file.name, body);
+      } else {
+        throw new Error(
+          "This file type cannot be printed here. Download it instead.",
+        );
+      }
+    } catch (cause) {
+      setError(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : "The document could not be loaded.",
+      );
+    } finally {
+      setBusyAction(null);
+    }
+  }
 
   const summary = summaryQuery.data ?? null;
   const isLoading = foldersQuery.isLoading || filesQuery.isLoading;
@@ -556,6 +892,13 @@ export default function FilesBrowser({
                   setFileRenameValue(file.name);
                 }}
                 onMoveFile={(file) => setPendingMove({ kind: "file", file })}
+                onShareFile={(file) =>
+                  setShareTarget({
+                    resourceKind: ShareResourceKind.file,
+                    resourceId: file.id,
+                    name: file.name,
+                  })
+                }
                 onDeleteFile={(file) =>
                   setPendingDelete({ kind: "file", file })
                 }
@@ -591,11 +934,87 @@ export default function FilesBrowser({
                   setFileRenameValue(file.name);
                 }}
                 onMoveFile={(file) => setPendingMove({ kind: "file", file })}
+                onShareFile={(file) =>
+                  setShareTarget({
+                    resourceKind: ShareResourceKind.file,
+                    resourceId: file.id,
+                    name: file.name,
+                  })
+                }
                 onDeleteFile={(file) =>
                   setPendingDelete({ kind: "file", file })
                 }
               />
             )}
+
+            {conversationalFiles.length > 0 && !isLoading ? (
+              <section
+                data-ocid="os.files.conversational.panel"
+                aria-label="Saved conversation documents"
+                className="shell-panel space-y-2 p-3"
+              >
+                <div className="flex items-center gap-2 px-1">
+                  <FileText
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <p className="font-display text-sm font-medium text-foreground">
+                    Saved from conversations
+                  </p>
+                </div>
+                <ul className="space-y-2">
+                  {conversationalFiles.map((file, index) => {
+                    const id = file.id.toString();
+                    const position = index + 1;
+                    const actions: {
+                      action: DocAction;
+                      label: string;
+                      Icon: typeof Download;
+                    }[] = [
+                      { action: "download", label: "Download", Icon: Download },
+                      { action: "print", label: "Print", Icon: Printer },
+                      ...(tabular[id]
+                        ? [
+                            {
+                              action: "csv" as const,
+                              label: "Export CSV",
+                              Icon: FileSpreadsheet,
+                            },
+                          ]
+                        : []),
+                    ];
+                    return (
+                      <li
+                        key={id}
+                        data-ocid={`os.files.conversational.item.${position}`}
+                        className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background/40 px-3 py-2"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                          {file.name}
+                        </span>
+                        {actions.map(({ action, label, Icon }) => {
+                          const busy = busyAction === `${file.id}:${action}`;
+                          return (
+                            <button
+                              key={action}
+                              type="button"
+                              data-ocid={`os.files.conversational.${action}_button.${position}`}
+                              disabled={busyAction !== null}
+                              aria-label={`${label} ${file.name}`}
+                              onClick={() => void runDocAction(file, action)}
+                              className="os-focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-smooth hover:bg-muted disabled:opacity-60"
+                            >
+                              <Icon className="size-4" aria-hidden="true" />
+                              <span>{busy ? "Working…" : label}</span>
+                            </button>
+                          );
+                        })}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
 
             <div
               data-ocid="os.files.dropzone"
@@ -665,6 +1084,15 @@ export default function FilesBrowser({
         onMove={handleMove}
         onCancel={() => setPendingMove(null)}
       />
+
+      {shareTarget ? (
+        <ShareDialog
+          open
+          nationId={nationId}
+          target={shareTarget}
+          onClose={() => setShareTarget(null)}
+        />
+      ) : null}
     </>
   );
 }

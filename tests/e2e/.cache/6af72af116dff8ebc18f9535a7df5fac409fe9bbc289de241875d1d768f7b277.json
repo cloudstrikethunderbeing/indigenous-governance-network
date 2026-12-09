@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-06T06:43:54.567Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Add person\" in \"People\"",
+        "target": {
+          "role": "button",
+          "name": "Add person",
+          "within": "People"
+        }
+      },
+      {
+        "name": "type",
+        "summary": "type \"Ana Ruiz\" into textbox \"Name\" in \"People\"",
+        "target": {
+          "role": "textbox",
+          "name": "Name",
+          "placeholder": "e.g. Maya Thompson",
+          "within": "People"
+        },
+        "value": "Ana Ruiz"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Add person\" in \"People\"",
+        "target": {
+          "role": "button",
+          "name": "Add person",
+          "within": "People"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "people-delete-empty.e2e.ts::people-delete-empty",
+      "targetId": "web",
+      "instructionDigest": "55c9ea9c0479f79af2261b5645440827dfe3e539207cc3816a950edf6ab57d76",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I added Ana Ruiz as a person. The People list now shows \"Ana Ruiz, Mentioned\" with Edit, Link invitation and Delete (n105015) buttons, and the app confirmed \"Ana Ruiz added to your People.\"",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "Ana Ruiz"
+      },
+      {
+        "text": "Mentioned"
+      },
+      {
+        "role": "button",
+        "name": "Edit"
+      },
+      {
+        "role": "button",
+        "name": "Link invitation"
+      },
+      {
+        "role": "button",
+        "name": "Delete Ana Ruiz",
+        "text": "Delete"
+      },
+      {
+        "text": "Ana Ruiz added to your People."
+      },
+      {
+        "role": "listitem",
+        "name": "Ana Ruiz Mentioned Edit Link invitation Delete Ana Ruiz"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "No people yet"
+      },
+      {
+        "text": "Add someone yourself, or save one of Kin's suggestions."
+      }
+    ],
+    "endWaitMs": 14390,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

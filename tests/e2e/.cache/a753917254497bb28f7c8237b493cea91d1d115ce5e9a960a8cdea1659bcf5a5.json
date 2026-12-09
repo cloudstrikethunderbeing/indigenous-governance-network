@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-03T09:56:39.736Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"More options\"",
+        "target": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Work Mode The manual desktop; your conv…\" in \"SOV\"",
+        "target": {
+          "role": "button",
+          "name": "Work Mode The manual desktop; your conversation is kept",
+          "within": "SOV"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "app-loads-landing.e2e.ts::app-loads-landing",
+      "targetId": "web",
+      "instructionDigest": "89dd893dc523ae3b3c404dd7a1b98e2faf82141780847081e042062db0e78a3d",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I opened More options and chose \"Work Mode\". The app went to /os/work, which shows the Work Mode desktop (heading \"Desktop\", Cedar River Nation), and the \"Switch to Work Mode\" button there now reads as pressed.",
+    "startPath": "/",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin"
+      },
+      {
+        "text": "Before we talk"
+      },
+      {
+        "role": "heading",
+        "name": "Sign in to make this yours"
+      },
+      {
+        "text": "The companion works best when it knows you. Signing in takes a moment and keeps everything you share with it."
+      },
+      {
+        "text": "Personalized intelligence"
+      },
+      {
+        "text": "The companion learns your work and answers in your context."
+      }
+    ],
+    "endWaitMs": 13285,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

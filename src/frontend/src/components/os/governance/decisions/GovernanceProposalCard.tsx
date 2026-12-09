@@ -1,14 +1,33 @@
+import { useActor } from "@caffeineai/core-infrastructure";
+import { useQuery } from "@tanstack/react-query";
 import { Clock, FileText, ShieldAlert } from "lucide-react";
 
-import type { GovernanceProposal } from "@/backend";
+import { type GovernanceProposal, createActor } from "@/backend";
 import VoteTally from "@/components/os/governance/VoteTally";
 import {
   PROPOSAL_OUTCOME_LABELS,
   PROPOSAL_STATUS_LABELS,
   classificationLabel,
-  needsExtraAuthorization,
   periodLabel,
 } from "@/components/os/governance/decisions/executionCopy";
+
+/**
+ * The backend's authoritative answer to whether a classification needs extra
+ * authorization. Cached per classification; the classification list is fixed
+ * in the backend, so the answer does not go stale within a session.
+ */
+function useIsHighRiskClassification(classification: string) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["isHighRiskClassification", classification],
+    queryFn: async () => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.isHighRiskClassification(classification);
+    },
+    enabled: !!actor && !isFetching,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
 
 /**
  * One governance proposal shown in plain language: what it is, how it is
@@ -23,7 +42,10 @@ export default function GovernanceProposalCard({
   proposal: GovernanceProposal;
   index: number;
 }) {
-  const highRisk = needsExtraAuthorization(proposal.classification);
+  // Hidden until the backend answers, so no low-risk state is implied early.
+  const { data: highRisk } = useIsHighRiskClassification(
+    proposal.classification,
+  );
 
   return (
     <article

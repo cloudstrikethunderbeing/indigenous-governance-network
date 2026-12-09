@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T00:34:07.032Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap tab \"Requests\" in \"Governance\"",
+        "target": {
+          "role": "tab",
+          "name": "Requests",
+          "within": "Governance"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "governance-members-and-history.e2e.ts::governance-members-and-history",
+      "targetId": "web",
+      "instructionDigest": "464e92fd4ff525b05a151ddd61eed2d5c66d1816d0b8fd45080536ff7e7a94e4",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped the Requests tab in the Members views tablist. It is now selected and shows \"Sign in to ask to join this organization or to review requests.\"",
+    "startPath": "/os/governance",
+    "endPath": "/os/governance",
+    "endAnchors": [
+      {
+        "role": "tab",
+        "name": "Who belongs"
+      },
+      {
+        "role": "tab",
+        "name": "Requests",
+        "states": [
+          "selected"
+        ]
+      },
+      {
+        "text": "Sign in to ask to join this organization or to review requests."
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "tab",
+        "name": "Who belongs",
+        "states": [
+          "selected"
+        ]
+      },
+      {
+        "role": "tab",
+        "name": "Requests"
+      },
+      {
+        "text": "Invitation link"
+      },
+      {
+        "text": "One link you can share with more than one person. Each person who opens it starts their own request to join."
+      },
+      {
+        "text": "Opening the link only starts a request. Every person still goes through the same approval process your organization already uses before they become a member."
+      },
+      {
+        "text": "No invitation link yet. Create one to share with people you want to invite."
+      },
+      {
+        "text": "Only someone with permission to manage members can create an invitation link."
+      },
+      {
+        "text": "No one has joined yet. People who ask to join will appear here for approval."
+      }
+    ],
+    "endWaitMs": 10891,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

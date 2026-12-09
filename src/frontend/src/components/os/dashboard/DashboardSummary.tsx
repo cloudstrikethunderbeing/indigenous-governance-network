@@ -46,15 +46,18 @@ function SectionHeader({
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2">
-        <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
-        <h3 className="truncate font-display text-base font-medium text-foreground">
+        <Icon
+          className="size-4 shrink-0 text-[oklch(var(--os2-cyan))]"
+          aria-hidden="true"
+        />
+        <h3 className="truncate font-display text-base font-medium text-[oklch(var(--os2-foreground))]">
           {title}
         </h3>
       </span>
       <Link
         to={to}
         data-ocid={marker}
-        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary transition-smooth hover:gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="os2-focus inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[oklch(var(--os2-cyan))] transition-smooth hover:gap-2"
       >
         {linkLabel}
         <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -78,7 +81,7 @@ export default function DashboardSummary() {
       <section
         data-ocid="os.dashboard.proposals_section"
         aria-label="Open proposals"
-        className="shell-panel space-y-3 p-4"
+        className="os2-widget space-y-3 p-4"
       >
         <SectionHeader
           icon={Gavel}
@@ -88,7 +91,7 @@ export default function DashboardSummary() {
           marker="os.dashboard.governance_link"
         />
         {openProposals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[oklch(var(--os2-muted))]">
             No proposals are open right now.
           </p>
         ) : (
@@ -108,20 +111,20 @@ export default function DashboardSummary() {
                   data-ocid={`os.dashboard.proposal.${proposal.id}`}
                   className="space-y-2"
                 >
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-sm font-medium text-[oklch(var(--os2-foreground))]">
                     {proposal.title}
                   </p>
                   <div
-                    className="vote-bar"
+                    className="h-1.5 overflow-hidden rounded-full bg-[oklch(var(--os2-surface-raised))]"
                     role="img"
                     aria-label={`${yesPercent}% in favour`}
                   >
                     <div
-                      className="vote-bar-yes"
+                      className="h-full rounded-full bg-[oklch(var(--os2-cyan))]"
                       style={{ width: `${yesPercent}%` }}
                     />
                   </div>
-                  <p className="text-tabular text-xs text-muted-foreground">
+                  <p className="text-tabular text-xs text-[oklch(var(--os2-muted))]">
                     {proposal.votesInFavor} in favour · {proposal.votesAgainst}{" "}
                     against · {proposal.votesAbstain} abstain
                   </p>
@@ -136,7 +139,7 @@ export default function DashboardSummary() {
       <section
         data-ocid="os.dashboard.discussions_section"
         aria-label="Recent discussion activity"
-        className="shell-panel space-y-3 p-4"
+        className="os2-widget space-y-3 p-4"
       >
         <SectionHeader
           icon={MessagesSquare}
@@ -152,10 +155,10 @@ export default function DashboardSummary() {
               data-ocid={`os.dashboard.thread.${thread.id}`}
               className="space-y-1"
             >
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-sm font-medium text-[oklch(var(--os2-foreground))]">
                 {thread.title}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-[oklch(var(--os2-muted))]">
                 {thread.author} · {thread.posts.length}{" "}
                 {thread.posts.length === 1 ? "reply" : "replies"}
               </p>
@@ -168,7 +171,7 @@ export default function DashboardSummary() {
       <section
         data-ocid="os.dashboard.events_section"
         aria-label="Upcoming events"
-        className="shell-panel space-y-3 p-4"
+        className="os2-widget space-y-3 p-4"
       >
         <SectionHeader
           icon={CalendarDays}
@@ -185,14 +188,14 @@ export default function DashboardSummary() {
               className="flex items-start justify-between gap-3"
             >
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-foreground">
+                <span className="block truncate text-sm font-medium text-[oklch(var(--os2-foreground))]">
                   {event.title}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
+                <span className="block truncate text-xs text-[oklch(var(--os2-muted))]">
                   {event.location}
                 </span>
               </span>
-              <span className="text-tabular shrink-0 text-xs font-medium text-accent">
+              <span className="text-tabular shrink-0 text-xs font-medium text-[oklch(var(--os2-cyan))]">
                 {formatEventDate(event.startTime)}
               </span>
             </li>
@@ -204,7 +207,7 @@ export default function DashboardSummary() {
       <section
         data-ocid="os.dashboard.treasury_section"
         aria-label="Treasury"
-        className="shell-panel space-y-3 p-4"
+        className="os2-widget space-y-3 p-4"
       >
         <SectionHeader
           icon={Wallet}
@@ -214,10 +217,10 @@ export default function DashboardSummary() {
           marker="os.dashboard.treasury_link"
         />
         <div className="space-y-1">
-          <p className="text-stamp text-muted-foreground">Balance</p>
+          <p className="text-stamp text-[oklch(var(--os2-faint))]">Balance</p>
           <p
             data-ocid="os.dashboard.treasury_balance"
-            className="text-tabular text-2xl font-semibold text-foreground"
+            className="text-tabular text-2xl font-semibold text-[oklch(var(--os2-foreground))]"
           >
             ${sampleTreasurySummary.balance.toLocaleString()}
           </p>
@@ -230,18 +233,18 @@ export default function DashboardSummary() {
               className="flex items-center justify-between gap-3"
             >
               <span className="min-w-0">
-                <span className="block truncate text-sm text-foreground">
+                <span className="block truncate text-sm text-[oklch(var(--os2-foreground))]">
                   {tx.description}
                 </span>
-                <span className="text-stamp text-muted-foreground">
+                <span className="text-stamp text-[oklch(var(--os2-faint))]">
                   {tx.category}
                 </span>
               </span>
               <span
                 className={`text-tabular shrink-0 text-sm font-medium ${
                   tx.direction === "income"
-                    ? "text-success"
-                    : "text-muted-foreground"
+                    ? "text-[oklch(var(--os2-live))]"
+                    : "text-[oklch(var(--os2-muted))]"
                 }`}
               >
                 {tx.direction === "income" ? "+" : "−"}$
@@ -256,7 +259,7 @@ export default function DashboardSummary() {
       <section
         data-ocid="os.dashboard.members_section"
         aria-label="Members"
-        className="shell-panel space-y-3 p-4 lg:col-span-2"
+        className="os2-widget space-y-3 p-4 lg:col-span-2"
       >
         <SectionHeader
           icon={Users}
@@ -267,10 +270,12 @@ export default function DashboardSummary() {
         />
         <div className="flex flex-wrap items-center gap-4">
           <div className="space-y-1">
-            <p className="text-stamp text-muted-foreground">Member count</p>
+            <p className="text-stamp text-[oklch(var(--os2-faint))]">
+              Member count
+            </p>
             <p
               data-ocid="os.dashboard.member_count"
-              className="text-tabular text-2xl font-semibold text-foreground"
+              className="text-tabular text-2xl font-semibold text-[oklch(var(--os2-foreground))]"
             >
               {sampleMembers.length}
             </p>
@@ -283,9 +288,12 @@ export default function DashboardSummary() {
               <li
                 key={member.id}
                 data-ocid={`os.dashboard.member.${member.id}`}
-                className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3"
+                className="flex items-center gap-2 rounded-full border border-[oklch(var(--os2-border))] bg-[oklch(var(--os2-surface)/0.6)] py-1 pl-1 pr-3"
               >
-                <span className="avatar-chip" aria-hidden="true">
+                <span
+                  className="flex size-8 items-center justify-center rounded-full bg-[oklch(var(--os2-cyan-soft))] font-mono text-[0.65rem] font-semibold uppercase text-[oklch(var(--os2-cyan))]"
+                  aria-hidden="true"
+                >
                   {member.displayName
                     .split(" ")
                     .map((part) => part[0])
@@ -293,10 +301,10 @@ export default function DashboardSummary() {
                     .slice(0, 2)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-xs font-medium text-foreground">
+                  <span className="block truncate text-xs font-medium text-[oklch(var(--os2-foreground))]">
                     {member.displayName}
                   </span>
-                  <span className="block truncate text-[0.65rem] text-muted-foreground">
+                  <span className="block truncate text-[0.65rem] text-[oklch(var(--os2-muted))]">
                     {member.roleLabel}
                   </span>
                 </span>

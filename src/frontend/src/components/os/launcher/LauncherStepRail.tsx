@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 
+import { useLauncherPrefill } from "@/components/os/launcher/launcherPrefill";
 import { launcherSteps } from "@/components/os/launcher/launcherTypes";
 
 /**
@@ -14,6 +15,7 @@ export default function LauncherStepRail({
   currentStep: number;
   onSelectStep: (stepNumber: number) => void;
 }) {
+  const { wording } = useLauncherPrefill();
   return (
     <nav
       data-ocid="os.launcher.step_rail"
@@ -51,7 +53,9 @@ export default function LauncherStepRail({
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-semibold text-foreground">
-                    {step.label}
+                    {step.id === "identity" && !wording.isNation
+                      ? `Name your ${wording.noun}`
+                      : step.label}
                   </span>
                   <span className="block truncate text-[0.65rem] text-muted-foreground">
                     Step {step.number} of {launcherSteps.length}

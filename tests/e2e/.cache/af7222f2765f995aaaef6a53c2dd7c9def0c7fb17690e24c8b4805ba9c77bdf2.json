@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-08T18:50:17.243Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "admin-exhibition-start.e2e.ts::admin-exhibition-start",
+      "targetId": "web",
+      "instructionDigest": "7276cec183cdca95fa0abb299b0d57e2364f68ff945132bdae8ee7e01db9096c",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed Skip Introduction and the introduction dialog closed. The Exhibition Mode page now shows \"No open session\" with the Start Exhibition Mode button available.",
+    "startPath": "/os/exhibition",
+    "endPath": "/os/exhibition",
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Skip the introduction"
+      },
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to contribute today?"
+      },
+      {
+        "text": "Pick a path to begin. You can change your mind at any time."
+      },
+      {
+        "text": "Explore"
+      },
+      {
+        "text": "Look around a fully populated example Nation."
+      },
+      {
+        "text": "Participate"
+      },
+      {
+        "text": "Vote on open proposals and answer the community challenge."
+      }
+    ],
+    "endWaitMs": 12710,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

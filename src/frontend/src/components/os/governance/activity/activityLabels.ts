@@ -7,6 +7,7 @@ import type {
   ExecutionStatus,
   GovernanceProposalStatus,
 } from "@/backend";
+import { formatInTimeZone } from "@/hooks/useProductivity";
 
 /**
  * Plain-language labels and formatting for the Activity timeline. Every label
@@ -21,28 +22,40 @@ export function timestampToDate(timestamp: bigint): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** A short absolute date, e.g. "Apr 11, 2026". */
-export function formatDate(timestamp: bigint): string {
+/**
+ * A short absolute date in the saved time zone with its abbreviation, e.g.
+ * "Apr 11, 2026, PDT". Pass `timeZone` to use a specific IANA zone.
+ */
+export function formatDate(timestamp: bigint, timeZone?: string): string {
   const date = timestampToDate(timestamp);
   if (!date) return "Date not recorded";
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return formatInTimeZone(
+    date,
+    { month: "short", day: "numeric", year: "numeric" },
+    timeZone,
+    true,
+  );
 }
 
-/** A short date and time, e.g. "Apr 11, 2026, 10:42". */
-export function formatDateTime(timestamp: bigint): string {
+/**
+ * A short date and time in the saved time zone with its abbreviation, e.g.
+ * "Apr 11, 2026, 10:42 AM PDT". Pass `timeZone` to use a specific IANA zone.
+ */
+export function formatDateTime(timestamp: bigint, timeZone?: string): string {
   const date = timestampToDate(timestamp);
   if (!date) return "Date not recorded";
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return formatInTimeZone(
+    date,
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    },
+    timeZone,
+    true,
+  );
 }
 
 /** A friendly, non-technical name for a person, e.g. "Member 4F2A". */

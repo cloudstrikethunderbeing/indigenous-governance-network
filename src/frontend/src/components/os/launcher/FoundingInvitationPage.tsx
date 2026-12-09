@@ -2,25 +2,30 @@ import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useSearch } from "@tanstack/react-router";
 import {
   CheckCircle2,
+  Clock3,
   Loader2,
   ShieldCheck,
   UserCheck,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
-  FoundingAppointmentStatus,
-  GovernanceError,
+  FoundingSetupStatus,
+  type GovernanceError,
+  InvitationLinkStatus,
   type NationId,
 } from "@/backend";
 import { SignInButton } from "@/components/InternetIdentity";
+import { useFoundingSetup } from "@/hooks/useGovernanceActivity";
 import {
-  useAcceptFoundingInvitation,
-  useFoundingInvitations,
+  useAcceptFoundingInvitationLink,
+  useFoundingInvitationLinks,
+  useFoundingInvitationOutcome,
   useFoundingStatus,
   useLaunchStatus,
 } from "@/hooks/useGovernanceEnforcement";
+import { clearSignInReturn, readSignInReturn } from "@/lib/signInReturn";
 
 /** Parse the Nation id from the invitation link, or null when it is invalid. */
 function parseNationId(raw: string | undefined): NationId | null {
@@ -35,30 +40,70 @@ function parseNationId(raw: string | undefined): NationId | null {
 
 /** A plain-language message for each refusal the backend can return. */
 function refusalMessage(error: GovernanceError): string {
-  switch (error) {
-    case GovernanceError.notAuthorized:
+  switch (error.__kind__) {
+    case "notAuthorized":
       return "This invitation is not for the account you are signed in with. Sign in with the account it was sent to.";
-    case GovernanceError.unknownNation:
+    case "unknownNation":
       return "This invitation's organization could not be found.";
-    case GovernanceError.alreadyActivated:
+    case "alreadyActivated":
       return "This invitation has already been used. Each link works only once.";
-    case GovernanceError.setupExpired:
-      return "This invitation has expired. Ask the founding authority to send a new one.";
-    case GovernanceError.notInFoundingSetup:
+    case "setupExpired":
+      return "This invitation has expired. Ask the founding council to send a new one.";
+    case "notInFoundingSetup":
       return "This organization is no longer accepting founding authorities.";
+    case "nameTooLong":
+      return `The name is too long. Keep it under ${error.nameTooLong.toString()} characters.`;
+    case "textTooLong":
+      return `The text is too long. Keep it under ${error.textTooLong.toString()} characters.`;
+    case "titleTooLong":
+      return `The title is too long. Keep it under ${error.titleTooLong.toString()} characters.`;
     default:
       return "This invitation could not be accepted. It may have been used already or expired.";
   }
 }
 
+/** The headline and next step for a link that can no longer be accepted. */
+function unavailableCopy(status: InvitationLinkStatus | undefined): {
+  title: string;
+  next: string;
+} {
+  switch (status) {
+    case InvitationLinkStatus.accepted:
+      return {
+        title: "This invitation has already been used",
+        next: "Each invitation works only once. If you still need a founding seat, ask the founding council to send you a new invitation.",
+      };
+    case InvitationLinkStatus.expired:
+      return {
+        title: "This invitation has expired",
+        next: "Ask the founding council to send you a fresh invitation.",
+      };
+    case InvitationLinkStatus.revoked:
+      return {
+        title: "This invitation was cancelled",
+        next: "The founding council cancelled this link. Ask them for a new invitation if you still need a seat.",
+      };
+    default:
+      return {
+        title: "This invitation is not available",
+        next: "Ask the founding council to send you a new invitation.",
+      };
+  }
+}
+
 /**
  * The page a founding authority lands on after opening their secure invitation
- * link. It reads the Nation and single-use token from the URL, asks the visitor
- * to sign in with Internet Identity, then accepts the invitation as the signed-in
- * principal. The backend binds the link to the first principal that accepts it,
- * so a link opened by a different account is refused and cannot be reused. A
- * visitor who already holds a founding seat is told so instead of being offered
- * the accept button again.
+ * link. It reads the Nation and single-use token from the URL, explains what the
+ * link offers, asks the visitor to sign in with Internet Identity, then accepts
+ * the invitation as the signed-in principal. The backend binds the link to the
+ * first principal that accepts it, so a link opened by a different account is
+ * refused and cannot be reused. A link that was already used, expired, revoked
+ * or belongs to another account gets a plain-language explanation and a next
+ * step instead of an accept button.
+ *
+ * Sign-in keeps the visitor on this page: the URL carries the Nation and token,
+ * and the shared sign-in return helper restores this destination if the router
+ * ever lands elsewhere after authentication.
  */
 export default function FoundingInvitationPage() {
   const search = useSearch({ strict: false }) as {
@@ -68,35 +113,48 @@ export default function FoundingInvitationPage() {
   const nation = useMemo(() => parseNationId(search.nation), [search.nation]);
   const token = typeof search.token === "string" ? search.token : "";
 
-  const { identity, isInitializing, isLoggingIn } = useInternetIdentity();
-  const signedIn = !!identity && !identity.getPrincipal().isAnonymous();
-  const accept = useAcceptFoundingInvitation();
+  const { isAuthenticated, isInitializing, isLoggingIn } =
+    useInternetIdentity();
+  const accept = useAcceptFoundingInvitationLink();
   const [error, setError] = useState<string | null>(null);
+
+  // Once the visitor is signed in and back on this page, the stored return
+  // destination has served its purpose.
+  useEffect(() => {
+    if (isAuthenticated && readSignInReturn() !== null) {
+      clearSignInReturn();
+    }
+  }, [isAuthenticated]);
 
   const accepted = accept.data?.__kind__ === "ok";
 
-  // The seat this link belongs to, the live acceptance count, and whether the
-  // signed-in account already holds a founding seat in this Nation.
-  const appointments = useFoundingInvitations(nation ?? 0n);
+  // What the link offers right now, the live acceptance count, whether the
+  // signed-in account already holds a founding seat, and the seat label.
+  const outcome = useFoundingInvitationOutcome(nation, token);
   const status = useFoundingStatus(nation ?? 0n);
   const launch = useLaunchStatus(nation ?? 0n);
-  const seat = useMemo(() => {
-    if (!nation || token.length === 0) return null;
-    return (
-      (appointments.data ?? []).find(
-        (appointment) => appointment.invitationToken === token,
-      ) ?? null
-    );
-  }, [appointments.data, nation, token]);
+  const setup = useFoundingSetup(nation ?? 0n);
+  const links = useFoundingInvitationLinks(nation ?? 0n);
+
+  const linkStatus = outcome.data?.status;
+  const linkUsable = linkStatus === InvitationLinkStatus.active;
+  const linkMessage = outcome.data?.message ?? "";
 
   const acceptedCount = Number(status.data?.accepted ?? 0n);
   const requiredCount = Number(status.data?.required ?? 3n);
-  const seatAlreadyAccepted =
-    seat?.status === FoundingAppointmentStatus.accepted;
 
   const callerSeats = launch.data?.callerSeats ?? [];
-  const alreadySeated = signedIn && callerSeats.length > 0;
+  const alreadySeated = isAuthenticated && callerSeats.length > 0;
   const heldSeatLabel = callerSeats[0]?.appointmentLabel ?? "a founding seat";
+
+  const seatLabel =
+    links.data?.find((link) => link.token === token)?.appointmentLabel ?? "";
+  const setupClosed =
+    setup.data !== null &&
+    setup.data !== undefined &&
+    setup.data.status !== FoundingSetupStatus.foundingSetup;
+
+  const unavailable = unavailableCopy(linkStatus);
 
   function handleAccept() {
     if (!nation || token.length === 0) return;
@@ -145,10 +203,10 @@ export default function FoundingInvitationPage() {
             role="alert"
             className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
           >
-            This invitation link is incomplete. Ask the founding authority to
-            send it again.
+            This invitation link is incomplete. Ask the founding council to send
+            it again.
           </p>
-        ) : accepted || seatAlreadyAccepted ? (
+        ) : accepted || linkStatus === InvitationLinkStatus.accepted ? (
           <div
             data-ocid="os.founding_invitation.success_state"
             className="flex items-start gap-2 rounded-lg border border-success/40 bg-success/10 px-3 py-3 text-sm text-success"
@@ -177,9 +235,40 @@ export default function FoundingInvitationPage() {
               activation.
             </span>
           </div>
+        ) : outcome.isLoading ? (
+          <p
+            data-ocid="os.founding_invitation.loading_state"
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+          >
+            <Loader2
+              className="size-4 motion-safe:animate-spin"
+              aria-hidden="true"
+            />
+            Checking this invitation…
+          </p>
+        ) : !linkUsable || setupClosed ? (
+          <div
+            data-ocid="os.founding_invitation.unavailable_state"
+            role="alert"
+            className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-3 text-sm text-destructive"
+          >
+            <p className="flex items-start gap-2 font-medium">
+              <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>
+                {setupClosed
+                  ? "This organization is no longer accepting founding authorities"
+                  : unavailable.title}
+              </span>
+            </p>
+            <p className="pl-6 leading-relaxed">
+              {setupClosed
+                ? "Founding setup has closed, so this invitation can no longer be accepted. Ask the organization's administrators for help."
+                : linkMessage || unavailable.next}
+            </p>
+          </div>
         ) : (
           <>
-            {seat ? (
+            {outcome.data?.nationName ? (
               <div
                 data-ocid="os.founding_invitation.seat"
                 className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5"
@@ -189,7 +278,8 @@ export default function FoundingInvitationPage() {
                   aria-hidden="true"
                 />
                 <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                  {seat.appointmentLabel}
+                  {outcome.data.nationName}
+                  {seatLabel ? ` · ${seatLabel}` : ""}
                 </span>
               </div>
             ) : null}
@@ -222,7 +312,7 @@ export default function FoundingInvitationPage() {
                 />
                 Loading your session…
               </p>
-            ) : signedIn ? (
+            ) : isAuthenticated ? (
               <button
                 type="button"
                 data-ocid="os.founding_invitation.accept_button"
@@ -256,6 +346,14 @@ export default function FoundingInvitationPage() {
             ) : null}
           </>
         )}
+
+        <p className="flex items-start gap-2 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+          <Clock3 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            You never need to type or paste an account ID. Signing in with
+            Internet Identity is all it takes.
+          </span>
+        </p>
       </section>
     </div>
   );

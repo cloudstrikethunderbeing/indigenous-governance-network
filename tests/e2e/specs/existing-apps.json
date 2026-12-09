@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "existing-apps",
+    "kind": "interactive",
+    "goal": "A signed-in user opens the Work Mode desktop from the menu",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "work-user",
+    "steps": [
+      "Sign in",
+      "Press Skip",
+      "Press More options",
+      "Press Work Mode"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Hello, I'm your Kin."
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Hello, I'm your Kin."
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Work Mode"
+      },
+      {
+        "afterStep": 3,
+        "expectNoText": "Tap the microphone to talk"
+      },
+      {
+        "afterStep": 3,
+        "assert": "The Work Mode desktop with its apps is shown"
+      }
+    ]
+  }
+}

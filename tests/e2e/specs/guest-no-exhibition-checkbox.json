@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "guest-no-exhibition-checkbox",
+    "kind": "interactive",
+    "goal": "A non-administrator keeps standard access to Members and never sees the Exhibition checkbox on the Introduce tab",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/members",
+    "persona": "guest",
+    "steps": [
+      "Sign in",
+      "Press the Introduce tab"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Invite people"
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Include exclusive Exhibition access"
+      }
+    ]
+  }
+}

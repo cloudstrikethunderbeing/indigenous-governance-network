@@ -25,7 +25,7 @@ export default function CopilotComposer({
     event.preventDefault();
     const question = draft.trim();
     if (question.length === 0) {
-      setValidationError("Type a question before asking the Copilot.");
+      setValidationError("Type a question before asking Kin.");
       return;
     }
     setValidationError(null);

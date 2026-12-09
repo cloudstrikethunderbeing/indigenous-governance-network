@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T05:25:23.410Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Living Profile — Working\"",
+        "target": {
+          "role": "link",
+          "name": "Living Profile — Working"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "second-member-profile.e2e.ts::second-member-profile",
+      "targetId": "web",
+      "instructionDigest": "f01865a3c7f004e91c804b7a8aea6dfd60b6be312bf8d6e4a5c87fecdbff72bb",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped the \"Living Profile\" link in the sidebar; the app navigated to /os/profile and shows the Living Profile page (heading \"Living Profile\", retention controls, \"Add something yourself\" form, \"What the Sidekick knows about you\"). An intro dialog \"What would you like to contribute today?\" is also …",
+    "startPath": "/",
+    "endPath": "/os/profile",
+    "endAnchors": [
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "Living Profile"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "What the Sidekick knows about you, and your control over it."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Living Profile"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Living Profile"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Open all apps"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      },
+      {
+        "text": "Workspace"
+      }
+    ],
+    "endWaitMs": 11003,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

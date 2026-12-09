@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "admin-exhibition-preserved",
+    "kind": "interactive",
+    "goal": "The administrator can still open and start Exhibition Mode as before",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/exhibition",
+    "steps": [
+      "Sign in",
+      "Press Skip Introduction",
+      "Press Start Exhibition Mode"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Skip Introduction"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Start Exhibition Mode"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Session in progress"
+      }
+    ]
+  }
+}

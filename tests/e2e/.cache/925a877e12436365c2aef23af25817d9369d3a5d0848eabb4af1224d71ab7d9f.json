@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T01:53:13.321Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "pressKey",
+        "summary": "press \"Escape\" on the focused field",
+        "key": "Escape"
+      },
+      {
+        "name": "scroll",
+        "summary": "scroll down on dialog \"What would you like to contribute today?\"",
+        "direction": "down",
+        "target": {
+          "role": "dialog",
+          "name": "What would you like to contribute today?"
+        },
+        "times": 3,
+        "spans": 0.9883
+      },
+      {
+        "name": "tapAt",
+        "summary": "tap the point (750, 643) on button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "point": {
+          "x": 750,
+          "y": 643
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "within": {
+          "target": {
+            "role": "button",
+            "name": "Skip Introduction",
+            "within": "SOVEREIGN OS"
+          },
+          "fx": 0.5525,
+          "fy": 0.3739
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Minimize Messages\" in \"Messages\"",
+        "target": {
+          "role": "button",
+          "name": "Minimize Messages",
+          "within": "Messages"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "window-controls.e2e.ts::window-controls",
+      "targetId": "web",
+      "instructionDigest": "66608f60c76bb511d1571f839d7263736c7bc287563f468c9a4c64a46630cbdc",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Dismissed the intro dialog (Skip Introduction) so the window controls were clickable, then tapped \"Minimize Messages\". The Messages window region was removed and the dock entry now reads \"Messages — Working (minimized, choose to restore)\".",
+    "startPath": "/os/messages",
+    "endPath": "/os/messages",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "Messages — Working (minimized, choose to restore)"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Direct and group conversations with your collaborators."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Messages"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Messages"
+      },
+      {
+        "role": "button",
+        "name": "Close Messages"
+      },
+      {
+        "role": "note",
+        "text": "SIMULATED SAMPLE NATION — ILLUSTRATIVE DATA, NOT A REAL COMMUNITY"
+      },
+      {
+        "text": "Messages"
+      },
+      {
+        "role": "heading",
+        "name": "Conversations"
+      }
+    ],
+    "endWaitMs": 11400,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

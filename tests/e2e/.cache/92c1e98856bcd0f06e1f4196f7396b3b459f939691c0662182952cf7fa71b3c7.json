@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T23:20:48.476Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Explore the Desktop\"",
+        "target": {
+          "role": "button",
+          "name": "Explore the Desktop"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "contribute-welcome.e2e.ts::contribute-welcome",
+      "targetId": "web",
+      "instructionDigest": "3e7330e033c7ae18e7d23cd5ac220d48189053bc42858fc3d8f4667a35fd9aa5",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Opened the SOVEREIGN OS desktop via \"Explore the Desktop\"; the desktop at /os/work shows the sidebar of apps, widgets (Workspace, Drafts, Apps, Community Pulse) and the \"Ask the AI Copilot\" area is not yet pressed.",
+    "startPath": "/",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "The companion is here, breathing calmly"
+      },
+      {
+        "text": "Tap to speak"
+      },
+      {
+        "role": "button",
+        "name": "Push to talk"
+      },
+      {
+        "role": "button",
+        "name": "Mute microphone"
+      },
+      {
+        "role": "button",
+        "name": "Stop listening and speaking"
+      },
+      {
+        "role": "button",
+        "name": "Type a message"
+      },
+      {
+        "role": "button",
+        "name": "Open camera"
+      },
+      {
+        "role": "button",
+        "name": "Memory and privacy"
+      }
+    ],
+    "endWaitMs": 11382,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

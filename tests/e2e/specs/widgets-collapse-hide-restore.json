@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "widgets-collapse-hide-restore",
+    "kind": "interactive",
+    "goal": "Collapse a desktop widget, hide it, restore it, and confirm the state survives a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/work",
+    "steps": [
+      "Open the Work Mode desktop",
+      "Collapse the Community Pulse widget",
+      "Expand the Community Pulse widget",
+      "Hide the Community Pulse widget",
+      "Restore the hidden widgets",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 3,
+        "expectNoText": "Community Pulse"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Community Pulse"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "desktop-discovery-controls",
+    "kind": "interactive",
+    "goal": "Work desktop Guided Discovery controls still work with renamed Kin labels",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/work",
+    "steps": [
+      "Sign in, first closing any introduction dialog that is shown",
+      "Press the Guided tour button to start the guided tour",
+      "Press Exit the tour"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Hide navigation"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Exit the tour"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "/ 10"
+      },
+      {
+        "afterStep": 2,
+        "expectNoText": "Pause Discovery"
+      }
+    ]
+  }
+}

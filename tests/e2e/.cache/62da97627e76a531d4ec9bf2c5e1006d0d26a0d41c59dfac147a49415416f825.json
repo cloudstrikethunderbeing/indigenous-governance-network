@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T23:50:37.369Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Intelligence Settings\"",
+        "target": {
+          "role": "link",
+          "name": "Intelligence Settings"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "intelligence-settings-visibility.e2e.ts::intelligence-settings-visibility",
+      "targetId": "web",
+      "instructionDigest": "f24a2232527318c27ba92497c10660d831588bb817d57f1abd8f355c43663c38",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped \"Intelligence Settings\" in the Apps menu; the Intelligence Settings window opened at /os/intelligence showing providers (Caffeine Inference active, OpenAI/Anthropic not configured), model selection, quotas, emergency shutdown switch, and diagnostics. An onboarding dialog \"What would you like…",
+    "startPath": "/",
+    "endPath": "/os/intelligence",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "The companion is here, breathing calmly"
+      },
+      {
+        "text": "Here with you"
+      },
+      {
+        "text": "Tap to start talking"
+      },
+      {
+        "role": "button",
+        "name": "Type a message"
+      },
+      {
+        "role": "button",
+        "name": "Open camera"
+      },
+      {
+        "role": "button",
+        "name": "Memory and privacy"
+      },
+      {
+        "role": "button",
+        "name": "Previous conversations"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      }
+    ],
+    "endWaitMs": 12030,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

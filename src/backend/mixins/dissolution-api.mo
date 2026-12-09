@@ -1,11 +1,14 @@
 import Map "mo:core/Map";
 import List "mo:core/List";
+import Int "mo:core/Int";
 import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
+import Runtime "mo:core/Runtime";
 import Time "mo:core/Time";
-import AccessControl "mo:caffeineai-authorization/access-control";
 import Sovereign "../types/sovereign";
+import SovereignLib "../lib/sovereign";
 import DissolutionLib "../domains/dissolution";
+import EligibilityLib "../domains/eligibility";
 import GovernanceAudit "../domains/governance-audit";
 
 // ---------------------------------------------------------------------
@@ -37,7 +40,6 @@ import GovernanceAudit "../domains/governance-audit";
 // ---------------------------------------------------------------------
 
 mixin (
-  accessControlState : AccessControl.AccessControlState,
   nations : Map.Map<Sovereign.NationId, Sovereign.Nation>,
   nationOwners : Map.Map<Sovereign.NationId, Sovereign.NationOwnership>,
   nationMembers : Map.Map<Sovereign.NationMemberId, Sovereign.NationMember>,
@@ -47,21 +49,26 @@ mixin (
   constitutions : Map.Map<Sovereign.ConstitutionId, Sovereign.Constitution>,
   dissolutions : Map.Map<Sovereign.DissolutionId, Sovereign.Dissolution>,
   governanceHistory : Map.Map<Sovereign.GovernanceHistoryId, Sovereign.GovernanceHistoryEntry>,
+  memberAdmissions : Map.Map<Sovereign.MemberAdmissionId, Sovereign.MemberAdmission>,
+  censusEntries : Map.Map<Sovereign.CensusEntryId, Sovereign.CensusEntry>,
   counters : {
     var nextDissolutionId : Nat;
     var nextGovernanceHistoryId : Nat;
+    var nextCensusEntryId : Nat;
   },
+  // Read-only departure records: the source of truth for whether a founding
+  // authority has departed and so holds no dissolution authority.
+  memberDepartures : Map.Map<Sovereign.MemberDepartureId, Sovereign.MemberDeparture>,
+  authorityTermEvents : Map.Map<Sovereign.AuthorityTermEventId, Sovereign.AuthorityTermEvent>,
+  authorityPositions : Map.Map<Sovereign.AuthorityPositionId, Sovereign.AuthorityPosition>,
 ) {
   // ---------------------------------------------------------------------
   // Authorization helpers
+  //
+  // Platform administration is separate from Nation sovereignty: a platform
+  // administrator has no membership, voting or workflow authority in a
+  // Nation's dissolution unless recorded as a member of that Nation.
   // ---------------------------------------------------------------------
-
-  // Whether the caller is a platform administrator. Administrators may read
-  // a Nation's dissolution state but never bypass the constitutional
-  // workflow: there is no administrator override for dissolution.
-  func isDissolutionAdmin(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
 
   // Whether the caller is the Nation's recorded creator/owner.
   func isDissolutionNationOwner(caller : Principal, nation : Sovereign.NationId) : Bool {
@@ -72,11 +79,10 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator. Per-Nation membership — a member of another Nation is not
-  // a member of this one.
+  // Nation's own member roster or its recorded owner. Per-Nation membership —
+  // a member of another Nation is not a member of this one, and platform
+  // administrators receive no override.
   func isDissolutionNationMember(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isDissolutionAdmin(caller)) { return true };
     if (isDissolutionNationOwner(caller, nation)) { return true };
     nationMembers.values().any(func(m) =
       m.nation == nation and Principal.equal(m.member, caller)
@@ -84,7 +90,7 @@ mixin (
   };
 
   // Whether the caller may read a Nation's dissolution state: a member of
-  // that specific Nation, an administrator, or any visitor for the built-in
+  // that specific Nation, or any visitor for the built-in
   // sample Nation. A Nation's dissolution is never readable by another
   // Nation.
   func canReadDissolution(caller : Principal, nation : Sovereign.NationId) : Bool {
@@ -128,14 +134,36 @@ mixin (
     acc.toArray();
   };
 
-  // Whether the caller is one of the Nation's accepted founding authorities.
+  // Whether a principal has departed a Nation: an effective member departure,
+  // or an authority departure (resignation, retirement, replacement or
+  // removal) while the principal holds no authority position in the Nation.
+  func dissolutionFounderDeparted(nation : Sovereign.NationId, p : Principal) : Bool {
+    if (memberDepartures.values().any(func(d) =
+      d.nation == nation and Principal.equal(d.member, p) and d.status == #effective
+    )) { return true };
+    let leftAuthority = authorityTermEvents.values().any(func(e) =
+      e.nation == nation and Principal.equal(e.subject, p) and e.kind != #appointment and e.kind != #acceptance
+    );
+    if (not leftAuthority) { return false };
+    not authorityPositions.values().any(func(pos) =
+      pos.nation == nation and pos.holder == ?p
+    );
+  };
+
+  // Whether the caller is one of the Nation's current accepted founding
+  // authorities. A founding authority who has departed is excluded, so only
+  // current founding authorities may archive or withdraw a dissolution.
   func isFoundingAuthorityOf(caller : Principal, nation : Sovereign.NationId) : Bool {
+    if (dissolutionFounderDeparted(nation, caller)) { return false };
     foundingAuthoritiesOf(nation).any(func(p) = Principal.equal(p, caller));
   };
 
   // The number of eligible voters for a dissolution: the Nation's distinct
-  // recorded members plus its accepted founding authorities.
-  func eligibleVoterCount(nation : Sovereign.NationId) : Nat {
+  // recorded members plus its accepted founding authorities, counting only
+  // those who currently meet the constitutional voting eligibility rules
+  // (admission waiting period and participation census). Each principal is
+  // counted once.
+  func eligibleVoterCount(nation : Sovereign.NationId, now : Sovereign.Timestamp) : Nat {
     let acc = List.empty<Principal>();
     for (m in nationMembers.values()) {
       if (m.nation == nation and not acc.any(func(p) = Principal.equal(p, m.member))) {
@@ -145,7 +173,35 @@ mixin (
     for (p in foundingAuthoritiesOf(nation).values()) {
       if (not acc.any(func(existing) = Principal.equal(existing, p))) { acc.add(p) };
     };
-    acc.toArray().size();
+    acc.filter(func(p) = dissolutionEligibilityFor(nation, p, now).eligible).size();
+  };
+
+  // The default minimum dissolution voting period when the constitution sets
+  // no discussion period: seven days.
+  func dissolutionDefaultVotingDays() : Nat { 7 };
+
+  // The minimum voting period for a dissolution, in nanoseconds, taken from
+  // the Nation's constitutional discussion period.
+  func dissolutionVotingPeriodNanos(nation : Sovereign.NationId) : Int {
+    let configured = dissolutionRuleSet(nation).proposalDiscussionPeriodDays;
+    let days = if (configured == 0) { dissolutionDefaultVotingDays() } else { configured };
+    days * 86_400_000_000_000;
+  };
+
+  // When voting opened on a dissolution, derived from the governance history
+  // entry written by openDissolutionVoting. Falls back to the end of the
+  // cooling-off period, the earliest moment voting could have opened.
+  func dissolutionVotingOpenedAt(d : Sovereign.Dissolution) : Sovereign.Timestamp {
+    var opened : ?Sovereign.Timestamp = null;
+    for (e in governanceHistory.values()) {
+      if (e.nation == d.nation and e.referenceId == d.id and e.summary == "Dissolution voting opened.") {
+        switch (opened) {
+          case (?t) { if (e.timestamp > t) { opened := ?e.timestamp } };
+          case null { opened := ?e.timestamp };
+        };
+      };
+    };
+    opened ?? d.coolingOffEnd;
   };
 
   // The most recent dissolution for a Nation, if any.
@@ -168,6 +224,58 @@ mixin (
       case (?d) { if (d.nation == nation) { ?d } else { null } };
       case null { null };
     };
+  };
+
+  // The governance rule set in force for a Nation, falling back to the
+  // constitutional defaults exactly as governance votes do.
+  func dissolutionRuleSet(nation : Sovereign.NationId) : Sovereign.GovernanceRuleSet {
+    switch (constitutions.values().find(func(c) = c.nation == nation and c.active)) {
+      case (?c) { c.rules };
+      case null { SovereignLib.defaultRuleSet("customDao") };
+    };
+  };
+
+  // The member's admission record in a Nation, if any.
+  func dissolutionAdmissionFor(nation : Sovereign.NationId, member : Principal) : ?Sovereign.MemberAdmission {
+    memberAdmissions.values().find(func(a) = a.nation == nation and Principal.equal(a.member, member));
+  };
+
+  // The timestamps of a member's qualifying census activity in a Nation.
+  func dissolutionQualifyingActivity(nation : Sovereign.NationId, member : Principal) : [Sovereign.Timestamp] {
+    censusEntries.values().toArray()
+      .filter(func(e) =
+        e.nation == nation and Principal.equal(e.subject, member) and
+        EligibilityLib.isQualifyingActivity(e.kind)
+      )
+      .map(func(e) = e.timestamp);
+  };
+
+  // A member's voting eligibility under the Nation's constitution: the same
+  // waiting period and activity rules applied to every other vote.
+  func dissolutionEligibilityFor(nation : Sovereign.NationId, member : Principal, now : Sovereign.Timestamp) : Sovereign.VotingEligibility {
+    EligibilityLib.votingEligibility(
+      dissolutionAdmissionFor(nation, member),
+      dissolutionRuleSet(nation),
+      dissolutionQualifyingActivity(nation, member),
+      now,
+    );
+  };
+
+  // Record a dissolution vote as Participation Census activity.
+  func recordDissolutionCensusVote(nation : Sovereign.NationId, subject : Principal, referenceId : Nat, now : Sovereign.Timestamp) {
+    let id = counters.nextCensusEntryId;
+    counters.nextCensusEntryId += 1;
+    censusEntries.add(id, {
+      id;
+      nation;
+      kind = #vote;
+      subject;
+      referenceId;
+      summary = "Dissolution vote recorded";
+      confidential = false;
+      constitutionVersion = constitutionVersionOf(nation);
+      timestamp = now;
+    });
   };
 
   // Append one governance history entry for a dissolution event.
@@ -222,7 +330,7 @@ mixin (
   };
 
   // List a Nation's dissolution proposals, oldest first. Only a member of the
-  // Nation (or an authorized administrator) may read them.
+  // Nation (or any visitor for the Sample Nation) may read them.
   public query ({ caller }) func listDissolutions(nation : Sovereign.NationId) : async [Sovereign.Dissolution] {
     if (not canReadDissolution(caller, nation)) { return [] };
     let list = dissolutions.values().toArray().filter(func(d) = d.nation == nation);
@@ -313,6 +421,10 @@ mixin (
       case null { return #err(#unknownDissolution) };
     };
     if (d.status != #voting) { return #err(#invalidLifecycleTransition) };
+    // The existing voting eligibility rules apply: admission record, the
+    // constitutional waiting period and the qualifying-activity requirement.
+    let now = Time.now();
+    if (not dissolutionEligibilityFor(nation, caller, now).eligible) { return #err(#notAuthorized) };
     // One vote per member per dissolution. The tally is the only record of
     // votes, so a member's prior vote is tracked in the governance history.
     let alreadyVoted = governanceHistory.values().any(func(e) =
@@ -320,7 +432,6 @@ mixin (
       e.summary == "Dissolution vote cast by " # caller.toText()
     );
     if (alreadyVoted) { return #err(#duplicateApproval) };
-    let now = Time.now();
     let tally = switch (choice) {
       case (#inFavor) { { d.tally with votesInFavor = d.tally.votesInFavor + 1 } };
       case (#against) { { d.tally with votesAgainst = d.tally.votesAgainst + 1 } };
@@ -328,6 +439,7 @@ mixin (
     };
     dissolutions.add(d.id, { d with tally; timestamp = now });
     recordDissolutionHistory(nation, caller, d.id, "Dissolution vote cast by " # caller.toText(), now);
+    recordDissolutionCensusVote(nation, caller, d.id, now);
     #ok(d.id);
   };
 
@@ -346,7 +458,18 @@ mixin (
     };
     if (d.status != #voting) { return #err(#invalidLifecycleTransition) };
     let now = Time.now();
-    let eligible = eligibleVoterCount(nation);
+    // The constitutionally defined minimum voting period must have passed
+    // since voting opened.
+    let closesAt = dissolutionVotingOpenedAt(d) + dissolutionVotingPeriodNanos(nation);
+    if (now < closesAt) {
+      let hourNanos : Int = 3_600_000_000_000;
+      let remainingHours = (closesAt - now + hourNanos - 1) / hourNanos;
+      Runtime.trap(
+        "The constitutional voting period has not ended. Voting can be closed in about " #
+        remainingHours.toText() # " hour(s), at timestamp " # closesAt.toText() # " (nanoseconds)."
+      );
+    };
+    let eligible = eligibleVoterCount(nation, now);
     if (not DissolutionLib.quorumMet(d.tally, eligible)) {
       dissolutions.add(d.id, { d with status = #rejected; timestamp = now });
       setLifecycle(nation, #active, "Dissolution rejected: enhanced quorum not reached.", caller, now);
@@ -471,7 +594,12 @@ mixin (
       case (?d) { d };
       case null { return #err(#unknownDissolution) };
     };
-    if (not Principal.equal(d.proposer, caller)) { return #err(#notAuthorized) };
+    // The proposer may withdraw while still a member of the Nation; the
+    // Nation owner and current accepted founding authorities may also
+    // withdraw. A departed owner or founding authority may not.
+    let isMemberProposer = Principal.equal(d.proposer, caller) and isDissolutionNationMember(caller, nation) and not dissolutionFounderDeparted(nation, caller);
+    let isAuthority = (isDissolutionNationOwner(caller, nation) and not dissolutionFounderDeparted(nation, caller)) or isFoundingAuthorityOf(caller, nation);
+    if (not isMemberProposer and not isAuthority) { return #err(#notAuthorized) };
     if (DissolutionLib.isTerminal(d.status)) { return #err(#invalidLifecycleTransition) };
     let now = Time.now();
     dissolutions.add(d.id, { d with status = #withdrawn; timestamp = now });

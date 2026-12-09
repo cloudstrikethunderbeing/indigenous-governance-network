@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "public-demo",
+    "kind": "interactive",
+    "goal": "Open the public demo without signing in and start the companion-led tour",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/demo",
+    "steps": [
+      "Open the app",
+      "Press Start the tour"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Public demo"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Guardian Program"
+      }
+    ]
+  }
+}

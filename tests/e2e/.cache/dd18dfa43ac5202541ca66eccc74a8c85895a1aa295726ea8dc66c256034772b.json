@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-28T16:35:31.432Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Resume\"",
+        "target": {
+          "role": "button",
+          "name": "Resume"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "explore-tour.e2e.ts::explore-tour",
+      "targetId": "web",
+      "instructionDigest": "010b295f0ee6d9ce6105f4876f744414e9d483547f8734b0cdeabf0cb478a8bb",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed Resume in the guided tour overlay; the control now reads \"Pause\", confirming the tour resumed. Tour remains on the Welcome step with the Guardian Program story panel visible.",
+    "startPath": "/os",
+    "endPath": "/os",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Pause"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Resume"
+      }
+    ],
+    "endWaitMs": 10866,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "name": "river.png",
+      "kind": "png",
+      "bytes": 77158,
+      "sha256": "eab8ae7553cafed7d3cb55dff505fc98cc49b70d4bb8d6bb1912870960383a42",
+      "spec": {
+        "kind": "png",
+        "name": "river.png"
+      }
+    }
+  ]
+}

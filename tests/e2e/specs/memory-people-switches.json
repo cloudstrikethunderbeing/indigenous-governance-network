@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "memory-people-switches",
+    "kind": "interactive",
+    "goal": "tests/e2e/specs/memory-people-switches.json:32 - People records can be added, renamed and deleted and the Personal memory switch stays set after a reload, even when other People records already exist",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Memory",
+      "Add a person named Maria Lopez and press Add person",
+      "Edit Maria Lopez to the name Maria Chen and press Save changes",
+      "Turn off the Personal memory switch",
+      "Reload the page",
+      "Open the More options menu",
+      "Press Memory",
+      "Turn on the Personal memory switch",
+      "Delete Maria Chen and confirm"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Transcripts"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "People"
+      },
+      {
+        "afterStep": 3,
+        "expectRole": {
+          "role": "button",
+          "name": "Delete Maria Lopez"
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectRole": {
+          "role": "button",
+          "name": "Delete Maria Chen"
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectCount": {
+          "role": "button",
+          "name": "Delete Maria Lopez",
+          "count": 0
+        }
+      },
+      {
+        "afterStep": 5,
+        "expectRole": {
+          "role": "switch",
+          "name": "Personal memory: off"
+        }
+      },
+      {
+        "afterStep": 6,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 7,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 8,
+        "expectRole": {
+          "role": "button",
+          "name": "Delete Maria Chen"
+        }
+      },
+      {
+        "afterStep": 8,
+        "expectRole": {
+          "role": "switch",
+          "name": "Personal memory: off"
+        }
+      },
+      {
+        "afterStep": 9,
+        "expectRole": {
+          "role": "switch",
+          "name": "Personal memory: on"
+        }
+      },
+      {
+        "afterStep": 10,
+        "expectCount": {
+          "role": "button",
+          "name": "Delete Maria Chen",
+          "count": 0
+        }
+      }
+    ]
+  }
+}

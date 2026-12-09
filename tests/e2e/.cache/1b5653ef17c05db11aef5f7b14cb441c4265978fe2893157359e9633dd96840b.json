@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:22:48.123Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"SOVEREIGN OS — desktop\"",
+        "target": {
+          "role": "link",
+          "name": "SOVEREIGN OS — desktop"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Switch to Work Mode\" (1 of 2)",
+        "target": {
+          "role": "button",
+          "name": "Switch to Work Mode",
+          "position": {
+            "index": 0,
+            "of": 2
+          }
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "desktop-and-windows.e2e.ts::desktop-and-windows",
+      "targetId": "web",
+      "instructionDigest": "fac2cd608aa4a33d4a96b315610abd585cc30fa3acf2d5cc2ce049be30418b2f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Opened the SOVEREIGN OS desktop via the \"SOVEREIGN OS — desktop\" link; it landed on the Living Mode home, then switched to Work Mode, showing the desktop at /os/work with sidebar, widgets (Workspace, Apps, Community Pulse) and the \"Expand the sidebar\" control.",
+    "startPath": "/",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "text": "Proposal open"
+      },
+      {
+        "text": "Adopt a community land stewardship policy"
+      },
+      {
+        "text": "12 in favour · 3 against"
+      },
+      {
+        "text": "Fund a youth language programme"
+      },
+      {
+        "text": "18 in favour · 2 against"
+      },
+      {
+        "text": "Discussion"
+      },
+      {
+        "text": "Welcome to the Cedar Coast workspace"
+      },
+      {
+        "text": "Open conversation"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Nothing has been recorded in this workspace yet. Open an app to begin."
+      },
+      {
+        "text": "Vote on open proposals and answer the community challenge."
+      },
+      {
+        "role": "button",
+        "name": "Switch to Living Mode",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Switch to Work Mode"
+      },
+      {
+        "role": "listitem",
+        "name": "Participate Vote on open proposals and answer the community challenge."
+      },
+      {
+        "role": "link",
+        "name": "Participate Vote on open proposals and answer the community challenge."
+      }
+    ],
+    "endWaitMs": 11312,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

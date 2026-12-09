@@ -1,6 +1,6 @@
-import { AlertCircle, RotateCcw, Sparkles, User } from "lucide-react";
+import { AlertCircle, RotateCcw, Sparkles, User, Users } from "lucide-react";
 
-import type { CopilotTurn } from "@/components/os/copilot/types";
+import type { CopilotHelper, CopilotTurn } from "@/components/os/copilot/types";
 import { Button } from "@/components/ui/button";
 
 /** The advisory label shown on every Copilot answer. */
@@ -15,7 +15,19 @@ function AdvisoryBadge() {
   );
 }
 
-/** The workspace sources an answer drew on. */
+/** Human-readable labels for the backend's source kinds. */
+const SOURCE_KIND_LABEL: Record<string, string> = {
+  proposal: "Proposal",
+  thread: "Discussion",
+  member: "Member",
+  document: "Document",
+  event: "Event",
+  treasury: "Treasury",
+  project: "Project",
+  expertise: "Expertise",
+};
+
+/** The workspace sources an answer drew on, labelled by kind. */
 function SourceChips({ turn }: { turn: CopilotTurn }) {
   if (!turn.sources || turn.sources.length === 0) return null;
   return (
@@ -25,12 +37,69 @@ function SourceChips({ turn }: { turn: CopilotTurn }) {
         {turn.sources.map((source) => (
           <li
             key={`${source.sourceKind}-${source.referenceId.toString()}`}
-            className="network-chip"
+            className="network-chip inline-flex items-center gap-1.5"
           >
-            {source.title}
+            <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              {SOURCE_KIND_LABEL[source.sourceKind] ?? source.sourceKind}
+            </span>
+            <span className="text-foreground">{source.title}</span>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** The members, projects and expertise that can help with the question. */
+function HelperList({ helpers }: { helpers: CopilotHelper[] }) {
+  if (helpers.length === 0) return null;
+  return (
+    <div
+      data-ocid="os.copilot.helpers"
+      className="space-y-2 rounded-md border border-border bg-muted/40 p-3"
+    >
+      <div className="flex items-center gap-1.5">
+        <Users className="size-3.5 text-accent" aria-hidden="true" />
+        <p className="text-stamp text-muted-foreground">Who can help</p>
+      </div>
+      <ul className="space-y-2">
+        {helpers.map((helper) => (
+          <li key={helper.id} className="space-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-sm font-medium text-foreground">
+                {helper.name}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {helper.roleLabel}
+              </span>
+            </div>
+            {helper.expertise.length > 0 ? (
+              <ul className="flex flex-wrap gap-1.5">
+                {helper.expertise.map((entry) => (
+                  <li
+                    key={`${helper.id}-${entry.label}`}
+                    className="network-chip inline-flex items-center gap-1.5"
+                  >
+                    <span className="text-foreground">{entry.label}</span>
+                    <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {entry.provenance}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {helper.projects.length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Projects: {helper.projects.join(", ")}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <p className="text-[0.7rem] leading-relaxed text-muted-foreground">
+        These are suggestions from stored records. Reaching out is your choice —
+        Kin grants no access or authority.
+      </p>
     </div>
   );
 }
@@ -118,6 +187,7 @@ function Turn({
                 {turn.answer}
               </p>
               <SourceChips turn={turn} />
+              {turn.helpers ? <HelperList helpers={turn.helpers} /> : null}
             </div>
           )}
         </div>
@@ -128,7 +198,8 @@ function Turn({
 
 /**
  * The Copilot conversation: the ordered question-and-answer turns, each with
- * its advisory label, workspace sources, pending state and retry.
+ * its advisory label, workspace sources, who-can-help suggestions, pending
+ * state and retry.
  */
 export default function CopilotConversation({
   turns,
@@ -141,7 +212,7 @@ export default function CopilotConversation({
     <ul
       data-ocid="os.copilot.conversation"
       className="space-y-5"
-      aria-label="Copilot conversation"
+      aria-label="Kin conversation"
     >
       {turns.map((turn, index) => (
         <Turn key={turn.id} turn={turn} index={index} onRetry={onRetry} />

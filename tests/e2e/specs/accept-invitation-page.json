@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "accept-invitation-page",
+    "kind": "interactive",
+    "goal": "The invitation acceptance page lets a signed-in person enter an invitation code",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/invite",
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Accept an invitation"
+      }
+    ]
+  }
+}

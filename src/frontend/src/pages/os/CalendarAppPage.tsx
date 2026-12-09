@@ -1,5 +1,13 @@
-import { CalendarDays, ChevronLeft, ChevronRight, List } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Flag,
+  List,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import OsAppPage from "@/components/os/OsAppPage";
 import { useActiveNation } from "@/components/os/attachments/useActiveNation";
@@ -16,10 +24,107 @@ import {
   sortEventsByStart,
   startOfMonth,
 } from "@/components/os/calendar/calendarUtils";
+import { TOUR_TARGETS } from "@/components/os/tour/tourTargets";
+import { reportTourAppMounted } from "@/components/os/tour/useSceneReadiness";
+import {
+  type GuardianCalendarEntry,
+  guardianCalendar,
+  guardianDemoLabel,
+  useGuardianDemoActive,
+} from "@/data/guardianProgramDemo";
 import { sampleEvents } from "@/data/sampleNation";
 import type { SampleEvent } from "@/data/sampleNation";
 
 type CalendarView = "month" | "agenda";
+
+const guardianMilestoneDates = guardianCalendar.filter(
+  (entry) => entry.kind === "milestone",
+);
+const guardianReportDates = guardianCalendar.filter(
+  (entry) => entry.kind === "report",
+);
+
+function GuardianDateList({
+  title,
+  icon: Icon,
+  entries,
+  target,
+  ocid,
+}: {
+  title: string;
+  icon: LucideIcon;
+  entries: GuardianCalendarEntry[];
+  target: string;
+  ocid: string;
+}) {
+  return (
+    <section
+      data-tour-target={target}
+      data-ocid={ocid}
+      aria-label={title}
+      className="shell-panel-alt space-y-3 p-4"
+    >
+      <h3 className="flex items-center gap-2 font-display text-base font-medium text-foreground">
+        <Icon className="size-4 text-accent" aria-hidden="true" />
+        {title}
+      </h3>
+      <ul className="space-y-2">
+        {entries.map((entry) => (
+          <li
+            key={entry.id}
+            className="flex min-h-[44px] items-center gap-3 rounded-md border border-border bg-card px-3 py-2"
+          >
+            <span className="text-tabular w-14 shrink-0 text-xs font-semibold uppercase text-accent">
+              {entry.date}
+            </span>
+            <span className="min-w-0 truncate text-sm font-medium text-foreground">
+              {entry.title}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The isolated Guardian Program schedule — milestones and reporting dates.
+ * Shown only during the guided Discovery; fictional and never saved.
+ */
+export function GuardianCalendarDemo() {
+  useEffect(() => {
+    reportTourAppMounted("calendar");
+    return () => reportTourAppMounted("calendar", false);
+  }, []);
+
+  return (
+    <div className="space-y-4" data-ocid="os.calendar.guardian_demo">
+      <p
+        role="note"
+        data-ocid="os.calendar.guardian_demo_label"
+        className="rounded-md border border-dashed border-accent bg-accent/10 px-3 py-2 text-xs font-medium text-accent-foreground"
+      >
+        {guardianDemoLabel}
+      </p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <GuardianDateList
+          title="Milestones"
+          icon={Flag}
+          entries={guardianMilestoneDates}
+          target={TOUR_TARGETS.calendarMilestones}
+          ocid="os.calendar.guardian_demo.milestones"
+        />
+        <GuardianDateList
+          title="Reporting dates"
+          icon={FileText}
+          entries={guardianReportDates}
+          target={TOUR_TARGETS.calendarReporting}
+          ocid="os.calendar.guardian_demo.reporting"
+        />
+      </div>
+    </div>
+  );
+}
 
 /**
  * The Calendar app: a month grid and an agenda of the sample Nation's events,
@@ -51,6 +156,28 @@ export default function CalendarAppPage() {
     });
     return match ? parseEventDate(match.startTime) : null;
   }, [selectedDayKey, upcoming]);
+
+  const demoActive = useGuardianDemoActive();
+
+  if (demoActive) {
+    return (
+      <OsAppPage appKey="calendar">
+        <div className="space-y-4">
+          <header className="space-y-2">
+            <p className="text-stamp text-accent">Calendar</p>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground">
+              Guardian Program schedule
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              When each stage happens and when the community hears back.
+            </p>
+            <div className="rule-accent" />
+          </header>
+          <GuardianCalendarDemo />
+        </div>
+      </OsAppPage>
+    );
+  }
 
   return (
     <OsAppPage appKey="calendar">

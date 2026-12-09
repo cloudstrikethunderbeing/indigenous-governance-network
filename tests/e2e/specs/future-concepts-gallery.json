@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "future-concepts-gallery",
+    "kind": "interactive",
+    "goal": "The ten Future Concepts remain available",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/concepts",
+    "steps": [
+      "Sign in, first closing any introduction dialog that is shown",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Future Concepts"
+      },
+      {
+        "afterStep": 0,
+        "expectText": "Image model unavailable"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Personal Intelligence"
+      }
+    ]
+  }
+}

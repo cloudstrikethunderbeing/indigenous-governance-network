@@ -45,7 +45,11 @@ mixin (
   successionPlans : Map.Map<Sovereign.NationId, Sovereign.SuccessionRecoveryPlan>,
   constitutionVersions : Map.Map<Sovereign.ConstitutionVersionId, Sovereign.ConstitutionVersion>,
   amendmentProposals : Map.Map<Sovereign.AmendmentProposalId, Sovereign.AmendmentProposal>,
+  foundingInvitationLinks : Map.Map<Nat, Sovereign.FoundingInvitationLink>,
+  memberAdmissions : Map.Map<Sovereign.MemberAdmissionId, Sovereign.MemberAdmission>,
   counters : {
+    var nextNationMemberId : Nat;
+    var nextMemberAdmissionId : Nat;
     var nextConstitutionId : Nat;
     var nextAmendmentId : Nat;
     var nextFoundingAppointmentId : Nat;
@@ -54,7 +58,11 @@ mixin (
     var nextAuthorityTermEventId : Nat;
     var nextConstitutionVersionId : Nat;
     var nextAmendmentProposalId : Nat;
+    var nextFoundingInvitationLinkId : Nat;
   },
+  // Read-only: member departures, the source of truth (with authority term
+  // events) for whether a founder has departed.
+  memberDepartures : Map.Map<Sovereign.MemberDepartureId, Sovereign.MemberDeparture>,
 ) {
   // The default founding setup window, in nanoseconds (30 days). A setup
   // that is not activated within this window expires.
@@ -63,11 +71,6 @@ mixin (
   // ---------------------------------------------------------------------
   // Authorization helpers
   // ---------------------------------------------------------------------
-
-  // Whether the caller is a platform administrator.
-  func isConstitutionAdmin(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
 
   // Whether the caller is the Nation's recorded creator/owner.
   func isConstitutionNationOwner(caller : Principal, nation : Sovereign.NationId) : Bool {
@@ -78,11 +81,10 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator. This is per-Nation membership — a caller who is a member
-  // of another Nation is not a member of this one.
+  // Nation's own member roster or its recorded owner. Platform administration
+  // grants no membership. This is per-Nation membership — a caller who is a
+  // member of another Nation is not a member of this one.
   func isConstitutionNationMember(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isConstitutionAdmin(caller)) { return true };
     if (isConstitutionNationOwner(caller, nation)) { return true };
     nationMembers.values().any(func(m) =
       m.nation == nation and Principal.equal(m.member, caller)
@@ -90,8 +92,8 @@ mixin (
   };
 
   // Whether the caller may read a Nation's constitution: a member of that
-  // specific Nation, an administrator, or any visitor for the built-in
-  // sample Nation. A Nation's constitution is never readable by another
+  // specific Nation (its owner or a rostered member), or any visitor for the
+  // built-in sample Nation. A Nation's constitution is never readable by another
   // Nation.
   func canReadConstitution(caller : Principal, nation : Sovereign.NationId) : Bool {
     switch (nations.get(nation)) {
@@ -107,7 +109,7 @@ mixin (
   // recorded on the founding setup, or the Nation's recorded owner. This is
   // the write gate for saving or amending a constitution before activation.
   func isFoundingAuthority(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isConstitutionAdmin(caller)) { return true };
+    if (constitutionFounderDeparted(nation, caller)) { return false };
     switch (foundingSetups.get(nation)) {
       case (?setup) { Principal.equal(setup.foundingAuthority, caller) };
       case null { isConstitutionNationOwner(caller, nation) };
@@ -131,6 +133,24 @@ mixin (
   // The founding appointments for a Nation.
   func appointmentsForNation(nation : Sovereign.NationId) : [Sovereign.FoundingAppointment] {
     foundingAppointments.values().toArray().filter(func(a) = a.nation == nation);
+  };
+
+  // Whether a principal has departed a Nation: an effective member departure,
+  // or an authority departure (resignation, retirement, replacement or
+  // removal) while the principal holds no authority position in the Nation.
+  // A departed founder is never re-admitted and exercises no founding
+  // authority.
+  func constitutionFounderDeparted(nation : Sovereign.NationId, p : Principal) : Bool {
+    if (memberDepartures.values().any(func(d) =
+      d.nation == nation and Principal.equal(d.member, p) and d.status == #effective
+    )) { return true };
+    let leftAuthority = authorityTermEvents.values().any(func(e) =
+      e.nation == nation and Principal.equal(e.subject, p) and e.kind != #appointment and e.kind != #acceptance
+    );
+    if (not leftAuthority) { return false };
+    not authorityPositions.values().any(func(pos) =
+      pos.nation == nation and pos.holder == ?p
+    );
   };
 
   // ---------------------------------------------------------------------
@@ -177,19 +197,34 @@ mixin (
     successionPlans.get(nation);
   };
 
-  // Whether every accepted founding authority has ratified both the
-  // constitution version in force and the succession and recovery plan.
-  func foundingRatificationsComplete(nation : Sovereign.NationId) : Bool {
+  // Whether every accepted founding authority has ratified the constitution
+  // version in force. The succession plan is a separate activation
+  // requirement, checked by planRatifiedByAll.
+  func constitutionRatifiedByAll(nation : Sovereign.NationId) : Bool {
+    ratifiedVersionInForce(nation) != null;
+  };
+
+  // The in-force constitution version when every accepted founding authority
+  // ratified exactly that version; null otherwise. A ratification of an
+  // earlier or different version does not count.
+  func ratifiedVersionInForce(nation : Sovereign.NationId) : ?Nat {
     let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
-    let constitutionRatifications = switch (constitutionInForce(nation)) {
-      case (?c) { c.ratifications ?? [] };
-      case null { [] };
+    if (accepted.size() == 0) { return null };
+    let c = switch (constitutionInForce(nation)) {
+      case (?c) { c };
+      case null { return null };
     };
-    let planRatifications = switch (planForNation(nation)) {
-      case (?p) { p.ratifications };
-      case null { [] };
+    switch (Sovereign.ratifiedVersionByAll(c.ratifications ?? [], accepted)) {
+      case (?v) { if (v == c.version) { ?v } else { null } };
+      case null { null };
     };
-    LifecycleLib.allFoundingAuthoritiesRatified(accepted, constitutionRatifications, planRatifications);
+  };
+
+  // Whether the constitution version in force is ratified by every accepted
+  // founding authority. Named distinctly from the local binding that carries
+  // the same value in the activation and requirements reads.
+  func constitutionRatifiedByEveryAuthority(nation : Sovereign.NationId) : Bool {
+    constitutionRatifiedByAll(nation);
   };
 
   // Whether the succession and recovery plan is ratified by every accepted
@@ -205,6 +240,93 @@ mixin (
     accepted.all(func(a) = ratifiers.any(func(p) = Principal.equal(p, a)));
   };
 
+  // ---------------------------------------------------------------------
+  // Founding admissions
+  // ---------------------------------------------------------------------
+
+  // Record one founder's admission: a roster entry when the founder is not
+  // already on the Nation's roster, and exactly one admission record dated
+  // at the real moment the founder joined. An existing admission is never
+  // overwritten, so the normal waiting period and activity rules apply with
+  // no bypass. A founder whose departure has taken effect is never
+  // re-admitted. Returns whether a new admission record was written.
+  func constitutionAdmitFounder(
+    nation : Sovereign.NationId,
+    member : Principal,
+    displayName : Text,
+    admittedAt : Sovereign.Timestamp,
+  ) : Bool {
+    if (member.isAnonymous()) { return false };
+    if (constitutionFounderDeparted(nation, member)) { return false };
+    if (not nationMembers.values().any(func(m) = m.nation == nation and Principal.equal(m.member, member))) {
+      let id = counters.nextNationMemberId;
+      counters.nextNationMemberId += 1;
+      nationMembers.add(id, {
+        id;
+        nation;
+        member;
+        displayName;
+        roleLabel = "Founding Authority";
+        permissionLabels = ["View workspace", "Create proposals", "Vote on proposals"];
+        timestamp = admittedAt;
+      });
+    };
+    if (memberAdmissions.values().any(func(a) = a.nation == nation and Principal.equal(a.member, member))) {
+      return false;
+    };
+    let id = counters.nextMemberAdmissionId;
+    counters.nextMemberAdmissionId += 1;
+    memberAdmissions.add(id, {
+      id;
+      nation;
+      member;
+      admittedAt;
+      constitutionVersion = switch (constitutionInForce(nation)) {
+        case (?c) { c.version };
+        case null { 0 };
+      };
+      timestamp = Time.now();
+    });
+    true;
+  };
+
+  // Admit every accepted founding authority of a Nation, and its recorded
+  // owner, who has no admission yet. Each founder is dated at their recorded
+  // acceptance (the owner at the recorded ownership time). Idempotent;
+  // returns the number of new admission records written.
+  func constitutionAdmitFounders(nation : Sovereign.NationId, now : Sovereign.Timestamp) : Nat {
+    var written = 0;
+    for (a in appointmentsForNation(nation).values()) {
+      if (a.status == #accepted) {
+        if (constitutionAdmitFounder(nation, a.authority, a.appointmentLabel, a.acceptedAt ?? now)) {
+          written += 1;
+        };
+      };
+    };
+    switch (nationOwners.get(nation)) {
+      case (?o) {
+        if (constitutionAdmitFounder(nation, o.creator, "Founding Authority", o.timestamp)) {
+          written += 1;
+        };
+      };
+      case null {};
+    };
+    written;
+  };
+
+  // One-time backfill for existing Nations: admits accepted founding
+  // authorities and owners that have no admission record, never overwriting
+  // an existing admission. The sample Nation is skipped. Safe to call more
+  // than once; returns the number of new admission records written.
+  func constitutionBackfillFounderAdmissions() : Nat {
+    let now = Time.now();
+    var written = 0;
+    for (n in nations.values()) {
+      if (not n.isSample) { written += constitutionAdmitFounders(n.id, now) };
+    };
+    written;
+  };
+
   // Activate a Nation automatically once three distinct authorities have
   // accepted, the same constitution version is ratified by all three, and
   // the succession and recovery plan is ratified. There is no manual bypass:
@@ -215,6 +337,9 @@ mixin (
       case (?s) { s };
       case null { return #err(#notInFoundingSetup) };
     };
+    // Every acceptance path runs through here, so each accepted founding
+    // authority receives its single admission record (idempotent).
+    ignore constitutionAdmitFounders(nation, now);
     if (setup.status == #activated) { return #ok };
     if (setup.status != #foundingSetup) { return #err(#notInFoundingSetup) };
     let appointments = appointmentsForNation(nation);
@@ -222,7 +347,8 @@ mixin (
       case (?c) { ?c };
       case null { null };
     };
-    let constitutionRatifiedByAll = foundingRatificationsComplete(nation);
+    let ratifiedVersion = ratifiedVersionInForce(nation);
+    let constitutionRatifiedByAll = ratifiedVersion != null;
     let planRatified = planRatifiedByAll(nation);
     if (not ConstitutionLib.activationRequirementsSatisfied(
       appointments,
@@ -232,9 +358,11 @@ mixin (
     )) {
       return #err(#notInFoundingSetup);
     };
-    let version = switch (confirmed) {
-      case (?c) { c.version };
-      case null { 0 };
+    // The version in force on activation is the one all three authorities
+    // ratified, never simply the latest draft.
+    let version = switch (ratifiedVersion) {
+      case (?v) { v };
+      case null { return #err(#notInFoundingSetup) };
     };
     foundingSetups.add(nation, {
       setup with
@@ -285,7 +413,7 @@ mixin (
   // ---------------------------------------------------------------------
 
   // Read the active constitution and its rule set for a Nation. Only a
-  // member of the Nation (or an authorized administrator) may read it; any
+  // member of the Nation (its owner or a rostered member) may read it; any
   // visitor may read the sample Nation's.
   public query ({ caller }) func getActiveConstitution(nation : Sovereign.NationId) : async ?Sovereign.Constitution {
     if (not canReadConstitution(caller, nation)) { return null };
@@ -304,8 +432,8 @@ mixin (
 
   // List a Nation's amendment history. Each amendment records the rules in
   // effect before and after it, so a historical decision can be read under
-  // the rules that governed it. Only a member of the Nation (or an
-  // authorized administrator) may read it.
+  // the rules that governed it. Only a member of the Nation (its owner or a
+  // rostered member) may read it.
   public query ({ caller }) func listAmendments(nation : Sovereign.NationId) : async [Sovereign.Amendment] {
     if (not canReadConstitution(caller, nation)) { return [] };
     let list = amendments.values().toArray().filter(func(a) = a.nation == nation);
@@ -313,14 +441,14 @@ mixin (
   };
 
   // Read the founding setup state for a Nation. Only a member of the Nation
-  // (or an authorized administrator) may read it.
+  // (its owner or a rostered member) may read it.
   public query ({ caller }) func getFoundingSetup(nation : Sovereign.NationId) : async ?Sovereign.FoundingSetup {
     if (not canReadConstitution(caller, nation)) { return null };
     foundingSetups.get(nation);
   };
 
-  // List a Nation's founding appointments. Only a member of the Nation (or
-  // an authorized administrator) may read them.
+  // List a Nation's founding appointments. Only a member of the Nation (its
+  // owner or a rostered member) may read them.
   public query ({ caller }) func listFoundingAppointments(nation : Sovereign.NationId) : async [Sovereign.FoundingAppointment] {
     if (not canReadConstitution(caller, nation)) { return [] };
     appointmentsForNation(nation);
@@ -328,7 +456,7 @@ mixin (
 
   // List a Nation's append-only governance history: appointments,
   // acceptances, approvals, rejections, votes and constitutional amendments.
-  // Only a member of the Nation (or an authorized administrator) may read it.
+  // Only a member of the Nation (its owner or a rostered member) may read it.
   public query ({ caller }) func listGovernanceHistory(nation : Sovereign.NationId) : async [Sovereign.GovernanceHistoryEntry] {
     if (not canReadConstitution(caller, nation)) { return [] };
     let list = governanceHistory.values().toArray().filter(func(e) = e.nation == nation);
@@ -339,17 +467,28 @@ mixin (
   // Founding setup
   // ---------------------------------------------------------------------
 
-  // Begin founding setup for a Nation. Only the Nation's recorded owner (or
-  // a platform administrator) may begin it. Idempotent: a second call is a
-  // no-op once a setup exists. The setup stays in Founding Setup until an
-  // authorized activation.
+  // Begin founding setup for a Nation. Only the Nation's recorded owner may
+  // begin it; platform administration grants no founding authority. Idempotent: a second call is a
+  // no-op once a setup exists. An already-active Nation is reported as
+  // #alreadyActivated and an already-set-up Nation as #ok, so the launcher
+  // shows the existing state clearly instead of recording a launch failure.
+  // The setup stays in Founding Setup until an authorized activation.
   public shared ({ caller }) func beginFoundingSetup(nation : Sovereign.NationId) : async Sovereign.ActivateFoundingResult {
-    if (not isConstitutionNationOwner(caller, nation) and not isConstitutionAdmin(caller)) {
+    if (not isConstitutionNationOwner(caller, nation)) {
       return #err(#notAuthorized);
     };
     if (not nations.containsKey(nation)) { return #err(#unknownNation) };
     switch (foundingSetups.get(nation)) {
-      case (?_) { return #ok };
+      case (?existing) {
+        // Already set up: report the existing state. An activated Nation (or
+        // one whose lifecycle is already Active) is reported as already
+        // activated; any other existing setup is a no-op that reports success
+        // so the launcher continues from real state.
+        if (existing.status == #activated or constitutionLifecycleStateOf(nation) == #active) {
+          return #err(#alreadyActivated);
+        };
+        return #ok;
+      };
       case null {};
     };
     let now = Time.now();
@@ -365,8 +504,8 @@ mixin (
     #ok;
   };
 
-  // Appoint a founding authority. Only the Nation's founding authority (or a
-  // platform administrator) may appoint, and only while the Nation is in
+  // Appoint a founding authority. Only the Nation's founding authority (the
+  // setup's recorded authority, else its owner) may appoint, and only while the Nation is in
   // Founding Setup. Each authority independently accepts through Internet
   // Identity. Returns the new appointment id.
   public shared ({ caller }) func appointFoundingAuthority(
@@ -417,7 +556,7 @@ mixin (
 
   // Appoint a founding authority by secure email invitation. The invitation
   // token is single-use and bound to the accepting principal. Only the
-  // Nation's founding authority (or a platform administrator) may invite, and
+  // Nation's founding authority (the setup's recorded authority) may invite, and
   // only while the Nation is in Founding Setup. Returns the new appointment
   // id.
   public shared ({ caller }) func inviteFoundingAuthority(
@@ -585,7 +724,7 @@ mixin (
   };
 
   // Replace a declined or expired founding appointment. Only the Nation's
-  // founding authority (or a platform administrator) may replace, and only
+  // founding authority (the setup's recorded authority) may replace, and only
   // while the Nation is in Founding Setup. The old appointment is marked
   // replaced and a new pending appointment is created for the new authority.
   public shared ({ caller }) func replaceFoundingAppointment(
@@ -627,7 +766,7 @@ mixin (
   };
 
   // Cancel a Nation's founding setup before activation. Only the Nation's
-  // founding authority (or a platform administrator) may cancel. The setup
+  // founding authority (the setup's recorded authority) may cancel. The setup
   // moves to Cancelled and no private organizational access is granted.
   public shared ({ caller }) func cancelFoundingSetup(nation : Sovereign.NationId) : async Sovereign.ActivateFoundingResult {
     if (not isFoundingAuthority(caller, nation)) { return #err(#notAuthorized) };
@@ -645,13 +784,15 @@ mixin (
   // ---------------------------------------------------------------------
 
   // Save a confirmed constitution for a Nation in Founding Setup. Only the
-  // Nation's founding authority (or a platform administrator) may save, and
+  // Nation's founding authority (the setup's recorded authority) may save, and
   // only while the Nation is in Founding Setup. The submitted rule set is
   // validated before it is stored. Saving a new version supersedes the
   // previous one, which is kept as history. The saving authority's
-  // ratification of the new version is recorded; a direct rule edit on an
-  // activated Nation is rejected — rules change only through an approved
-  // amendment.
+  // ratification of the new version is recorded when they hold an accepted
+  // founding seat; a direct rule edit on an activated Nation is rejected —
+  // rules change only through an approved amendment. An already-activated
+  // Nation is reported as #alreadyActivated so the launcher shows the
+  // existing state instead of recording a failure.
   public shared ({ caller }) func saveConstitution(
     nation : Sovereign.NationId,
     templateKey : Text,
@@ -680,6 +821,15 @@ mixin (
     let version = latestVersion(nation) + 1;
     let id = counters.nextConstitutionId;
     counters.nextConstitutionId += 1;
+    // The saving authority's ratification is recorded only when they hold an
+    // accepted founding seat, so the ratification count reflects real
+    // authorities and activation still requires all three to ratify.
+    let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
+    let ratifications : ?[Sovereign.ConstitutionRatification] = if (LifecycleLib.containsPrincipal(accepted, caller)) {
+      ?[{ authority = caller; ratifiedAt = now; constitutionVersion = version }];
+    } else {
+      null;
+    };
     constitutions.add(id, {
       id;
       nation;
@@ -688,7 +838,7 @@ mixin (
       templateKey;
       confirmedBy = caller;
       active = true;
-      ratifications = ?[{ authority = caller; ratifiedAt = now }];
+      ratifications;
       timestamp = now;
     });
     #ok(id);
@@ -707,19 +857,19 @@ mixin (
     if (setup.status == #activated) { return #ok };
     if (setup.status != #foundingSetup) { return #err(#notInFoundingSetup) };
     let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
-    if (not LifecycleLib.containsPrincipal(accepted, caller)) { return #err(#notFoundingAuthority) };
+    if (not LifecycleLib.containsPrincipal(accepted, caller) or constitutionFounderDeparted(nation, caller)) { return #err(#notFoundingAuthority) };
     let current = switch (constitutionInForce(nation)) {
       case (?c) { c };
       case null { return #err(#unknownConstitution) };
     };
     let now = Time.now();
     let existingRatifications = current.ratifications ?? [];
-    if (LifecycleLib.containsPrincipal(LifecycleLib.ratifiedAuthorities(existingRatifications), caller)) {
+    if (existingRatifications.any(func(r) = Principal.equal(r.authority, caller) and r.constitutionVersion == current.version)) {
       return #err(#alreadyVoted);
     };
     constitutions.add(current.id, {
       current with
-      ratifications = ?existingRatifications.concat([{ authority = caller; ratifiedAt = now }]);
+      ratifications = ?existingRatifications.concat([{ authority = caller; ratifiedAt = now; constitutionVersion = current.version }]);
       timestamp = now;
     });
     let historyId = counters.nextGovernanceHistoryId;
@@ -761,18 +911,19 @@ mixin (
 
   // Read the founding acceptance status for a Nation: how many distinct
   // authorities have accepted out of the three required, and whether the
-  // Nation is Pending Activation or Active.
+  // Nation is Pending Activation or Active. The accepted count is read from
+  // the real founding appointments and capped at the required count, so a
+  // freshly launched Nation reports 1 of 3 with the creator's seat held. A
+  // caller who is not a member of the Nation reads the same real counts
+  // without any private seat detail.
   public query ({ caller }) func getFoundingStatus(nation : Sovereign.NationId) : async {
     accepted : Nat;
     required : Nat;
     activated : Bool;
   } {
     let required = ConstitutionLib.requiredFoundingAuthorities();
-    if (not canReadConstitution(caller, nation)) {
-      return { accepted = 0; required; activated = false };
-    };
     let appointments = appointmentsForNation(nation);
-    let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointments).size();
+    let accepted = ConstitutionLib.acceptedAuthorityCount(appointments);
     let activated = switch (foundingSetups.get(nation)) {
       case (?s) { s.status == #activated };
       case null { false };
@@ -788,7 +939,7 @@ mixin (
   // activated Nation is rejected: rules change only through this
   // constitutionally authorized amendment, which records the rules in
   // effect before and after the change. Only the Nation's founding authority
-  // (or a platform administrator) may amend.
+  // (the setup's recorded authority, else its owner) may amend.
   public shared ({ caller }) func amendConstitution(
     nation : Sovereign.NationId,
     summary : Text,
@@ -832,7 +983,7 @@ mixin (
       templateKey = previous.templateKey;
       confirmedBy = caller;
       active = true;
-      ratifications = ?[{ authority = caller; ratifiedAt = now }];
+      ratifications = ?[{ authority = caller; ratifiedAt = now; constitutionVersion = version }];
       timestamp = now;
     });
     let amendmentId = counters.nextAmendmentId;
@@ -870,8 +1021,8 @@ mixin (
   // ---------------------------------------------------------------------
 
   // Read a Nation's effective lifecycle state and its plain-language
-  // explanation. Only a member of the Nation (or an authorized
-  // administrator) may read it; any visitor may read the sample Nation's.
+  // explanation. Only a member of the Nation (its owner or a rostered
+  // member) may read it; any visitor may read the sample Nation's.
   public query ({ caller }) func getNationLifecycle(nation : Sovereign.NationId) : async ?{
     state : Sovereign.NationLifecycleState;
     stateKey : Text;
@@ -892,7 +1043,9 @@ mixin (
   };
 
   // Read the outstanding activation requirements for a Nation, so the
-  // interface can show what is still needed before activation.
+  // interface can show what is still needed before activation. The counts are
+  // read from real founding state for any caller; the plain-language
+  // outstanding list is shown only to a member of the Nation.
   public query ({ caller }) func getActivationRequirements(nation : Sovereign.NationId) : async {
     accepted : Nat;
     required : Nat;
@@ -902,33 +1055,28 @@ mixin (
     outstanding : [Text];
   } {
     let required = ConstitutionLib.requiredFoundingAuthorities();
-    if (not canReadConstitution(caller, nation)) {
-      return {
-        accepted = 0;
-        required;
-        hasConfirmedConstitution = false;
-        constitutionRatifiedByAll = false;
-        planRatified = false;
-        outstanding = [];
-      };
-    };
     let appointments = appointmentsForNation(nation);
-    let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointments).size();
+    let accepted = ConstitutionLib.acceptedAuthorityCount(appointments);
     let hasConfirmedConstitution = constitutionInForce(nation) != null;
-    let constitutionRatifiedByAll = foundingRatificationsComplete(nation);
+    let constitutionRatifiedByAll = constitutionRatifiedByEveryAuthority(nation);
     let planRatified = planRatifiedByAll(nation);
+    let outstanding = if (canReadConstitution(caller, nation)) {
+      ConstitutionLib.outstandingActivationRequirements(
+        appointments,
+        hasConfirmedConstitution,
+        constitutionRatifiedByAll,
+        planRatified,
+      );
+    } else {
+      [];
+    };
     {
       accepted;
       required;
       hasConfirmedConstitution;
       constitutionRatifiedByAll;
       planRatified;
-      outstanding = ConstitutionLib.outstandingActivationRequirements(
-        appointments,
-        hasConfirmedConstitution,
-        constitutionRatifiedByAll,
-        planRatified,
-      );
+      outstanding;
     };
   };
 
@@ -937,22 +1085,28 @@ mixin (
   // ---------------------------------------------------------------------
 
   // Read a Nation's succession and recovery plan. Only a member of the
-  // Nation (or an authorized administrator) may read it.
+  // Nation (its owner or a rostered member) may read it.
   public query ({ caller }) func getSuccessionPlan(nation : Sovereign.NationId) : async ?Sovereign.SuccessionRecoveryPlan {
     if (not canReadConstitution(caller, nation)) { return null };
     successionPlans.get(nation);
   };
 
-  // Save a Nation's succession and recovery plan during founding setup. Only
-  // the Nation's founding authority (or a platform administrator) may save
-  // it, and only while the Nation is in Founding Setup. Saving resets the
-  // plan's ratifications: every founding authority must ratify the plan
-  // before activation.
+  // Save a Nation's succession and recovery plan during founding setup. An
+  // accepted founding authority may save it,
+  // and only while the Nation is in Founding Setup. Saving resets the plan's
+  // ratifications: every founding authority must ratify the plan before
+  // activation. An already-activated Nation is reported as
+  // #invalidLifecycleTransition so the council shows the existing state
+  // instead of recording a failure.
   public shared ({ caller }) func saveSuccessionPlan(
     nation : Sovereign.NationId,
     plan : Sovereign.SuccessionRecoveryPlan,
   ) : async Sovereign.SaveSuccessionPlanResult {
-    if (not isFoundingAuthority(caller, nation)) { return #err(#notAuthorized) };
+    let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
+    let isAcceptedAuthority = LifecycleLib.containsPrincipal(accepted, caller) and not constitutionFounderDeparted(nation, caller);
+    if (not isAcceptedAuthority) {
+      return #err(#notAuthorized);
+    };
     let setup = switch (foundingSetups.get(nation)) {
       case (?s) { s };
       case null { return #err(#invalidLifecycleTransition) };
@@ -960,20 +1114,31 @@ mixin (
     if (setup.status != #foundingSetup) { return #err(#invalidLifecycleTransition) };
     if (plan.identityRecoveryProcedure.size() == 0) { return #err(#missingReason) };
     let now = Time.now();
+    // The saving authority's own ratification is recorded when they hold an
+    // accepted founding seat, so the plan's ratification count reflects real
+    // authorities and activation still requires every authority to ratify.
+    let ratifications : [Sovereign.PlanRatification] = if (isAcceptedAuthority) {
+      [{ authority = caller; ratifiedAt = now }];
+    } else {
+      [];
+    };
     successionPlans.add(nation, {
       plan with
       nation;
-      ratifications = [];
+      ratifications;
       ratified = false;
       timestamp = now;
     });
+    ignore tryAutoActivate(nation, now);
     #ok;
   };
 
   // Ratify the succession and recovery plan. Only an accepted founding
   // authority may ratify, and only while the Nation is in Founding Setup.
   // When every accepted founding authority has ratified the plan and the
-  // constitution, the Nation activates automatically.
+  // constitution, the Nation activates automatically. An already-activated
+  // Nation is reported as #invalidLifecycleTransition so the council shows
+  // the existing state instead of recording a failure.
   public shared ({ caller }) func ratifySuccessionPlan(nation : Sovereign.NationId) : async Sovereign.RatifySuccessionPlanResult {
     let setup = switch (foundingSetups.get(nation)) {
       case (?s) { s };
@@ -981,7 +1146,7 @@ mixin (
     };
     if (setup.status != #foundingSetup) { return #err(#invalidLifecycleTransition) };
     let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
-    if (not LifecycleLib.containsPrincipal(accepted, caller)) { return #err(#notFoundingAuthority) };
+    if (not LifecycleLib.containsPrincipal(accepted, caller) or constitutionFounderDeparted(nation, caller)) { return #err(#notFoundingAuthority) };
     let plan = switch (successionPlans.get(nation)) {
       case (?p) { p };
       case null { return #err(#planNotRatified) };
@@ -1007,8 +1172,8 @@ mixin (
   // Authority positions and succession
   // ---------------------------------------------------------------------
 
-  // List a Nation's authority positions. Only a member of the Nation (or an
-  // authorized administrator) may read them.
+  // List a Nation's authority positions. Only a member of the Nation (its
+  // owner or a rostered member) may read them.
   public query ({ caller }) func listAuthorityPositions(nation : Sovereign.NationId) : async [Sovereign.AuthorityPosition] {
     if (not canReadConstitution(caller, nation)) { return [] };
     authorityPositions.values().toArray().filter(func(p) = p.nation == nation);
@@ -1016,7 +1181,7 @@ mixin (
 
   // List a Nation's authority term events: appointments, acceptances,
   // resignations, retirements, replacements and removals. Only a member of
-  // the Nation (or an authorized administrator) may read them.
+  // the Nation (its owner or a rostered member) may read them.
   public query ({ caller }) func listAuthorityTermEvents(nation : Sovereign.NationId) : async [Sovereign.AuthorityTermEvent] {
     if (not canReadConstitution(caller, nation)) { return [] };
     let list = authorityTermEvents.values().toArray().filter(func(e) = e.nation == nation);
@@ -1024,7 +1189,7 @@ mixin (
   };
 
   // Create an authority position, separate from the individual occupying it.
-  // Only the Nation's founding authority (or a platform administrator) may
+  // Only the Nation's founding authority may
   // create one, and only in a lifecycle state that permits an authority
   // change.
   public shared ({ caller }) func createAuthorityPosition(
@@ -1060,8 +1225,7 @@ mixin (
   // Appoint a successor to an authority position. The successor must accept
   // independently through Internet Identity before the position is filled;
   // this records the appointment and leaves the position vacant until the
-  // successor accepts. Only the Nation's founding authority (or a platform
-  // administrator) may appoint.
+  // successor accepts. Only the Nation's founding authority may appoint.
   public shared ({ caller }) func appointAuthoritySuccessor(
     nation : Sovereign.NationId,
     position : Sovereign.AuthorityPositionId,
@@ -1221,8 +1385,8 @@ mixin (
   // Constitutional amendment proposals
   // ---------------------------------------------------------------------
 
-  // List a Nation's amendment proposals. Only a member of the Nation (or an
-  // authorized administrator) may read them.
+  // List a Nation's amendment proposals. Only a member of the Nation (its
+  // owner or a rostered member) may read them.
   public query ({ caller }) func listAmendmentProposals(nation : Sovereign.NationId) : async [Sovereign.AmendmentProposal] {
     if (not canReadConstitution(caller, nation)) { return [] };
     let list = amendmentProposals.values().toArray().filter(func(a) = a.nation == nation);
@@ -1230,7 +1394,7 @@ mixin (
   };
 
   // List a Nation's constitution version history. Only a member of the Nation
-  // (or an authorized administrator) may read it.
+  // (its owner or a rostered member) may read it.
   public query ({ caller }) func listConstitutionVersions(nation : Sovereign.NationId) : async [Sovereign.ConstitutionVersion] {
     if (not canReadConstitution(caller, nation)) { return [] };
     let list = constitutionVersions.values().toArray().filter(func(v) = v.nation == nation);
@@ -1303,7 +1467,7 @@ mixin (
       case null {};
     };
     let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointmentsForNation(nation));
-    if (not LifecycleLib.containsPrincipal(accepted, caller)) { return #err(#notFoundingAuthority) };
+    if (not LifecycleLib.containsPrincipal(accepted, caller) or constitutionFounderDeparted(nation, caller)) { return #err(#notFoundingAuthority) };
     let a = switch (amendmentProposals.get(proposal)) {
       case (?a) { a };
       case null { return #err(#unknownAmendment) };
@@ -1339,7 +1503,7 @@ mixin (
       templateKey = current.templateKey;
       confirmedBy = caller;
       active = true;
-      ratifications = ?ratifications;
+      ratifications = ?ratifications.map(func r = { authority = r.authority; ratifiedAt = r.ratifiedAt; constitutionVersion = version });
       timestamp = now;
     });
     let versionId = counters.nextConstitutionVersionId;
@@ -1411,7 +1575,7 @@ mixin (
       };
     };
     let appointments = appointmentsForNation(nation);
-    let accepted = ConstitutionLib.acceptedFoundingAuthorities(appointments).size();
+    let accepted = ConstitutionLib.acceptedAuthorityCount(appointments);
     let required = ConstitutionLib.requiredFoundingAuthorities();
     let seatSummary = func(a : Sovereign.FoundingAppointment) : Sovereign.FoundingSeatSummary {
       {
@@ -1450,8 +1614,9 @@ mixin (
   // Founding Authority #1 seat is recorded when the Nation is created; this
   // confirms that same seat instead of appointing the creator a second time.
   // Only the seat's own authority may confirm it, and only while the Nation
-  // is in Founding Setup and the seat is still pending. Returns the
-  // appointment id.
+  // is in Founding Setup and the seat is still pending. A caller who already
+  // holds an accepted seat cannot take a second one, so the three founding
+  // authorities stay distinct. Returns the appointment id.
   public shared ({ caller }) func confirmFoundingSeat(
     nation : Sovereign.NationId,
     appointment : Nat,
@@ -1505,7 +1670,7 @@ mixin (
   // holds, which seats await other people, whether the constitution is saved,
   // and a plain-language reason when the launch cannot continue.
   public query ({ caller }) func getLaunchStatus(nation : Sovereign.NationId) : async ?Sovereign.LaunchStatus {
-    if (not isConstitutionNationOwner(caller, nation) and not isConstitutionAdmin(caller)) {
+    if (not isConstitutionNationOwner(caller, nation)) {
       return null;
     };
     ?launchStatusOf(nation, caller, Time.now());
@@ -1515,9 +1680,10 @@ mixin (
   // Nation's recorded owner may resume. This never creates a duplicate Nation
   // and never re-runs a step already saved; it reports the current launch
   // status, or a plain-language error when the setup expired or was
-  // cancelled.
+  // cancelled. An already-active Nation is reported as its current status
+  // (Active, no next step) rather than as a failure.
   public shared ({ caller }) func resumeLaunch(nation : Sovereign.NationId) : async Sovereign.ResumeLaunchResult {
-    if (not isConstitutionNationOwner(caller, nation) and not isConstitutionAdmin(caller)) {
+    if (not isConstitutionNationOwner(caller, nation)) {
       return #err(#notAuthorized);
     };
     if (not nations.containsKey(nation)) { return #err(#unknownNation) };
@@ -1526,6 +1692,10 @@ mixin (
       case null { return #err(#notInFoundingSetup) };
     };
     let now = Time.now();
+    // An already-active Nation is complete: report its current status.
+    if (ConstitutionLib.isLaunchActive(?setup, constitutionLifecycleStateOf(nation))) {
+      return #ok(launchStatusOf(nation, caller, now));
+    };
     // An expired or cancelled setup cannot continue: report the plain-language
     // reason and what the creator can do next, without creating a duplicate.
     switch (setup.status) {
@@ -1537,6 +1707,317 @@ mixin (
     // Never re-runs a saved step: this only reports the current launch status,
     // which names the first unfinished step.
     #ok(launchStatusOf(nation, caller, now));
+  };
+
+  // ---------------------------------------------------------------------
+  // Founding council — creator's held seat and Pending Activation state
+  //
+  // The founding council reads the creator's own founding seat and the
+  // Nation's Pending Activation state through getLaunchProgress in
+  // mixins/sovereign-api.mo. The three-distinct-authority activation
+  // requirement and the Pending Activation state are unchanged.
+  // ---------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------
+  // Founding invitation links — single-use, one per founding seat
+  //
+  // The founding council offers one single-use invitation link per founding
+  // seat (Founding Authority #2 and #3). Each link binds the seat to the
+  // first account that accepts it and cannot be reused. The creator can copy,
+  // share and revoke each link; a revoked link can no longer be accepted.
+  // The three-distinct-authority activation requirement is unchanged.
+  // ---------------------------------------------------------------------
+
+  // The founding invitation links recorded for a Nation.
+  func foundingLinksForNation(nation : Sovereign.NationId) : [Sovereign.FoundingInvitationLink] {
+    let list = foundingInvitationLinks.values().toArray().filter(func(l) = l.nation == nation);
+    list.sort(func(a, b) = Nat.compare(a.id, b.id));
+  };
+
+  // The founding invitation link carrying a token, if any.
+  func foundingLinkByToken(nation : Sovereign.NationId, token : Text) : ?Sovereign.FoundingInvitationLink {
+    foundingInvitationLinks.values().find(func(l) = l.nation == nation and l.token == token);
+  };
+
+  // The founding appointment a link invites, if it still exists.
+  func appointmentOfLink(link : Sovereign.FoundingInvitationLink) : ?Sovereign.FoundingAppointment {
+    foundingAppointments.get(link.appointmentId);
+  };
+
+  // The effective status of a founding link at `now`: a link past its expiry
+  // window without acceptance is expired, otherwise its recorded status.
+  func effectiveFoundingLinkStatus(link : Sovereign.FoundingInvitationLink, now : Sovereign.Timestamp) : Sovereign.InvitationLinkStatus {
+    if (link.status == #active and now >= link.expiresAt) { #expired } else { link.status };
+  };
+
+  // The Nation's display name, or a neutral fallback.
+  func nationNameOf(nation : Sovereign.NationId) : Text {
+    switch (nations.get(nation)) {
+      case (?n) { n.name };
+      case null { "this Nation" };
+    };
+  };
+
+  // The plain-language outcome a recipient sees for a founding link, given
+  // the effective status and whether this caller may accept it now.
+  func foundingLinkOutcome(
+    link : Sovereign.FoundingInvitationLink,
+    status : Sovereign.InvitationLinkStatus,
+    canAccept : Bool,
+    caller : Principal,
+  ) : Sovereign.InvitationLinkOutcome {
+    let nationName = nationNameOf(link.nation);
+    let message = switch (status) {
+      case (#active) {
+        if (canAccept) {
+          "You are invited to join " # nationName # " as " # link.appointmentLabel #
+          ". Accept to take your seat; the link works only once."
+        } else {
+          "This invitation to " # nationName # " is still open, but it cannot be accepted right now. " #
+          "Sign in with the account that received it, or ask the founding council for a fresh link."
+        };
+      };
+      case (#accepted) {
+        switch (link.acceptedBy) {
+          case (?p) {
+            if (Principal.equal(p, caller)) {
+              "You have already accepted this invitation to " # nationName # " as " # link.appointmentLabel #
+              ". Your seat is confirmed."
+            } else {
+              "This invitation to " # nationName # " has already been used by another account. " #
+              "Ask the founding council for a new invitation if you still need a seat."
+            };
+          };
+          case null {
+            "This invitation to " # nationName # " has already been used. " #
+            "Ask the founding council for a new invitation if you still need a seat."
+          };
+        };
+      };
+      case (#revoked) {
+        "This invitation to " # nationName # " was cancelled by the founding council and can no longer be used. " #
+        "Ask them to send you a new invitation.";
+      };
+      case (#expired) {
+        "This invitation to " # nationName # " has expired. " #
+        "Ask the founding council to send you a fresh invitation.";
+      };
+    };
+    {
+      kind = #founding;
+      nation = link.nation;
+      nationName;
+      status;
+      canAccept;
+      message;
+    };
+  };
+
+  // Create (or return the existing) single-use invitation link for a
+  // founding seat. Only a founding authority may create it. The link is
+  // labelled with its seat.
+  public shared ({ caller }) func createFoundingInvitationLink(
+    nation : Sovereign.NationId,
+    appointmentLabel : Text,
+  ) : async Sovereign.InvitationLinkResult {
+    if (not isFoundingAuthority(caller, nation)) { return #err(#notAuthorized) };
+    let setup = switch (foundingSetups.get(nation)) {
+      case (?s) { s };
+      case null { return #err(#notInFoundingSetup) };
+    };
+    if (setup.status != #foundingSetup) { return #err(#notInFoundingSetup) };
+    let now = Time.now();
+    if (ConstitutionLib.isSetupExpired(setup, now)) { return #err(#setupExpired) };
+    if (appointmentLabel.size() == 0) { return #err(#missingName) };
+    // One link per seat: return the existing active link for this label.
+    switch (foundingLinksForNation(nation).find(func(l) =
+      l.appointmentLabel == appointmentLabel and effectiveFoundingLinkStatus(l, now) == #active
+    )) {
+      case (?existing) {
+        return #ok(foundingLinkOutcome(existing, #active, true, caller));
+      };
+      case null {};
+    };
+    // Create a pending seat held by the placeholder principal so it cannot be
+    // double-appointed; the link binds it to the first accepting account.
+    let appointmentId = counters.nextFoundingAppointmentId;
+    counters.nextFoundingAppointmentId += 1;
+    let token = GovernanceAudit.invitationToken(appointmentId, now);
+    foundingAppointments.add(appointmentId, {
+      id = appointmentId;
+      nation;
+      authority = Principal.fromText("2vxsx-fae");
+      appointmentLabel;
+      status = #pending;
+      expiresAt = setup.setupExpiresAt;
+      invitationToken = token;
+      invitedEmail = null;
+      acceptedAt = null;
+      timestamp = now;
+    });
+    let linkId = counters.nextFoundingInvitationLinkId;
+    counters.nextFoundingInvitationLinkId += 1;
+    let link : Sovereign.FoundingInvitationLink = {
+      id = linkId;
+      nation;
+      appointmentId;
+      appointmentLabel;
+      token;
+      status = #active;
+      acceptedBy = null;
+      expiresAt = setup.setupExpiresAt;
+      createdBy = caller;
+      timestamp = now;
+    };
+    foundingInvitationLinks.add(linkId, link);
+    let historyId = counters.nextGovernanceHistoryId;
+    counters.nextGovernanceHistoryId += 1;
+    governanceHistory.add(historyId, GovernanceAudit.newEntry(
+      historyId,
+      nation,
+      #appointment,
+      caller,
+      appointmentId,
+      "Created invitation link for " # appointmentLabel,
+      latestVersion(nation),
+      now,
+    ));
+    #ok(foundingLinkOutcome(link, #active, true, caller));
+  };
+
+  // List the founding invitation links for a Nation. Only a founding
+  // authority may read them.
+  public query ({ caller }) func listFoundingInvitationLinks(
+    nation : Sovereign.NationId,
+  ) : async [Sovereign.FoundingInvitationLink] {
+    if (not isFoundingAuthority(caller, nation)) { return [] };
+    let now = Time.now();
+    foundingLinksForNation(nation).map(func(l) =
+      if (effectiveFoundingLinkStatus(l, now) == l.status) { l } else { { l with status = #expired } }
+    );
+  };
+
+  // Revoke a founding invitation link. Only a founding authority may revoke
+  // it; a revoked link can no longer be accepted.
+  public shared ({ caller }) func revokeFoundingInvitationLink(
+    nation : Sovereign.NationId,
+    linkId : Nat,
+  ) : async Sovereign.InvitationLinkResult {
+    if (not isFoundingAuthority(caller, nation)) { return #err(#notAuthorized) };
+    let link = switch (foundingInvitationLinks.get(linkId)) {
+      case (?l) { l };
+      case null { return #err(#unknownConstitution) };
+    };
+    if (link.nation != nation) { return #err(#notAuthorized) };
+    let now = Time.now();
+    let status = effectiveFoundingLinkStatus(link, now);
+    if (status != #active) {
+      return #ok(foundingLinkOutcome(link, status, false, caller));
+    };
+    let revoked = { link with status = #revoked; timestamp = now };
+    foundingInvitationLinks.add(linkId, revoked);
+    // The pending seat behind the link can no longer be accepted.
+    switch (appointmentOfLink(link)) {
+      case (?a) {
+        if (a.status == #pending) {
+          foundingAppointments.add(a.id, { a with status = #replaced; timestamp = now });
+        };
+      };
+      case null {};
+    };
+    #ok(foundingLinkOutcome(revoked, #revoked, false, caller));
+  };
+
+  // Read the plain-language outcome of opening a founding invitation link,
+  // without accepting it. Any signed-in caller may read it.
+  public query ({ caller }) func getFoundingInvitationOutcome(
+    nation : Sovereign.NationId,
+    token : Text,
+  ) : async Sovereign.InvitationLinkOutcome {
+    let link = switch (foundingLinkByToken(nation, token)) {
+      case (?l) { l };
+      case null {
+        return {
+          kind = #founding;
+          nation;
+          nationName = nationNameOf(nation);
+          status = #revoked;
+          canAccept = false;
+          message = "This invitation link is not valid. Ask the founding council to send you a new invitation.";
+        };
+      };
+    };
+    let now = Time.now();
+    let status = effectiveFoundingLinkStatus(link, now);
+    let setupActive = switch (foundingSetups.get(nation)) {
+      case (?s) { s.status == #foundingSetup };
+      case null { false };
+    };
+    let canAccept = status == #active and setupActive and not caller.isAnonymous();
+    foundingLinkOutcome(link, status, canAccept, caller);
+  };
+
+  // Accept a founding invitation link. The link binds the seat to the first
+  // account that accepts it and cannot be reused; a used, expired, revoked
+  // or other-account link returns a plain-language outcome.
+  public shared ({ caller }) func acceptFoundingInvitationLink(
+    nation : Sovereign.NationId,
+    token : Text,
+  ) : async Sovereign.AcceptFoundingLinkResult {
+    if (caller.isAnonymous()) { return #err(#notAuthorized) };
+    let link = switch (foundingLinkByToken(nation, token)) {
+      case (?l) { l };
+      case null { return #err(#notAuthorized) };
+    };
+    let now = Time.now();
+    let status = effectiveFoundingLinkStatus(link, now);
+    if (status != #active) {
+      return #ok(foundingLinkOutcome(link, status, false, caller));
+    };
+    let setup = switch (foundingSetups.get(nation)) {
+      case (?s) { s };
+      case null { return #err(#notInFoundingSetup) };
+    };
+    if (setup.status != #foundingSetup) { return #err(#notInFoundingSetup) };
+    let a = switch (appointmentOfLink(link)) {
+      case (?a) { a };
+      case null { return #err(#unknownConstitution) };
+    };
+    if (a.status != #pending) {
+      return #ok(foundingLinkOutcome(link, #accepted, false, caller));
+    };
+    // The three founding authorities must be distinct: a caller who already
+    // holds an accepted seat cannot take a second one, and a seat already
+    // bound to another accepted principal cannot be re-accepted.
+    let allAppointments = appointmentsForNation(nation);
+    if (not ConstitutionLib.canAcceptFoundingSeat(allAppointments, a, caller)) {
+      return #err(#notAuthorized);
+    };
+    // Bind the seat to the accepting principal and consume the link.
+    foundingAppointments.add(a.id, {
+      a with
+      authority = caller;
+      status = #accepted;
+      invitationToken = "";
+      acceptedAt = ?now;
+      timestamp = now;
+    });
+    let accepted = { link with status = #accepted; acceptedBy = ?caller; timestamp = now };
+    foundingInvitationLinks.add(link.id, accepted);
+    let historyId = counters.nextGovernanceHistoryId;
+    counters.nextGovernanceHistoryId += 1;
+    governanceHistory.add(historyId, GovernanceAudit.newEntry(
+      historyId,
+      nation,
+      #acceptance,
+      caller,
+      a.id,
+      "Accepted " # a.appointmentLabel,
+      latestVersion(nation),
+      now,
+    ));
+    ignore tryAutoActivate(nation, now);
+    #ok(foundingLinkOutcome(accepted, #accepted, false, caller));
   };
 
 };

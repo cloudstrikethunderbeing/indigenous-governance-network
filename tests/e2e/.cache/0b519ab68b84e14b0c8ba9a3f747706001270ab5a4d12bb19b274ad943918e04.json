@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T06:38:03.162Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Guided tour\"",
+        "target": {
+          "role": "button",
+          "name": "Guided tour"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "desktop-discovery-controls.e2e.ts::desktop-discovery-controls",
+      "targetId": "web",
+      "instructionDigest": "2336349e0eb7119ab5df1c972aef18e91996341f1e9d7734562e9ec7f069de6f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed Guided tour and the tour started again from the beginning. It shows the Guardian Program story at step \"Welcome 1 / 9\" with Back (disabled), Pause (n123038), Next (n123039), Replay, Skip the tour and Exit the tour (n123033).",
+    "startPath": "/os/work",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "text": "Guardian Program"
+      },
+      {
+        "text": "One idea, decided together"
+      },
+      {
+        "text": "$500,000"
+      },
+      {
+        "text": "A neighbour has an idea"
+      },
+      {
+        "text": "Someone notices the river is struggling and suggests the community restore it together."
+      },
+      {
+        "text": "AI helps write it up"
+      },
+      {
+        "text": "The community reviews it"
+      },
+      {
+        "text": "Members vote"
+      }
+    ],
+    "endWaitMs": 13077,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-03T09:27:36.439Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"More options\"",
+        "target": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Work Mode The manual desktop; your conv…\" in \"SOV\"",
+        "target": {
+          "role": "button",
+          "name": "Work Mode The manual desktop; your conversation is kept",
+          "within": "SOV"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "existing-apps.e2e.ts::existing-apps",
+      "targetId": "web",
+      "instructionDigest": "9cd780d73a79bf04f1d02fcdc0c11726c9bee846ff2eada616697ed7d3472e0b",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "The SOVEREIGN OS desktop is open. I got there through More options, then Work Mode, which went to /os/work with the heading \"Desktop\" (Cedar River Nation). The Apps widget lists Treasury, and the sidebar has a \"Treasury — Working\" link to /os/treasury.",
+    "startPath": "/",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin"
+      },
+      {
+        "text": "Before we talk"
+      },
+      {
+        "role": "heading",
+        "name": "Sign in to make this yours"
+      },
+      {
+        "text": "The companion works best when it knows you. Signing in takes a moment and keeps everything you share with it."
+      },
+      {
+        "text": "Personalized intelligence"
+      },
+      {
+        "text": "The companion learns your work and answers in your context."
+      }
+    ],
+    "endWaitMs": 13962,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

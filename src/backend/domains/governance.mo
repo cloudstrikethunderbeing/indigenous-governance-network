@@ -99,6 +99,9 @@ mixin (
     if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
       Runtime.trap("Unauthorized: Only registered members can create a proposal");
     };
+    if (title.size() == 0) { Runtime.trap("A proposal title is required") };
+    if (title.size() > 200) { Runtime.trap("Proposal title must be 200 characters or fewer") };
+    if (description.size() > 5000) { Runtime.trap("Proposal description must be 5000 characters or fewer") };
     let id = counters.nextProposalId;
     counters.nextProposalId += 1;
     let proposal : Common.Proposal = {
@@ -151,6 +154,9 @@ mixin (
     };
     if (delegate == caller) {
       Runtime.trap("Cannot delegate your vote to yourself");
+    };
+    if (delegate.isAnonymous() or accessControlState.userRoles.get(delegate) == null) {
+      Runtime.trap("Delegate must be a registered member");
     };
     delegations.add(caller, { delegator = caller; delegate; active = true; timestamp = Time.now() });
   };

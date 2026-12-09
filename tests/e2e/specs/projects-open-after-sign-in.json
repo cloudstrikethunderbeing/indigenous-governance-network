@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "projects-open-after-sign-in",
+    "kind": "interactive",
+    "goal": "A signed-in user reaches the Projects app where project creation errors are shown",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/projects",
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Projects"
+      }
+    ]
+  }
+}

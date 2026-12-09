@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-surface-loads",
+    "kind": "interactive",
+    "goal": "The signed-in Living surface loads with the local clock area and controls",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectNoText": "Your Kin is waiting"
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Sign in to make this yours"
+      }
+    ]
+  }
+}

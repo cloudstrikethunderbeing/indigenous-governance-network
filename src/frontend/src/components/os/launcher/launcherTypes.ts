@@ -34,8 +34,8 @@ export const launcherSteps: LauncherStep[] = [
   {
     id: "identity",
     number: 1,
-    label: "Name your Nation",
-    summary: "Give your Nation or organization a name and a short description.",
+    label: "Name it",
+    summary: "Give your organization a name and a short description.",
   },
   {
     id: "governance",
@@ -58,16 +58,72 @@ export const launcherSteps: LauncherStep[] = [
   {
     id: "constitution",
     number: 5,
-    label: "Your rules",
+    label: "Constitution",
     summary: "Answer a few simple questions to set your organization's rules.",
   },
   {
     id: "review",
     number: 6,
     label: "Review & launch",
-    summary: "Check every choice, then launch your Nation OS.",
+    summary: "Check every choice, then launch your organization.",
   },
 ];
+
+/* ------------------------------------------------------------------ */
+/* Review status — how each choice was made                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * How a launcher choice was made, matching the backend's field review status:
+ * the person said it (confirmed), Kin suggested it (recommended), the launcher
+ * filled it in (default), or nobody has chosen yet (undecided).
+ */
+export type FieldReviewStatus =
+  | "confirmed"
+  | "recommended"
+  | "default"
+  | "undecided";
+
+export const fieldReviewStatuses: FieldReviewStatus[] = [
+  "confirmed",
+  "recommended",
+  "default",
+  "undecided",
+];
+
+/** The plain-language label for a review status. */
+export function fieldReviewStatusLabel(status: FieldReviewStatus): string {
+  switch (status) {
+    case "confirmed":
+      return "Confirmed";
+    case "recommended":
+      return "Recommended";
+    case "default":
+      return "Default";
+    default:
+      return "Undecided";
+  }
+}
+
+/** One sentence explaining a review status. */
+export function fieldReviewStatusHint(status: FieldReviewStatus): string {
+  switch (status) {
+    case "confirmed":
+      return "You chose this.";
+    case "recommended":
+      return "Suggested for you — check it.";
+    case "default":
+      return "The usual starting choice.";
+    default:
+      return "Not decided yet.";
+  }
+}
+
+/** Read a status param value, ignoring anything unrecognized. */
+export function toFieldReviewStatus(value: string): FieldReviewStatus | null {
+  const lowered = value.trim().toLowerCase();
+  return fieldReviewStatuses.find((status) => status === lowered) ?? null;
+}
 
 /**
  * The six example constitution templates. Every template is an example, never
@@ -297,7 +353,7 @@ export const selectableApps: SelectableApp[] = [
   },
   {
     appKey: "copilot",
-    displayName: "AI Copilot",
+    displayName: "Kin",
     oneLineDescription: "Ask questions about the workspace.",
     status: "preview",
     iconKey: "copilot",

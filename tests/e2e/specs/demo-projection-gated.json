@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "demo-projection-gated",
+    "kind": "interactive",
+    "goal": "A visitor without Exhibition access pressing Open projection mode in the public demo sees the access notice and never enters the Exhibition projection",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/demo",
+    "steps": [
+      "Press Open projection mode"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectNoText": "Exhibition · attract"
+      },
+      {
+        "afterStep": 0,
+        "expectText": "Exhibition Mode is not available for this account."
+      }
+    ]
+  }
+}

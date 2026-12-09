@@ -1,7 +1,10 @@
 import {
   type DecisionKind,
   type FoundingAppointment,
+  type FoundingInvitationLink,
+  type GeneralInvitationLink,
   type GovernanceHistoryEntry,
+  type InvitationLinkOutcome,
   type JoinRequest,
   type JoinRequestId,
   type NationId,
@@ -202,6 +205,30 @@ export function useConfirmFoundingSeat() {
   });
 }
 
+/**
+ * Ratify the constitution version currently in force as an accepted founding
+ * authority. Each authority ratifies independently; the Nation activates
+ * automatically once all three have ratified and the succession plan is set.
+ */
+export function useRatifyConstitution() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (nation: NationId) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.ratifyConstitution(nation);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["activeConstitution"] });
+      void queryClient.invalidateQueries({ queryKey: ["foundingStatus"] });
+      void queryClient.invalidateQueries({ queryKey: ["launchStatus"] });
+      void queryClient.invalidateQueries({ queryKey: ["foundingSetup"] });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+      void queryClient.invalidateQueries({ queryKey: ["myNations"] });
+    },
+  });
+}
+
 /** Resume a launch that stopped part-way, returning the refreshed launch status. */
 export function useResumeLaunch() {
   const { actor } = useActor(createActor);
@@ -342,6 +369,224 @@ export function useApproveMembership() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Invitation links — founding seats and the general membership link   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The founding invitation links a Nation's authority has created. Each link
+ * carries its own single-use token, the seat it fills and its live status.
+ */
+export function useFoundingInvitationLinks(nation: NationId) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["foundingInvitationLinks", nation.toString()],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.listFoundingInvitationLinks(nation);
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+/**
+ * What a founding invitation link currently offers the visitor: the Nation it
+ * belongs to, whether it can still be accepted, and a plain-language message.
+ * Runs for signed-out visitors too, so the page can explain the link before
+ * asking anyone to sign in.
+ */
+export function useFoundingInvitationOutcome(
+  nation: NationId | null,
+  token: string,
+) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: [
+      "foundingInvitationOutcome",
+      nation?.toString() ?? "none",
+      token,
+    ],
+    queryFn: async (): Promise<InvitationLinkOutcome | null> => {
+      if (!actor || nation === null || token.length === 0) return null;
+      return actor.getFoundingInvitationOutcome(nation, token);
+    },
+    enabled: !!actor && !isFetching && nation !== null && token.length > 0,
+  });
+}
+
+/** Create a new single-use founding invitation link for a seat. */
+export function useCreateFoundingInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      nation: NationId;
+      appointmentLabel: string;
+    }) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.createFoundingInvitationLink(
+        input.nation,
+        input.appointmentLabel,
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingInvitationLinks"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingAppointments"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["foundingStatus"] });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/** Revoke a founding invitation link so it can no longer be accepted. */
+export function useRevokeFoundingInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { nation: NationId; linkId: bigint }) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.revokeFoundingInvitationLink(input.nation, input.linkId);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingInvitationLinks"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingInvitationOutcome"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/** Accept a founding invitation link as the signed-in principal. */
+export function useAcceptFoundingInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { nation: NationId; token: string }) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.acceptFoundingInvitationLink(input.nation, input.token);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingInvitationLinks"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingInvitationOutcome"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["foundingAppointments"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["foundingStatus"] });
+      void queryClient.invalidateQueries({ queryKey: ["launchStatus"] });
+      void queryClient.invalidateQueries({ queryKey: ["foundingSetup"] });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/**
+ * The Nation's single general membership invitation link, or null when none
+ * has been created. The link is shared with anyone the Nation wants to invite.
+ */
+export function useGeneralInvitationLink(nation: NationId) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["generalInvitationLink", nation.toString()],
+    queryFn: async (): Promise<GeneralInvitationLink | null> => {
+      if (!actor) return null;
+      return actor.getGeneralInvitationLink(nation);
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+/**
+ * What the general membership invitation link currently offers the visitor.
+ * Runs for signed-out visitors too, so the page can explain the link first.
+ */
+export function useGeneralInvitationOutcome(
+  nation: NationId | null,
+  token: string,
+) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["generalInvitationOutcome", nation?.toString() ?? "none", token],
+    queryFn: async (): Promise<InvitationLinkOutcome | null> => {
+      if (!actor || nation === null || token.length === 0) return null;
+      return actor.getGeneralInvitationOutcome(nation, token);
+    },
+    enabled: !!actor && !isFetching && nation !== null && token.length > 0,
+  });
+}
+
+/** Create the Nation's general membership invitation link. */
+export function useCreateGeneralInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (nation: NationId) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.createGeneralInvitationLink(nation);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationLink"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/** Revoke the Nation's general membership invitation link. */
+export function useRevokeGeneralInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (nation: NationId) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.revokeGeneralInvitationLink(nation);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationLink"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationOutcome"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/** Accept the general membership invitation link as the signed-in principal. */
+export function useAcceptGeneralInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { nation: NationId; token: string }) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.acceptGeneralInvitationLink(input.nation, input.token);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationLink"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationOutcome"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["joinRequests"] });
+      void queryClient.invalidateQueries({ queryKey: ["nationMembers"] });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -355,7 +600,10 @@ function decisionKey(decision: DecisionKind): string {
 
 export type {
   FoundingAppointment,
+  FoundingInvitationLink,
+  GeneralInvitationLink,
   GovernanceHistoryEntry,
+  InvitationLinkOutcome,
   JoinRequest,
   RecordedVote,
   VotingEligibility,

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:28:58.533Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Continue\" in \"Deploy a Nation\"",
+        "target": {
+          "role": "button",
+          "name": "Continue",
+          "within": "Deploy a Nation"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "launch-and-land-on-council.e2e.ts::launch-and-land-on-council",
+      "targetId": "web",
+      "instructionDigest": "504ef8096664dee02f55536df99dbee81e7fa9c51717a0446ddd5810cd932d94",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed Continue on the Constitution step (Step 5). The launcher advanced to Step 6, \"Review and launch your Nation OS\", showing the summary (Cedar Ridge Nation, Consensus council, Invitation only, Simple majority, 50% quorum, 60% threshold) and the constitution preview, with an unchecked \"I confir…",
+    "startPath": "/os/launcher",
+    "endPath": "/os/launcher",
+    "endAnchors": [
+      {
+        "role": "heading",
+        "name": "Review and launch your Nation OS"
+      },
+      {
+        "text": "Check every choice below. Launching creates a private Nation workspace that only you and the members you invite can see."
+      },
+      {
+        "text": "Name"
+      },
+      {
+        "text": "Cedar Ridge Nation"
+      },
+      {
+        "text": "Description"
+      },
+      {
+        "text": "Not set"
+      },
+      {
+        "text": "Region"
+      },
+      {
+        "text": "Template"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Your Constitution"
+      },
+      {
+        "text": "Answer a few simple questions. We start you from a recommended template with sensible answers already chosen, so you can continue without changing anything."
+      },
+      {
+        "text": "Start from an example"
+      },
+      {
+        "text": "Every template is an example — none of them assumes your organization’s legal or traditional governance authority."
+      },
+      {
+        "text": "Recommended"
+      },
+      {
+        "text": "Example"
+      },
+      {
+        "text": "For a neighbourhood or interest group making shared choices together."
+      },
+      {
+        "text": "Indigenous Nation"
+      }
+    ],
+    "endWaitMs": 10987,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

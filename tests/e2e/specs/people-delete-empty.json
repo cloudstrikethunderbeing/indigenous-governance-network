@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "people-delete-empty",
+    "kind": "interactive",
+    "goal": "tests/e2e/specs/people-delete-empty.json:38 - add a person in Memory and delete them again; the person is gone even when other People records remain",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Memory",
+      "Add a person named Ana Ruiz and press Add person",
+      "Delete Ana Ruiz and confirm"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "People"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Transcripts"
+      },
+      {
+        "afterStep": 3,
+        "expectRole": {
+          "role": "button",
+          "name": "Delete Ana Ruiz"
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectCount": {
+          "role": "button",
+          "name": "Delete Ana Ruiz",
+          "count": 0
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectText": "People"
+      }
+    ]
+  }
+}

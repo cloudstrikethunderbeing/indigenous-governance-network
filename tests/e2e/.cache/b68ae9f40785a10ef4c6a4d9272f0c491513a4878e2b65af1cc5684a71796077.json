@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T06:38:52.281Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Exit\" in \"Discovery · 1 / 9 · Welcome\"",
+        "target": {
+          "role": "button",
+          "name": "Exit",
+          "within": "Discovery · 1 / 9 · Welcome"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "living-typed-conversation.e2e.ts::living-typed-conversation",
+      "targetId": "web",
+      "instructionDigest": "489bb1225d1435bf8fc7c4f74828304a81af813af80337be5845dc235cd0294b",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed Exit and the Discovery tour closed. The Kin screen now shows the conversation controls: Type a message, Talk with Kin, Open camera and Quiet Work.",
+    "startPath": "/",
+    "endPath": "/",
+    "goneAnchors": [
+      {
+        "text": "Discovery · 1 / 9 · Welcome"
+      },
+      {
+        "role": "button",
+        "name": "Exit Discovery"
+      },
+      {
+        "text": "This is Kin — one calm place to ask for anything."
+      },
+      {
+        "text": "Let's follow one community idea from start to finish."
+      },
+      {
+        "role": "button",
+        "name": "Previous step"
+      },
+      {
+        "role": "button",
+        "name": "Pause Discovery"
+      },
+      {
+        "role": "button",
+        "name": "Next step"
+      },
+      {
+        "role": "button",
+        "name": "Start Discovery again"
+      }
+    ],
+    "endWaitMs": 12307,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

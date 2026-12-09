@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-06T06:54:16.591Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Sign in with Internet Identity\" in \"Your Kin is waiting. Sign in to begin.\"",
+        "target": {
+          "role": "button",
+          "name": "Sign in with Internet Identity",
+          "within": "Your Kin is waiting. Sign in to begin."
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "research-retry.e2e.ts::research-retry",
+      "targetId": "web",
+      "instructionDigest": "5d70bb3a4cac9a0549718b14a66347fdec3d3da784a90c00bb867ec5d89b9616",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Sign-in worked: the sign-in prompt is gone and the app now shows the signed-in Kin screen. The \"Meet your Kin\" sheet is open with Skip and Get to know me, and the outside AI notice is shown with I understand and agree.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin"
+      },
+      {
+        "text": "Before we begin"
+      },
+      {
+        "text": "Your conversation may be processed by an external AI provider (OpenAI or Anthropic) to generate a response. Only the context you authorize is transmitted. The provider processes it under its own terms; SOVEREIGN OS never sends your stored credential or data you have not authorized."
+      },
+      {
+        "role": "button",
+        "name": "I understand and agree"
+      },
+      {
+        "text": "Kin is here. Tap the microphone to talk, or type."
+      },
+      {
+        "role": "button",
+        "name": "Skip"
+      },
+      {
+        "role": "heading",
+        "name": "Hello, I'm your Kin."
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Your Kin is waiting. Sign in to begin."
+      },
+      {
+        "role": "button",
+        "name": "Sign in with Internet Identity"
+      },
+      {
+        "role": "region",
+        "name": "Sign in"
+      }
+    ],
+    "endWaitMs": 10131,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

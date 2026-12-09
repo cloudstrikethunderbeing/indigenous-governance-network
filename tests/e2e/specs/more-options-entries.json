@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "more-options-entries",
+    "kind": "interactive",
+    "goal": "A signed-in user finds DAO Preview and Living Languages in More options and opens DAO Preview",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Press More options",
+      "Press DAO Preview"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "DAO Preview"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Living Languages"
+      },
+      {
+        "afterStep": 2,
+        "expectPath": "/dao-preview"
+      }
+    ]
+  }
+}

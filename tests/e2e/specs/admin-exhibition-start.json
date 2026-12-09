@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "admin-exhibition-start",
+    "kind": "interactive",
+    "goal": "The administrator can still open Exhibition Mode",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/exhibition",
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Exhibition"
+      }
+    ]
+  }
+}

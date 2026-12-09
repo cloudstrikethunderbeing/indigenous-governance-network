@@ -1,9 +1,12 @@
 import Common "../types/common";
 import Map "mo:core/Map";
 import Nat "mo:core/Nat";
+import Int "mo:core/Int";
 import Text "mo:core/Text";
 import Time "mo:core/Time";
 import EmailClient "mo:caffeineai-email/emailClient";
+import AccessControl "mo:caffeineai-authorization/access-control";
+import Runtime "mo:core/Runtime";
 
 // SOVEREIGN early access waitlist. Stores interest-list submissions and
 // sends a confirmation email to the submitter plus a notification to the
@@ -12,7 +15,59 @@ import EmailClient "mo:caffeineai-email/emailClient";
 mixin (
   waitlistEntries : Map.Map<Common.WaitlistEntryId, Common.WaitlistEntry>,
   counters : { var nextWaitlistEntryId : Nat },
+  publicFormLimiter : Common.PublicFormLimiter,
+  accessControlState : AccessControl.AccessControlState,
 ) {
+  // Count one submission for the sender email against the shared per-sender
+  // and overall window limits (same state and rules as the lead forms).
+  // Returns the refusal when a limit is reached (counting nothing), else null.
+  func checkWaitlistFormLimit(senderEmail : Text) : ?Common.RateLimitRefusal {
+    let now = Time.now();
+    let settings = publicFormLimiter.settings;
+    let key = senderEmail.trim(#char ' ').toLower();
+
+    if (now - publicFormLimiter.overall.windowStart >= settings.windowNanos) {
+      publicFormLimiter.overall := { windowStart = now; count = 0 };
+      let expired = publicFormLimiter.senders.entries().filter(
+        func((_, w)) = now - w.windowStart >= settings.windowNanos
+      ).toArray();
+      for ((k, _) in expired.values()) { publicFormLimiter.senders.remove(k) };
+    };
+
+    let senderWindow : Common.PublicFormWindow = switch (publicFormLimiter.senders.get(key)) {
+      case (?w) { if (now - w.windowStart >= settings.windowNanos) { { windowStart = now; count = 0 } } else { w } };
+      case null { { windowStart = now; count = 0 } };
+    };
+
+    func minutesUntil(windowStart : Int) : Int {
+      let remaining = windowStart + settings.windowNanos - now;
+      let minutes = (remaining + 59_999_999_999) / 60_000_000_000;
+      if (minutes < 1) { 1 } else { minutes };
+    };
+
+    if (senderWindow.count >= settings.perSenderLimit) {
+      return ?{
+        scope = #sender;
+        retryAfterNanos = senderWindow.windowStart + settings.windowNanos - now;
+        message = "This email address has reached the limit of " # settings.perSenderLimit.toText() #
+        " submissions for now. Please try again in about " # minutesUntil(senderWindow.windowStart).toText() # " minutes.";
+      };
+    };
+    let overall = publicFormLimiter.overall;
+    if (overall.count >= settings.overallLimit) {
+      return ?{
+        scope = #overall;
+        retryAfterNanos = overall.windowStart + settings.windowNanos - now;
+        message = "We're receiving a lot of submissions right now. Please try again in about " #
+        minutesUntil(overall.windowStart).toText() # " minutes.";
+      };
+    };
+
+    publicFormLimiter.senders.add(key, { senderWindow with count = senderWindow.count + 1 });
+    publicFormLimiter.overall := { overall with count = overall.count + 1 };
+    null;
+  };
+
   // Team notification address for new waitlist submissions. A constant, not
   // stable state — kept in the mixin body as a transient binding.
   transient let teamNotificationAddress = "waitlist@sovereign.example";
@@ -45,11 +100,25 @@ mixin (
     if (trimmedName.size() == 0) {
       return #err(#missingName);
     };
+    if (trimmedName.size() > 200) {
+      Runtime.trap("Name must be 200 characters or fewer");
+    };
+    if (trimmedEmail.size() > 254) {
+      return #err(#invalidEmail);
+    };
+    switch (organization) {
+      case (?o) { if (o.size() > 200) { Runtime.trap("Organization must be 200 characters or fewer") } };
+      case null {};
+    };
     if (trimmedEmail.size() == 0) {
       return #err(#missingEmail);
     };
     if (not isValidEmail(trimmedEmail)) {
       return #err(#invalidEmail);
+    };
+    switch (checkWaitlistFormLimit(trimmedEmail)) {
+      case (?refusal) { return #err(#rateLimited(refusal)) };
+      case null {};
     };
 
     let id = counters.nextWaitlistEntryId;
@@ -100,7 +169,10 @@ mixin (
     #ok(id);
   };
 
-  public query func listWaitlistEntries() : async [Common.WaitlistEntry] {
+  public query ({ caller }) func listWaitlistEntries() : async [Common.WaitlistEntry] {
+    if (caller.isAnonymous() or not AccessControl.isAdmin(accessControlState, caller)) {
+      Runtime.trap("Unauthorized: Only admins can view waitlist entries");
+    };
     waitlistEntries.values().toArray();
   };
 

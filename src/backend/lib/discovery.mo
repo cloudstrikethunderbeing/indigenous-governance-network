@@ -1,12 +1,10 @@
 import List "mo:core/List";
 import Principal "mo:core/Principal";
 import Text "mo:core/Text";
-import { fromEnv } "mo:caffeineai-inference-client/Config";
-import ChatApi "mo:caffeineai-inference-client/Apis/ChatApi";
-import ChatCompletionRequest "mo:caffeineai-inference-client/Models/ChatCompletionRequest";
-import ChatCompletionRequestMessageOneOf2 "mo:caffeineai-inference-client/Models/ChatCompletionRequestMessageOneOf2";
 import Common "../types/common";
 import Discovery "../types/discovery";
+import Engine "../types/engine";
+import Transport "./inference-transport";
 
 // Pure helpers for the Discovery domain.
 //
@@ -320,27 +318,39 @@ module {
     null;
   };
 
-  // Ask the advisory inference service to classify a submission body.
+  // Ask the advisory inference service to classify a submission body through
+  // the shared transport (lib/inference-transport.mo), which never traps.
   // Returns null when the model is unavailable or returns an unusable
-  // answer; the caller must then use the deterministic classification.
-  // `fromEnv<system>()` traps when the app has no inference credentials —
-  // the caller wraps this call so a model failure never blocks a submission.
-  public func classifyWithInference<system>(body : Text) : async* ?Common.DiscoveryClassification {
-    let config = fromEnv<system>();
-    let prompt = "Classify the following community submission into exactly one of these categories: idea, feedback, need, opportunity, potentialProposal. Reply with only the category word.\n\nSubmission: " # body;
-    let userMessage = ChatCompletionRequestMessageOneOf2.JSON.init({
-      content = #string(prompt);
-      role = #user;
-    });
-    let req = ChatCompletionRequest.JSON.init({
-      messages = [#user(userMessage)];
-      model = "router";
-    });
-    let resp = await* ChatApi.createChatCompletion(config, req);
-    if (resp.choices.size() == 0) { return null };
-    switch (resp.choices[0].message.content) {
-      case (?content) { parseClassification(content) };
-      case null { null };
+  // answer; the caller must then use the deterministic classification. The
+  // returned metering record carries the source, model, token counts, latency
+  // and estimated cost for the usage ledger.
+  public func classifyWithInference<system>(
+    body : Text,
+  ) : async* ?(Common.DiscoveryClassification, Engine.InferenceMetering) {
+    let request : Transport.TransportRequest = {
+      provider = #caffeineInference;
+      systemInstruction = "You classify a community discovery submission. Reply with exactly one word, one of: idea, feedback, need, opportunity, potentialProposal. Reply with the single best classification and nothing else.";
+      messages = [{ role = #user; content = body; toolCallId = null; toolCalls = [] }];
+      tools = [];
+      maxCompletionTokens = 16;
+      timeoutMs = 20_000;
     };
+    let response = await* Transport.complete<system>(request);
+    if (not Transport.isUsable(response)) {
+      return null;
+    };
+    let ?classification = parseClassification(response.text) else {
+      return null;
+    };
+    let totalTokens = response.promptTokens + response.completionTokens;
+    let metering : Engine.InferenceMetering = {
+      source = #inference;
+      model = response.model;
+      promptTokens = response.promptTokens;
+      completionTokens = response.completionTokens;
+      latencyMs = response.latencyMs;
+      estimatedCostMicros = totalTokens * 2_000 / 1000;
+    };
+    ?(classification, metering);
   };
 };

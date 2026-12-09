@@ -4,11 +4,16 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  useRouterState,
 } from "@tanstack/react-router";
 
 import Layout from "@/components/Layout";
 import OsShell from "@/components/os/OsShell";
+import InvitationAcceptPage from "@/components/os/invitations/InvitationAcceptPage";
 import FoundingInvitationPage from "@/components/os/launcher/FoundingInvitationPage";
+import MembershipInvitationPage from "@/components/os/launcher/MembershipInvitationPage";
+import KinConfirmation from "@/components/os/living/KinConfirmation";
+import { ConversationProvider } from "@/hooks/useSharedConversation";
 import AdminEngagementPage from "@/pages/AdminEngagementPage";
 import AuditHistoryPage from "@/pages/AuditHistoryPage";
 import CommunityPage from "@/pages/CommunityPage";
@@ -29,34 +34,82 @@ import ResearchCreditsPage from "@/pages/ResearchCreditsPage";
 import StakingPage from "@/pages/StakingPage";
 import TokenomicsPage from "@/pages/TokenomicsPage";
 import TreasuryPage from "@/pages/TreasuryPage";
+import ActionLogAppPage from "@/pages/os/ActionLogAppPage";
 import CalendarAppPage from "@/pages/os/CalendarAppPage";
+import CapabilitiesAppPage from "@/pages/os/CapabilitiesAppPage";
+import ConnectionsAppPage from "@/pages/os/ConnectionsAppPage";
 import ConservationAppPage from "@/pages/os/ConservationAppPage";
 import ConstitutionBuilderPage from "@/pages/os/ConstitutionBuilderPage";
 import CopilotAppPage from "@/pages/os/CopilotAppPage";
+import DiscoveryAppPage from "@/pages/os/DiscoveryAppPage";
 import DiscussionsAppPage from "@/pages/os/DiscussionsAppPage";
 import DocumentsAppPage from "@/pages/os/DocumentsAppPage";
+import ExecutionLogAppPage from "@/pages/os/ExecutionLogAppPage";
+import ExhibitionPage from "@/pages/os/ExhibitionPage";
 import FilesAppPage from "@/pages/os/FilesAppPage";
+import FutureConceptsPage from "@/pages/os/FutureConceptsPage";
 import GovernanceAppPage from "@/pages/os/GovernanceAppPage";
 import GovernanceControlCenterPage from "@/pages/os/GovernanceControlCenterPage";
+import IntelligenceDiagnosticsPage from "@/pages/os/IntelligenceDiagnosticsPage";
+import IntelligenceSettingsAppPage from "@/pages/os/IntelligenceSettingsAppPage";
+import KnowledgeAppPage from "@/pages/os/KnowledgeAppPage";
 import LauncherAppPage from "@/pages/os/LauncherAppPage";
+import LivingLanguagesAppPage from "@/pages/os/LivingLanguagesAppPage";
+import LivingProfilePage from "@/pages/os/LivingProfilePage";
+import LivingSurfacePage from "@/pages/os/LivingSurfacePage";
 import MembersAppPage from "@/pages/os/MembersAppPage";
+import MemoryAppPage from "@/pages/os/MemoryAppPage";
+import MessagesAppPage from "@/pages/os/MessagesAppPage";
 import NationDashboardPage from "@/pages/os/NationDashboardPage";
 import NationSettingsAppPage from "@/pages/os/NationSettingsAppPage";
 import NetworkAppPage from "@/pages/os/NetworkAppPage";
+import OnboardingAppPage from "@/pages/os/OnboardingAppPage";
 import OsDesktopPage from "@/pages/os/OsDesktopPage";
 import ProjectsAppPage from "@/pages/os/ProjectsAppPage";
+import PublicDemoPage from "@/pages/os/PublicDemoPage";
 import SampleNationAppPage from "@/pages/os/SampleNationAppPage";
 import SavingsAppPage from "@/pages/os/SavingsAppPage";
+import SharedWithMeAppPage from "@/pages/os/SharedWithMeAppPage";
+import SidekickAppPage from "@/pages/os/SidekickAppPage";
 import TreasuryAppPage from "@/pages/os/TreasuryAppPage";
+import UndripAppPage from "@/pages/os/UndripAppPage";
+import UsageMeteringAppPage from "@/pages/os/UsageMeteringAppPage";
 
+// The one shared conversation and voice session lives above the outlet, so it
+// survives client-side switches between Living, Work, Demo and Exhibition.
+// Kin's on-screen approval prompt lives beside it, so a pending Kin action is
+// visible wherever the person is and nothing runs until they approve it.
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: () => (
+    <ConversationProvider>
+      <Outlet />
+      <KinConfirmation />
+    </ConversationProvider>
+  ),
 });
 
+/**
+ * The workspace shell route: reads the active pathname so the shell can title
+ * the current app, then renders the shared chrome around the matched child.
+ */
+function OsShellRoute() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  return (
+    <OsShell pathname={pathname}>
+      <Outlet />
+    </OsShell>
+  );
+}
+
+// The default route after sign-in opens the Living surface, so the Companion
+// and its four starting points are the first thing a person sees. The Work Mode
+// desktop stays reachable at /os/work through the Living/Work toggle.
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: OsDesktopPage,
+  component: LivingSurfacePage,
 });
 
 const deployLandingRoute = createRoute({
@@ -198,13 +251,25 @@ const discoveryDashboardRoute = createRoute({
 const osDesktopRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "os",
+  component: LivingSurfacePage,
+});
+
+const osWorkRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "os/work",
   component: OsDesktopPage,
+});
+
+const osDemoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "os/demo",
+  component: PublicDemoPage,
 });
 
 const osLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "os-shell",
-  component: OsShell,
+  component: OsShellRoute,
 });
 
 const osNationRoute = createRoute({
@@ -309,6 +374,12 @@ const osFoundingRoute = createRoute({
   component: FoundingInvitationPage,
 });
 
+const osMembershipInvitationRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/membership-invitation",
+  component: MembershipInvitationPage,
+});
+
 const osSampleRoute = createRoute({
   getParentRoute: () => osLayoutRoute,
   path: "os/sample",
@@ -321,12 +392,146 @@ const osSavingsRoute = createRoute({
   component: SavingsAppPage,
 });
 
+const osDiscoveryRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/discovery",
+  component: DiscoveryAppPage,
+});
+
+const osMessagesRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/messages",
+  component: MessagesAppPage,
+});
+
+const osSharedWithMeRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/shared-with-me",
+  component: SharedWithMeAppPage,
+});
+
+const osActionLogRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/action-log",
+  component: ActionLogAppPage,
+});
+
+const osCapabilitiesRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/capabilities",
+  component: CapabilitiesAppPage,
+});
+
+const osSidekickRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/sidekick",
+  component: SidekickAppPage,
+});
+
+const osOnboardingRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/onboarding",
+  component: OnboardingAppPage,
+});
+
+const osMemoryRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/memory",
+  component: MemoryAppPage,
+});
+
+const osLivingProfileRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/profile",
+  component: LivingProfilePage,
+});
+
+const osKnowledgeRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/knowledge",
+  component: KnowledgeAppPage,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { transcript?: string } => ({
+    transcript:
+      typeof search.transcript === "string" ? search.transcript : undefined,
+  }),
+});
+
+const osLanguagesRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/languages",
+  component: LivingLanguagesAppPage,
+});
+
+const osConnectionsRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/connections",
+  component: ConnectionsAppPage,
+});
+
+const osExecutionLogRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/execution-log",
+  component: ExecutionLogAppPage,
+});
+
+const osIntelligenceSettingsRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/intelligence",
+  component: IntelligenceSettingsAppPage,
+});
+
+const osIntelligenceDiagnosticsRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/intelligence/diagnostics",
+  component: IntelligenceDiagnosticsPage,
+});
+
+const osUsageMeteringRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/usage",
+  component: UsageMeteringAppPage,
+});
+
+const osUndripRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/undrip",
+  component: UndripAppPage,
+});
+
+const osExhibitionRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/exhibition",
+  component: ExhibitionPage,
+});
+
+const osConceptsRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/concepts",
+  component: FutureConceptsPage,
+});
+
+const osInviteRoute = createRoute({
+  getParentRoute: () => osLayoutRoute,
+  path: "os/invite",
+  component: InvitationAcceptPage,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { token?: string; ref?: string } => ({
+    token: typeof search.token === "string" ? search.token : undefined,
+    ref: typeof search.ref === "string" ? search.ref : undefined,
+  }),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   deployLandingRoute,
   fundraisingRoute,
   daoPreviewRoute,
   osDesktopRoute,
+  osWorkRoute,
+  osDemoRoute,
   osLayoutRoute.addChildren([
     osNationRoute,
     osGovernanceRoute,
@@ -345,8 +550,29 @@ const routeTree = rootRoute.addChildren([
     osNetworkRoute,
     osLauncherRoute,
     osFoundingRoute,
+    osMembershipInvitationRoute,
     osSampleRoute,
     osSavingsRoute,
+    osDiscoveryRoute,
+    osMessagesRoute,
+    osSharedWithMeRoute,
+    osActionLogRoute,
+    osCapabilitiesRoute,
+    osSidekickRoute,
+    osOnboardingRoute,
+    osMemoryRoute,
+    osLivingProfileRoute,
+    osKnowledgeRoute,
+    osLanguagesRoute,
+    osConnectionsRoute,
+    osExecutionLogRoute,
+    osIntelligenceSettingsRoute,
+    osIntelligenceDiagnosticsRoute,
+    osUsageMeteringRoute,
+    osUndripRoute,
+    osExhibitionRoute,
+    osConceptsRoute,
+    osInviteRoute,
   ]),
   daoLayoutRoute.addChildren([
     daoIndexRoute,

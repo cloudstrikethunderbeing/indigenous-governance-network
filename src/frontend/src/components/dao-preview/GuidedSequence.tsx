@@ -1,26 +1,25 @@
 import { ArrowRight, RotateCcw } from "lucide-react";
 
 import { SEQUENCE_STEPS } from "./previewModules";
-import { useReducedMotion, useSequence } from "./usePreviewMotion";
 
 type GuidedSequenceProps = {
+  /** The current step, owned by the page's narration pacing. */
+  step: number;
+  setStep: (index: number) => void;
   onComplete: () => void;
 };
 
-const STEP_INTERVAL_MS = 4200;
-
 /**
  * The guided visual sequence: six steps from Your Digital Community to Your
- * Sovereign Digital Ecosystem, then the full-screen reveal. It advances on its
- * own, and the user can step forward, back, restart or skip at any time.
+ * Sovereign Digital Ecosystem, then the full-screen reveal. It advances when
+ * each step's narration completes, and the user can step forward, back,
+ * restart or skip at any time.
  */
-export default function GuidedSequence({ onComplete }: GuidedSequenceProps) {
-  const reduced = useReducedMotion();
-  const { step, setStep } = useSequence(
-    SEQUENCE_STEPS.length,
-    STEP_INTERVAL_MS,
-    !reduced,
-  );
+export default function GuidedSequence({
+  step,
+  setStep,
+  onComplete,
+}: GuidedSequenceProps) {
   const current = SEQUENCE_STEPS[step];
   const isLast = step === SEQUENCE_STEPS.length - 1;
 

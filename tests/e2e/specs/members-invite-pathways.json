@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "members-invite-pathways",
+    "kind": "interactive",
+    "goal": "The Members screen offers the three invitation pathways: introduce, collaborator and founding",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/members",
+    "steps": [
+      "Sign in, first closing the What would you like to contribute today? dialog if it is shown",
+      "Press the Collaborator tab in Invite people",
+      "Press the Founding tab in Invite people"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Invite people"
+      },
+      {
+        "afterStep": 0,
+        "expectText": "Introduce"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Collaborator"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Founding"
+      }
+    ]
+  }
+}

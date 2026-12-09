@@ -39,6 +39,15 @@ import DeparturePanel from "@/components/os/governance/membership/DeparturePanel
 import RemovalReviewPanel from "@/components/os/governance/membership/RemovalReviewPanel";
 import OurRulesSection from "@/components/os/governance/rules/OurRulesSection";
 import { useActiveRuleSet } from "@/components/os/governance/rules/useRules";
+import { TOUR_TARGETS } from "@/components/os/tour/tourTargets";
+import { reportTourAppMounted } from "@/components/os/tour/useSceneReadiness";
+import {
+  guardianConstitutionExcerpt,
+  guardianDemoLabel,
+  guardianEligibilityRules,
+  guardianSimulatedVote,
+  useGuardianDemoActive,
+} from "@/data/guardianProgramDemo";
 import {
   useFoundingStatus,
   useGovernanceHistory,
@@ -103,10 +112,12 @@ export default function GovernanceAppPage() {
   }
 
   // Seed the sample Nation workspace once so a visitor always has proposals.
+  // The Discovery demonstration never writes, so seeding waits until it ends.
+  const demoActive = useGuardianDemoActive();
   const { mutate: ensure } = ensureWorkspace;
   useEffect(() => {
-    ensure();
-  }, [ensure]);
+    if (!demoActive) ensure();
+  }, [ensure, demoActive]);
 
   const proposals = useMemo(
     () => proposalsQuery.data ?? [],
@@ -176,6 +187,26 @@ export default function GovernanceAppPage() {
   }, [proposals.length]);
 
   const activeSection = governanceSections.find((s) => s.key === section);
+
+  if (demoActive) {
+    return (
+      <OsAppPage appKey="governance">
+        <div className="space-y-5">
+          <header className="space-y-2">
+            <p className="text-stamp text-accent">Governance</p>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground">
+              Deciding the Guardian Program
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              The community's rules, who may vote, and how the vote went.
+            </p>
+            <div className="rule-accent" />
+          </header>
+          <GuardianGovernanceDemo />
+        </div>
+      </OsAppPage>
+    );
+  }
 
   return (
     <OsAppPage appKey="governance">
@@ -546,6 +577,127 @@ function DecisionsSection({
           </section>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The isolated Guardian Program governance story — a constitution excerpt,
+ * plain-language eligibility rules and a simulated vote. Shown only during the
+ * guided Discovery; nothing is cast or saved.
+ */
+export function GuardianGovernanceDemo() {
+  useEffect(() => {
+    reportTourAppMounted("governance");
+    return () => reportTourAppMounted("governance", false);
+  }, []);
+
+  const vote = guardianSimulatedVote;
+  const cast = vote.yes + vote.no + vote.abstain;
+  const rows = [
+    { id: "yes", label: "Yes", value: vote.yes },
+    { id: "no", label: "No", value: vote.no },
+    { id: "abstain", label: "Abstain", value: vote.abstain },
+  ];
+
+  return (
+    <div className="space-y-4" data-ocid="os.governance.guardian_demo">
+      <p
+        role="note"
+        data-ocid="os.governance.guardian_demo_label"
+        className="rounded-md border border-dashed border-accent bg-accent/10 px-3 py-2 text-xs font-medium text-accent-foreground"
+      >
+        {guardianDemoLabel}
+      </p>
+
+      <section
+        data-tour-target={TOUR_TARGETS.governanceConstitution}
+        aria-label="Constitution excerpt"
+        className="shell-panel space-y-3 p-4 md:p-5"
+      >
+        <h3 className="font-display text-lg font-medium tracking-tight text-foreground">
+          {guardianConstitutionExcerpt.title}
+        </h3>
+        <ol className="space-y-2">
+          {guardianConstitutionExcerpt.articles.map((article, index) => (
+            <li
+              key={article}
+              className="flex items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-sm leading-relaxed text-foreground"
+            >
+              <span className="text-stamp shrink-0 text-accent">
+                Art. {index + 1}
+              </span>
+              <span className="min-w-0">{article}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section
+        data-tour-target={TOUR_TARGETS.governanceEligibility}
+        aria-label="Who may vote"
+        className="shell-panel space-y-3 p-4 md:p-5"
+      >
+        <h3 className="font-display text-lg font-medium tracking-tight text-foreground">
+          Who may vote
+        </h3>
+        <ul className="space-y-2">
+          {guardianEligibilityRules.map((rule) => (
+            <li
+              key={rule}
+              className="flex items-start gap-2.5 text-sm text-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground"
+              >
+                <Check className="size-3" />
+              </span>
+              <span className="min-w-0">{rule}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section
+        data-tour-target={TOUR_TARGETS.governanceVote}
+        aria-label="Simulated vote"
+        className="shell-panel space-y-3 p-4 md:p-5"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="min-w-0 font-display text-lg font-medium tracking-tight text-foreground">
+            {vote.question}
+          </h3>
+          <span className="network-chip shrink-0">{vote.result}</span>
+        </div>
+        <ul className="space-y-3">
+          {rows.map((row) => {
+            const share = cast === 0 ? 0 : Math.round((row.value / cast) * 100);
+            return (
+              <li key={row.id} className="space-y-1.5">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="font-medium text-foreground">
+                    {row.label}
+                  </span>
+                  <span className="text-tabular text-muted-foreground">
+                    {row.value} · {share}%
+                  </span>
+                </div>
+                <div className="challenge-track" aria-hidden="true">
+                  <div
+                    className="challenge-fill"
+                    style={{ width: `${share}%` }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-xs text-muted-foreground">
+          {cast} of {vote.eligible} eligible members took part. Simulated — no
+          real vote was cast.
+        </p>
+      </section>
     </div>
   );
 }

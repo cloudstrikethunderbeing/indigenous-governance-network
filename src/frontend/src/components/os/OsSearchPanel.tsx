@@ -2,25 +2,33 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { topLevelApps } from "@/components/os/appRegistry";
+import { topLevelAppsFor } from "@/components/os/appRegistry";
+import { useHasExhibitionAccess, useIsCallerAdmin } from "@/hooks/useQueries";
 
 /**
  * The workspace search surface: a search input that filters the registered OS
  * apps by name and description and links straight into the match. It searches
  * the app registry, so it always reflects the apps the workspace actually has.
+ * Administrator-only apps appear only for administrators.
  */
 export default function OsSearchPanel() {
   const [term, setTerm] = useState("");
+  const adminQuery = useIsCallerAdmin();
+  const hasExhibitionAccess = useHasExhibitionAccess().data === true;
+  const apps = useMemo(
+    () => topLevelAppsFor(adminQuery.data === true, hasExhibitionAccess),
+    [adminQuery.data, hasExhibitionAccess],
+  );
 
   const results = useMemo(() => {
     const query = term.trim().toLowerCase();
-    if (query.length === 0) return topLevelApps;
-    return topLevelApps.filter(
+    if (query.length === 0) return apps;
+    return apps.filter(
       (app) =>
         app.label.toLowerCase().includes(query) ||
         app.description.toLowerCase().includes(query),
     );
-  }, [term]);
+  }, [term, apps]);
 
   return (
     <div data-ocid="os.search_panel" className="space-y-3">

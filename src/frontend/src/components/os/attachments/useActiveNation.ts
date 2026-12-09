@@ -1,39 +1,38 @@
-import { useInternetIdentity } from "@caffeineai/core-infrastructure";
-import { useMemo } from "react";
-
 import type { NationId } from "@/backend";
-import { sampleNation } from "@/data/sampleNation";
-import { useMyNations } from "@/hooks/useSovereign";
-
-/** The sample Nation's id, matching the backend's seeded sample workspace. */
-export const SAMPLE_NATION_ID = BigInt(sampleNation.id);
+import { useSampleNationId } from "@/components/os/files/useSampleNationId";
 
 /**
- * Resolve the Nation the workspace apps read and write. A signed-in member's
- * own Nation is writable; every other caller sees the built-in Sample Nation,
- * which is read-only for everyone. This mirrors the Files app so every app
- * references the same Nation and the same stored files.
+ * Resolve the Nation the Work Mode workspace apps read and write.
+ *
+ * Work Mode is the sample Nation workspace, always. It is independent of
+ * sign-in state and of any Nation the signed-in person created through the
+ * launcher: a signed-in person who launched their own Nation still sees the
+ * sample Nation in Work Mode, never their own Nation or its founding council
+ * state. This keeps Work Mode fully usable on its own and prevents a
+ * launcher-created Nation's founding progress from leaking into the read-only
+ * workspace after a reload.
+ *
+ * The sample Nation id is resolved from the backend (`useSampleNationId`)
+ * rather than a static fallback, because the backend owns the sample sentinel
+ * and a launcher-created Nation can share the static fallback value.
+ *
+ * The launcher resolves the caller's own Nation separately, so its founding
+ * council state stays visible and correct inside the launcher.
  */
 export function useActiveNation(): {
   nationId: NationId;
   readOnly: boolean;
   isLoading: boolean;
+  signedIn: boolean;
 } {
-  const { identity } = useInternetIdentity();
-  const signedIn = !!identity && !identity.getPrincipal().isAnonymous();
-  const myNationsQuery = useMyNations();
+  const sampleNationId = useSampleNationId();
 
-  const activeNation = useMemo(() => {
-    if (!signedIn) return null;
-    const owned = (myNationsQuery.data ?? []).filter(
-      (nation) => !nation.isSample,
-    );
-    return owned[0] ?? null;
-  }, [signedIn, myNationsQuery.data]);
-
+  // Work Mode always reads the read-only sample workspace. Its founding state
+  // is empty, so no other person's or stale founding state is ever shown.
   return {
-    nationId: activeNation?.id ?? SAMPLE_NATION_ID,
-    readOnly: activeNation === null,
-    isLoading: signedIn && myNationsQuery.isLoading,
+    nationId: sampleNationId,
+    readOnly: true,
+    isLoading: false,
+    signedIn: false,
   };
 }

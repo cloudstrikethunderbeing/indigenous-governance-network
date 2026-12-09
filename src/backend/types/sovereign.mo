@@ -425,6 +425,8 @@ module {
     #missingTitle;
     #missingBody;
     #bodyTooLong;
+    #titleTooLong;
+    #nameTooLong;
     #unknownNation;
     #unknownWorkspace;
     #unknownProposal;
@@ -664,6 +666,20 @@ module {
     #err : FileError;
   };
 
+  // ---------------------------------------------------------------------
+  // Saving an approved visual into the Files application
+  //
+  // A visual the person approved is saved through the existing Files
+  // architecture using the shared file counter, returning the created file
+  // identifier.
+  // ---------------------------------------------------------------------
+
+  // The result of saving an approved visual into the Files application.
+  public type SaveVisualFileResult = {
+    #ok : NationFileId;
+    #err : FileError;
+  };
+
   // =====================================================================
   // DAO Constitution & Governance
   //
@@ -839,9 +855,46 @@ module {
     // One ratification record per founding authority that ratified this
     // version. Activation requires every accepted founding authority to
     // ratify the same version. Optional so a version created before
-    // ratification tracking reads as not yet ratified.
-    ratifications : ?[PlanRatification];
+    // ratification tracking reads as not yet ratified. Each ratification
+    // records the constitution version it ratified.
+    ratifications : ?[ConstitutionRatification];
     timestamp : Timestamp;
+  };
+
+  // One founding authority's ratification of one constitution version. A
+  // subtype of PlanRatification, so ratifier helpers accept it unchanged.
+  public type ConstitutionRatification = {
+    authority : Principal;
+    ratifiedAt : Timestamp;
+    constitutionVersion : Nat;
+  };
+
+  // The version every required founding authority ratified, or null when they
+  // have not all ratified the same version. Activation uses this version as
+  // the in-force version.
+  public func ratifiedVersionByAll(
+    ratifications : [ConstitutionRatification],
+    authorities : [Principal],
+  ) : ?Nat {
+    if (authorities.size() == 0) { return null };
+    // Candidate versions are those the first authority ratified; a version
+    // counts only when every authority ratified that exact version.
+    var best : ?Nat = null;
+    for (r in ratifications.values()) {
+      if (r.authority == authorities[0]) {
+        let v = r.constitutionVersion;
+        let all = authorities.all(
+          func(a) = ratifications.any(func(x) = x.authority == a and x.constitutionVersion == v)
+        );
+        if (all) {
+          switch (best) {
+            case (?b) { if (v > b) { best := ?v } };
+            case null { best := ?v };
+          };
+        };
+      };
+    };
+    best;
   };
 
   // One amendment to a constitution. Records the amendment and the rules in
@@ -1194,6 +1247,10 @@ module {
     #missingName;
     #missingTitle;
     #missingSummary;
+    // Over-length text; each carries the maximum allowed length.
+    #nameTooLong : Nat;
+    #titleTooLong : Nat;
+    #textTooLong : Nat;
     #unknownNation;
     #unknownConstitution;
     #unknownRole;
@@ -2052,4 +2109,183 @@ module {
     #ok : LaunchStatus;
     #err : GovernanceError;
   };
+
+  // =====================================================================
+  // Sign-in to launcher to founding council — launch flow repair
+  //
+  // Additive to the founding-seat layer above. A signed-in person is
+  // registered so the launcher accepts them; the launch sequence reports
+  // which step it reached and whether it can be resumed; and the founding
+  // council reads the creator's held seat and the Nation's Pending
+  // Activation state. One Nation and one founding seat per creator: a
+  // repeated, resumed or interrupted launch returns the existing Nation and
+  // the existing founding seat instead of creating another. Authorization
+  // and founding requirements are never bypassed.
+  // =====================================================================
+
+  // The ordered launch steps a creator passes through.
+  public type LaunchStep = {
+    // The signed-in person is registered and the launcher accepts them.
+    #registered;
+    // The Nation exists with its workspace, apps, theme and settings.
+    #nationCreated;
+    // The creator's Founding Authority #1 seat exists.
+    #foundingSeatRecorded;
+    // The creator has confirmed their own founding seat.
+    #seatConfirmed;
+    // The constitution is saved for the Nation.
+    #constitutionSaved;
+    // The Nation is Pending Activation, awaiting the other authorities.
+    #pendingActivation;
+    // The Nation is Active.
+    #active;
+  };
+
+  // The launch progress of one Nation as the creator sees it: the step
+  // reached, the next unfinished step, whether the launch can be resumed,
+  // the creator's held founding seat, and the Nation's lifecycle state.
+  public type LaunchProgress = {
+    nation : NationId;
+    // The furthest step the launch has reached.
+    currentStep : LaunchStep;
+    // The first unfinished step, or null when the launch is complete.
+    nextStep : ?LaunchStep;
+    // True when the launch can continue from `nextStep`.
+    canResume : Bool;
+    // Plain-language reason the launch cannot continue, or empty when it can.
+    blockedReason : Text;
+    // The creator's own founding seat, when one is recorded.
+    callerSeat : ?FoundingSeatSummary;
+    // The Nation's effective lifecycle state.
+    lifecycleState : NationLifecycleState;
+    // True when the Nation is Pending Activation.
+    pendingActivation : Bool;
+    // The accepted authority count out of the required count.
+    acceptedAuthorities : Nat;
+    requiredAuthorities : Nat;
+  };
+
+  // The result of reading the caller's launch progress for a Nation.
+  public type LaunchProgressResult = {
+    #ok : LaunchProgress;
+    #err : GovernanceError;
+  };
+
+  // The result of registering the caller as a signed-in member so the
+  // launcher accepts them. Idempotent: a second call reports the existing
+  // registration instead of creating another.
+  public type RegisterCallerResult = {
+    #ok : { alreadyRegistered : Bool };
+    #err : GovernanceError;
+  };
+
+  // A launch registration: the principal that registered so the launcher
+  // accepts them, and when. One record per principal.
+  public type LaunchRegistration = {
+    principal : Principal;
+    registeredAt : Timestamp;
+  };
+
+  // =====================================================================
+  // Invitation links — founding seats and general membership
+  //
+  // Additive to the founding-seat and membership layers above. A founding
+  // invitation link is a single-use, revocable link bound to one founding
+  // seat; a general membership invitation link is one reusable, revocable
+  // link per Nation that starts the constitution-defined approval process.
+  // The existing single-use founding token and membership invitation records
+  // are unchanged; these records add the link lifecycle (copy, share,
+  // revoke) and the plain-language outcome a recipient sees.
+  // =====================================================================
+
+  // The lifecycle state of an invitation link.
+  public type InvitationLinkStatus = {
+    // Usable: not yet accepted, revoked or expired.
+    #active;
+    // A founding link was accepted; the seat is bound to the accepting
+    // principal. A general link is never consumed by acceptance.
+    #accepted;
+    // Revoked by an authorized authority; it can no longer be accepted.
+    #revoked;
+    // Past its expiry window without acceptance.
+    #expired;
+  };
+
+  // A single-use founding invitation link, one per founding seat. The token
+  // is bound to the seat and consumed by the first account that accepts it.
+  public type FoundingInvitationLink = {
+    id : Nat;
+    nation : NationId;
+    // The founding seat this link invites, e.g. "Founding Authority #2".
+    appointmentId : Nat;
+    appointmentLabel : Text;
+    // The single-use invitation token carried in the link.
+    token : Text;
+    status : InvitationLinkStatus;
+    // The principal the seat is bound to, once accepted.
+    acceptedBy : ?Principal;
+    // When the link expires if not accepted.
+    expiresAt : Timestamp;
+    // The authority that created the link.
+    createdBy : Principal;
+    timestamp : Timestamp;
+  };
+
+  // The reusable general membership invitation link for a Nation. Any number
+  // of people may use it; opening it starts the constitution-defined
+  // membership approval process. One link per Nation.
+  public type GeneralInvitationLink = {
+    nation : NationId;
+    // The reusable invitation token carried in the link.
+    token : Text;
+    status : InvitationLinkStatus;
+    // The authority that created the link.
+    createdBy : Principal;
+    timestamp : Timestamp;
+  };
+
+  // The plain-language outcome a recipient sees when they open an invitation
+  // link. `message` explains what happened and what to do next; `canAccept`
+  // is true only when the link is usable by this caller.
+  public type InvitationLinkOutcome = {
+    // The kind of link that was opened.
+    kind : { #founding; #general };
+    nation : NationId;
+    nationName : Text;
+    status : InvitationLinkStatus;
+    // True when the caller may accept the link now.
+    canAccept : Bool;
+    // Plain-language explanation of the outcome and the next step.
+    message : Text;
+  };
+
+  // The result of creating or revoking an invitation link.
+  public type InvitationLinkResult = {
+    #ok : InvitationLinkOutcome;
+    #err : GovernanceError;
+  };
+
+  // The result of accepting a founding invitation link.
+  public type AcceptFoundingLinkResult = {
+    #ok : InvitationLinkOutcome;
+    #err : GovernanceError;
+  };
+
+  // The result of accepting a general membership invitation link.
+  public type AcceptGeneralLinkResult = {
+    #ok : InvitationLinkOutcome;
+    #err : GovernanceError;
+  };
+
+  // =====================================================================
+  // Collective intelligence cross-references
+  //
+  // Additive to the layers above. The collective intelligence records live in
+  // types/collective.mo; these aliases let existing Nation-scoped records
+  // reference them without a circular import. `FileAttachmentTarget`'s
+  // `#project` variant carries a `ProjectId`, which is a `Nat`.
+  // =====================================================================
+
+  // A project id, as referenced by `FileAttachmentTarget.#project`.
+  public type ProjectId = Nat;
 };

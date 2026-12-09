@@ -144,7 +144,7 @@ export const sampleWorkspaceApps: SampleWorkspaceApp[] = [
   {
     id: 8,
     appKey: "copilot",
-    displayName: "AI Copilot",
+    displayName: "Kin",
     oneLineDescription: "Ask questions about the workspace.",
     status: "preview",
     iconKey: "copilot",

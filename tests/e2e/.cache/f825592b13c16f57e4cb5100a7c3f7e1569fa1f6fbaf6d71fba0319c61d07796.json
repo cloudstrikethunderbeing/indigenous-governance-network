@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-06T06:56:13.989Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Earlier turns Transcripts and past conv…\" in \"SOV\"",
+        "target": {
+          "role": "button",
+          "name": "Earlier turns Transcripts and past conversations",
+          "within": "SOV"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "living-earlier-turns.e2e.ts::living-earlier-turns",
+      "targetId": "web",
+      "instructionDigest": "ae531db1f6e44071ab3de054e2586459312bb3950125458e2dea837193abb945",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed Earlier turns, and the Earlier turns panel opened. It lists one conversation (Dec 6, 2026, 6:55 AM) with a Resume button, and also offers Start a new conversation and Close earlier turns.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "role": "button",
+        "name": "Close earlier turns"
+      },
+      {
+        "role": "button",
+        "name": "Start a new conversation"
+      },
+      {
+        "text": "Conversation"
+      },
+      {
+        "role": "button",
+        "name": "Resume Conversation"
+      },
+      {
+        "role": "region",
+        "name": "Earlier turns"
+      },
+      {
+        "role": "heading",
+        "name": "Earlier turns"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "More options",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Close menu"
+      },
+      {
+        "role": "heading",
+        "name": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "Close"
+      },
+      {
+        "text": "Kin settings"
+      },
+      {
+        "text": "Name, voice, personality, look and scene"
+      },
+      {
+        "text": "Get to know me"
+      },
+      {
+        "text": "Revisit your introduction with Kin"
+      }
+    ],
+    "endWaitMs": 12353,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

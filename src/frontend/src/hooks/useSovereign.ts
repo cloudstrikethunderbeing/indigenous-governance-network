@@ -4,6 +4,7 @@ import {
   type FileAttachmentId,
   type FileAttachmentTarget,
   type GovernanceRuleSet,
+  type LaunchProgressResult,
   type LaunchStatus,
   type MembershipVotingConfig,
   type NationFile,
@@ -364,6 +365,42 @@ export function useAskCopilot() {
 /* ------------------------------------------------------------------ */
 /* Nation OS launcher, workspace view and appearance                   */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Register the signed-in caller as a member so the launcher accepts them.
+ * Idempotent: a second call reports the existing registration instead of
+ * creating another. The launcher calls this once after sign-in.
+ */
+export function useRegisterCaller() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.registerCaller();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["myNations"] });
+    },
+  });
+}
+
+/**
+ * The caller's launch progress for a Nation they own: the step reached, the
+ * next unfinished step, whether the launch can be resumed, the creator's held
+ * founding seat and the Nation's lifecycle state.
+ */
+export function useLaunchProgress(nation: NationId | null) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["launchProgress", nation?.toString() ?? "none"],
+    queryFn: async (): Promise<LaunchProgressResult | null> => {
+      if (!actor || nation === null) return null;
+      return actor.getLaunchProgress(nation);
+    },
+    enabled: !!actor && !isFetching && nation !== null,
+  });
+}
 
 /** The Nations a signed-in caller is authorized to switch between. */
 export function useMyNations() {

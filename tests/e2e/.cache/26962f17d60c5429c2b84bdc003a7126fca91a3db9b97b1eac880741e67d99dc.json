@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-06T06:56:56.779Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Type a message\"",
+        "target": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "name": "type",
+        "summary": "type \"My mission is to restore cedar forests\" into textbox \"Message Kin\"",
+        "target": {
+          "role": "textbox",
+          "name": "Message Kin",
+          "placeholder": "Message Kin…"
+        },
+        "value": "My mission is to restore cedar forests"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Send message\"",
+        "target": {
+          "role": "button",
+          "name": "Send message",
+          "text": "Send"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "typed-mission-learning.e2e.ts::typed-mission-learning",
+      "targetId": "web",
+      "instructionDigest": "d1c735a552afaa7741a1f56cbe0df18972eb34c3b7c16fa92fec8ef88545e89e",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Sent \"My mission is to restore cedar forests\". It now shows in the conversation, and Kin replied \"Noted your mission.\"",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "My mission is to restore cedar forests"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "My mission is to protect salmon rivers"
+      }
+    ],
+    "endWaitMs": 14719,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "work-navigation-hide-restore",
+    "kind": "interactive",
+    "goal": "Hide the Work Mode navigation, keep that choice after a reload, then restore it",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/work",
+    "steps": [
+      "Sign in, first pressing Skip or closing the welcome if an introduction is shown",
+      "Press Hide navigation",
+      "Reload the page",
+      "Press Show navigation"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Hide navigation"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Show navigation"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Show navigation"
+      },
+      {
+        "afterStep": 3,
+        "expectRole": {
+          "role": "button",
+          "name": "Hide navigation"
+        }
+      }
+    ]
+  }
+}

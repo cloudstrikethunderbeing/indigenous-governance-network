@@ -1,5 +1,10 @@
 import { Check, ChevronDown, Sparkles } from "lucide-react";
+import { useEffect } from "react";
 
+import {
+  prefillConstitutionAnswers,
+  useLauncherPrefill,
+} from "@/components/os/launcher/launcherPrefill";
 import {
   type ConstitutionAnswer,
   type ConstitutionQuestion,
@@ -41,11 +46,24 @@ export default function LauncherStepConstitution({
   onAnswer: (questionKey: string, answerKey: string) => void;
   onSave: () => void;
 }) {
+  const { prefill, applied } = useLauncherPrefill();
+
+  // The provided membership and voting details pick the matching answers once.
+  useEffect(() => {
+    if (applied.answers) return;
+    applied.answers = true;
+    for (const [questionKey, answerKey] of prefillConstitutionAnswers(
+      prefill,
+    )) {
+      onAnswer(questionKey, answerKey);
+    }
+  }, [applied, prefill, onAnswer]);
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <h3 className="font-display text-xl font-medium tracking-tight text-foreground">
-          Set your organization&rsquo;s rules
+          Your Constitution
         </h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Answer a few simple questions. We start you from a recommended

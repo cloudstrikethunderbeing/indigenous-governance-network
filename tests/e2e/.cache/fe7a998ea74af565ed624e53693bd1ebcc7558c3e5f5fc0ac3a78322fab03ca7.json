@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T23:20:48.479Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"AI Copilot — Preview\"",
+        "target": {
+          "role": "link",
+          "name": "AI Copilot — Preview"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Ask the AI Copilot Ask a question about…\" in \"Ask the AI Copilot\"",
+        "target": {
+          "role": "button",
+          "name": "Ask the AI Copilot Ask a question about the workspace in plain language.",
+          "within": "Ask the AI Copilot"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "contribute-welcome.e2e.ts::contribute-welcome",
+      "targetId": "web",
+      "instructionDigest": "f0aa29ba5e0cad1e05a8f1eb3a4d27b8bb7bd77831cce3f2370ff7a83e61294b",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed \"Ask the AI Copilot\" in the \"What would you like to contribute today?\" dialog. The dialog closed, the app switched to Living Mode, and the AI Copilot page (/os/copilot) is shown with the question box and example questions now enabled.",
+    "startPath": "/os/work",
+    "endPath": "/os/copilot",
+    "endAnchors": [
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "AI Copilot"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "Ask questions about the workspace."
+      },
+      {
+        "text": "Preview"
+      },
+      {
+        "role": "button",
+        "name": "Minimize AI Copilot"
+      },
+      {
+        "role": "button",
+        "name": "Maximize AI Copilot"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Open all apps"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      }
+    ],
+    "endWaitMs": 11075,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

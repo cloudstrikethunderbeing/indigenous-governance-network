@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T01:08:27.223Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Collapse Community Pulse\" in \"Community Pulse\"",
+        "target": {
+          "role": "button",
+          "name": "Collapse Community Pulse",
+          "within": "Community Pulse"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "widget-collapse-hide-restore.e2e.ts::widget-collapse-hide-restore",
+      "targetId": "web",
+      "instructionDigest": "b0c5f078f83dcbcb4f1b95ec13d13930f4b0e7af1f346986abbc199f5a41ef58",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped \"Collapse Community Pulse\" on /os/work. The widget's body (description, Current activity, Ways to contribute) is gone and the button now reads \"Expand Community Pulse\", so the widget is collapsed.",
+    "startPath": "/os/work",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Expand Community Pulse"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Collapse Community Pulse",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "text": "What the Nation is working on right now, and how you can take part."
+      },
+      {
+        "text": "Activity"
+      },
+      {
+        "text": "Nothing has been recorded in this workspace yet. Open an app to begin."
+      },
+      {
+        "text": "Ways to contribute"
+      },
+      {
+        "text": "Participate"
+      },
+      {
+        "text": "Vote on open proposals and answer the community challenge."
+      },
+      {
+        "text": "Collaborate"
+      }
+    ],
+    "endWaitMs": 11088,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

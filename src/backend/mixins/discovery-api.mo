@@ -7,6 +7,8 @@ import AccessControl "mo:caffeineai-authorization/access-control";
 import Common "../types/common";
 import Discovery "../types/discovery";
 import DiscoveryLib "../lib/discovery";
+import Engine "../types/engine";
+import Matching "../domains/matching";
 
 // Discovery — Collective Intelligence & Collaboration Network public API.
 //
@@ -40,6 +42,8 @@ mixin (
     var nextActivityEntryId : Nat;
     var nextProposalId : Nat;
   },
+  memoryEntries : Map.Map<Engine.MemoryEntryId, Engine.MemoryEntry>,
+  profileFactPrivacy : Map.Map<Engine.MemoryEntryId, Common.KnowledgePrivacy>,
 ) {
   // Maximum submission body length. Bounds storage and keeps a single
   // submission from dominating the network feed. Transient: a constant, not
@@ -84,9 +88,10 @@ mixin (
 
   // Submit a natural-language discovery submission and return its
   // classification. The classification is advisory only. The deterministic
-  // keyword/category classifier always produces the stored classification;
-  // the advisory inference service is never awaited inline, so a missing or
-  // failing inference client never blocks the submission.
+  // keyword/category classifier always produces the stored classification and
+  // is the fallback; the advisory inference service runs through the shared
+  // transport, which never traps, so a missing or failing inference client
+  // never blocks the submission.
   public shared ({ caller }) func submitDiscoverySubmission(
     community : Common.CommunityId,
     body : Text,
@@ -107,14 +112,22 @@ mixin (
     };
 
     // Deterministic classification is the stored source of truth and the
-    // always-available fallback. The advisory inference service is never
-    // awaited inline here: `fromEnv<system>()` raises a system-level trap
-    // when the app has no inference credentials, and a Motoko `try`/`catch`
-    // cannot intercept a trap — an inline call would abort the whole
-    // submission. The inference path stays available in
-    // `DiscoveryLib.classifyWithInference` for a caller that can tolerate its
-    // failure, but a submission is always stored and returned successfully.
-    let classification = DiscoveryLib.classifySubmission(body);
+    // always-available fallback. The advisory inference service now runs
+    // through the shared transport (lib/inference-transport.mo), which never
+    // traps, so it can be awaited safely from this update call. When the
+    // model is available it refines the classification; the deterministic
+    // result is always stored and is the fallback.
+    let deterministicClassification = DiscoveryLib.classifySubmission(body);
+    var advisory : ?Common.DiscoveryClassification = null;
+    try {
+      switch (await* DiscoveryLib.classifyWithInference<system>(body)) {
+        case (?(c, _)) { advisory := ?c };
+        case null {};
+      };
+    } catch (_) {
+      advisory := null;
+    };
+    let classification = advisory ?? deterministicClassification;
     let interestTags = DiscoveryLib.extractInterestTags(body);
 
     let id = counters.nextSubmissionId;
@@ -512,19 +525,22 @@ mixin (
   };
 
   // List collaborators matching the caller's community. Only opted-in
-  // profiles are returned, and the caller's own profile is excluded.
+  // published profiles are returned (the caller's own community excluded),
+  // plus people whose Living Profile interests, expertise or ambitions are
+  // explicitly Discoverable. Private, Restricted and unmarked facts are never
+  // used, and the caller's own facts are never returned. Each match carries
+  // an optional plain-language reason and only the Discoverable fact text
+  // behind it. Introductions still require mutual consent through
+  // requestIntroduction / respondToIntroduction.
   public query ({ caller }) func listMatchingCollaborators(
     community : Common.CommunityId,
-  ) : async [Discovery.CollaborationProfile] {
-    ignore caller;
-    collaborationProfiles.values().toArray().filter(
-      func(c) {
-        if (not c.discoveryOptIn) { return false };
-        switch (c.party) {
-          case (#community(id)) { id != community };
-          case (#member(_)) { true };
-        };
-      },
+  ) : async [Matching.CollaboratorMatch] {
+    Matching.collaboratorMatches(
+      caller,
+      community,
+      collaborationProfiles.values().toArray(),
+      memoryEntries,
+      profileFactPrivacy,
     );
   };
 

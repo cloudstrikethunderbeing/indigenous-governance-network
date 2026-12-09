@@ -6,12 +6,13 @@ import {
   ruleExplanations,
   ruleGroups,
 } from "@/components/os/governance/rules/ruleExplanations";
+import { formatInTimeZone } from "@/hooks/useProductivity";
 
 /** Convert a backend nanosecond timestamp to a readable date, or null. */
 function formatTimestamp(timestamp: bigint): string | null {
   const date = new Date(Number(timestamp / 1_000_000n));
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-US", {
+  return formatInTimeZone(date, {
     year: "numeric",
     month: "long",
     day: "numeric",

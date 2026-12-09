@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "dao-preview-controls",
+    "kind": "interactive",
+    "goal": "A visitor plays the DAO Preview silently with captions, pauses, resumes and exits",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/dao-preview",
+    "steps": [
+      "Press Pause Discovery",
+      "Press Continue",
+      "Press Exit"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Paused"
+      },
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Continue"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Pause Discovery"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectPath": "/deploy"
+      }
+    ]
+  }
+}

@@ -31,11 +31,6 @@ mixin (
   censusEntries : Map.Map<Sovereign.CensusEntryId, Sovereign.CensusEntry>,
   counters : { var nextCensusEntryId : Nat },
 ) {
-  // Whether the caller is a platform administrator.
-  func isCensusAdmin(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
-
   // Whether the caller is the Nation's recorded creator/owner.
   func isCensusNationOwner(caller : Principal, nation : Sovereign.NationId) : Bool {
     switch (nationOwners.get(nation)) {
@@ -45,11 +40,10 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator. This is per-Nation membership — a caller who is a member
-  // of another Nation is not a member of this one.
+  // Nation's own member roster or its recorded owner. Platform administration
+  // grants no Nation membership. This is per-Nation membership — a caller who
+  // is a member of another Nation is not a member of this one.
   func isCensusNationMember(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isCensusAdmin(caller)) { return true };
     if (isCensusNationOwner(caller, nation)) { return true };
     nationMembers.values().any(func(m) =
       m.nation == nation and Principal.equal(m.member, caller)
@@ -57,7 +51,7 @@ mixin (
   };
 
   // Whether the caller may read a Nation's census: a member of that specific
-  // Nation, an administrator, or any visitor for the built-in sample Nation.
+  // Nation, or any visitor for the built-in sample Nation.
   // A Nation's census is never readable by another Nation.
   func canReadCensus(caller : Principal, nation : Sovereign.NationId) : Bool {
     switch (nations.get(nation)) {
@@ -116,7 +110,7 @@ mixin (
   };
 
   // List a Nation's Participation Census entries. Only a member of the Nation
-  // (or an authorized administrator) may read them; any visitor may read the
+  // (its owner or a rostered member) may read them; any visitor may read the
   // sample Nation's. A confidential entry's stored summary is redacted, so
   // the individual's choice is never exposed. Historical entries are
   // preserved after membership or authority changes.
@@ -128,7 +122,7 @@ mixin (
   };
 
   // Read a Nation's Participation Census summary for the accountability
-  // dashboard. Only a member of the Nation (or an authorized administrator)
+  // dashboard. Only a member of the Nation (its owner or a rostered member)
   // may read it; any visitor may read the sample Nation's. Every figure is
   // exactly zero when the caller may not read the Nation.
   public query ({ caller }) func getCensusSummary(nation : Sovereign.NationId) : async Sovereign.CensusSummary {

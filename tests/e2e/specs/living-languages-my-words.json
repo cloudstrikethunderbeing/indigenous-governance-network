@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-languages-my-words",
+    "kind": "interactive",
+    "goal": "A signed-in user with no community archive adds a word to My words and still sees it after a reload",
+    "requirementIndexes": [
+      14,
+      15
+    ],
+    "acceptanceCriteriaIndexes": [
+      8
+    ],
+    "startPath": "/os/work",
+    "steps": [
+      "Sign in",
+      "Open Living Languages",
+      "Open the My words tab",
+      "Add a word with term Miigwech and language Anishinaabemowin",
+      "Reload the page",
+      "Open the My words tab"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Living Languages"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "My words"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Add a word"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Miigwech"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "My words"
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Miigwech"
+      }
+    ]
+  }
+}

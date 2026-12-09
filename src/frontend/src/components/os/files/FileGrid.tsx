@@ -46,6 +46,7 @@ export default function FileGrid({
   onOpenFile,
   onRenameFile,
   onMoveFile,
+  onShareFile,
   onDeleteFile,
 }: {
   folders: NationFolder[];
@@ -67,6 +68,7 @@ export default function FileGrid({
   onOpenFile: (file: NationFile) => void;
   onRenameFile: (file: NationFile) => void;
   onMoveFile: (file: NationFile) => void;
+  onShareFile: (file: NationFile) => void;
   onDeleteFile: (file: NationFile) => void;
 }) {
   return (
@@ -210,6 +212,7 @@ export default function FileGrid({
                   disabled={readOnly}
                   onRename={() => onRenameFile(file)}
                   onMove={() => onMoveFile(file)}
+                  onShare={() => onShareFile(file)}
                   onDelete={() => onDeleteFile(file)}
                 />
               </div>

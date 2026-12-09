@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T01:44:27.666Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Discussions — Working\" (1 of 2)",
+        "target": {
+          "role": "link",
+          "name": "Discussions — Working",
+          "position": {
+            "index": 0,
+            "of": 2
+          }
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "existing-apps.e2e.ts::existing-apps",
+      "targetId": "web",
+      "instructionDigest": "bb5926c28ff54fdc75264dbafe7d2db0cf69c8d78fafe0c55f5e90a6d5563aac",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "The Discussions app is open at /os/discussions: the \"Discussions window\" region shows the Discussions heading, \"Community threads\" section, and \"No discussion threads yet\" (sample nation data). The recorded end state is reached.",
+    "startPath": "/os/members",
+    "endPath": "/os/discussions",
+    "endAnchors": [
+      {
+        "role": "heading",
+        "name": "Discussions"
+      },
+      {
+        "text": "Community conversation threads."
+      },
+      {
+        "role": "button",
+        "name": "Minimize Discussions"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Discussions"
+      },
+      {
+        "role": "button",
+        "name": "Close Discussions"
+      },
+      {
+        "text": "Discussions"
+      },
+      {
+        "role": "heading",
+        "name": "Community threads"
+      },
+      {
+        "text": "Open conversations among Nation members. Read any thread and add a reply — your reply is stored in the sample workspace."
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Members"
+      },
+      {
+        "text": "Who belongs to the Nation and their roles."
+      },
+      {
+        "role": "button",
+        "name": "Minimize Members"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Members"
+      },
+      {
+        "role": "button",
+        "name": "Close Members"
+      },
+      {
+        "text": "Members"
+      },
+      {
+        "role": "heading",
+        "name": "Nation members"
+      },
+      {
+        "text": "Who belongs to the Nation, what they know and how they work together. Select a member to see their expertise, availability and relationships."
+      }
+    ],
+    "endWaitMs": 10159,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

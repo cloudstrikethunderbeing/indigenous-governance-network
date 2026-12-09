@@ -2,40 +2,92 @@ import {
   type ChallengeOption,
   type CommentModerationStatus,
   type FundingSupportType,
+  type LeadError,
   type LeadPathway,
   type LeadStatus,
   type OrganizationType,
+  type RateLimitRefusal,
   UserRole,
   type VisitorSessionId,
+  type WaitlistError,
+  type WaitlistInterestArea,
   createActor,
 } from "@/backend";
-import { useActor } from "@caffeineai/core-infrastructure";
+import { usePersonalContext } from "@/hooks/useEngine";
+import { useActor, useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-/** The caller's assigned role (admin / user / guest), including anonymous visitors. */
+/**
+ * The caller's assigned role (admin / user / guest), including anonymous
+ * visitors. A signed-in caller's role is read only after the one personal
+ * setup step has returned ready.
+ */
 export function useCallerUserRole() {
   const { actor, isFetching } = useActor(createActor);
+  const context = usePersonalContext();
+  const { identity, isAuthenticated } = useInternetIdentity();
   return useQuery({
-    queryKey: ["callerUserRole"],
+    queryKey: [
+      "callerUserRole",
+      identity?.getPrincipal().toText() ?? "visitor",
+    ],
     queryFn: async () => {
       if (!actor) return UserRole.guest;
       return actor.getCallerUserRole();
     },
-    enabled: !!actor && !isFetching,
+    enabled: !!actor && !isFetching && (!isAuthenticated || !!context.data),
   });
 }
 
-/** Whether the current caller holds the admin role. Used to show the admin-only nav indicator. */
+/**
+ * Whether the current caller holds the admin role. A signed-in caller is
+ * checked only after the one personal setup step has returned ready.
+ */
 export function useIsCallerAdmin() {
   const { actor, isFetching } = useActor(createActor);
-  return useQuery({
-    queryKey: ["isCallerAdmin"],
+  const context = usePersonalContext();
+  const { identity, isAuthenticated } = useInternetIdentity();
+  const query = useQuery({
+    queryKey: ["isCallerAdmin", identity?.getPrincipal().toText() ?? "visitor"],
     queryFn: async () => {
       if (!actor) return false;
       return actor.isCallerAdmin();
     },
-    enabled: !!actor && !isFetching,
+    enabled: !!actor && !isFetching && (!isAuthenticated || !!context.data),
   });
+  return {
+    ...query,
+    isLoading: query.isLoading || (isAuthenticated && context.isLoading),
+  };
+}
+
+/**
+ * Whether the caller may use Exhibition Mode: administrators and holders of an
+ * accepted, unrevoked exclusive Exhibition invitation. Refetched on focus and
+ * every 30 seconds so a revocation takes effect promptly. The server enforces
+ * the same gate on every Exhibition path.
+ */
+export function useHasExhibitionAccess() {
+  const { actor, isFetching } = useActor(createActor);
+  const context = usePersonalContext();
+  const { identity, isAuthenticated } = useInternetIdentity();
+  const query = useQuery({
+    queryKey: [
+      "hasExhibitionAccess",
+      identity?.getPrincipal().toText() ?? "visitor",
+    ],
+    queryFn: async () => {
+      if (!actor) return false;
+      return actor.hasExhibitionAccess();
+    },
+    enabled: !!actor && !isFetching && (!isAuthenticated || !!context.data),
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
+  });
+  return {
+    ...query,
+    isLoading: query.isLoading || (isAuthenticated && context.isLoading),
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -163,6 +215,81 @@ export function useReportComment() {
 /* Lead pathways — three public submission endpoints                   */
 /* ------------------------------------------------------------------ */
 
+/** A public form submission refused by the sending limit. */
+export class RateLimitedError extends Error {
+  readonly retryAfterNanos: bigint;
+  constructor(refusal: RateLimitRefusal) {
+    super(refusal.message);
+    this.name = "RateLimitedError";
+    this.retryAfterNanos = refusal.retryAfterNanos;
+  }
+}
+
+/** Throw a rate-limit refusal as a clear error carrying its message. */
+function rejectRateLimited(error: LeadError | WaitlistError): void {
+  if (error.__kind__ === "rateLimited")
+    throw new RateLimitedError(error.rateLimited);
+}
+
+/** A plain-language explanation of a lead submission refusal. */
+export function leadErrorMessage(error: LeadError): string {
+  switch (error.__kind__) {
+    case "invalidEmail":
+      return "Please enter a valid email address.";
+    case "missingEmail":
+      return "Please enter your email address.";
+    case "missingName":
+      return "Please enter your name.";
+    case "missingOrganization":
+      return "Please enter your organization.";
+    case "missingConsent":
+      return "Please confirm you agree to be contacted.";
+    case "notAuthorized":
+      return "You are not allowed to do that.";
+    case "unknownLead":
+      return "That registration could not be found.";
+    case "rateLimited":
+      return error.rateLimited.message;
+  }
+}
+
+/** A plain-language explanation of a waitlist submission refusal. */
+export function waitlistErrorMessage(error: WaitlistError): string {
+  switch (error.__kind__) {
+    case "invalidEmail":
+      return "Please enter a valid email address.";
+    case "missingEmail":
+      return "Please enter your email address.";
+    case "missingName":
+      return "Please enter your name.";
+    case "rateLimited":
+      return error.rateLimited.message;
+  }
+}
+
+/** Join the early access waitlist. A rate limit throws RateLimitedError. */
+export function useSubmitWaitlistEntry() {
+  const { actor } = useActor(createActor);
+  return useMutation({
+    mutationFn: async (input: {
+      name: string;
+      email: string;
+      organization: string | null;
+      interestArea: WaitlistInterestArea | null;
+    }) => {
+      if (!actor) throw new Error("Backend is not ready");
+      const result = await actor.submitWaitlistEntry(
+        input.name,
+        input.email,
+        input.organization,
+        input.interestArea,
+      );
+      if (result.__kind__ === "err") rejectRateLimited(result.err);
+      return result;
+    },
+  });
+}
+
 /** Pathway A — Free Early Access registration. */
 export function useSubmitEarlyAccessLead() {
   const { actor } = useActor(createActor);
@@ -176,7 +303,7 @@ export function useSubmitEarlyAccessLead() {
       consentToContact: boolean;
     }) => {
       if (!actor) throw new Error("Backend is not ready");
-      return actor.submitEarlyAccessLead(
+      const result = await actor.submitEarlyAccessLead(
         input.name,
         input.email,
         input.organization,
@@ -184,6 +311,8 @@ export function useSubmitEarlyAccessLead() {
         input.intendedDaoUseCase,
         input.consentToContact,
       );
+      if (result.__kind__ === "err") rejectRateLimited(result.err);
+      return result;
     },
   });
 }
@@ -202,7 +331,7 @@ export function useSubmitFoundingOrganizationLead() {
       consentToContact: boolean;
     }) => {
       if (!actor) throw new Error("Backend is not ready");
-      return actor.submitFoundingOrganizationLead(
+      const result = await actor.submitFoundingOrganizationLead(
         input.organization,
         input.contactName,
         input.email,
@@ -211,6 +340,8 @@ export function useSubmitFoundingOrganizationLead() {
         input.budgetRange,
         input.consentToContact,
       );
+      if (result.__kind__ === "err") rejectRateLimited(result.err);
+      return result;
     },
   });
 }
@@ -228,7 +359,7 @@ export function useSubmitStrategicFundingLead() {
       consentToContact: boolean;
     }) => {
       if (!actor) throw new Error("Backend is not ready");
-      return actor.submitStrategicFundingLead(
+      const result = await actor.submitStrategicFundingLead(
         input.contactName,
         input.organization,
         input.email,
@@ -236,6 +367,8 @@ export function useSubmitStrategicFundingLead() {
         input.budgetRange,
         input.consentToContact,
       );
+      if (result.__kind__ === "err") rejectRateLimited(result.err);
+      return result;
     },
   });
 }

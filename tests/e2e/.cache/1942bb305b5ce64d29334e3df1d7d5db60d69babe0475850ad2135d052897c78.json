@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-06T00:16:34.526Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"More options\"",
+        "target": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Kin settings Name, voice, personality, …\" in \"SOV\"",
+        "target": {
+          "role": "button",
+          "name": "Kin settings Name, voice, personality, look and scene",
+          "within": "SOV"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "second-member-private-kin.e2e.ts::second-member-private-kin",
+      "targetId": "web",
+      "instructionDigest": "9cc2d0822a45bb45950f9757d3cc5bb6169fb309cc7c8ca9401566cef470a6ec",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I opened More options and chose Kin settings. The \"Your Kin\" settings panel is now open. Its name field \"Kin name\" reads \"Kin\", the selected options are Voice Marin, Personality Warm, Look Earth and Place Riverbank, and there is a Save button.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Close Kin settings"
+      },
+      {
+        "role": "heading",
+        "name": "Your Kin"
+      },
+      {
+        "role": "button",
+        "name": "Close"
+      },
+      {
+        "text": "Name"
+      },
+      {
+        "role": "textbox",
+        "name": "Kin name",
+        "value": "Kin"
+      },
+      {
+        "text": "Voice"
+      },
+      {
+        "role": "button",
+        "name": "Marin",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Cedar"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Type a message"
+      },
+      {
+        "role": "button",
+        "name": "Talk with Kin"
+      },
+      {
+        "role": "button",
+        "name": "Open camera"
+      },
+      {
+        "role": "button",
+        "name": "Quiet Work"
+      },
+      {
+        "role": "navigation",
+        "name": "Conversation controls"
+      }
+    ],
+    "endWaitMs": 12883,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

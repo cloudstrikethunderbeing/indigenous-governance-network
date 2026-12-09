@@ -4,18 +4,29 @@ import { useCallback, useState } from "react";
 
 import EcosystemConstellation from "@/components/dao-preview/EcosystemConstellation";
 import GuidedSequence from "@/components/dao-preview/GuidedSequence";
+import PreviewNarrationStrip from "@/components/dao-preview/PreviewNarrationStrip";
 import RevealOverlay from "@/components/dao-preview/RevealOverlay";
+import { usePreviewNarration } from "@/components/dao-preview/usePreviewNarration";
 
 /**
  * /dao-preview — the public, no-auth cinematic governance preview.
  *
  * A one-click reveal over an Earth, aurora and network backdrop: the animated
- * ecosystem, the guided sequence, and the full-screen reveal. It is a visual
- * demonstration only — it creates no Nation, deployment or governance record.
+ * ecosystem, the guided sequence, and the full-screen reveal. The sequence is
+ * narrated and captioned through the Guided Discovery narration engine and
+ * advances as each line completes (silently on reading time without a voice).
+ * It is a visual demonstration only — it creates no Nation, deployment or
+ * governance record.
  */
 export default function DaoPreviewPage() {
   const [revealed, setRevealed] = useState(false);
   const closeReveal = useCallback(() => setRevealed(false), []);
+  const preview = usePreviewNarration(revealed);
+  const { settle } = preview;
+  const reveal = useCallback(() => {
+    settle();
+    setRevealed(true);
+  }, [settle]);
 
   return (
     <main
@@ -80,7 +91,11 @@ export default function DaoPreviewPage() {
 
         {/* Guided sequence */}
         <section className="px-5 pb-10 sm:px-8">
-          <GuidedSequence onComplete={() => setRevealed(true)} />
+          <GuidedSequence
+            step={preview.step}
+            setStep={preview.goTo}
+            onComplete={reveal}
+          />
         </section>
 
         {/* Closing actions */}
@@ -105,8 +120,8 @@ export default function DaoPreviewPage() {
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="mt-auto border-t border-[oklch(var(--cosmos-border)/0.6)] px-5 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-center sm:px-8">
+        {/* Footer — bottom padding keeps it clear of the caption strip */}
+        <footer className="mt-auto border-t border-[oklch(var(--cosmos-border)/0.6)] px-5 py-6 pb-[calc(13rem+env(safe-area-inset-bottom,0px))] text-center sm:px-8">
           <p className="mx-auto max-w-lg text-xs leading-relaxed text-[oklch(var(--cosmos-faint))]">
             This is a visual demonstration. It creates no Nation, deployment or
             governance record, and is not an activated DAO.
@@ -127,7 +142,20 @@ export default function DaoPreviewPage() {
         </footer>
       </div>
 
-      {revealed ? <RevealOverlay onClose={closeReveal} /> : null}
+      {revealed ? (
+        <RevealOverlay onClose={closeReveal} />
+      ) : (
+        <PreviewNarrationStrip
+          step={preview.step}
+          status={preview.status}
+          askedCompanion={preview.askedCompanion}
+          onGoTo={preview.goTo}
+          onPause={preview.pause}
+          onResume={preview.resume}
+          onAskCompanion={preview.askCompanion}
+          onComplete={reveal}
+        />
+      )}
     </main>
   );
 }

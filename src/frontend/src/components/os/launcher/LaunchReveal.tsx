@@ -109,7 +109,7 @@ export default function LaunchReveal({
               data-ocid="os.launcher.reveal.progress"
               className="mt-1 font-mono text-sm font-semibold text-foreground"
             >
-              {acceptedCount}/{requiredCount} accepted
+              {acceptedCount} of {requiredCount} accepted
             </dd>
           </div>
         </dl>

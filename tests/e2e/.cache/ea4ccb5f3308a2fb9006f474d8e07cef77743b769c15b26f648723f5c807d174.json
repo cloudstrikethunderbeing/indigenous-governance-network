@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-05T02:06:25.368Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"I understand and agree\" in \"Before we begin\"",
+        "target": {
+          "role": "button",
+          "name": "I understand and agree",
+          "within": "Before we begin"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "living-earlier-turns.e2e.ts::living-earlier-turns",
+      "targetId": "web",
+      "instructionDigest": "8587c17838dfe37561519dfc924e5d356b1d8680418a78851974d7cd9c8744b3",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed \"I understand and agree\". The button briefly read \"Recording…\", then the AI processing disclosure closed. The main Kin screen now shows \"Welcome\", the More options button and the conversation controls.",
+    "startPath": "/",
+    "endPath": "/",
+    "goneAnchors": [
+      {
+        "text": "Before we begin"
+      },
+      {
+        "text": "Your conversation may be processed by an external AI provider (OpenAI or Anthropic) to generate a response. Only the context you authorize is transmitted. The provider processes it under its own terms; SOVEREIGN OS never sends your stored credential or data you have not authorized."
+      },
+      {
+        "role": "button",
+        "name": "I understand and agree"
+      },
+      {
+        "role": "region",
+        "name": "External AI processing disclosure"
+      }
+    ],
+    "endWaitMs": 13852,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:28:58.534Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap node \"I confirm these governance rules\" in \"Deploy a Nation\"",
+        "target": {
+          "text": "I confirm these governance rules",
+          "within": "Deploy a Nation"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Launch your Nation OS\" in \"Deploy a Nation\"",
+        "target": {
+          "role": "button",
+          "name": "Launch your Nation OS",
+          "within": "Deploy a Nation"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "launch-and-land-on-council.e2e.ts::launch-and-land-on-council",
+      "targetId": "web",
+      "instructionDigest": "2d28ef3e502b2a59a7cc50edeb1f8c5440c93e7219d0cf93c39631c8f81442c0",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Ticked \"I confirm these governance rules\" (Launch button became enabled) and pressed \"Launch your Nation OS\". The launcher showed \"Launching…\" then the result screen: \"Cedar Ridge Nation is created\" — Pending Activation, 1 of 3 founding authorities accepted, with \"Open your Nation\" and \"Invite the …",
+    "startPath": "/os/launcher",
+    "endPath": "/os/launcher",
+    "endAnchors": [
+      {
+        "text": "Cedar Ridge Nation is created"
+      },
+      {
+        "text": "Your Nation, its constitution and your founding seat are saved. It is pending activation until all three founding authorities accept."
+      },
+      {
+        "text": "Nation created"
+      },
+      {
+        "role": "heading",
+        "name": "Cedar Ridge Nation"
+      },
+      {
+        "text": "Your Nation, its constitution and its founding setup are saved. It stays in Pending Activation until all three founding authorities accept."
+      },
+      {
+        "text": "Pending Activation"
+      },
+      {
+        "text": "Constitution template"
+      },
+      {
+        "text": "Founding progress"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Deploy a Nation"
+      },
+      {
+        "role": "heading",
+        "name": "Launch your Nation OS"
+      },
+      {
+        "text": "Six guided steps to a private, community-controlled workspace for your Nation or organization."
+      },
+      {
+        "text": "You are signed in. This account is your Nation's deployer and Founding Authority #1."
+      },
+      {
+        "text": "We could not finish setting up your account"
+      },
+      {
+        "text": "We could not reach the network to register this account. Please check your connection and try again."
+      },
+      {
+        "role": "button",
+        "name": "Try again"
+      },
+      {
+        "text": "Name your Nation"
+      }
+    ],
+    "endWaitMs": 12279,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

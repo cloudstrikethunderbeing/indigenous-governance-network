@@ -48,6 +48,12 @@ mixin (
     if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
       Runtime.trap("Unauthorized: Only admins can record treasury transactions");
     };
+    if (amount == 0 or amount > 1_000_000_000_000) {
+      Runtime.trap("Treasury amount must be between 1 and 1,000,000,000,000");
+    };
+    if (description.size() > 1000) {
+      Runtime.trap("Treasury description must be 1000 characters or fewer");
+    };
     let id = counters.nextTreasuryTransactionId;
     counters.nextTreasuryTransactionId += 1;
     let transaction : Common.TreasuryTransaction = {

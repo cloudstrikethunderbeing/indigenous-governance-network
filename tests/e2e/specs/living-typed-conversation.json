@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-typed-conversation",
+    "kind": "interactive",
+    "goal": "Typed conversation on the shared controller still shows Kin replies",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in, first pressing Skip if the Meet your Kin sheet is shown and accepting the outside AI notice if it is shown",
+      "Press More options",
+      "Press Settings",
+      "Press Guided tour",
+      "Press Exit the tour"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Settings"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Guided tour"
+      },
+      {
+        "afterStep": 3,
+        "expectRole": {
+          "role": "button",
+          "name": "Exit the tour"
+        }
+      },
+      {
+        "afterStep": 4,
+        "expectRole": {
+          "role": "button",
+          "name": "Talk with Kin"
+        }
+      }
+    ]
+  }
+}

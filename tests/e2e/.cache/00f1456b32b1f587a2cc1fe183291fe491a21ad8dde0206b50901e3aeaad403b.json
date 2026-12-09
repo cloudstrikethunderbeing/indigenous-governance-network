@@ -1,14 +1,14 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-24T04:08:23.460Z",
+  "createdAt": "2026-11-28T17:46:58.555Z",
   "payload": {
     "actions": [
       {
         "name": "tapAt",
-        "summary": "tap the point (367, 579) on region \"Deploy a Nation window\"",
+        "summary": "tap the point (200, 719) on node \"I confirm these governance rules\" in \"Deploy a Nation\"",
         "point": {
-          "x": 367,
-          "y": 579
+          "x": 200,
+          "y": 719
         },
         "viewport": {
           "width": 1280,
@@ -16,19 +16,19 @@
         },
         "within": {
           "target": {
-            "role": "region",
-            "name": "Deploy a Nation window"
+            "text": "I confirm these governance rules",
+            "within": "Deploy a Nation"
           },
-          "fx": 0.0905,
-          "fy": 0.8715
+          "fx": 0.0091,
+          "fy": 0.6375
         }
       },
       {
         "name": "tapAt",
-        "summary": "tap the point (360, 582) on region \"Deploy a Nation window\"",
+        "summary": "tap the point (191, 691) on region \"Deploy a Nation window\"",
         "point": {
-          "x": 360,
-          "y": 582
+          "x": 191,
+          "y": 691
         },
         "viewport": {
           "width": 1280,
@@ -39,16 +39,16 @@
             "role": "region",
             "name": "Deploy a Nation window"
           },
-          "fx": 0.0832,
-          "fy": 0.8729
+          "fx": 0.083,
+          "fy": 0.8727
         }
       },
       {
         "name": "tapAt",
-        "summary": "tap the point (360, 582) on region \"Deploy a Nation window\"",
+        "summary": "tap the point (191, 691) on region \"Deploy a Nation window\"",
         "point": {
-          "x": 360,
-          "y": 582
+          "x": 191,
+          "y": 691
         },
         "viewport": {
           "width": 1280,
@@ -59,8 +59,16 @@
             "role": "region",
             "name": "Deploy a Nation window"
           },
-          "fx": 0.0832,
-          "fy": 0.8729
+          "fx": 0.083,
+          "fy": 0.8727
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap node \"I confirm these governance rules\" in \"Deploy a Nation\"",
+        "target": {
+          "text": "I confirm these governance rules",
+          "within": "Deploy a Nation"
         }
       },
       {
@@ -97,7 +105,7 @@
       "provider": "caffeine-inference.chat",
       "model": "deepseek-v4.1-flash"
     },
-    "summary": "Checked \"I confirm these governance rules\" (enabled the launch button) and pressed \"Launch your Nation OS\". The launcher created River Nation: screen now shows \"River Nation is created\", status Pending Activation, founding progress 1/3 accepted with the signed-in user as Founding Authority #1, plus…",
+    "summary": "Checked \"I confirm these governance rules\" (enabled the Launch button) and pressed \"Launch your Nation OS\". The launcher created the Nation: it now shows \"River Nation is created\" / \"Nation created\", status Pending Activation, Community template, founding progress 1/3 accepted (Founding Authority #…",
     "startPath": "/os/launcher",
     "endPath": "/os/launcher",
     "endAnchors": [
@@ -129,6 +137,9 @@
     ],
     "goneAnchors": [
       {
+        "text": "Deploy a Nation"
+      },
+      {
         "role": "heading",
         "name": "Launch your Nation OS"
       },
@@ -149,12 +160,9 @@
       },
       {
         "text": "Step 2 of 6"
-      },
-      {
-        "text": "Membership & voting"
       }
     ],
-    "endWaitMs": 12082,
+    "endWaitMs": 12346,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

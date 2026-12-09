@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "diagnostics-renders",
+    "kind": "static",
+    "goal": "Diagnostics shows build identity, provider resolution and connection state",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/intelligence/diagnostics",
+    "steps": [
+      "Open Diagnostics"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Diagnostics"
+      },
+      {
+        "afterStep": 0,
+        "assert": "Diagnostics renders its build identity, provider resolution and connection status sections"
+      }
+    ]
+  }
+}

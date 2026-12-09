@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "signed-in-app-still-loads",
+    "kind": "interactive",
+    "goal": "After the security repairs the app still loads and a signed-in user reaches their personal SOV space (advisory note: capability-engine-api.mo:163 lifecycle check is reviewed in source only)",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "SOV"
+      }
+    ]
+  }
+}

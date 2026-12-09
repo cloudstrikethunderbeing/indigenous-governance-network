@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T01:48:04.249Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Connections — Working\"",
+        "target": {
+          "role": "link",
+          "name": "Connections — Working"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "connections-and-log.e2e.ts::connections-and-log",
+      "targetId": "web",
+      "instructionDigest": "70697a7265884757484679ac8e7803bb1e063204f17255265c151661472a5aa4",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "The Connections app is open at /os/connections, showing the Connections window with \"Your connections\" (no accounts connected yet) and the \"Connect an account\" form. An onboarding dialog \"What would you like to contribute today?\" is also open; left untouched.",
+    "startPath": "/",
+    "endPath": "/os/connections",
+    "endAnchors": [
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "Connections"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "button",
+        "name": "Notifications, 3 unread"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "Securely connect, review and revoke outside services."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Connections"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      },
+      {
+        "text": "Workspace"
+      },
+      {
+        "role": "button",
+        "name": "Move Workspace up"
+      }
+    ],
+    "endWaitMs": 10204,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

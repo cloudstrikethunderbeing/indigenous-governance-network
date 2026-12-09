@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T23:28:39.658Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Preview\" in \"Pacific Coast\"",
+        "target": {
+          "role": "button",
+          "name": "Preview",
+          "within": "Pacific Coast"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "wallpaper-applies-and-persists.e2e.ts::wallpaper-applies-and-persists",
+      "targetId": "web",
+      "instructionDigest": "0b824995ac6c56fd52babe5cd2ab552cca619fdb38b0253add0d34e55724550e",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Dismissed the intro dialog with \"Skip Introduction\", then pressed Preview on the Pacific Coast wallpaper. A preview panel opened showing the Pacific Coast landscape image (\"Misty coniferous shoreline where the forest meets the sea.\") with Apply wallpaper and Close buttons. Not applied.",
+    "startPath": "/os/settings",
+    "endPath": "/os/settings",
+    "endAnchors": [
+      {
+        "role": "alert",
+        "name": "Your usage and limits could not be loaded right now. Please try again later."
+      },
+      {
+        "role": "button",
+        "name": "Preview",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "role": "image",
+        "name": "Pacific Coast — Misty coniferous shoreline where the forest meets the sea."
+      },
+      {
+        "text": "Misty coniferous shoreline where the forest meets the sea."
+      },
+      {
+        "role": "button",
+        "name": "Apply wallpaper"
+      },
+      {
+        "role": "button",
+        "name": "Close"
+      },
+      {
+        "role": "listitem",
+        "name": "Pacific Coast wallpaper preview Pacific Coast Preview Pacific Coast wallpaper preview"
+      },
+      {
+        "name": "Pacific Coast wallpaper preview"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Loading your usage and limits…"
+      },
+      {
+        "role": "button",
+        "name": "Skip the introduction"
+      },
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to contribute today?"
+      },
+      {
+        "text": "Pick a path to begin. You can change your mind at any time."
+      },
+      {
+        "text": "Explore"
+      },
+      {
+        "text": "Look around a fully populated example Nation."
+      },
+      {
+        "text": "Participate"
+      }
+    ],
+    "endWaitMs": 11427,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

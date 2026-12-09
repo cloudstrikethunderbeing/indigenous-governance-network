@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-05T21:52:56.303Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "check",
+        "summary": "uncheck switch \"Personal memory: on\" in \"Personal memory\"",
+        "target": {
+          "role": "switch",
+          "name": "Personal memory: on",
+          "within": "Personal memory"
+        },
+        "checked": false
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "memory-people-switches.e2e.ts::memory-people-switches",
+      "targetId": "web",
+      "instructionDigest": "38963010d39fadaa8f62279fa14de3c6dd6789081abd7e5175e3745f8147ff79",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Personal memory switch turned off; it now reads \"Personal memory: off\" and the panel says \"Personal memory is off, so nothing new is learned.\"",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "Personal memory is off, so nothing new is learned. You can still add something yourself above."
+      },
+      {
+        "role": "listitem",
+        "name": "Personal memory Remember context about you from one session to the next. Personal memory: off"
+      },
+      {
+        "role": "switch",
+        "name": "Personal memory: off"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "As you talk, what you share appears here. You can also add something yourself above."
+      },
+      {
+        "role": "listitem",
+        "name": "Personal memory Remember context about you from one session to the next. Personal memory: on"
+      },
+      {
+        "role": "switch",
+        "name": "Personal memory: on",
+        "states": [
+          "checked"
+        ]
+      }
+    ],
+    "endWaitMs": 12740,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

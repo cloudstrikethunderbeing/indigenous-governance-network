@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T01:53:13.322Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Messages — Working (minimized, choose t…\"",
+        "target": {
+          "role": "link",
+          "name": "Messages — Working (minimized, choose to restore)"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "window-controls.e2e.ts::window-controls",
+      "targetId": "web",
+      "instructionDigest": "1948d03980d915dc3838539e037d980c0ed7a2f09437d61372bc10b789d6a03e",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped the minimized \"Messages\" dock entry; the Messages window region reappeared with Minimize/Maximize/Close controls and the dock entry now reads \"Messages — Working\" (no longer minimized).",
+    "startPath": "/os/messages",
+    "endPath": "/os/messages",
+    "endAnchors": [
+      {
+        "text": "Direct and group conversations with your collaborators."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Messages"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Messages"
+      },
+      {
+        "role": "button",
+        "name": "Close Messages"
+      },
+      {
+        "role": "note",
+        "text": "SIMULATED SAMPLE NATION — ILLUSTRATIVE DATA, NOT A REAL COMMUNITY"
+      },
+      {
+        "text": "Messages"
+      },
+      {
+        "role": "heading",
+        "name": "Conversations"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "link",
+        "name": "Messages — Working (minimized, choose to restore)"
+      }
+    ],
+    "endWaitMs": 10819,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

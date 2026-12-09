@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-04T13:11:00.541Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "press",
+        "summary": "press \"Enter\" on button \"More options\"",
+        "target": {
+          "role": "button",
+          "name": "More options"
+        },
+        "key": "Enter"
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "existing-apps.e2e.ts::existing-apps",
+      "targetId": "web",
+      "instructionDigest": "eab0b5418683acf36be17d0ec116af6baaf2fee0218036699ecc9193eb628b53",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "The three-dot \"More options\" menu is open and shows options including Work Mode, Settings and Sign out. A tap didn't work because an onboarding scrim was covering the button, so I opened it by pressing Enter on the button instead.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "More options",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Close menu"
+      },
+      {
+        "role": "heading",
+        "name": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "Close"
+      },
+      {
+        "text": "Kin settings"
+      },
+      {
+        "text": "Name, voice, personality, look and scene"
+      },
+      {
+        "text": "Get to know me"
+      },
+      {
+        "text": "Revisit your introduction with Kin"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "More options"
+      }
+    ],
+    "endWaitMs": 12495,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

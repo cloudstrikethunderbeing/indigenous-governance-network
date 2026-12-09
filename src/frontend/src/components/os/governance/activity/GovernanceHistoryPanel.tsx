@@ -54,6 +54,26 @@ const KIND_META: Record<
   },
 };
 
+/**
+ * Shown for a recorded kind this build does not recognise yet, so a newer
+ * backend event never crashes the panel. The entry still renders with its
+ * summary, actor and date.
+ */
+const UNKNOWN_KIND_META: {
+  icon: LucideIcon;
+  label: string;
+  className: string;
+} = {
+  icon: ScrollText,
+  label: "Governance update",
+  className: "bg-muted text-muted-foreground",
+};
+
+/** The display metadata for a kind, falling back safely for unknown kinds. */
+function kindMeta(kind: GovernanceHistoryKind) {
+  return KIND_META[kind] ?? UNKNOWN_KIND_META;
+}
+
 /** A friendly name for the person who acted, using a member name when known. */
 function actorLabel(principal: Principal, names: Map<string, string>): string {
   return names.get(principal.toText()) ?? personLabel(principal);
@@ -157,7 +177,7 @@ export default function GovernanceHistoryPanel({
       aria-label="Governance history"
     >
       {sorted.map((entry, index) => {
-        const meta = KIND_META[entry.kind];
+        const meta = kindMeta(entry.kind);
         const Icon = meta.icon;
         return (
           <li

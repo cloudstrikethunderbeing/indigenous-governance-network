@@ -5,7 +5,9 @@ import type { PrivacySettings, RolePermissionEntry } from "@/backend";
 import OsAppPage from "@/components/os/OsAppPage";
 import { useSampleNationId } from "@/components/os/files/useSampleNationId";
 import AppearanceSettings from "@/components/os/settings/AppearanceSettings";
+import CapabilityReportPanel from "@/components/os/settings/CapabilityReportPanel";
 import GovernanceModelPicker from "@/components/os/settings/GovernanceModelPicker";
+import InferenceUsagePanel from "@/components/os/settings/InferenceUsagePanel";
 import PrivacyControls from "@/components/os/settings/PrivacyControls";
 import RolePermissionMatrix from "@/components/os/settings/RolePermissionMatrix";
 import { Button } from "@/components/ui/button";
@@ -375,6 +377,12 @@ export default function NationSettingsPage() {
             onToggleBlur={appearance.setBlur}
           />
         </section>
+
+        {/* Capability report — read-only, kept apart from governance and identity */}
+        <CapabilityReportPanel />
+
+        {/* AI usage and limits — status for everyone, controls for admins */}
+        <InferenceUsagePanel />
       </div>
     </OsAppPage>
   );

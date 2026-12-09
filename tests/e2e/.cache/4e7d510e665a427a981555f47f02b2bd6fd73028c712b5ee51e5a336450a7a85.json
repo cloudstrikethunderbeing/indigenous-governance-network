@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:28:58.526Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Sign in with Internet Identity\" in \"Sign in to launch your Nation OS\"",
+        "target": {
+          "role": "button",
+          "name": "Sign in with Internet Identity",
+          "within": "Sign in to launch your Nation OS"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "launch-and-land-on-council.e2e.ts::launch-and-land-on-council",
+      "targetId": "web",
+      "instructionDigest": "ae1ef79973363d2238851e3dd983326e2271abd87e4a0f0ccea57fdb9eae7e4c",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Signed in via \"Sign in with Internet Identity\"; the app now shows \"Sign out\", the principal qsgc3-…-7ae, and the launcher's Step 1 \"Name your Nation\" form. Note: a banner says \"We could not finish setting up your account\" with a \"Try again\" button.",
+    "startPath": "/os/launcher",
+    "endPath": "/os/launcher",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Sign out"
+      },
+      {
+        "text": "You are signed in. This account is your Nation's deployer and Founding Authority #1."
+      },
+      {
+        "text": "We could not finish setting up your account"
+      },
+      {
+        "text": "We could not reach the network to register this account. Please check your connection and try again."
+      },
+      {
+        "role": "button",
+        "name": "Try again"
+      },
+      {
+        "text": "Name your Nation"
+      },
+      {
+        "text": "Step 1 of 6"
+      },
+      {
+        "text": "Choose governance"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Sign in"
+      },
+      {
+        "role": "heading",
+        "name": "Sign in to launch your Nation OS"
+      },
+      {
+        "text": "Launching creates a private Nation workspace tied to your identity, so you need to sign in first. Signing in is free and takes a moment."
+      },
+      {
+        "role": "button",
+        "name": "Sign in with Internet Identity"
+      },
+      {
+        "role": "link",
+        "name": "Explore sample Nation"
+      },
+      {
+        "text": "The Sample Nation is a clearly labelled, illustrative workspace. Opening it creates no permanent organization and changes nothing."
+      },
+      {
+        "role": "region",
+        "name": "Sign in to launch a Nation"
+      }
+    ],
+    "endWaitMs": 20841,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-earlier-turns",
+    "kind": "interactive",
+    "goal": "tests/e2e/specs/living-earlier-turns.json:12 - Earlier turns opens from the More options menu even when onboarding was already dismissed, the outside AI notice already accepted and conversations already saved",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Earlier turns"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Earlier turns"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectRole": {
+          "role": "heading",
+          "name": "Earlier turns"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectRole": {
+          "role": "button",
+          "name": "Start a new conversation"
+        }
+      }
+    ]
+  }
+}

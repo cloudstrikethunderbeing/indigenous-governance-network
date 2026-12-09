@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "dissolution-withdraw-authority",
+    "kind": "interactive",
+    "goal": "src/backend/mixins/dissolution-api.mo:576 - a founding authority who has left the Nation can no longer withdraw a dissolution; the signed-in Kin home still opens after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Welcome"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      }
+    ]
+  }
+}

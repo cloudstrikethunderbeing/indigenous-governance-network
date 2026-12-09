@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:22:48.128Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Governance — Working\"",
+        "target": {
+          "role": "link",
+          "name": "Governance — Working"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "desktop-and-windows.e2e.ts::desktop-and-windows",
+      "targetId": "web",
+      "instructionDigest": "cf163d04df0e8cf7746e8641290a066bafaa88b43913850ddb711224a59f6e16",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped the \"Governance — Working\" sidebar link; the Governance app window opened at /os/governance with heading \"Governance\", \"Proposals, votes and decisions.\", and window controls Minimize/Maximize/Close Governance. An intro dialog \"What would you like to contribute today?\" is also open.",
+    "startPath": "/os/work",
+    "endPath": "/os/governance",
+    "endAnchors": [
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "Governance"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "Proposals, votes and decisions."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Governance"
+      },
+      {
+        "role": "button",
+        "name": "Maximize Governance"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      },
+      {
+        "text": "Workspace"
+      },
+      {
+        "role": "button",
+        "name": "Move Workspace up"
+      }
+    ],
+    "endWaitMs": 11256,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -95,6 +95,12 @@ mixin (
     links : [Text],
   ) : async Common.ContributionId {
     requireMember(caller);
+    if (notes.size() > 5000) {
+      Runtime.trap("Notes must be 5000 characters or fewer");
+    };
+    if (links.size() > 20 or links.any(func(l : Text) : Bool { l.size() > 2000 })) {
+      Runtime.trap("At most 20 links of 2000 characters or fewer are allowed");
+    };
     let id = counters.nextContributionId;
     counters.nextContributionId += 1;
     contributions.add(
@@ -139,8 +145,17 @@ mixin (
     if (contribution.status != #pending) {
       Runtime.trap("Contribution has already been reviewed");
     };
+    if (Principal.equal(contribution.contributor, caller)) {
+      Runtime.trap("Reviewers cannot review their own contribution");
+    };
+    if (rationale.size() > 2000) {
+      Runtime.trap("Rationale must be 2000 characters or fewer");
+    };
     switch (decision) {
       case (#approve(amount)) {
+        if (amount > 100_000) {
+          Runtime.trap("An award cannot exceed 100,000 SRC");
+        };
         let current = srcBalances.get(contribution.contributor) ?? 0;
         srcBalances.add(contribution.contributor, current + amount);
         recordSrcTransaction(contribution.contributor, #earn, amount, #contribution(contributionId));
@@ -180,6 +195,12 @@ mixin (
     priority : Common.AssignmentPriority,
   ) : async Common.AssignmentId {
     requireMember(caller);
+    if (title.size() == 0 or title.size() > 200) {
+      Runtime.trap("Assignment title must be 1 to 200 characters");
+    };
+    if (description.size() > 5000) {
+      Runtime.trap("Assignment description must be 5000 characters or fewer");
+    };
     let current = srcBalances.get(caller) ?? 0;
     if (srcToSpend > current) {
       Runtime.trap("Insufficient SRC balance to request this assignment");

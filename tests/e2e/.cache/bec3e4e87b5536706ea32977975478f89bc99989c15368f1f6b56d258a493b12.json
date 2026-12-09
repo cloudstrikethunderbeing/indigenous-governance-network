@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-09T03:56:09.055Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "pressKey",
+        "summary": "press \"Escape\" on the focused field",
+        "key": "Escape"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"More options\"",
+        "target": {
+          "role": "button",
+          "name": "More options"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "governance-decisions-open.e2e.ts::governance-decisions-open",
+      "targetId": "web",
+      "instructionDigest": "d76454012ad36a8d3b2bffc3c898184537ab81d5464672d0ce75bb512fada705",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed More options and the SOV options menu is now open. It lists Kin settings, Reminders, Memory, Settings, Work Mode, DAO Preview, Living Languages and Sign out. My first tap was blocked by the \"Meet your Kin\" onboarding overlay, so I pressed Escape to close it and then tapped again.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "More options",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Close menu"
+      },
+      {
+        "role": "heading",
+        "name": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "Close"
+      },
+      {
+        "text": "Kin settings"
+      },
+      {
+        "text": "Name, voice, personality, look and scene"
+      },
+      {
+        "text": "Get to know me"
+      },
+      {
+        "text": "Revisit your introduction with Kin"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin: Waking up…"
+      },
+      {
+        "text": "Waking up…"
+      },
+      {
+        "text": "Preparing your personal conversation…"
+      },
+      {
+        "role": "button",
+        "name": "Got it"
+      },
+      {
+        "role": "button",
+        "name": "Type a message"
+      },
+      {
+        "role": "button",
+        "name": "Talk with Kin"
+      },
+      {
+        "role": "button",
+        "name": "Open camera"
+      }
+    ],
+    "endWaitMs": 12917,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

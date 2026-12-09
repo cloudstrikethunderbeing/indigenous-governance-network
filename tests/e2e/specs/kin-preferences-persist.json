@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "kin-preferences-persist",
+    "kind": "interactive",
+    "goal": "Save a Kin name and conversational style in Kin settings and find them restored after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "kin-owner",
+    "steps": [
+      "Sign in",
+      "Press Skip",
+      "Open More options and choose Kin settings",
+      "Set the Kin name to Nova, choose the Concise conversational style and press Save",
+      "Reload the page",
+      "Open More options and choose Kin settings"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectText": "What Kin is to you"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Nova"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Nova"
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Short, to-the-point answers."
+      }
+    ]
+  }
+}

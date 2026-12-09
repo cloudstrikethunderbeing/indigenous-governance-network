@@ -76,11 +76,35 @@ export const RecordAuthorityTermEventResult = IDL.Variant({
   'ok' : AuthorityTermEventId,
   'err' : LifecycleError,
 });
+export const FindingId = IDL.Nat;
+export const SuggestionStatus = IDL.Variant({
+  'suggested' : IDL.Null,
+  'rejected' : IDL.Null,
+  'accepted' : IDL.Null,
+  'corrected' : IDL.Null,
+});
+export const LabelSuggestion = IDL.Record({
+  'status' : SuggestionStatus,
+  'suggestedLabel' : IDL.Text,
+  'correctedLabel' : IDL.Opt(IDL.Text),
+});
+export const Timestamp = IDL.Int;
+export const CaptureId = IDL.Nat;
+export const Finding = IDL.Record({
+  'id' : FindingId,
+  'title' : IDL.Text,
+  'suggestions' : IDL.Vec(LabelSuggestion),
+  'owner' : IDL.Principal,
+  'timestamp' : Timestamp,
+  'capture' : CaptureId,
+  'verifiedLabels' : IDL.Vec(IDL.Text),
+});
 export const GovernanceError = IDL.Variant({
   'setupCancelledRecoverable' : IDL.Null,
   'unknownConstitution' : IDL.Null,
   'notInFoundingSetup' : IDL.Null,
   'missingTitle' : IDL.Null,
+  'textTooLong' : IDL.Nat,
   'notAuthorized' : IDL.Null,
   'alreadyVoted' : IDL.Null,
   'invalidTimelock' : IDL.Null,
@@ -92,6 +116,7 @@ export const GovernanceError = IDL.Variant({
   'unknownRole' : IDL.Null,
   'unknownExecutionRequest' : IDL.Null,
   'notNationMember' : IDL.Null,
+  'titleTooLong' : IDL.Nat,
   'invalidRuleSet' : IDL.Null,
   'setupExpiredRecoverable' : IDL.Null,
   'proposalNotPassed' : IDL.Null,
@@ -99,6 +124,7 @@ export const GovernanceError = IDL.Variant({
   'delegationExpired' : IDL.Null,
   'notFoundingAuthority' : IDL.Null,
   'missingName' : IDL.Null,
+  'nameTooLong' : IDL.Nat,
   'missingSummary' : IDL.Null,
   'conflictOfInterest' : IDL.Null,
   'unknownNation' : IDL.Null,
@@ -108,15 +134,309 @@ export const ActivateFoundingResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : GovernanceError,
 });
+export const InvitationLinkStatus = IDL.Variant({
+  'active' : IDL.Null,
+  'revoked' : IDL.Null,
+  'expired' : IDL.Null,
+  'accepted' : IDL.Null,
+});
+export const InvitationLinkOutcome = IDL.Record({
+  'status' : InvitationLinkStatus,
+  'nation' : NationId,
+  'kind' : IDL.Variant({ 'founding' : IDL.Null, 'general' : IDL.Null }),
+  'canAccept' : IDL.Bool,
+  'nationName' : IDL.Text,
+  'message' : IDL.Text,
+});
+export const AcceptFoundingLinkResult = IDL.Variant({
+  'ok' : InvitationLinkOutcome,
+  'err' : GovernanceError,
+});
+export const AcceptGeneralLinkResult = IDL.Variant({
+  'ok' : InvitationLinkOutcome,
+  'err' : GovernanceError,
+});
+export const ShareRecordId = IDL.Nat;
+export const InvitationId = IDL.Nat;
+export const InvitationPurpose = IDL.Variant({
+  'introduction' : IDL.Null,
+  'workspaceCollaborator' : IDL.Null,
+});
+export const InvitationErrorKind = IDL.Variant({
+  'invalidEmail' : IDL.Null,
+  'revoked' : IDL.Null,
+  'expired' : IDL.Null,
+  'notAuthorized' : IDL.Null,
+  'selfInvitation' : IDL.Null,
+  'invalidRecipient' : IDL.Null,
+  'notFound' : IDL.Null,
+  'invalidCode' : IDL.Null,
+  'notSignedIn' : IDL.Null,
+  'alreadyAccepted' : IDL.Null,
+  'workspaceNotFound' : IDL.Null,
+  'exhibitionAccessNotAllowed' : IDL.Null,
+  'resourceNotAvailable' : IDL.Null,
+});
+export const InvitationError = IDL.Record({
+  'kind' : InvitationErrorKind,
+  'message' : IDL.Text,
+});
+export const AcceptInvitationResult__1 = IDL.Variant({
+  'ok' : IDL.Record({
+    'appliedShareIds' : IDL.Vec(ShareRecordId),
+    'invitationId' : InvitationId,
+    'workspace' : IDL.Opt(NationId),
+    'purpose' : InvitationPurpose,
+  }),
+  'err' : InvitationError,
+});
 export const MemberAdmissionId = IDL.Nat;
 export const AcceptInvitationResult = IDL.Variant({
   'ok' : MemberAdmissionId,
   'err' : GovernanceError,
 });
+export const AcceptReferralResult = IDL.Variant({
+  'ok' : IDL.Null,
+  'err' : InvitationError,
+});
+export const DisclosureResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ScheduledItemId = IDL.Nat;
+export const ObjectiveId = IDL.Nat;
+export const DueNoticeRef = IDL.Variant({
+  'scheduledItem' : ScheduledItemId,
+  'objectiveCheckIn' : ObjectiveId,
+});
+export const DeliveryStatus = IDL.Variant({
+  'scheduled' : IDL.Null,
+  'emailed' : IDL.Null,
+  'cancelled' : IDL.Null,
+  'deliveredInApp' : IDL.Null,
+  'snoozed' : IDL.Null,
+  'dismissed' : IDL.Null,
+  'heldForQuietHours' : IDL.Null,
+  'failed' : IDL.Text,
+});
+export const ScheduledKind = IDL.Variant({
+  'alarm' : IDL.Null,
+  'appointment' : IDL.Null,
+  'reminder' : IDL.Null,
+});
+export const ScheduledItem = IDL.Record({
+  'id' : ScheduledItemId,
+  'status' : DeliveryStatus,
+  'title' : IDL.Text,
+  'deliveredAt' : IDL.Opt(Timestamp),
+  'owner' : IDL.Principal,
+  'kind' : ScheduledKind,
+  'createdAt' : Timestamp,
+  'emailOptIn' : IDL.Bool,
+  'endAt' : IDL.Opt(Timestamp),
+  'firedAt' : IDL.Opt(Timestamp),
+  'updatedAt' : Timestamp,
+  'clientRequestId' : IDL.Text,
+  'fireAt' : Timestamp,
+  'details' : IDL.Text,
+  'snoozeCount' : IDL.Nat,
+  'timeZone' : IDL.Text,
+});
+export const ObjectiveState = IDL.Variant({
+  'active' : IDL.Null,
+  'cancelled' : IDL.Null,
+});
+export const Cadence = IDL.Variant({
+  'monthly' : IDL.Null,
+  'daily' : IDL.Null,
+  'weekly' : IDL.Null,
+});
+export const RecurringObjective = IDL.Record({
+  'id' : ObjectiveId,
+  'status' : DeliveryStatus,
+  'title' : IDL.Text,
+  'deliveredAt' : IDL.Opt(Timestamp),
+  'lastFiredAt' : IDL.Opt(Timestamp),
+  'owner' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'emailOptIn' : IDL.Bool,
+  'checkInPending' : IDL.Bool,
+  'updatedAt' : Timestamp,
+  'state' : ObjectiveState,
+  'clientRequestId' : IDL.Text,
+  'details' : IDL.Text,
+  'nextCheckInAt' : Timestamp,
+  'cadence' : Cadence,
+});
+export const DueNotice = IDL.Variant({
+  'scheduledItem' : ScheduledItem,
+  'objectiveCheckIn' : RecurringObjective,
+});
+export const ProductivityError = IDL.Variant({
+  'notAllowed' : IDL.Text,
+  'invalidInput' : IDL.Text,
+  'anonymous' : IDL.Null,
+  'notFound' : IDL.Null,
+});
+export const Result__1_18 = IDL.Variant({
+  'ok' : DueNotice,
+  'err' : ProductivityError,
+});
+export const UndripFrameworkResult = IDL.Variant({
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
 export const AppealId = IDL.Nat;
 export const SaveAppealResult = IDL.Variant({
   'ok' : AppealId,
   'err' : GovernanceError,
+});
+export const LanguageAccessLevel = IDL.Variant({
+  'public' : IDL.Null,
+  'communityOnly' : IDL.Null,
+  'private' : IDL.Null,
+  'restricted' : IDL.Vec(IDL.Principal),
+});
+export const LanguageConsentInput = IDL.Record({
+  'aiUseAllowed' : IDL.Bool,
+  'scope' : IDL.Text,
+  'speakerName' : IDL.Opt(IDL.Text),
+  'consentGiven' : IDL.Bool,
+});
+export const LanguageNationId = IDL.Nat;
+export const ExternalBlob = IDL.Vec(IDL.Nat8);
+export const LanguageClassification = IDL.Variant({
+  'verified' : IDL.Null,
+  'corrected' : IDL.Null,
+  'aiGenerated' : IDL.Null,
+  'contributed' : IDL.Null,
+});
+export const LanguageEntryInput = IDL.Record({
+  'accessLevel' : LanguageAccessLevel,
+  'consent' : LanguageConsentInput,
+  'meaning' : IDL.Text,
+  'term' : IDL.Text,
+  'dialect' : IDL.Text,
+  'nationId' : LanguageNationId,
+  'language' : IDL.Text,
+  'pronunciation' : IDL.Opt(IDL.Text),
+  'translation' : IDL.Text,
+  'durationSeconds' : IDL.Nat,
+  'notes' : IDL.Text,
+  'sizeBytes' : IDL.Nat,
+  'recording' : IDL.Opt(ExternalBlob),
+  'classification' : LanguageClassification,
+});
+export const LanguageEntryId = IDL.Nat;
+export const LanguageEntryStatus = IDL.Variant({
+  'pendingReview' : IDL.Null,
+  'approved' : IDL.Null,
+  'restricted' : IDL.Null,
+  'withdrawn' : IDL.Null,
+});
+export const ConsentRecord = IDL.Record({
+  'aiUseAllowed' : IDL.Bool,
+  'recordedAt' : Timestamp,
+  'recordedBy' : IDL.Principal,
+  'scope' : IDL.Text,
+  'speakerName' : IDL.Opt(IDL.Text),
+  'consentGiven' : IDL.Bool,
+});
+export const CorrectionEvent = IDL.Record({
+  'at' : Timestamp,
+  'by' : IDL.Principal,
+  'previousMeaning' : IDL.Text,
+  'previousTranslation' : IDL.Text,
+  'note' : IDL.Text,
+  'previousClassification' : LanguageClassification,
+  'previousTerm' : IDL.Text,
+  'previousStatus' : LanguageEntryStatus,
+});
+export const LanguageEntry = IDL.Record({
+  'id' : LanguageEntryId,
+  'accessLevel' : LanguageAccessLevel,
+  'status' : LanguageEntryStatus,
+  'consent' : ConsentRecord,
+  'meaning' : IDL.Text,
+  'createdAt' : Timestamp,
+  'term' : IDL.Text,
+  'dialect' : IDL.Text,
+  'nationId' : LanguageNationId,
+  'language' : IDL.Text,
+  'correctionHistory' : IDL.Vec(CorrectionEvent),
+  'pronunciation' : IDL.Opt(IDL.Text),
+  'updatedAt' : Timestamp,
+  'translation' : IDL.Text,
+  'durationSeconds' : IDL.Nat,
+  'notes' : IDL.Text,
+  'sizeBytes' : IDL.Nat,
+  'recording' : IDL.Opt(ExternalBlob),
+  'classification' : LanguageClassification,
+  'contributor' : IDL.Principal,
+});
+export const LanguageError = IDL.Variant({
+  'consentRequired' : IDL.Null,
+  'invalidState' : IDL.Text,
+  'notAuthorized' : IDL.Text,
+  'invalidInput' : IDL.Text,
+  'notMember' : IDL.Null,
+  'notFound' : IDL.Null,
+  'limitExceeded' : IDL.Text,
+  'notSignedIn' : IDL.Null,
+});
+export const LanguageResult = IDL.Variant({
+  'ok' : LanguageEntry,
+  'err' : LanguageError,
+});
+export const PersonStatus = IDL.Variant({
+  'selfIdentifiedUser' : IDL.Null,
+  'invited' : IDL.Null,
+  'confirmedConnection' : IDL.Null,
+  'mentioned' : IDL.Null,
+  'organizationMember' : IDL.Null,
+});
+export const PersonInput = IDL.Record({
+  'status' : IDL.Opt(PersonStatus),
+  'linkedObjectives' : IDL.Vec(IDL.Text),
+  'context' : IDL.Text,
+  'name' : IDL.Text,
+  'notes' : IDL.Text,
+});
+export const PersonId = IDL.Nat;
+export const InvitationKind = IDL.Variant({
+  'founding' : IDL.Null,
+  'membership' : IDL.Null,
+  'general' : IDL.Null,
+});
+export const InvitationRef = IDL.Record({
+  'id' : IDL.Nat,
+  'kind' : InvitationKind,
+});
+export const PersonRecord = IDL.Record({
+  'id' : PersonId,
+  'status' : PersonStatus,
+  'linkedObjectives' : IDL.Vec(IDL.Text),
+  'context' : IDL.Text,
+  'name' : IDL.Text,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'notes' : IDL.Text,
+  'linkedInvitation' : IDL.Opt(InvitationRef),
+  'linkedPrincipal' : IDL.Opt(IDL.Principal),
+});
+export const PersonResult = IDL.Variant({
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : PersonRecord,
+});
+export const IntelligenceFrameworkResult = IDL.Variant({
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
 });
 export const PipelineItemId = IDL.Nat;
 export const PipelineInteractionKind = IDL.Variant({
@@ -142,6 +462,74 @@ export const DiscoveryError = IDL.Variant({
 export const AddInteractionResult = IDL.Variant({
   'ok' : IDL.Nat,
   'err' : DiscoveryError,
+});
+export const LivingProfileCategory = IDL.Variant({
+  'decision' : IDL.Null,
+  'interest' : IDL.Null,
+  'relationship' : IDL.Null,
+  'challenge' : IDL.Null,
+  'mission' : IDL.Null,
+  'objective' : IDL.Null,
+  'values' : IDL.Null,
+  'ambition' : IDL.Null,
+  'profession' : IDL.Null,
+  'preference' : IDL.Null,
+  'expertise' : IDL.Null,
+  'identity' : IDL.Null,
+  'organization' : IDL.Null,
+  'project' : IDL.Null,
+});
+export const MemorySource = IDL.Variant({
+  'verified' : IDL.Null,
+  'suggested' : IDL.Null,
+  'userProvided' : IDL.Null,
+});
+export const MemoryResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ProjectId = IDL.Nat;
+export const TaskStatus = IDL.Variant({
+  'done' : IDL.Null,
+  'open' : IDL.Null,
+  'inProgress' : IDL.Null,
+});
+export const TaskId = IDL.Nat;
+export const CollectiveError = IDL.Variant({
+  'noteTooLong' : IDL.Nat,
+  'invalidStatus' : IDL.Null,
+  'notParticipant' : IDL.Null,
+  'alreadyConfirmed' : IDL.Null,
+  'unknownCollaborationRequest' : IDL.Null,
+  'missingTitle' : IDL.Null,
+  'notAuthorized' : IDL.Null,
+  'unknownMessage' : IDL.Null,
+  'bodyTooLong' : IDL.Nat,
+  'permissionDenied' : IDL.Null,
+  'notProjectMember' : IDL.Null,
+  'duplicateEntry' : IDL.Null,
+  'unknownTask' : IDL.Null,
+  'notNationMember' : IDL.Null,
+  'descriptionTooLong' : IDL.Nat,
+  'titleTooLong' : IDL.Nat,
+  'unknownCapability' : IDL.Null,
+  'missingLabel' : IDL.Null,
+  'unknownRelationship' : IDL.Null,
+  'alreadyRevoked' : IDL.Null,
+  'invalidRecipient' : IDL.Null,
+  'unknownProject' : IDL.Null,
+  'unknownShare' : IDL.Null,
+  'labelTooLong' : IDL.Nat,
+  'missingBody' : IDL.Null,
+  'unknownConversation' : IDL.Null,
+  'notConfirmedByBoth' : IDL.Null,
+  'unknownNation' : IDL.Null,
+});
+export const SaveTaskResult = IDL.Variant({
+  'ok' : TaskId,
+  'err' : CollectiveError,
 });
 export const AssignmentId = IDL.Nat;
 export const AssignmentStatus = IDL.Variant({
@@ -208,20 +596,90 @@ export const SaveAmendmentResult = IDL.Variant({
   'ok' : AmendmentId,
   'err' : GovernanceError,
 });
+export const OnboardingSessionId = IDL.Nat;
+export const OnboardingResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
 export const MemberDepartureId = IDL.Nat;
 export const SaveMemberDepartureResult = IDL.Variant({
   'ok' : MemberDepartureId,
   'err' : LifecycleError,
+});
+export const RealtimeExchange = IDL.Record({
+  'model' : IDL.Text,
+  'userText' : IDL.Text,
+  'assistantText' : IDL.Text,
+});
+export const ConversationContext = IDL.Variant({
+  'personal' : IDL.Null,
+  'visitor' : IDL.Null,
+  'projection' : IDL.Null,
+  'exhibition' : IDL.Null,
+});
+export const SidekickConversationId = IDL.Nat;
+export const RealtimeExchangeResult = IDL.Variant({
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const TranscriptSurface = IDL.Variant({
+  'realtime' : IDL.Null,
+  'sidekick' : IDL.Null,
+});
+export const SidekickSpeaker = IDL.Variant({
+  'sidekick' : IDL.Null,
+  'user' : IDL.Null,
+});
+export const TranscriptMessageId = IDL.Nat;
+export const TranscriptId = IDL.Nat;
+export const TranscriptAppendResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'messageId' : TranscriptMessageId,
+    'transcriptId' : TranscriptId,
+  }),
+});
+export const ControlWord = IDL.Variant({
+  'notNow' : IDL.Null,
+  'goBack' : IDL.Null,
+  'next' : IDL.Null,
+  'skip' : IDL.Null,
+  'stop' : IDL.Null,
+  'whereWereWe' : IDL.Null,
+  'letsDoSomethingElse' : IDL.Null,
+  'saveForLater' : IDL.Null,
+  'decideLater' : IDL.Null,
 });
 export const ConstitutionId = IDL.Nat;
 export const SaveConstitutionResult = IDL.Variant({
   'ok' : ConstitutionId,
   'err' : GovernanceError,
 });
+export const CollaborationRequestId = IDL.Nat;
+export const SaveCollaborationRequestResult = IDL.Variant({
+  'ok' : CollaborationRequestId,
+  'err' : CollectiveError,
+});
 export const EmergencySuspensionId = IDL.Nat;
 export const SaveEmergencySuspensionResult = IDL.Variant({
   'ok' : EmergencySuspensionId,
   'err' : LifecycleError,
+});
+export const KinPendingActionId = IDL.Nat;
+export const KinPendingDecision = IDL.Variant({
+  'expired' : IDL.Null,
+  'approved' : IDL.Record({
+    'message' : IDL.Text,
+    'recordId' : IDL.Opt(IDL.Nat),
+  }),
+  'notFound' : IDL.Null,
+  'declined' : IDL.Null,
+  'failed' : IDL.Text,
 });
 export const MembershipApprovalResult = IDL.Variant({
   'ok' : IDL.Record({ 'admitted' : IDL.Bool, 'approvalId' : IDL.Nat }),
@@ -232,7 +690,6 @@ export const ArchiveDissolutionResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : LifecycleError,
 });
-export const Timestamp = IDL.Int;
 export const CopilotSource = IDL.Record({
   'title' : IDL.Text,
   'referenceId' : IDL.Nat,
@@ -253,6 +710,7 @@ export const SovereignError = IDL.Variant({
   'bodyTooLong' : IDL.Null,
   'unknownThread' : IDL.Null,
   'notNationMember' : IDL.Null,
+  'titleTooLong' : IDL.Null,
   'unknownDocument' : IDL.Null,
   'unknownEvent' : IDL.Null,
   'unknownProposal' : IDL.Null,
@@ -262,6 +720,7 @@ export const SovereignError = IDL.Variant({
   'missingBody' : IDL.Null,
   'unknownWorkspace' : IDL.Null,
   'missingName' : IDL.Null,
+  'nameTooLong' : IDL.Null,
   'unknownMember' : IDL.Null,
   'invalidTimeRange' : IDL.Null,
   'unknownNation' : IDL.Null,
@@ -276,11 +735,101 @@ export const UserRole = IDL.Variant({
   'user' : IDL.Null,
   'guest' : IDL.Null,
 });
+export const ProviderId = IDL.Variant({
+  'openAI' : IDL.Null,
+  'caffeineInference' : IDL.Null,
+  'anthropic' : IDL.Null,
+});
+export const IntelligenceSurface = IDL.Variant({
+  'sidekick' : IDL.Null,
+  'discovery' : IDL.Null,
+});
+export const SurfaceAssignment = IDL.Record({
+  'model' : IDL.Text,
+  'provider' : ProviderId,
+  'surface' : IntelligenceSurface,
+});
+export const RealtimeProviderAssignmentResult = IDL.Variant({
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'assignment' : SurfaceAssignment,
+    'message' : IDL.Text,
+  }),
+});
 export const GovernanceRoleId = IDL.Nat;
 export const RoleAssignmentId = IDL.Nat;
 export const SaveRoleAssignmentResult = IDL.Variant({
   'ok' : RoleAssignmentId,
   'err' : GovernanceError,
+});
+export const CapturedImageMetadata = IDL.Record({
+  'height' : IDL.Opt(IDL.Nat),
+  'byteSize' : IDL.Opt(IDL.Nat),
+  'mimeType' : IDL.Text,
+  'width' : IDL.Opt(IDL.Nat),
+  'capturedAt' : IDL.Opt(Timestamp),
+});
+export const SidekickTurnId = IDL.Nat;
+export const AnswerSource = IDL.Variant({
+  'deterministicFallback' : IDL.Null,
+  'inference' : IDL.Null,
+});
+export const FallbackReason = IDL.Variant({
+  'providerError' : IDL.Null,
+  'noCredential' : IDL.Null,
+  'none' : IDL.Null,
+  'quotaReached' : IDL.Null,
+  'emergencyShutdown' : IDL.Null,
+});
+export const ComponentDescriptor = IDL.Record({
+  'direction' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+  'exploration' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+  'dataPayload' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'confirmation' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+  'componentKind' : IDL.Text,
+});
+export const ActionExecutionResult = IDL.Variant({
+  'notRun' : IDL.Null,
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'failed' : IDL.Record({ 'message' : IDL.Text }),
+  'succeeded' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ActionConfirmationState = IDL.Variant({
+  'awaitingConfirmation' : IDL.Null,
+  'confirmed' : IDL.Null,
+  'declined' : IDL.Null,
+  'notRequired' : IDL.Null,
+});
+export const ProposedAction = IDL.Record({
+  'result' : ActionExecutionResult,
+  'confirmationState' : ActionConfirmationState,
+  'description' : IDL.Text,
+  'readOnly' : IDL.Bool,
+  'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'capabilityKey' : IDL.Text,
+});
+export const ConversationTurn = IDL.Record({
+  'id' : SidekickTurnId,
+  'answerSource' : AnswerSource,
+  'owner' : IDL.Principal,
+  'text' : IDL.Text,
+  'fallbackReason' : FallbackReason,
+  'components' : IDL.Vec(ComponentDescriptor),
+  'conversationId' : IDL.Nat,
+  'intent' : IDL.Text,
+  'timestamp' : Timestamp,
+  'speaker' : SidekickSpeaker,
+  'proposedActions' : IDL.Vec(ProposedAction),
+});
+export const AttachImageAnalysisResult = IDL.Variant({
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'turn' : IDL.Opt(ConversationTurn),
+    'message' : IDL.Text,
+  }),
 });
 export const NationFileId = IDL.Nat;
 export const DiscussionPostId = IDL.Nat;
@@ -320,6 +869,53 @@ export const SaveExecutionRequestResult = IDL.Variant({
   'ok' : ExecutionRequestId,
   'err' : GovernanceError,
 });
+export const ExternalConnectionId = IDL.Nat;
+export const ConnectionResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ConnectionOpResult = IDL.Variant({
+  'ok' : ExternalConnectionId,
+  'err' : ConnectionResult,
+});
+export const WorkflowKind = IDL.Variant({
+  'custom' : IDL.Null,
+  'vote' : IDL.Null,
+  'share' : IDL.Null,
+  'message' : IDL.Null,
+  'onboarding' : IDL.Null,
+  'capture' : IDL.Null,
+  'proposal' : IDL.Null,
+});
+export const WorkflowStateId = IDL.Nat;
+export const WorkflowStatus = IDL.Variant({
+  'active' : IDL.Null,
+  'completed' : IDL.Null,
+  'saved' : IDL.Null,
+  'dismissed' : IDL.Null,
+  'paused' : IDL.Null,
+});
+export const WorkflowLifecycle = IDL.Variant({
+  'active' : IDL.Null,
+  'saved' : IDL.Null,
+  'complete' : IDL.Null,
+  'deferred' : IDL.Null,
+});
+export const WorkflowState = IDL.Record({
+  'id' : WorkflowStateId,
+  'status' : WorkflowStatus,
+  'workflowKey' : IDL.Text,
+  'owner' : IDL.Principal,
+  'kind' : WorkflowKind,
+  'fields' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'updatedAt' : Timestamp,
+  'currentStep' : IDL.Nat,
+  'currentStepKey' : IDL.Text,
+  'lifecycle' : WorkflowLifecycle,
+  'stepCount' : IDL.Nat,
+  'capabilityKey' : IDL.Text,
+});
 export const GovernanceCapability = IDL.Variant({
   'view' : IDL.Null,
   'vote' : IDL.Null,
@@ -327,6 +923,14 @@ export const GovernanceCapability = IDL.Variant({
   'modify' : IDL.Null,
   'execute' : IDL.Null,
   'propose' : IDL.Null,
+});
+export const Result__1_1 = IDL.Variant({
+  'ok' : RecurringObjective,
+  'err' : ProductivityError,
+});
+export const Result__1 = IDL.Variant({
+  'ok' : ScheduledItem,
+  'err' : ProductivityError,
 });
 export const VoteChoice = IDL.Variant({
   'against' : IDL.Null,
@@ -347,11 +951,496 @@ export const SaveNationProposalResult = IDL.Variant({
   'err' : SovereignError,
 });
 export const ProposalId = IDL.Nat;
+export const RecordQueryOutcome = IDL.Variant({
+  'notQueried' : IDL.Null,
+  'denied' : IDL.Null,
+  'empty' : IDL.Null,
+  'returned' : IDL.Null,
+});
+export const VisualKind = IDL.Variant({
+  'map' : IDL.Null,
+  'table' : IDL.Null,
+  'chart' : IDL.Null,
+  'diagram' : IDL.Null,
+  'image' : IDL.Null,
+});
+export const VisualDescriptor = IDL.Record({
+  'title' : IDL.Text,
+  'kind' : VisualKind,
+  'dataJson' : IDL.Text,
+});
+export const ChatAnswerResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'model' : IDL.Text,
+    'recordQuery' : RecordQueryOutcome,
+    'provider' : ProviderId,
+    'text' : IDL.Text,
+    'visuals' : IDL.Vec(VisualDescriptor),
+  }),
+});
+export const CanvasContext = IDL.Record({
+  'visualKind' : IDL.Opt(IDL.Text),
+  'visualId' : IDL.Opt(IDL.Text),
+  'title' : IDL.Opt(IDL.Text),
+  'snapshot' : IDL.Opt(IDL.Text),
+  'edited' : IDL.Bool,
+  'appKey' : IDL.Opt(IDL.Text),
+});
+export const AppTarget = IDL.Variant({
+  'files' : IDL.Null,
+  'census' : IDL.Null,
+  'members' : IDL.Null,
+  'projects' : IDL.Null,
+  'launcher' : IDL.Null,
+  'undrip' : IDL.Null,
+  'calendar' : IDL.Null,
+  'foundingCouncil' : IDL.Null,
+  'constitution' : IDL.Null,
+  'camera' : IDL.Null,
+  'governance' : IDL.Null,
+  'treasury' : IDL.Null,
+});
+export const OrgType = IDL.Variant({
+  'nonprofit' : IDL.Null,
+  'nation' : IDL.Null,
+  'custom' : IDL.Text,
+  'team' : IDL.Null,
+  'community' : IDL.Null,
+  'business' : IDL.Null,
+  'cooperative' : IDL.Null,
+});
+export const OrganizationPrefill = IDL.Record({
+  'orgType' : OrgType,
+  'mission' : IDL.Opt(IDL.Text),
+  'name' : IDL.Opt(IDL.Text),
+  'voting' : IDL.Opt(IDL.Text),
+  'membership' : IDL.Opt(IDL.Text),
+  'governance' : IDL.Opt(IDL.Text),
+});
+export const AppOpenMode = IDL.Variant({
+  'edit' : IDL.Null,
+  'view' : IDL.Null,
+});
+export const AppOpenDirective = IDL.Record({
+  'app' : AppTarget,
+  'nation' : IDL.Opt(IDL.Nat),
+  'prefill' : IDL.Opt(OrganizationPrefill),
+  'mode' : AppOpenMode,
+  'recordId' : IDL.Opt(IDL.Nat),
+  'route' : IDL.Text,
+});
+export const TypographyMood = IDL.Variant({
+  'ceremonial' : IDL.Null,
+  'calm' : IDL.Null,
+  'warm' : IDL.Null,
+  'energetic' : IDL.Null,
+  'reflective' : IDL.Null,
+});
+export const AmbienceScene = IDL.Variant({
+  'shoreline' : IDL.Null,
+  'cedar' : IDL.Null,
+  'aurora' : IDL.Null,
+  'riverbank' : IDL.Null,
+  'meadow' : IDL.Null,
+});
+export const CinematicPhrase = IDL.Record({
+  'text' : IDL.Text,
+  'uncertain' : IDL.Bool,
+  'language' : IDL.Opt(IDL.Text),
+  'translation' : IDL.Opt(IDL.Text),
+});
+export const Ambience = IDL.Record({
+  'mood' : IDL.Opt(TypographyMood),
+  'scene' : IDL.Opt(AmbienceScene),
+  'phrases' : IDL.Vec(CinematicPhrase),
+});
+export const ActionOutcome = IDL.Variant({
+  'denied' : IDL.Record({ 'reason' : IDL.Text }),
+  'empty' : IDL.Record({ 'message' : IDL.Text }),
+  'saved' : IDL.Record({
+    'recordKind' : IDL.Text,
+    'message' : IDL.Text,
+    'recordId' : IDL.Nat,
+  }),
+  'failed' : IDL.Record({ 'reason' : IDL.Text }),
+});
+export const RealtimeToolRefusal = IDL.Variant({
+  'permissionDenied' : IDL.Null,
+  'unknownCapability' : IDL.Null,
+  'notSignedIn' : IDL.Null,
+});
+export const VisualProvenance = IDL.Variant({
+  'illustration' : IDL.Null,
+  'futureConcept' : IDL.Null,
+  'sourced' : IDL.Null,
+  'draft' : IDL.Null,
+  'aiGenerated' : IDL.Null,
+  'record' : IDL.Null,
+});
+export const MapFocus = IDL.Variant({
+  'region' : IDL.Text,
+  'center' : IDL.Record({
+    'lat' : IDL.Float64,
+    'lng' : IDL.Float64,
+    'zoom' : IDL.Nat,
+  }),
+  'fitPoints' : IDL.Null,
+});
+export const RegionEmphasis = IDL.Variant({
+  'secondary' : IDL.Null,
+  'primary' : IDL.Null,
+});
+export const MapRegion = IDL.Record({
+  'emphasis' : RegionEmphasis,
+  'code' : IDL.Opt(IDL.Text),
+  'name' : IDL.Text,
+  'parent' : IDL.Opt(IDL.Text),
+});
+export const MapPoint = IDL.Record({
+  'lat' : IDL.Float64,
+  'lng' : IDL.Float64,
+  'pointLabel' : IDL.Text,
+  'detail' : IDL.Opt(IDL.Text),
+});
+export const MapVisual = IDL.Record({
+  'focus' : MapFocus,
+  'title' : IDL.Text,
+  'regions' : IDL.Vec(MapRegion),
+  'points' : IDL.Vec(MapPoint),
+});
+export const TableVisual = IDL.Record({
+  'title' : IDL.Text,
+  'rows' : IDL.Vec(IDL.Vec(IDL.Text)),
+  'headers' : IDL.Vec(IDL.Text),
+});
+export const FormFieldType = IDL.Variant({
+  'date' : IDL.Null,
+  'text' : IDL.Null,
+  'select' : IDL.Vec(IDL.Text),
+  'email' : IDL.Null,
+  'number' : IDL.Null,
+  'longText' : IDL.Null,
+  'checkbox' : IDL.Null,
+  'dateTime' : IDL.Null,
+});
+export const FormField = IDL.Record({
+  'value' : IDL.Text,
+  'fieldLabel' : IDL.Text,
+  'name' : IDL.Text,
+  'required' : IDL.Bool,
+  'fieldType' : FormFieldType,
+});
+export const FormVisual = IDL.Record({
+  'title' : IDL.Text,
+  'recordKind' : IDL.Text,
+  'fields' : IDL.Vec(FormField),
+  'recordId' : IDL.Opt(IDL.Nat),
+});
+export const ChartType = IDL.Variant({
+  'bar' : IDL.Null,
+  'pie' : IDL.Null,
+  'area' : IDL.Null,
+  'line' : IDL.Null,
+  'scatter' : IDL.Null,
+});
+export const ChartPoint = IDL.Record({ 'x' : IDL.Text, 'y' : IDL.Float64 });
+export const ChartSeries = IDL.Record({
+  'seriesLabel' : IDL.Text,
+  'points' : IDL.Vec(ChartPoint),
+});
+export const ChartVisual = IDL.Record({
+  'title' : IDL.Text,
+  'chartType' : ChartType,
+  'yAxisLabel' : IDL.Opt(IDL.Text),
+  'series' : IDL.Vec(ChartSeries),
+  'xAxisLabel' : IDL.Opt(IDL.Text),
+});
+export const DiagramEdge = IDL.Record({
+  'toNode' : IDL.Text,
+  'fromNode' : IDL.Text,
+  'edgeLabel' : IDL.Opt(IDL.Text),
+});
+export const DiagramNode = IDL.Record({
+  'nodeLabel' : IDL.Text,
+  'nodeId' : IDL.Text,
+});
+export const DiagramVisual = IDL.Record({
+  'title' : IDL.Text,
+  'edges' : IDL.Vec(DiagramEdge),
+  'nodes' : IDL.Vec(DiagramNode),
+});
+export const DocumentVisual = IDL.Record({
+  'title' : IDL.Text,
+  'body' : IDL.Text,
+});
+export const ResearchCardKind = IDL.Variant({
+  'map' : IDL.Null,
+  'person' : IDL.Null,
+  'chart' : IDL.Null,
+  'news' : IDL.Null,
+  'website' : IDL.Null,
+  'event' : IDL.Null,
+  'statistic' : IDL.Null,
+  'opportunity' : IDL.Null,
+  'organization' : IDL.Null,
+  'location' : IDL.Null,
+  'product' : IDL.Null,
+});
+export const ResearchCardLink = IDL.Record({
+  'url' : IDL.Text,
+  'linkLabel' : IDL.Text,
+});
+export const KinRelevance = IDL.Record({
+  'nextSteps' : IDL.Vec(IDL.Text),
+  'whyItMatters' : IDL.Text,
+});
+export const ResearchCardDetail = IDL.Record({
+  'value' : IDL.Text,
+  'detailLabel' : IDL.Text,
+});
+export const ResearchCitation = IDL.Record({
+  'url' : IDL.Text,
+  'title' : IDL.Text,
+  'index' : IDL.Nat,
+});
+export const ResearchCardImage = IDL.Record({
+  'url' : IDL.Text,
+  'sourceUrl' : IDL.Text,
+  'attribution' : IDL.Text,
+});
+export const ResearchCard = IDL.Record({
+  'title' : IDL.Text,
+  'kind' : ResearchCardKind,
+  'links' : IDL.Vec(ResearchCardLink),
+  'summary' : IDL.Text,
+  'relevance' : IDL.Opt(KinRelevance),
+  'details' : IDL.Vec(ResearchCardDetail),
+  'citations' : IDL.Vec(ResearchCitation),
+  'cardId' : IDL.Text,
+  'image' : IDL.Opt(ResearchCardImage),
+});
+export const ResearchCardsVisual = IDL.Record({
+  'title' : IDL.Text,
+  'topic' : IDL.Text,
+  'cards' : IDL.Vec(ResearchCard),
+});
+export const ImageVisual = IDL.Record({
+  'model' : IDL.Opt(IDL.Text),
+  'title' : IDL.Text,
+  'contentType' : IDL.Opt(IDL.Text),
+  'conceptId' : IDL.Opt(IDL.Text),
+  'futureConcept' : IDL.Bool,
+  'caption' : IDL.Text,
+  'image' : IDL.Opt(ExternalBlob),
+  'attribution' : IDL.Text,
+  'altText' : IDL.Text,
+});
+export const VisualContent = IDL.Variant({
+  'map' : MapVisual,
+  'table' : TableVisual,
+  'form' : FormVisual,
+  'chart' : ChartVisual,
+  'diagram' : DiagramVisual,
+  'document' : DocumentVisual,
+  'researchCards' : ResearchCardsVisual,
+  'image' : ImageVisual,
+});
+export const StructuredVisual = IDL.Record({
+  'provenance' : IDL.Opt(VisualProvenance),
+  'visualId' : IDL.Text,
+  'content' : VisualContent,
+  'updatedAt' : Timestamp,
+  'revision' : IDL.Nat,
+});
+export const CapabilityToolResult = IDL.Record({
+  'openApp' : IDL.Opt(AppOpenDirective),
+  'ambience' : IDL.Opt(Ambience),
+  'name' : IDL.Text,
+  'proposedAction' : IDL.Opt(ProposedAction),
+  'resultText' : IDL.Text,
+  'executed' : IDL.Bool,
+  'outcome' : IDL.Opt(ActionOutcome),
+  'refusal' : IDL.Opt(RealtimeToolRefusal),
+  'visual' : IDL.Opt(StructuredVisual),
+});
+export const KinChatResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'model' : IDL.Text,
+    'recordQuery' : RecordQueryOutcome,
+    'provider' : ProviderId,
+    'openApp' : IDL.Opt(AppOpenDirective),
+    'ambience' : IDL.Opt(Ambience),
+    'text' : IDL.Text,
+    'toolResults' : IDL.Vec(CapabilityToolResult),
+    'visuals' : IDL.Vec(VisualDescriptor),
+    'visual' : IDL.Opt(StructuredVisual),
+  }),
+});
+export const ExhibitionTurnContext = IDL.Record({
+  'recentExchanges' : IDL.Text,
+});
+export const ConversationOwnership = IDL.Variant({
+  'owned' : IDL.Null,
+  'notFound' : IDL.Null,
+  'notOwned' : IDL.Null,
+});
+export const ConnectionTestResult = IDL.Variant({
+  'failed' : IDL.Record({ 'message' : IDL.Text }),
+  'succeeded' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ImageGenerationSettings = IDL.Record({
+  'model' : IDL.Text,
+  'visitorImagesEnabled' : IDL.Bool,
+  'checkedModel' : IDL.Opt(IDL.Text),
+  'lastFailureReason' : IDL.Opt(IDL.Text),
+  'enabled' : IDL.Bool,
+  'updatedAt' : IDL.Opt(Timestamp),
+  'lastCheck' : IDL.Opt(ConnectionTestResult),
+  'dailyCap' : IDL.Nat,
+  'lastCheckAt' : IDL.Opt(Timestamp),
+  'perSessionCap' : IDL.Nat,
+});
+export const ImageGenerationErrorKind = IDL.Variant({
+  'notAuthorized' : IDL.Null,
+  'other' : IDL.Null,
+  'contentRefused' : IDL.Null,
+  'disabled' : IDL.Null,
+  'invalidKey' : IDL.Null,
+  'modelUnavailable' : IDL.Null,
+  'quotaExceeded' : IDL.Null,
+  'limitReached' : IDL.Null,
+  'regionRestricted' : IDL.Null,
+});
+export const ImageGenerationError = IDL.Record({
+  'httpStatus' : IDL.Opt(IDL.Nat),
+  'kind' : ImageGenerationErrorKind,
+  'message' : IDL.Text,
+});
+export const ImageSettingsResult = IDL.Variant({
+  'ok' : ImageGenerationSettings,
+  'err' : ImageGenerationError,
+});
+export const CheckInInput = IDL.Record({
+  'note' : IDL.Text,
+  'progress' : IDL.Opt(IDL.Nat),
+});
+export const CheckInId = IDL.Nat;
+export const ObjectiveCheckIn = IDL.Record({
+  'at' : Timestamp,
+  'id' : CheckInId,
+  'owner' : IDL.Principal,
+  'note' : IDL.Text,
+  'clientRequestId' : IDL.Text,
+  'progress' : IDL.Opt(IDL.Nat),
+  'objectiveId' : ObjectiveId,
+});
+export const Result__1_17 = IDL.Variant({
+  'ok' : ObjectiveCheckIn,
+  'err' : ProductivityError,
+});
+export const ShareResourceKind = IDL.Variant({
+  'file' : IDL.Null,
+  'task' : IDL.Null,
+  'conversation' : IDL.Null,
+  'document' : IDL.Null,
+  'project' : IDL.Null,
+});
+export const ShareRecipientKind = IDL.Variant({
+  'member' : IDL.Principal,
+  'nation' : NationId,
+  'team' : ProjectId,
+});
+export const PermissionCheckOutcome = IDL.Variant({
+  'allowed' : IDL.Null,
+  'denied' : IDL.Null,
+});
+export const VisitorCapabilityDecision = IDL.Record({
+  'allowed' : IDL.Bool,
+  'reason' : IDL.Text,
+});
+export const RealtimeFailure = IDL.Record({
+  'httpStatus' : IDL.Nat,
+  'providerErrorCode' : IDL.Text,
+  'providerErrorMessage' : IDL.Text,
+  'summary' : IDL.Text,
+});
+export const RealtimeFailureKind = IDL.Variant({
+  'credentialRejected' : IDL.Null,
+  'providerError' : IDL.Null,
+  'unreachable' : IDL.Null,
+  'missingClientSecret' : IDL.Null,
+  'notFound' : IDL.Null,
+  'billingExhausted' : IDL.Null,
+  'rejected' : IDL.Null,
+  'geographicRestriction' : IDL.Null,
+  'authenticationFailed' : IDL.Null,
+  'rateLimited' : IDL.Null,
+  'networkFailure' : IDL.Null,
+  'applicationError' : IDL.Null,
+});
+export const RetentionConsent = IDL.Record({
+  'transcriptRetention' : IDL.Bool,
+  'updatedAt' : Timestamp,
+  'memoryRetention' : IDL.Bool,
+  'knowledgeExtraction' : IDL.Bool,
+  'relationshipMemory' : IDL.Bool,
+});
+export const ClearMemoryResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'retention' : RetentionConsent,
+    'message' : IDL.Text,
+    'removed' : IDL.Nat,
+  }),
+});
+export const SidekickResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'needsConfirmation' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const RealtimeErrorClearResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ExhibitionSessionId = IDL.Nat;
+export const ExhibitionResult = IDL.Variant({
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
 export const ProposalStatus = IDL.Variant({
   'closed' : IDL.Null,
   'open' : IDL.Null,
   'rejected' : IDL.Null,
   'passed' : IDL.Null,
+});
+export const PersonalTaskId = IDL.Nat;
+export const PersonalTask = IDL.Record({
+  'id' : PersonalTaskId,
+  'completedAt' : IDL.Opt(Timestamp),
+  'title' : IDL.Text,
+  'owner' : IDL.Principal,
+  'done' : IDL.Bool,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'clientRequestId' : IDL.Text,
+  'notes' : IDL.Text,
+  'dueAt' : IDL.Opt(Timestamp),
+});
+export const Result__1_2 = IDL.Variant({
+  'ok' : PersonalTask,
+  'err' : ProductivityError,
 });
 export const ChallengeOption = IDL.Record({
   'optionId' : IDL.Nat,
@@ -372,10 +1461,59 @@ export const ConfigureWeeklyChallengeResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : VisitorError,
 });
+export const ExpertiseEntryId = IDL.Nat;
+export const DraftId = IDL.Nat;
+export const DraftLifecycle = IDL.Variant({
+  'executed' : IDL.Null,
+  'confirmed' : IDL.Null,
+  'draft' : IDL.Null,
+});
+export const Draft = IDL.Record({
+  'id' : DraftId,
+  'nation' : IDL.Nat,
+  'owner' : IDL.Principal,
+  'fields' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'updatedAt' : Timestamp,
+  'lifecycle' : DraftLifecycle,
+  'revision' : IDL.Nat,
+  'capabilityKey' : IDL.Text,
+});
+export const DraftResult = IDL.Variant({
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text, 'draft' : Draft }),
+});
 export const ConfirmFoundingSeatResult = IDL.Variant({
   'ok' : IDL.Nat,
   'err' : GovernanceError,
 });
+export const PeopleSuggestionId = IDL.Nat;
+export const RelationshipId = IDL.Nat;
+export const MemoryEntryId = IDL.Nat;
+export const VisitorTransitionId = IDL.Nat;
+export const ExpertiseCorrectionKind = IDL.Variant({
+  'corrected' : IDL.Null,
+  'removed' : IDL.Null,
+});
+export const ExpertiseCorrectionId = IDL.Nat;
+export const SaveCorrectionResult = IDL.Variant({
+  'ok' : ExpertiseCorrectionId,
+  'err' : CollectiveError,
+});
+export const KnowledgePacketId = IDL.Nat;
+export const KnowledgeLabel = IDL.Variant({
+  'verified' : IDL.Null,
+  'userConfirmed' : IDL.Null,
+  'aiInferred' : IDL.Null,
+});
+export const KnowledgeResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const ProfileFactId = IDL.Nat;
 export const SaveAuthorityPositionResult = IDL.Variant({
   'ok' : AuthorityPositionId,
   'err' : LifecycleError,
@@ -384,8 +1522,78 @@ export const SaveRoleResult = IDL.Variant({
   'ok' : GovernanceRoleId,
   'err' : GovernanceError,
 });
+export const AudioRoute = IDL.Variant({
+  'bluetooth' : IDL.Null,
+  'builtIn' : IDL.Null,
+  'wired' : IDL.Null,
+  'unknown' : IDL.Null,
+});
+export const RealtimeNoiseReduction = IDL.Variant({
+  'nearField' : IDL.Null,
+  'farField' : IDL.Null,
+});
+export const SemanticVadEagerness = IDL.Variant({
+  'low' : IDL.Null,
+  'auto' : IDL.Null,
+  'high' : IDL.Null,
+  'medium' : IDL.Null,
+});
+export const RealtimeTurnDetection = IDL.Variant({
+  'semanticVad' : IDL.Record({ 'eagerness' : SemanticVadEagerness }),
+  'serverVad' : IDL.Record({
+    'prefixPaddingMs' : IDL.Nat,
+    'threshold' : IDL.Float64,
+    'silenceDurationMs' : IDL.Nat,
+  }),
+  'disabled' : IDL.Null,
+});
+export const RealtimeVoiceTuning = IDL.Record({
+  'interruptResponse' : IDL.Bool,
+  'noiseReduction' : IDL.Opt(RealtimeNoiseReduction),
+  'audioRoute' : AudioRoute,
+  'turnDetection' : RealtimeTurnDetection,
+  'pushToTalk' : IDL.Bool,
+  'createResponse' : IDL.Bool,
+});
+export const RealtimeSessionGrant = IDL.Record({
+  'model' : IDL.Text,
+  'expiresAt' : Timestamp,
+  'provider' : ProviderId,
+  'voice' : IDL.Text,
+  'pushToTalkTuning' : RealtimeVoiceTuning,
+  'remainingSpendMicros' : IDL.Nat,
+  'callsUrl' : IDL.Text,
+  'handsFreeTuning' : RealtimeVoiceTuning,
+  'remainingSessions' : IDL.Nat,
+  'sessionId' : IDL.Text,
+  'remainingMinutes' : IDL.Nat,
+  'startsInPushToTalk' : IDL.Bool,
+  'clientSecret' : IDL.Text,
+});
+export const RealtimeSessionRefusal = IDL.Variant({
+  'externalAiConsentRequired' : IDL.Null,
+  'emergencyShutdown' : IDL.Null,
+  'providerNotConfigured' : IDL.Null,
+  'allowanceExhausted' : IDL.Null,
+});
+export const RealtimeSessionConsentResult = IDL.Variant({
+  'granted' : RealtimeSessionGrant,
+  'failed' : RealtimeFailure,
+  'refused' : IDL.Record({
+    'message' : IDL.Text,
+    'reason' : RealtimeSessionRefusal,
+  }),
+});
+export const InvitationLinkResult = IDL.Variant({
+  'ok' : InvitationLinkOutcome,
+  'err' : GovernanceError,
+});
+export const ConversationId = IDL.Nat;
+export const SaveConversationResult = IDL.Variant({
+  'ok' : ConversationId,
+  'err' : CollectiveError,
+});
 export const NationFolderId = IDL.Nat;
-export const ExternalBlob = IDL.Vec(IDL.Nat8);
 export const SaveFileResult = IDL.Variant({
   'ok' : NationFileId,
   'err' : FileError,
@@ -429,10 +1637,34 @@ export const CreateNationResult = IDL.Variant({
   'ok' : NationId,
   'err' : SovereignError,
 });
+export const NoteInput = IDL.Record({ 'title' : IDL.Text, 'body' : IDL.Text });
+export const NoteId = IDL.Nat;
+export const Note = IDL.Record({
+  'id' : NoteId,
+  'title' : IDL.Text,
+  'owner' : IDL.Principal,
+  'body' : IDL.Text,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'clientRequestId' : IDL.Text,
+});
+export const Result__1_3 = IDL.Variant({
+  'ok' : Note,
+  'err' : ProductivityError,
+});
+export const PersonalTaskInput = IDL.Record({
+  'title' : IDL.Text,
+  'notes' : IDL.Text,
+  'dueAt' : IDL.Opt(Timestamp),
+});
 export const SubmissionId = IDL.Nat;
 export const CreatePipelineItemResult = IDL.Variant({
   'ok' : PipelineItemId,
   'err' : DiscoveryError,
+});
+export const SaveProjectResult = IDL.Variant({
+  'ok' : ProjectId,
+  'err' : CollectiveError,
 });
 export const ProposalCategory = IDL.Variant({
   'grantsAndRewards' : IDL.Null,
@@ -446,10 +1678,74 @@ export const CreateProposalFromItemResult = IDL.Variant({
   'ok' : ProposalId,
   'err' : DiscoveryError,
 });
+export const VisitContext = IDL.Record({
+  'recentExchanges' : IDL.Text,
+  'visitSummary' : IDL.Text,
+});
+export const RealtimeVoiceRefusal = IDL.Variant({
+  'externalAiConsentRequired' : IDL.Null,
+  'emergencyShutdown' : IDL.Null,
+  'providerNotConfigured' : IDL.Null,
+  'allowanceExhausted' : IDL.Null,
+});
+export const RealtimeSessionResult = IDL.Variant({
+  'granted' : RealtimeSessionGrant,
+  'failed' : RealtimeFailure,
+  'refused' : IDL.Record({
+    'message' : IDL.Text,
+    'reason' : RealtimeVoiceRefusal,
+  }),
+});
+export const RealtimeVoiceSession = IDL.Record({
+  'ephemeralToken' : IDL.Text,
+  'model' : IDL.Text,
+  'expiresAt' : Timestamp,
+  'provider' : ProviderId,
+  'voice' : IDL.Text,
+  'remainingSpendMicros' : IDL.Nat,
+  'remainingSessions' : IDL.Nat,
+  'sessionId' : IDL.Text,
+  'remainingMinutes' : IDL.Nat,
+});
+export const RealtimeVoiceResult = IDL.Variant({
+  'granted' : RealtimeVoiceSession,
+  'refused' : IDL.Record({
+    'message' : IDL.Text,
+    'reason' : RealtimeVoiceRefusal,
+  }),
+});
+export const RecurringObjectiveInput = IDL.Record({
+  'title' : IDL.Text,
+  'emailOptIn' : IDL.Bool,
+  'details' : IDL.Text,
+  'cadence' : Cadence,
+  'firstCheckInAt' : Timestamp,
+});
 export const RoleDelegationId = IDL.Nat;
 export const SaveRoleDelegationResult = IDL.Variant({
   'ok' : RoleDelegationId,
   'err' : GovernanceError,
+});
+export const ScheduledItemInput = IDL.Record({
+  'title' : IDL.Text,
+  'kind' : ScheduledKind,
+  'emailOptIn' : IDL.Bool,
+  'endAt' : IDL.Opt(Timestamp),
+  'fireAt' : Timestamp,
+  'details' : IDL.Text,
+  'timeZone' : IDL.Opt(IDL.Text),
+});
+export const LanguageCorrectionInput = IDL.Record({
+  'meaning' : IDL.Text,
+  'note' : IDL.Text,
+  'term' : IDL.Text,
+  'translation' : IDL.Text,
+});
+export const PeopleActionResult = IDL.Variant({
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
 });
 export const DeleteFileResult = IDL.Variant({
   'ok' : IDL.Null,
@@ -458,6 +1754,33 @@ export const DeleteFileResult = IDL.Variant({
 export const DeleteFolderResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : FileError,
+});
+export const Result__1_16 = IDL.Variant({
+  'ok' : IDL.Null,
+  'err' : ProductivityError,
+});
+export const CapturedImage = IDL.Variant({
+  'dataUrl' : IDL.Text,
+  'bytes' : IDL.Record({ 'data' : IDL.Vec(IDL.Nat8), 'mimeType' : IDL.Text }),
+});
+export const ImageUnderstandingRequest = IDL.Record({
+  'prompt' : IDL.Text,
+  'image' : CapturedImage,
+});
+export const ImageUnderstandingResult = IDL.Variant({
+  'described' : IDL.Record({
+    'model' : IDL.Text,
+    'provider' : ProviderId,
+    'text' : IDL.Text,
+  }),
+  'denied' : IDL.Record({ 'reason' : IDL.Text }),
+  'failed' : IDL.Record({ 'reason' : IDL.Text }),
+  'unavailable' : IDL.Record({ 'reason' : IDL.Text }),
+});
+export const RelationshipKind = IDL.Variant({
+  'mentor' : IDL.Null,
+  'collaborator' : IDL.Null,
+  'colleague' : IDL.Null,
 });
 export const GovernanceRoleKind = IDL.Variant({
   'member' : IDL.Null,
@@ -482,6 +1805,20 @@ export const GovernanceRole = IDL.Record({
   'isCustom' : IDL.Bool,
   'timestamp' : Timestamp,
 });
+export const PersonalProfile = IDL.Record({
+  'principal' : IDL.Principal,
+  'createdAt' : Timestamp,
+});
+export const PersonalContext = IDL.Record({
+  'principal' : IDL.Principal,
+  'activeNation' : IDL.Opt(NationId),
+  'profile' : PersonalProfile,
+});
+export const PersonalContextResult = IDL.Variant({
+  'registrationRequired' : IDL.Record({ 'reason' : IDL.Text }),
+  'anonymous' : IDL.Null,
+  'ready' : PersonalContext,
+});
 export const Value = IDL.Variant({
   'int' : IDL.Int,
   'nat' : IDL.Nat,
@@ -491,9 +1828,117 @@ export const Value = IDL.Variant({
   'text' : IDL.Text,
 });
 export const Cell = IDL.Record({ 'value' : Value, 'name' : IDL.Text });
-export const Result__1 = IDL.Record({
+export const Result__2 = IDL.Record({
   'hasMore' : IDL.Bool,
   'rows' : IDL.Vec(IDL.Vec(Cell)),
+});
+export const AwarenessToolResult = IDL.Record({
+  'name' : IDL.Text,
+  'resultText' : IDL.Text,
+  'outcome' : RecordQueryOutcome,
+  'refusal' : IDL.Opt(RealtimeToolRefusal),
+});
+export const RealtimeToolResult = IDL.Record({
+  'openApp' : IDL.Opt(AppOpenDirective),
+  'ambience' : IDL.Opt(Ambience),
+  'name' : IDL.Text,
+  'proposedAction' : IDL.Opt(ProposedAction),
+  'resultText' : IDL.Text,
+  'executed' : IDL.Bool,
+  'outcome' : IDL.Opt(ActionOutcome),
+  'refusal' : IDL.Opt(RealtimeToolRefusal),
+  'visual' : IDL.Opt(StructuredVisual),
+});
+export const WorkflowPlanId = IDL.Nat;
+export const CapabilityResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'duplicateSuppressed' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'needsConfirmation' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const KnowledgeExportFormat = IDL.Variant({
+  'humanReadable' : IDL.Null,
+  'structured' : IDL.Null,
+});
+export const KnowledgeExportDocument = IDL.Record({
+  'body' : IDL.Text,
+  'renderedAt' : Timestamp,
+  'format' : KnowledgeExportFormat,
+});
+export const KnowledgeExportResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : KnowledgeExportDocument,
+});
+export const ConversationSummary__2 = IDL.Record({
+  'id' : MemoryEntryId,
+  'createdAt' : Timestamp,
+  'summary' : IDL.Text,
+  'updatedAt' : Timestamp,
+});
+export const ProfileFactStatus = IDL.Variant({
+  'active' : IDL.Null,
+  'replaced' : IDL.Record({
+    'replacedAt' : Timestamp,
+    'replacedBy' : IDL.Opt(IDL.Nat),
+  }),
+});
+export const KnowledgePrivacy = IDL.Variant({
+  'private' : IDL.Null,
+  'restricted' : IDL.Null,
+  'discoverable' : IDL.Null,
+});
+export const LivingProfileCorrection = IDL.Record({
+  'id' : MemoryEntryId,
+  'newValue' : IDL.Text,
+  'previousValue' : IDL.Text,
+  'timestamp' : Timestamp,
+});
+export const LivingProfileFactView = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : ProfileFactStatus,
+  'active' : IDL.Bool,
+  'consent' : IDL.Bool,
+  'value' : IDL.Text,
+  'source' : MemorySource,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'privacy' : KnowledgePrivacy,
+  'corrections' : IDL.Vec(LivingProfileCorrection),
+  'category' : LivingProfileCategory,
+});
+export const MemoryKind = IDL.Variant({
+  'workflow' : IDL.Null,
+  'relationship' : IDL.Null,
+  'preference' : IDL.Null,
+  'correction' : IDL.Null,
+  'expertise' : IDL.Null,
+  'unfinishedWork' : IDL.Null,
+  'project' : IDL.Null,
+});
+export const MemoryScope = IDL.Variant({
+  'nation' : IDL.Null,
+  'personal' : IDL.Null,
+  'organization' : IDL.Null,
+});
+export const MemoryEntry = IDL.Record({
+  'id' : MemoryEntryId,
+  'active' : IDL.Bool,
+  'content' : IDL.Text,
+  'source' : MemorySource,
+  'owner' : IDL.Principal,
+  'kind' : MemoryKind,
+  'createdAt' : Timestamp,
+  'scopeId' : IDL.Nat,
+  'scope' : MemoryScope,
+  'updatedAt' : Timestamp,
+});
+export const MemoryExport = IDL.Record({
+  'owner' : IDL.Principal,
+  'exportedAt' : Timestamp,
+  'entries' : IDL.Vec(MemoryEntry),
 });
 export const CensusEntryId = IDL.Nat;
 export const CensusEventKind = IDL.Variant({
@@ -575,13 +2020,137 @@ export const PersonalRecordExport = IDL.Record({
   'recordedVotes' : IDL.Vec(RecordedVote),
   'departures' : IDL.Vec(MemberDeparture),
 });
+export const KnowledgeSource = IDL.Record({
+  'messageId' : IDL.Opt(TranscriptMessageId),
+  'extractedAt' : Timestamp,
+  'sessionId' : IDL.Text,
+  'transcriptId' : IDL.Opt(TranscriptId),
+});
+export const KnowledgeVisibility = IDL.Variant({
+  'nation' : IDL.Nat,
+  'personal' : IDL.Null,
+});
+export const KnowledgePacket = IDL.Record({
+  'id' : KnowledgePacketId,
+  'topic' : IDL.Text,
+  'active' : IDL.Bool,
+  'content' : IDL.Text,
+  'source' : KnowledgeSource,
+  'owner' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'labelText' : KnowledgeLabel,
+  'updatedAt' : Timestamp,
+  'privacy' : KnowledgePrivacy,
+  'visibility' : KnowledgeVisibility,
+});
+export const TranscriptMessage = IDL.Record({
+  'id' : TranscriptMessageId,
+  'text' : IDL.Text,
+  'timestamp' : Timestamp,
+  'speaker' : SidekickSpeaker,
+});
+export const Transcript = IDL.Record({
+  'id' : TranscriptId,
+  'nation' : IDL.Nat,
+  'messages' : IDL.Vec(TranscriptMessage),
+  'owner' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'surface' : TranscriptSurface,
+  'updatedAt' : Timestamp,
+  'sessionId' : IDL.Text,
+});
+export const KnowledgeExport = IDL.Record({
+  'owner' : IDL.Principal,
+  'packets' : IDL.Vec(KnowledgePacket),
+  'exportedAt' : Timestamp,
+  'transcripts' : IDL.Vec(Transcript),
+});
+export const KnowledgeExtractResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'packetId' : KnowledgePacketId }),
+});
 export const AppealKind = IDL.Variant({
   'governanceDecision' : IDL.Null,
   'inactivity' : IDL.Null,
   'membershipRejection' : IDL.Null,
 });
-export const PlanRatification = IDL.Record({
+export const GroundingTurn = IDL.Record({
+  'text' : IDL.Text,
+  'intent' : IDL.Text,
+  'speaker' : SidekickSpeaker,
+});
+export const ConversationGrounding = IDL.Record({
+  'contextSummary' : IDL.Text,
+  'recentTurns' : IDL.Vec(GroundingTurn),
+  'relevantMemory' : IDL.Vec(MemoryEntry),
+});
+export const AnswerSource__1 = IDL.Variant({
+  'blockedByShutdown' : IDL.Null,
+  'deterministicFallback' : IDL.Null,
+  'blockedByQuota' : IDL.Null,
+  'activeModel' : IDL.Null,
+});
+export const InferenceQuotaSettings = IDL.Record({
+  'perPersonTokenBudget' : IDL.Nat,
+  'perNationRequestLimit' : IDL.Nat,
+  'globalSpendingCapMicros' : IDL.Nat,
+  'perNationTokenBudget' : IDL.Nat,
+  'perPersonRequestLimit' : IDL.Nat,
+  'estimatedCostPerThousandTokensMicros' : IDL.Nat,
+});
+export const InferenceQuotaStatus = IDL.Record({
+  'globalCapMicros' : IDL.Nat,
+  'nationTokensUsed' : IDL.Nat,
+  'globalSpentMicros' : IDL.Nat,
+  'personTokensUsed' : IDL.Nat,
+  'globalCapReached' : IDL.Bool,
+  'personTokensRemaining' : IDL.Nat,
+  'nationRequestsUsed' : IDL.Nat,
+  'settings' : InferenceQuotaSettings,
+  'personRequestsRemaining' : IDL.Nat,
+  'personRequestsUsed' : IDL.Nat,
+});
+export const InferenceMetering = IDL.Record({
+  'model' : IDL.Text,
+  'source' : AnswerSource,
+  'estimatedCostMicros' : IDL.Nat,
+  'latencyMs' : IDL.Nat,
+  'completionTokens' : IDL.Nat,
+  'promptTokens' : IDL.Nat,
+});
+export const GatewayResponse = IDL.Record({
+  'model' : IDL.Text,
+  'provider' : ProviderId,
+  'answerSource' : AnswerSource__1,
+  'text' : IDL.Text,
+  'fallbackReason' : FallbackReason,
+  'quota' : InferenceQuotaStatus,
+  'metering' : InferenceMetering,
+});
+export const ImageQuality = IDL.Variant({
+  'low' : IDL.Null,
+  'high' : IDL.Null,
+  'medium' : IDL.Null,
+});
+export const GeneratedImage = IDL.Record({
+  'model' : IDL.Text,
+  'contentType' : IDL.Text,
+  'quality' : ImageQuality,
+  'generatedAt' : Timestamp,
+  'size' : IDL.Text,
+  'image' : IDL.Opt(ExternalBlob),
+  'bytes' : IDL.Vec(IDL.Nat8),
+  'imageId' : IDL.Text,
+});
+export const ImageGenerationResult = IDL.Variant({
+  'ok' : GeneratedImage,
+  'err' : ImageGenerationError,
+});
+export const ConstitutionRatification = IDL.Record({
   'ratifiedAt' : Timestamp,
+  'constitutionVersion' : IDL.Nat,
   'authority' : IDL.Principal,
 });
 export const Constitution = IDL.Record({
@@ -592,8 +2161,24 @@ export const Constitution = IDL.Record({
   'templateKey' : IDL.Text,
   'version' : IDL.Nat,
   'timestamp' : Timestamp,
-  'ratifications' : IDL.Opt(IDL.Vec(PlanRatification)),
+  'ratifications' : IDL.Opt(IDL.Vec(ConstitutionRatification)),
   'rules' : GovernanceRuleSet,
+});
+export const PrivacyLevel = IDL.Variant({
+  'publiclyVisible' : IDL.Null,
+  'privateToMembers' : IDL.Null,
+  'openToCollaboration' : IDL.Null,
+});
+export const Nation = IDL.Record({
+  'id' : NationId,
+  'region' : IDL.Text,
+  'governanceModel' : IDL.Text,
+  'name' : IDL.Text,
+  'privacyLevel' : PrivacyLevel,
+  'isSample' : IDL.Bool,
+  'shortDescription' : IDL.Text,
+  'openToCollaboration' : IDL.Bool,
+  'timestamp' : Timestamp,
 });
 export const AppealStatus = IDL.Variant({
   'submitted' : IDL.Null,
@@ -626,6 +2211,11 @@ export const Appeal = IDL.Record({
   'timestamp' : Timestamp,
   'decidedBy' : IDL.Opt(IDL.Principal),
   'appellant' : IDL.Principal,
+});
+export const BackendBuildIdentity = IDL.Record({
+  'buildTimestamp' : Timestamp,
+  'buildId' : IDL.Text,
+  'deployedVersion' : IDL.Text,
 });
 export const ContributionId = IDL.Nat;
 export const ContributionStatus = IDL.Variant({
@@ -672,6 +2262,100 @@ export const SrcTransaction = IDL.Record({
   'txType' : SrcTransactionType,
   'amount' : IDL.Nat,
 });
+export const CapabilityRegistryId = IDL.Nat;
+export const CapabilityAvailability = IDL.Variant({
+  'preview' : IDL.Null,
+  'available' : IDL.Null,
+  'unavailable' : IDL.Null,
+});
+export const CapabilityRegistryEntry = IDL.Record({
+  'id' : CapabilityRegistryId,
+  'requiredPermission' : IDL.Text,
+  'displayName' : IDL.Text,
+  'description' : IDL.Text,
+  'availability' : CapabilityAvailability,
+  'timestamp' : Timestamp,
+  'route' : IDL.Text,
+  'capabilityKey' : IDL.Text,
+});
+export const CapabilityToolKind = IDL.Variant({
+  'openApp' : IDL.Null,
+  'readOnly' : IDL.Null,
+  'consequential' : IDL.Null,
+  'draft' : IDL.Null,
+  'visual' : IDL.Null,
+});
+export const CapabilityToolSpec = IDL.Record({
+  'parametersJson' : IDL.Text,
+  'requiresConfirmation' : IDL.Bool,
+  'kind' : CapabilityToolKind,
+  'name' : IDL.Text,
+  'description' : IDL.Text,
+});
+export const CapabilityStatus = IDL.Variant({
+  'simulated' : IDL.Null,
+  'deterministicFallback' : IDL.Null,
+  'real' : IDL.Null,
+  'modelAssisted' : IDL.Null,
+});
+export const CapabilityReportEntry = IDL.Record({
+  'status' : CapabilityStatus,
+  'displayName' : IDL.Text,
+  'limitations' : IDL.Text,
+  'toolExecutionDescription' : IDL.Text,
+  'costDescription' : IDL.Text,
+  'memoryDescription' : IDL.Text,
+  'modelName' : IDL.Text,
+  'backendIntegrationDescription' : IDL.Text,
+  'capabilityKey' : IDL.Text,
+});
+export const CapabilityReport = IDL.Record({
+  'limitations' : IDL.Text,
+  'estimatedCostMicros' : IDL.Nat,
+  'generatedAt' : Timestamp,
+  'inferenceSource' : AnswerSource,
+  'quota' : InferenceQuotaStatus,
+  'inferenceModel' : IDL.Text,
+  'entries' : IDL.Vec(CapabilityReportEntry),
+  'latencyMs' : IDL.Nat,
+  'completionTokens' : IDL.Nat,
+  'promptTokens' : IDL.Nat,
+});
+export const CapabilityState = IDL.Variant({
+  'pending' : IDL.Null,
+  'working' : IDL.Null,
+});
+export const CapabilityStatusItem = IDL.Record({
+  'displayName' : IDL.Text,
+  'description' : IDL.Text,
+  'state' : CapabilityState,
+  'capabilityKey' : IDL.Text,
+});
+export const CapabilityStatusReport = IDL.Record({
+  'pending' : IDL.Vec(CapabilityStatusItem),
+  'generatedAt' : Timestamp,
+  'working' : IDL.Vec(CapabilityStatusItem),
+});
+export const CaptureKind = IDL.Variant({
+  'document' : IDL.Null,
+  'photo' : IDL.Null,
+  'fieldObservation' : IDL.Null,
+});
+export const CaptureLocation = IDL.Record({
+  'latitude' : IDL.Text,
+  'labelText' : IDL.Opt(IDL.Text),
+  'longitude' : IDL.Text,
+});
+export const Capture = IDL.Record({
+  'id' : CaptureId,
+  'consent' : IDL.Bool,
+  'owner' : IDL.Principal,
+  'metadata' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'kind' : CaptureKind,
+  'fileHash' : IDL.Text,
+  'timestamp' : Timestamp,
+  'location' : IDL.Opt(CaptureLocation),
+});
 export const CensusSummary = IDL.Record({
   'nation' : NationId,
   'disputes' : IDL.Nat,
@@ -681,6 +2365,45 @@ export const CensusSummary = IDL.Record({
   'proposals' : IDL.Nat,
   'activeMembers' : IDL.Nat,
   'eligibleMembers' : IDL.Nat,
+});
+export const PublishedExpertiseId = IDL.Nat;
+export const PublishedExpertise = IDL.Record({
+  'id' : PublishedExpertiseId,
+  'member' : IDL.Opt(IDL.Principal),
+  'nation' : NationId,
+  'published' : IDL.Bool,
+  'labelText' : IDL.Text,
+  'description' : IDL.Text,
+  'timestamp' : Timestamp,
+});
+export const NetworkNationProfile = IDL.Record({
+  'region' : IDL.Text,
+  'nation' : NationId,
+  'networkOptIn' : IDL.Bool,
+  'name' : IDL.Text,
+  'shortDescription' : IDL.Text,
+  'timestamp' : Timestamp,
+  'collaborationInterests' : IDL.Vec(IDL.Text),
+});
+export const DiscoveryView = IDL.Record({
+  'expertise' : IDL.Vec(PublishedExpertise),
+  'profile' : NetworkNationProfile,
+});
+export const CollaborationRequestStatus = IDL.Variant({
+  'pending' : IDL.Null,
+  'approved' : IDL.Null,
+  'declined' : IDL.Null,
+});
+export const CollaborationRequest = IDL.Record({
+  'id' : CollaborationRequestId,
+  'status' : CollaborationRequestStatus,
+  'requestingNation' : NationId,
+  'requestingApprover' : IDL.Opt(IDL.Principal),
+  'requestingPrincipal' : IDL.Principal,
+  'targetApprover' : IDL.Opt(IDL.Principal),
+  'timestamp' : Timestamp,
+  'sharedScope' : IDL.Text,
+  'targetNation' : NationId,
 });
 export const CollaborationState = IDL.Record({
   'nation' : NationId,
@@ -716,6 +2439,105 @@ export const CommunityProfile = IDL.Record({
   'objectives' : IDL.Vec(IDL.Text),
   'discoveryOptIn' : IDL.Bool,
 });
+export const CompanionState = IDL.Variant({
+  'idle' : IDL.Null,
+  'speaking' : IDL.Null,
+  'thinking' : IDL.Null,
+  'resting' : IDL.Null,
+  'exploring' : IDL.Null,
+  'listening' : IDL.Null,
+  'reacting' : IDL.Null,
+});
+export const CompanionExpression = IDL.Record({
+  'state' : CompanionState,
+  'reducedMotion' : IDL.Bool,
+  'caption' : IDL.Opt(IDL.Text),
+  'silent' : IDL.Bool,
+});
+export const ConnectionStatus = IDL.Variant({
+  'revoked' : IDL.Null,
+  'pending' : IDL.Null,
+  'connected' : IDL.Null,
+});
+export const ExternalConnection = IDL.Record({
+  'id' : ExternalConnectionId,
+  'status' : ConnectionStatus,
+  'displayName' : IDL.Text,
+  'owner' : IDL.Principal,
+  'providerKey' : IDL.Text,
+  'connectedAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'grantedScopes' : IDL.Vec(IDL.Text),
+});
+export const ConversationKind = IDL.Variant({
+  'group' : IDL.Null,
+  'direct' : IDL.Null,
+});
+export const MessageId = IDL.Nat;
+export const ReadMarker = IDL.Record({
+  'participant' : IDL.Principal,
+  'timestamp' : Timestamp,
+  'lastReadMessageId' : MessageId,
+});
+export const Conversation = IDL.Record({
+  'id' : ConversationId,
+  'title' : IDL.Text,
+  'participants' : IDL.Vec(IDL.Principal),
+  'nation' : NationId,
+  'kind' : ConversationKind,
+  'timestamp' : Timestamp,
+  'readMarkers' : IDL.Vec(ReadMarker),
+  'project' : IDL.Opt(ProjectId),
+});
+export const ConversationSummary = IDL.Record({
+  'turnCount' : IDL.Nat,
+  'owner' : IDL.Principal,
+  'summary' : IDL.Text,
+  'updatedAt' : Timestamp,
+  'conversationId' : SidekickConversationId,
+  'lastTurnId' : IDL.Opt(SidekickTurnId),
+});
+export const ConversationSummaryResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Opt(ConversationSummary),
+});
+export const ConversationTurnsResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Vec(ConversationTurn),
+});
+export const OnboardingKind = IDL.Variant({
+  'nonprofit' : IDL.Null,
+  'nation' : IDL.Null,
+  'team' : IDL.Null,
+  'community' : IDL.Null,
+  'business' : IDL.Null,
+  'individual' : IDL.Null,
+  'cooperative' : IDL.Null,
+});
+export const OnboardingPath = IDL.Variant({
+  'personalWorkspace' : IDL.Null,
+  'joinOrganization' : IDL.Null,
+  'establishOwn' : IDL.Null,
+});
+export const OnboardingStepRequirement = IDL.Record({
+  'title' : IDL.Text,
+  'optional' : IDL.Bool,
+  'mandatory' : IDL.Bool,
+  'stepKey' : IDL.Text,
+});
+export const ConversationalOnboardingPlan = IDL.Record({
+  'kind' : OnboardingKind,
+  'path' : OnboardingPath,
+  'steps' : IDL.Vec(OnboardingStepRequirement),
+  'prompt' : IDL.Text,
+});
+export const Recommendation__1 = IDL.Record({
+  'title' : IDL.Text,
+  'capabilityKey' : IDL.Text,
+  'reason' : IDL.Text,
+});
 export const DissolutionStatus = IDL.Variant({
   'voting' : IDL.Null,
   'approved' : IDL.Null,
@@ -731,6 +2553,10 @@ export const DissolutionTally = IDL.Record({
   'quorumPercent' : IDL.Nat,
   'votesAbstain' : IDL.Nat,
   'votesInFavor' : IDL.Nat,
+});
+export const PlanRatification = IDL.Record({
+  'ratifiedAt' : Timestamp,
+  'authority' : IDL.Principal,
 });
 export const ObligationsReview = IDL.Record({
   'note' : IDL.Text,
@@ -818,6 +2644,25 @@ export const ExecutionRequest = IDL.Record({
   'proposal' : GovernanceProposalId,
   'requestedBy' : IDL.Principal,
 });
+export const ExternalAiDisclosure = IDL.Record({
+  'acknowledgedAt' : IDL.Opt(Timestamp),
+  'disclosureText' : IDL.Text,
+  'acknowledged' : IDL.Bool,
+});
+export const FoundingInvitationSummary = IDL.Record({
+  'nation' : NationId,
+  'acceptedLinks' : IDL.Nat,
+  'revokedLinks' : IDL.Nat,
+  'acceptedAppointments' : IDL.Nat,
+  'pendingAppointments' : IDL.Nat,
+  'totalAppointments' : IDL.Nat,
+  'activeLinks' : IDL.Nat,
+  'expiredLinks' : IDL.Nat,
+});
+export const FoundingInvitationSummaryResult = IDL.Variant({
+  'ok' : FoundingInvitationSummary,
+  'err' : InvitationError,
+});
 export const FoundingSetupStatus = IDL.Variant({
   'activated' : IDL.Null,
   'cancelled' : IDL.Null,
@@ -831,6 +2676,36 @@ export const FoundingSetup = IDL.Record({
   'foundingAuthority' : IDL.Principal,
   'timestamp' : Timestamp,
   'activatedConstitutionVersion' : IDL.Opt(IDL.Nat),
+});
+export const FutureConceptImageSource = IDL.Variant({
+  'generated' : IDL.Null,
+  'uploaded' : IDL.Null,
+});
+export const FutureConcept = IDL.Record({
+  'id' : IDL.Text,
+  'height' : IDL.Opt(IDL.Nat),
+  'model' : IDL.Opt(IDL.Text),
+  'title' : IDL.Text,
+  'contentType' : IDL.Opt(IDL.Text),
+  'themeKey' : IDL.Text,
+  'quality' : ImageQuality,
+  'currentFunctionality' : IDL.Text,
+  'generatedAt' : IDL.Opt(Timestamp),
+  'generatedBy' : IDL.Opt(IDL.Principal),
+  'size' : IDL.Text,
+  'byteSize' : IDL.Opt(IDL.Nat),
+  'description' : IDL.Text,
+  'futureConcept' : IDL.Bool,
+  'imageSource' : IDL.Opt(FutureConceptImageSource),
+  'image' : IDL.Opt(ExternalBlob),
+  'width' : IDL.Opt(IDL.Nat),
+});
+export const GeneralInvitationLink = IDL.Record({
+  'status' : InvitationLinkStatus,
+  'token' : IDL.Text,
+  'nation' : NationId,
+  'createdBy' : IDL.Principal,
+  'timestamp' : Timestamp,
 });
 export const GovernanceProposalStatus = IDL.Variant({
   'review' : IDL.Null,
@@ -868,6 +2743,115 @@ export const GovernanceProposal = IDL.Record({
   'outcome' : IDL.Opt(ProposalOutcome),
   'classification' : IDL.Text,
 });
+export const ImageUnderstandingAvailability = IDL.Record({
+  'model' : IDL.Opt(IDL.Text),
+  'provider' : IDL.Opt(ProviderId),
+  'available' : IDL.Bool,
+  'reason' : IDL.Opt(IDL.Text),
+});
+export const ImageUsageStatus = IDL.Record({
+  'dailyRemaining' : IDL.Nat,
+  'visitorImagesEnabled' : IDL.Bool,
+  'sessionCap' : IDL.Nat,
+  'dailyUsed' : IDL.Nat,
+  'sessionUsed' : IDL.Nat,
+  'enabled' : IDL.Bool,
+  'dailyCap' : IDL.Nat,
+  'sessionRemaining' : IDL.Nat,
+});
+export const CredentialView = IDL.Record({
+  'maskedHint' : IDL.Text,
+  'stored' : IDL.Bool,
+  'rotatedAt' : IDL.Opt(Timestamp),
+  'setAt' : IDL.Opt(Timestamp),
+});
+export const ProviderActivationState = IDL.Variant({
+  'active' : IDL.Null,
+  'inactive' : IDL.Null,
+  'unconfigured' : IDL.Null,
+});
+export const ProviderConfigView = IDL.Record({
+  'model' : IDL.Text,
+  'credential' : CredentialView,
+  'provider' : ProviderId,
+  'activation' : ProviderActivationState,
+  'statusLabel' : IDL.Text,
+  'lastTest' : IDL.Opt(ConnectionTestResult),
+});
+export const IntelligenceConfigView = IDL.Record({
+  'assignments' : IDL.Vec(SurfaceAssignment),
+  'updatedAt' : Timestamp,
+  'emergencyShutdown' : IDL.Bool,
+  'providers' : IDL.Vec(ProviderConfigView),
+});
+export const IntelligenceConnectionStatus = IDL.Record({
+  'model' : IDL.Text,
+  'provider' : ProviderId,
+  'providerLabel' : IDL.Text,
+  'message' : IDL.Text,
+  'connected' : IDL.Bool,
+  'checkedAt' : Timestamp,
+  'activation' : ProviderActivationState,
+  'reason' : IDL.Opt(IDL.Text),
+});
+export const VoiceSessionState = IDL.Variant({
+  'active' : IDL.Null,
+  'terminated' : IDL.Null,
+  'ended' : IDL.Null,
+});
+export const IntelligenceDiagnostics = IDL.Record({
+  'globalCapMicros' : IDL.Nat,
+  'textConnectivity' : ProviderActivationState,
+  'model' : IDL.Text,
+  'realtimeCredentialStored' : IDL.Bool,
+  'perPersonTokenBudget' : IDL.Nat,
+  'globalSpentMicros' : IDL.Nat,
+  'voiceMinutesRemaining' : IDL.Nat,
+  'buildTimestamp' : Timestamp,
+  'provider' : ProviderId,
+  'providerLabel' : IDL.Text,
+  'generatedAt' : Timestamp,
+  'lastFailureReason' : IDL.Opt(IDL.Text),
+  'lastSessionState' : IDL.Opt(VoiceSessionState),
+  'realtimeProvider' : ProviderId,
+  'globalCapReached' : IDL.Bool,
+  'realtimeActivated' : IDL.Bool,
+  'lastVoiceError' : IDL.Opt(IDL.Text),
+  'lastTestAt' : IDL.Opt(Timestamp),
+  'perPersonRequestLimit' : IDL.Nat,
+  'emergencyShutdown' : IDL.Bool,
+  'realtimeModel' : IDL.Text,
+  'lastSessionId' : IDL.Opt(IDL.Text),
+  'activation' : ProviderActivationState,
+  'voiceConnectivity' : ProviderActivationState,
+  'lastTest' : IDL.Opt(ConnectionTestResult),
+  'deployedVersion' : IDL.Text,
+  'voiceSessionsRemaining' : IDL.Nat,
+  'realtimeProviderLabel' : IDL.Text,
+});
+export const KnowledgeConsent = IDL.Record({
+  'transcriptRetention' : IDL.Bool,
+  'updatedAt' : Timestamp,
+  'knowledgeExtraction' : IDL.Bool,
+});
+export const KnowledgeConsentResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : KnowledgeConsent,
+});
+export const LanguageResult_8 = IDL.Variant({
+  'ok' : IDL.Vec(CorrectionEvent),
+  'err' : LanguageError,
+});
+export const LanguageLimits = IDL.Record({
+  'maxStorageBytes' : IDL.Nat,
+  'maxRecordingBytes' : IDL.Nat,
+  'maxRecordingSeconds' : IDL.Nat,
+});
+export const LanguageResult_1 = IDL.Variant({
+  'ok' : LanguageLimits,
+  'err' : LanguageError,
+});
 export const FoundingAppointmentStatus = IDL.Variant({
   'replaced' : IDL.Null,
   'expired' : IDL.Null,
@@ -883,6 +2867,15 @@ export const FoundingSeatSummary = IDL.Record({
   'authority' : IDL.Principal,
   'appointmentId' : IDL.Nat,
 });
+export const LaunchStep = IDL.Variant({
+  'nationCreated' : IDL.Null,
+  'active' : IDL.Null,
+  'pendingActivation' : IDL.Null,
+  'foundingSeatRecorded' : IDL.Null,
+  'constitutionSaved' : IDL.Null,
+  'seatConfirmed' : IDL.Null,
+  'registered' : IDL.Null,
+});
 export const NationLifecycleState = IDL.Variant({
   'active' : IDL.Null,
   'pendingDissolution' : IDL.Null,
@@ -891,6 +2884,22 @@ export const NationLifecycleState = IDL.Variant({
   'draft' : IDL.Null,
   'restrictedGovernance' : IDL.Null,
   'archived' : IDL.Null,
+});
+export const LaunchProgress = IDL.Record({
+  'nation' : NationId,
+  'requiredAuthorities' : IDL.Nat,
+  'callerSeat' : IDL.Opt(FoundingSeatSummary),
+  'pendingActivation' : IDL.Bool,
+  'canResume' : IDL.Bool,
+  'currentStep' : LaunchStep,
+  'acceptedAuthorities' : IDL.Nat,
+  'blockedReason' : IDL.Text,
+  'nextStep' : IDL.Opt(LaunchStep),
+  'lifecycleState' : NationLifecycleState,
+});
+export const LaunchProgressResult = IDL.Variant({
+  'ok' : LaunchProgress,
+  'err' : GovernanceError,
 });
 export const LaunchStatus = IDL.Record({
   'nation' : NationId,
@@ -933,27 +2942,233 @@ export const LeadAnalytics = IDL.Record({
   'organizationTypeCounts' : IDL.Vec(IDL.Tuple(OrganizationType, IDL.Nat)),
   'strategicFundingPartnerCount' : IDL.Nat,
 });
+export const VoiceMetering = IDL.Record({
+  'voiceMinutes' : IDL.Nat,
+  'voiceSessions' : IDL.Nat,
+});
+export const MeteringSummary = IDL.Record({
+  'globalCapMicros' : IDL.Nat,
+  'globalSpentMicros' : IDL.Nat,
+  'organizationEstimatedCostMicros' : IDL.Nat,
+  'voice' : VoiceMetering,
+  'organizationTokensRemaining' : IDL.Nat,
+  'organizationTokens' : IDL.Nat,
+  'personRequests' : IDL.Nat,
+  'personTokens' : IDL.Nat,
+  'globalCapReached' : IDL.Bool,
+  'personTokensRemaining' : IDL.Nat,
+  'emergencyShutdown' : IDL.Bool,
+  'personRequestsRemaining' : IDL.Nat,
+  'organizationRequestsRemaining' : IDL.Nat,
+  'organizationRequests' : IDL.Nat,
+  'personEstimatedCostMicros' : IDL.Nat,
+});
+export const ConversationResume = IDL.Record({
+  'interruptedWorkflowPrompt' : IDL.Opt(IDL.Text),
+  'hasResume' : IDL.Bool,
+  'recentTurns' : IDL.Vec(ConversationTurn),
+  'summaries' : IDL.Vec(IDL.Text),
+  'interruptedWorkflowCapability' : IDL.Opt(IDL.Text),
+});
 export const VoteDelegation = IDL.Record({
   'active' : IDL.Bool,
   'delegate' : IDL.Principal,
   'delegator' : IDL.Principal,
   'timestamp' : Timestamp,
 });
-export const PrivacyLevel = IDL.Variant({
-  'publiclyVisible' : IDL.Null,
-  'privateToMembers' : IDL.Null,
-  'openToCollaboration' : IDL.Null,
+export const KinPersonality = IDL.Variant({
+  'calm' : IDL.Null,
+  'warm' : IDL.Null,
+  'playful' : IDL.Null,
+  'direct' : IDL.Null,
+  'curious' : IDL.Null,
 });
-export const Nation = IDL.Record({
-  'id' : NationId,
-  'region' : IDL.Text,
-  'governanceModel' : IDL.Text,
+export const KinConversationalStyle = IDL.Variant({
+  'concise' : IDL.Null,
+  'detailed' : IDL.Null,
+  'conversational' : IDL.Null,
+  'reflective' : IDL.Null,
+  'balanced' : IDL.Null,
+});
+export const KinMicSensitivity = IDL.Variant({
+  'reducedSensitivity' : IDL.Null,
+  'natural' : IDL.Null,
+  'exhibition' : IDL.Null,
+});
+export const KinVoice = IDL.Variant({
+  'ash' : IDL.Null,
+  'shimmer' : IDL.Null,
+  'marin' : IDL.Null,
+  'alloy' : IDL.Null,
+  'verse' : IDL.Null,
+  'echo' : IDL.Null,
+  'cedar' : IDL.Null,
+  'coral' : IDL.Null,
+  'sage' : IDL.Null,
+  'ballad' : IDL.Null,
+});
+export const KinOnboardingStatus = IDL.Variant({
+  'notStarted' : IDL.Null,
+  'skipped' : IDL.Null,
+  'completed' : IDL.Null,
+});
+export const KinEnvironment = IDL.Variant({
+  'ocean' : IDL.Null,
+  'desert' : IDL.Null,
+  'night' : IDL.Null,
+  'mountain' : IDL.Null,
+  'riverbank' : IDL.Null,
+  'meadow' : IDL.Null,
+  'forest' : IDL.Null,
+});
+export const KinAvatarStyle = IDL.Variant({
+  'air' : IDL.Null,
+  'fire' : IDL.Null,
+  'earth' : IDL.Null,
+  'water' : IDL.Null,
+});
+export const KinSettings = IDL.Record({
+  'personality' : KinPersonality,
+  'conversationalStyle' : KinConversationalStyle,
+  'micSensitivity' : KinMicSensitivity,
+  'firstPerson' : IDL.Bool,
+  'voice' : KinVoice,
   'name' : IDL.Text,
-  'privacyLevel' : PrivacyLevel,
-  'isSample' : IDL.Bool,
-  'shortDescription' : IDL.Text,
-  'openToCollaboration' : IDL.Bool,
-  'timestamp' : Timestamp,
+  'updatedAt' : IDL.Opt(Timestamp),
+  'relationshipContext' : IDL.Text,
+  'onboarding' : KinOnboardingStatus,
+  'environment' : KinEnvironment,
+  'pushToTalk' : IDL.Bool,
+  'avatar' : KinAvatarStyle,
+});
+export const FoundationalPrinciple = IDL.Variant({
+  'connect' : IDL.Null,
+  'serve' : IDL.Null,
+  'evolve' : IDL.Null,
+  'discover' : IDL.Null,
+  'empower' : IDL.Null,
+  'protect' : IDL.Null,
+});
+export const IdentityPrinciples = IDL.Record({
+  'owner' : IDL.Principal,
+  'updatedAt' : Timestamp,
+  'additional' : IDL.Vec(IDL.Text),
+  'foundational' : IDL.Vec(FoundationalPrinciple),
+});
+export const LivingProfileSnapshot = IDL.Record({
+  'memoryEntries' : IDL.Vec(MemoryEntry),
+  'owner' : IDL.Principal,
+  'generatedAt' : Timestamp,
+  'principles' : IdentityPrinciples,
+});
+export const QuietHours = IDL.Record({
+  'timezoneOffsetMinutes' : IDL.Int,
+  'enabled' : IDL.Bool,
+  'updatedAt' : IDL.Opt(Timestamp),
+  'endMinute' : IDL.Nat,
+  'startMinute' : IDL.Nat,
+});
+export const Result__1_6 = IDL.Variant({
+  'ok' : QuietHours,
+  'err' : ProductivityError,
+});
+export const ReferralCodeResult = IDL.Variant({
+  'ok' : IDL.Record({ 'code' : IDL.Text }),
+  'err' : InvitationError,
+});
+export const ReferralConversion = IDL.Record({
+  'invitationId' : IDL.Opt(InvitationId),
+  'recipient' : IDL.Principal,
+  'acceptedAt' : Timestamp,
+});
+export const ReferralConversions = IDL.Record({
+  'count' : IDL.Nat,
+  'acceptedRecipients' : IDL.Vec(ReferralConversion),
+});
+export const TimeZoneSetting = IDL.Record({
+  'ianaName' : IDL.Text,
+  'manualOverride' : IDL.Bool,
+  'updatedAt' : Timestamp,
+});
+export const Result__1_15 = IDL.Variant({
+  'ok' : IDL.Opt(TimeZoneSetting),
+  'err' : ProductivityError,
+});
+export const UndripFrameworkStatus = IDL.Variant({
+  'active' : IDL.Null,
+  'loaded' : IDL.Null,
+  'notLoaded' : IDL.Null,
+});
+export const UndripAuthorizationStageId = IDL.Nat;
+export const UndripAuthorizationStage = IDL.Variant({
+  'collectiveGovernanceAuthorization' : IDL.Null,
+  'formalCollectiveConsent' : IDL.Null,
+  'communityAuthorization' : IDL.Null,
+});
+export const UndripAuthorizationStageState = IDL.Variant({
+  'pending' : IDL.Null,
+  'complete' : IDL.Null,
+  'inProgress' : IDL.Null,
+});
+export const UndripAuthorizationStageRecord = IDL.Record({
+  'note' : IDL.Opt(IDL.Text),
+  'recordedAt' : IDL.Opt(Timestamp),
+  'recordedBy' : IDL.Opt(IDL.Principal),
+  'stage' : UndripAuthorizationStage,
+  'state' : UndripAuthorizationStageState,
+});
+export const LegislativeInitiativeActivation = IDL.Variant({
+  'activated' : IDL.Null,
+  'notActivated' : IDL.Null,
+});
+export const UndripAuthorizationRecord = IDL.Record({
+  'id' : UndripAuthorizationStageId,
+  'stages' : IDL.Vec(UndripAuthorizationStageRecord),
+  'initiativeTitle' : IDL.Text,
+  'owner' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'activation' : LegislativeInitiativeActivation,
+});
+export const UndripTheme = IDL.Variant({
+  'selfDetermination' : IDL.Null,
+  'other' : IDL.Null,
+  'sevenGenerationStewardship' : IDL.Null,
+  'economicSovereignty' : IDL.Null,
+  'traditionalGovernance' : IDL.Null,
+});
+export const UndripArticleNumber = IDL.Nat;
+export const UndripArticle = IDL.Record({
+  'title' : IDL.Text,
+  'fullText' : IDL.Text,
+  'themes' : IDL.Vec(UndripTheme),
+  'articleNumber' : UndripArticleNumber,
+});
+export const UndripFramework = IDL.Record({
+  'status' : UndripFrameworkStatus,
+  'owner' : IDL.Principal,
+  'authorizations' : IDL.Vec(UndripAuthorizationRecord),
+  'articles' : IDL.Vec(UndripArticle),
+  'updatedAt' : Timestamp,
+  'loadedAt' : IDL.Opt(Timestamp),
+});
+export const UsageWindowKind = IDL.Variant({
+  'hours' : IDL.Nat,
+  'monthly' : IDL.Null,
+  'daily' : IDL.Null,
+});
+export const UsageAllowance = IDL.Record({
+  'requestLimit' : IDL.Nat,
+  'tokensRemaining' : IDL.Nat,
+  'resetsAt' : Timestamp,
+  'window' : UsageWindowKind,
+  'tokensUsed' : IDL.Nat,
+  'tokenBudget' : IDL.Nat,
+  'windowStart' : Timestamp,
+  'requestsUsed' : IDL.Nat,
+  'globalCapReached' : IDL.Bool,
+  'requestsRemaining' : IDL.Nat,
+  'estimatedSpendMicros' : IDL.Nat,
 });
 export const NationDocument = IDL.Record({
   'id' : NationDocumentId,
@@ -1045,6 +3260,82 @@ export const NetworkActivityEntry = IDL.Record({
   'summary' : IDL.Text,
   'timestamp' : Timestamp,
 });
+export const Explanation = IDL.Record({
+  'title' : IDL.Text,
+  'body' : IDL.Text,
+  'topicKey' : IDL.Text,
+});
+export const OnboardingStepStatus = IDL.Variant({
+  'pending' : IDL.Null,
+  'skipped' : IDL.Null,
+  'completed' : IDL.Null,
+  'deferred' : IDL.Null,
+});
+export const OnboardingStep = IDL.Record({
+  'status' : OnboardingStepStatus,
+  'title' : IDL.Text,
+  'stepKey' : IDL.Text,
+});
+export const OnboardingSession = IDL.Record({
+  'id' : OnboardingSessionId,
+  'owner' : IDL.Principal,
+  'kind' : OnboardingKind,
+  'path' : OnboardingPath,
+  'steps' : IDL.Vec(OnboardingStep),
+  'currentStep' : IDL.Nat,
+  'timestamp' : Timestamp,
+  'resumeToken' : IDL.Text,
+});
+export const SuggestedDefaults = IDL.Record({
+  'theme' : NationTheme,
+  'templateKey' : IDL.Text,
+  'selectedApps' : IDL.Vec(SelectedApp),
+  'membershipVoting' : MembershipVotingConfig,
+  'rules' : GovernanceRuleSet,
+  'governanceModelKey' : IDL.Text,
+});
+export const OrgFieldKey = IDL.Variant({
+  'region' : IDL.Null,
+  'theme' : IDL.Null,
+  'orgType' : IDL.Null,
+  'mission' : IDL.Null,
+  'name' : IDL.Null,
+  'voting' : IDL.Null,
+  'membership' : IDL.Null,
+  'applications' : IDL.Null,
+  'governanceModelKey' : IDL.Null,
+});
+export const OrgFieldDefinition = IDL.Record({
+  'key' : OrgFieldKey,
+  'requiredForLaunch' : IDL.Bool,
+  'title' : IDL.Text,
+  'description' : IDL.Text,
+  'argName' : IDL.Text,
+});
+export const Task = IDL.Record({
+  'id' : TaskId,
+  'status' : TaskStatus,
+  'assignee' : IDL.Principal,
+  'title' : IDL.Text,
+  'nation' : NationId,
+  'dueDate' : Timestamp,
+  'timestamp' : Timestamp,
+  'project' : ProjectId,
+});
+export const Project = IDL.Record({
+  'id' : ProjectId,
+  'title' : IDL.Text,
+  'members' : IDL.Vec(IDL.Principal),
+  'nation' : NationId,
+  'contextNote' : IDL.Text,
+  'owner' : IDL.Principal,
+  'description' : IDL.Text,
+  'timestamp' : Timestamp,
+});
+export const ProjectView = IDL.Record({
+  'tasks' : IDL.Vec(Task),
+  'project' : Project,
+});
 export const ProposalTally = IDL.Record({
   'against' : IDL.Nat,
   'abstain' : IDL.Nat,
@@ -1061,10 +3352,144 @@ export const ProposalView = IDL.Record({
   'proposer' : IDL.Principal,
   'openTimestamp' : Timestamp,
 });
+export const PublicFormLimitSettings = IDL.Record({
+  'overallLimit' : IDL.Nat,
+  'windowNanos' : IDL.Int,
+  'perSenderLimit' : IDL.Nat,
+});
+export const ProfileFactSource = IDL.Variant({
+  'suggested' : IDL.Null,
+  'userProvided' : IDL.Null,
+  'confirmed' : IDL.Null,
+});
+export const ProfileFactKind = IDL.Variant({
+  'decision' : IDL.Null,
+  'interest' : IDL.Null,
+  'challenge' : IDL.Null,
+  'mission' : IDL.Null,
+  'objective' : IDL.Null,
+  'goal' : IDL.Null,
+  'values' : IDL.Null,
+  'profession' : IDL.Null,
+  'preference' : IDL.Null,
+  'expertise' : IDL.Null,
+  'identity' : IDL.Null,
+  'organization' : IDL.Null,
+});
+export const ProfileFact = IDL.Record({
+  'id' : ProfileFactId,
+  'status' : ProfileFactStatus,
+  'consent' : IDL.Bool,
+  'value' : IDL.Text,
+  'source' : ProfileFactSource,
+  'owner' : IDL.Principal,
+  'kind' : ProfileFactKind,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+});
+export const RealtimeContinuity = IDL.Record({
+  'memoryEntries' : IDL.Vec(MemoryEntry),
+  'recentTurns' : IDL.Vec(ConversationTurn),
+  'summaries' : IDL.Vec(IDL.Text),
+  'conversationId' : IDL.Opt(IDL.Nat),
+  'memoryFacts' : IDL.Vec(ProfileFact),
+  'rollingSummary' : IDL.Opt(IDL.Text),
+  'visitContext' : IDL.Opt(VisitContext),
+  'historyAvailable' : IDL.Bool,
+});
+export const RealtimeImageSupport = IDL.Record({
+  'model' : IDL.Text,
+  'imageInput' : IDL.Bool,
+});
+export const RealtimeProviderResolution = IDL.Record({
+  'activated' : IDL.Bool,
+  'usable' : IDL.Bool,
+  'assignedProvider' : ProviderId,
+  'resolvedProvider' : ProviderId,
+  'credentialStored' : IDL.Bool,
+  'reason' : IDL.Opt(IDL.Text),
+});
+export const RealtimeVoiceModelOption = IDL.Record({
+  'model' : IDL.Text,
+  'labelText' : IDL.Text,
+});
+export const RealtimeVoiceSelection = IDL.Record({
+  'model' : IDL.Text,
+  'voice' : IDL.Text,
+});
+export const RealtimeVoiceConnectionState = IDL.Variant({
+  'notConfigured' : IDL.Null,
+  'shutdown' : IDL.Null,
+  'error' : IDL.Null,
+  'connected' : IDL.Null,
+  'allowanceExhausted' : IDL.Null,
+});
+export const RealtimeVoiceStatus = IDL.Record({
+  'sessionsRemaining' : IDL.Nat,
+  'model' : IDL.Text,
+  'provider' : ProviderId,
+  'providerLabel' : IDL.Text,
+  'voice' : IDL.Text,
+  'lastSessionState' : IDL.Opt(VoiceSessionState),
+  'spendRemainingMicros' : IDL.Nat,
+  'state' : RealtimeVoiceConnectionState,
+  'checkedAt' : Timestamp,
+  'lastSessionId' : IDL.Opt(IDL.Text),
+  'lastError' : IDL.Opt(IDL.Text),
+  'minutesRemaining' : IDL.Nat,
+  'statusLabel' : IDL.Text,
+});
+export const RetentionConsentResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : RetentionConsent,
+});
+export const RetentionDecision = IDL.Record({
+  'extractKnowledge' : IDL.Bool,
+  'transcriptRetention' : IDL.Bool,
+  'buildSummary' : IDL.Bool,
+  'saveTurns' : IDL.Bool,
+  'learnProfile' : IDL.Bool,
+  'memoryRetention' : IDL.Bool,
+  'knowledgeExtraction' : IDL.Bool,
+  'learnPeople' : IDL.Bool,
+  'relationshipMemory' : IDL.Bool,
+});
+export const RetentionDecisionResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : RetentionDecision,
+});
 export const RolePermissionEntry = IDL.Record({
   'allowed' : IDL.Bool,
   'roleLabel' : IDL.Text,
   'capability' : IDL.Text,
+});
+export const SidekickConnectionState = IDL.Variant({
+  'quotaReached' : IDL.Null,
+  'notConfigured' : IDL.Null,
+  'shutdown' : IDL.Null,
+  'error' : IDL.Null,
+  'connected' : IDL.Null,
+});
+export const SidekickConnectionStatus = IDL.Record({
+  'model' : IDL.Text,
+  'tokensRemaining' : IDL.Nat,
+  'provider' : IDL.Text,
+  'generatedAt' : Timestamp,
+  'tokensUsed' : IDL.Nat,
+  'lastFallbackReason' : FallbackReason,
+  'requestsUsed' : IDL.Nat,
+  'state' : SidekickConnectionState,
+  'lastAnswerSource' : AnswerSource,
+  'sessionId' : IDL.Text,
+  'lastError' : IDL.Text,
+  'requestsRemaining' : IDL.Nat,
+  'statusLabel' : IDL.Text,
+});
+export const SovKnowledgeSection = IDL.Record({
+  'title' : IDL.Text,
+  'body' : IDL.Text,
+  'sectionId' : IDL.Text,
 });
 export const RecoveryTrustee = IDL.Record({
   'trustee' : IDL.Principal,
@@ -1095,6 +3520,20 @@ export const SuccessionRecoveryPlan = IDL.Record({
   'ratifications' : IDL.Vec(PlanRatification),
   'identityRecoveryProcedure' : IDL.Text,
   'alternateAuthorities' : IDL.Vec(AlternateAuthority),
+});
+export const AwareCapability = IDL.Record({
+  'requiredPermission' : IDL.Text,
+  'displayName' : IDL.Text,
+  'requiresConfirmation' : IDL.Bool,
+  'description' : IDL.Text,
+  'available' : IDL.Bool,
+  'category' : IDL.Text,
+  'route' : IDL.Text,
+  'capabilityKey' : IDL.Text,
+});
+export const SystemAwarenessReport = IDL.Record({
+  'capabilities' : IDL.Vec(AwareCapability),
+  'generatedAt' : Timestamp,
 });
 export const AllocationCategory = IDL.Variant({
   'adminDeveloperAllocation' : IDL.Null,
@@ -1131,6 +3570,30 @@ export const TreasurySummary = IDL.Record({
   'totalExpense' : IDL.Nat,
   'otherOperatingCost' : IDL.Nat,
   'monthlyOperatingCost' : IDL.Nat,
+});
+export const UndripConversationalContext = IDL.Record({
+  'active' : IDL.Bool,
+  'articles' : IDL.Vec(UndripArticle),
+});
+export const PersonUsageSummary = IDL.Record({
+  'requestLimit' : IDL.Nat,
+  'person' : IDL.Principal,
+  'tokenBudget' : IDL.Nat,
+  'tokens' : IDL.Nat,
+  'requests' : IDL.Nat,
+  'estimatedSpendMicros' : IDL.Nat,
+});
+export const UsageOverview = IDL.Record({
+  'globalCapMicros' : IDL.Nat,
+  'globalSpentMicros' : IDL.Nat,
+  'people' : IDL.Vec(PersonUsageSummary),
+  'window' : UsageWindowKind,
+  'windowStart' : Timestamp,
+  'globalCapReached' : IDL.Bool,
+  'settings' : InferenceQuotaSettings,
+  'windowEnd' : Timestamp,
+  'globalTokens' : IDL.Nat,
+  'globalRequests' : IDL.Nat,
 });
 export const ReturningVisitorActivity = IDL.Record({
   'returningSessions' : IDL.Nat,
@@ -1194,6 +3657,61 @@ export const VisitorAnalytics = IDL.Record({
   'totals' : EngagementTotals,
   'conversion' : ParticipationConversion,
 });
+export const VisitorCapabilityBoundary = IDL.Record({
+  'owner' : IDL.Principal,
+  'allowedKeys' : IDL.Vec(IDL.Text),
+  'enforced' : IDL.Bool,
+  'updatedAt' : Timestamp,
+});
+export const VisitorConversationSettings = IDL.Record({
+  'sessionLifetimeSeconds' : IDL.Nat,
+  'maxSessionsPerDay' : IDL.Nat,
+  'enabled' : IDL.Bool,
+  'maxConcurrentSessions' : IDL.Nat,
+});
+export const VisitorUnavailableReason = IDL.Variant({
+  'capReached' : IDL.Null,
+  'consentRequired' : IDL.Null,
+  'disabled' : IDL.Null,
+  'providerUnavailable' : IDL.Null,
+  'regionRestricted' : IDL.Null,
+});
+export const VisitorConversationStatus = IDL.Record({
+  'sessionsToday' : IDL.Nat,
+  'available' : IDL.Bool,
+  'settings' : VisitorConversationSettings,
+  'activeSessions' : IDL.Nat,
+  'reason' : IDL.Opt(VisitorUnavailableReason),
+});
+export const VisitorProfileId = IDL.Nat;
+export const VisitorConsentState = IDL.Variant({
+  'granted' : IDL.Null,
+  'notAsked' : IDL.Null,
+  'declined' : IDL.Null,
+});
+export const VisitorProfile = IDL.Record({
+  'id' : VisitorProfileId,
+  'consent' : VisitorConsentState,
+  'suggestedFacts' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'displayName' : IDL.Opt(IDL.Text),
+  'owner' : IDL.Principal,
+  'confirmedFacts' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'transitionId' : VisitorTransitionId,
+  'sessionId' : ExhibitionSessionId,
+});
+export const VoiceTerminationReason = IDL.Variant({
+  'providerRevoked' : IDL.Null,
+  'emergencyShutdown' : IDL.Null,
+  'allowanceExhausted' : IDL.Null,
+});
+export const VoiceSessionStatus = IDL.Record({
+  'terminationReason' : IDL.Opt(VoiceTerminationReason),
+  'mustTerminate' : IDL.Bool,
+  'state' : VoiceSessionState,
+  'sessionId' : IDL.Text,
+});
 export const EligibilityRestriction = IDL.Variant({
   'inactivity' : IDL.Null,
   'notAdmitted' : IDL.Null,
@@ -1210,10 +3728,63 @@ export const WeeklyChallenge = IDL.Record({
   'updatedAt' : Timestamp,
   'options' : IDL.Vec(ChallengeOption),
 });
+export const WorkflowStepStatus = IDL.Variant({
+  'pending' : IDL.Null,
+  'skipped' : IDL.Null,
+  'completed' : IDL.Null,
+  'failed' : IDL.Null,
+  'running' : IDL.Null,
+});
+export const WorkflowStep = IDL.Record({
+  'status' : WorkflowStepStatus,
+  'stepIndex' : IDL.Nat,
+  'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'capabilityKey' : IDL.Text,
+});
+export const WorkflowPlan = IDL.Record({
+  'id' : WorkflowPlanId,
+  'title' : IDL.Text,
+  'requiresConfirmation' : IDL.Bool,
+  'steps' : IDL.Vec(WorkflowStep),
+  'timestamp' : Timestamp,
+  'caller' : IDL.Principal,
+});
 export const MembershipInvitationId = IDL.Nat;
 export const IssueInvitationResult = IDL.Variant({
   'ok' : MembershipInvitationId,
   'err' : GovernanceError,
+});
+export const ActionKind = IDL.Variant({
+  'aiSuggestedAction' : IDL.Null,
+  'crossNationApproval' : IDL.Null,
+  'permissionCheck' : IDL.Null,
+  'share' : IDL.Null,
+  'roleChange' : IDL.Null,
+});
+export const ActionLogId = IDL.Nat;
+export const ActionLogEntry = IDL.Record({
+  'id' : ActionLogId,
+  'targetDescription' : IDL.Text,
+  'nation' : NationId,
+  'kind' : ActionKind,
+  'timestamp' : Timestamp,
+  'actorPrincipal' : IDL.Principal,
+  'outcome' : IDL.Text,
+});
+export const MatchKind = IDL.Variant({
+  'member' : IDL.Null,
+  'team' : IDL.Null,
+  'organization' : IDL.Null,
+});
+export const MatchResult = IDL.Record({
+  'member' : IDL.Opt(IDL.Principal),
+  'title' : IDL.Text,
+  'kind' : MatchKind,
+  'explanation' : IDL.Text,
+  'referenceId' : IDL.Nat,
+  'sharedTags' : IDL.Vec(IDL.Text),
+  'score' : IDL.Nat,
+  'aiSuggested' : IDL.Bool,
 });
 export const AmendmentProposalId = IDL.Nat;
 export const AmendmentProposalStatus = IDL.Variant({
@@ -1326,6 +3897,37 @@ export const CalendarEvent = IDL.Record({
   'timestamp' : Timestamp,
   'location' : IDL.Text,
 });
+export const CapabilityInput = IDL.Record({
+  'inputType' : IDL.Text,
+  'description' : IDL.Text,
+  'required' : IDL.Bool,
+  'inputKey' : IDL.Text,
+});
+export const CapabilityOutput = IDL.Record({
+  'description' : IDL.Text,
+  'outputType' : IDL.Text,
+  'outputKey' : IDL.Text,
+});
+export const CapabilityDescriptor = IDL.Record({
+  'requiredPermission' : IDL.Text,
+  'displayName' : IDL.Text,
+  'requiresConfirmation' : IDL.Bool,
+  'description' : IDL.Text,
+  'availability' : CapabilityAvailability,
+  'inputs' : IDL.Vec(CapabilityInput),
+  'dependencies' : IDL.Vec(IDL.Text),
+  'category' : IDL.Text,
+  'outputs' : IDL.Vec(CapabilityOutput),
+  'renderableComponents' : IDL.Vec(IDL.Text),
+  'capabilityKey' : IDL.Text,
+});
+export const CapabilityContract = IDL.Record({
+  'requiredPermission' : IDL.Text,
+  'inputs' : IDL.Vec(CapabilityInput),
+  'outputs' : IDL.Vec(CapabilityOutput),
+  'renderableComponents' : IDL.Vec(IDL.Text),
+  'capabilityKey' : IDL.Text,
+});
 export const SubmissionVisibility = IDL.Variant({
   'publicVisible' : IDL.Null,
   'communityOnly' : IDL.Null,
@@ -1364,6 +3966,17 @@ export const ConstitutionVersion = IDL.Record({
   'producedByAmendment' : IDL.Opt(AmendmentProposalId),
   'rules' : GovernanceRuleSet,
   'effectiveDate' : Timestamp,
+});
+export const SidekickConversation = IDL.Record({
+  'id' : SidekickConversationId,
+  'title' : IDL.Text,
+  'owner' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+});
+export const ConversationListResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Vec(SidekickConversation),
 });
 export const DiscussionPost = IDL.Record({
   'id' : DiscussionPostId,
@@ -1408,6 +4021,18 @@ export const FoundingAppointment = IDL.Record({
   'invitedEmail' : IDL.Opt(IDL.Text),
   'invitationToken' : IDL.Text,
 });
+export const FoundingInvitationLink = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : InvitationLinkStatus,
+  'token' : IDL.Text,
+  'expiresAt' : Timestamp,
+  'nation' : NationId,
+  'appointmentLabel' : IDL.Text,
+  'createdBy' : IDL.Principal,
+  'timestamp' : Timestamp,
+  'acceptedBy' : IDL.Opt(IDL.Principal),
+  'appointmentId' : IDL.Nat,
+});
 export const GovernanceHistoryId = IDL.Nat;
 export const GovernanceHistoryKind = IDL.Variant({
   'appointment' : IDL.Null,
@@ -1450,6 +4075,21 @@ export const JoinRequest = IDL.Record({
   'timestamp' : Timestamp,
   'approvers' : IDL.Vec(IDL.Principal),
 });
+export const KinVoiceOption = IDL.Record({
+  'id' : IDL.Text,
+  'displayName' : IDL.Text,
+  'voice' : KinVoice,
+  'description' : IDL.Text,
+});
+export const LanguageEntryFilter = IDL.Record({
+  'dialect' : IDL.Opt(IDL.Text),
+  'language' : IDL.Opt(IDL.Text),
+  'classification' : IDL.Opt(LanguageClassification),
+});
+export const LanguageResult_2 = IDL.Variant({
+  'ok' : IDL.Vec(LanguageEntry),
+  'err' : LanguageError,
+});
 export const LeadPathway = IDL.Variant({
   'freeEarlyAccess' : IDL.Null,
   'foundingOrganization' : IDL.Null,
@@ -1486,20 +4126,183 @@ export const LeadList = IDL.Record({
   'leads' : IDL.Vec(Lead),
 });
 export const CollaborationProfileId = IDL.Nat;
+export const CollaboratorMatchSource = IDL.Variant({
+  'livingProfileFact' : IDL.Null,
+  'collaborationProfile' : IDL.Null,
+});
 export const CollaborationParty = IDL.Variant({
   'member' : IDL.Principal,
   'community' : CommunityId,
 });
-export const CollaborationProfile = IDL.Record({
+export const CollaboratorMatch = IDL.Record({
   'id' : CollaborationProfileId,
+  'discoverableFact' : IDL.Opt(IDL.Text),
   'displayName' : IDL.Text,
   'interests' : IDL.Vec(IDL.Text),
+  'matchReason' : IDL.Opt(IDL.Text),
   'needs' : IDL.Vec(IDL.Text),
   'timestamp' : Timestamp,
   'partnershipOpportunities' : IDL.Vec(IDL.Text),
+  'matchSource' : IDL.Opt(CollaboratorMatchSource),
   'party' : CollaborationParty,
   'skills' : IDL.Vec(IDL.Text),
   'discoveryOptIn' : IDL.Bool,
+});
+export const MemberAffiliationId = IDL.Nat;
+export const MemberAffiliation = IDL.Record({
+  'id' : MemberAffiliationId,
+  'member' : IDL.Principal,
+  'organizationName' : IDL.Text,
+  'nation' : NationId,
+  'timestamp' : Timestamp,
+  'roleLabel' : IDL.Text,
+});
+export const MemberAvailabilityId = IDL.Nat;
+export const MemberAvailability = IDL.Record({
+  'id' : MemberAvailabilityId,
+  'member' : IDL.Principal,
+  'nation' : NationId,
+  'hoursPerWeek' : IDL.Opt(IDL.Nat),
+  'timestamp' : Timestamp,
+  'availabilityLabel' : IDL.Text,
+});
+export const ExpertiseProvenance = IDL.Variant({
+  'verified' : IDL.Null,
+  'selfReported' : IDL.Null,
+  'aiSuggested' : IDL.Null,
+});
+export const ExpertiseEntry = IDL.Record({
+  'id' : ExpertiseEntryId,
+  'provenance' : ExpertiseProvenance,
+  'member' : IDL.Principal,
+  'nation' : NationId,
+  'labelText' : IDL.Text,
+  'credentialReference' : IDL.Opt(IDL.Text),
+  'timestamp' : Timestamp,
+});
+export const Relationship = IDL.Record({
+  'id' : RelationshipId,
+  'memberA' : IDL.Principal,
+  'memberB' : IDL.Principal,
+  'nation' : NationId,
+  'contextNote' : IDL.Text,
+  'kind' : RelationshipKind,
+  'timestamp' : Timestamp,
+  'confirmedByA' : IDL.Bool,
+  'confirmedByB' : IDL.Bool,
+});
+export const Message = IDL.Record({
+  'id' : MessageId,
+  'nation' : NationId,
+  'body' : IDL.Text,
+  'conversation' : ConversationId,
+  'sender' : IDL.Principal,
+  'timestamp' : Timestamp,
+});
+export const ActivityId = IDL.Nat;
+export const ActivityAction = IDL.Variant({
+  'fired' : IDL.Null,
+  'created' : IDL.Null,
+  'deleted' : IDL.Null,
+  'emailed' : IDL.Null,
+  'cancelled' : IDL.Null,
+  'edited' : IDL.Null,
+  'rescheduled' : IDL.Null,
+  'completed' : IDL.Null,
+  'checkedIn' : IDL.Null,
+  'delivered' : IDL.Null,
+  'snoozed' : IDL.Null,
+  'dismissed' : IDL.Null,
+});
+export const ActivitySubject = IDL.Variant({
+  'scheduledItem' : ScheduledItemId,
+  'objective' : ObjectiveId,
+  'quietHours' : IDL.Null,
+  'note' : NoteId,
+  'task' : PersonalTaskId,
+});
+export const ActivityEntry = IDL.Record({
+  'at' : Timestamp,
+  'id' : ActivityId,
+  'action' : ActivityAction,
+  'subject' : ActivitySubject,
+  'owner' : IDL.Principal,
+  'detail' : IDL.Text,
+});
+export const Result__1_14 = IDL.Variant({
+  'ok' : IDL.Vec(ActivityEntry),
+  'err' : ProductivityError,
+});
+export const CapabilityInvocationId = IDL.Nat;
+export const CapabilityOutcome = IDL.Variant({
+  'duplicateSuppressed' : IDL.Null,
+  'needsClarification' : IDL.Null,
+  'permissionDenied' : IDL.Null,
+  'needsConfirmation' : IDL.Null,
+  'failed' : IDL.Null,
+  'succeeded' : IDL.Null,
+});
+export const CapabilityInvocation = IDL.Record({
+  'id' : CapabilityInvocationId,
+  'explanation' : IDL.Text,
+  'timestamp' : Timestamp,
+  'caller' : IDL.Principal,
+  'deduplicationKey' : IDL.Text,
+  'outcome' : CapabilityOutcome,
+  'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'capabilityKey' : IDL.Text,
+});
+export const ConversationSummary__1 = IDL.Record({
+  'lastMessageId' : IDL.Opt(MessageId),
+  'conversation' : Conversation,
+  'unreadCount' : IDL.Nat,
+});
+export const ExpertiseCorrection = IDL.Record({
+  'id' : ExpertiseCorrectionId,
+  'member' : IDL.Principal,
+  'nation' : NationId,
+  'kind' : ExpertiseCorrectionKind,
+  'note' : IDL.Opt(IDL.Text),
+  'labelText' : IDL.Text,
+  'timestamp' : Timestamp,
+  'correctedBy' : IDL.Principal,
+});
+export const DiscoveryObservationId = IDL.Nat;
+export const DiscoveryObservation = IDL.Record({
+  'id' : DiscoveryObservationId,
+  'subject' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'recordedBy' : IDL.Principal,
+  'observation' : IDL.Text,
+  'sessionId' : IDL.Opt(ExhibitionSessionId),
+  'confidence' : IDL.Nat,
+});
+export const Result__1_13 = IDL.Variant({
+  'ok' : IDL.Vec(DueNotice),
+  'err' : ProductivityError,
+});
+export const ExhibitionSessionState = IDL.Variant({
+  'closed' : IDL.Null,
+  'open' : IDL.Null,
+  'paused' : IDL.Null,
+});
+export const ExhibitionSession = IDL.Record({
+  'id' : ExhibitionSessionId,
+  'startedAt' : Timestamp,
+  'context' : IDL.Text,
+  'owner' : IDL.Principal,
+  'endedAt' : IDL.Opt(Timestamp),
+  'activeVisitor' : IDL.Opt(VisitorTransitionId),
+  'state' : ExhibitionSessionState,
+});
+export const InferenceUsageId = IDL.Nat;
+export const InferenceUsageRecord = IDL.Record({
+  'id' : InferenceUsageId,
+  'nation' : IDL.Nat,
+  'owner' : IDL.Principal,
+  'metering' : InferenceMetering,
+  'timestamp' : Timestamp,
+  'capabilityKey' : IDL.Text,
 });
 export const IntroductionRequestId = IDL.Nat;
 export const IntroductionStatus = IDL.Variant({
@@ -1516,6 +4319,144 @@ export const IntroductionRequest = IDL.Record({
   'message' : IDL.Text,
   'targetApproved' : IDL.Bool,
   'timestamp' : Timestamp,
+});
+export const InvitationStatus = IDL.Variant({
+  'revoked' : IDL.Null,
+  'expired' : IDL.Null,
+  'pending' : IDL.Null,
+  'accepted' : IDL.Null,
+});
+export const DeliveryChannel = IDL.Variant({
+  'link' : IDL.Null,
+  'email' : IDL.Null,
+});
+export const WorkspacePermission = IDL.Record({
+  'resourceId' : IDL.Nat,
+  'resourceKind' : ShareResourceKind,
+});
+export const Invitation = IDL.Record({
+  'id' : InvitationId,
+  'status' : InvitationStatus,
+  'sendCount' : IDL.Nat,
+  'lastDelivery' : IDL.Opt(DeliveryChannel),
+  'token' : IDL.Text,
+  'expiresAt' : Timestamp,
+  'appliedShareIds' : IDL.Vec(ShareRecordId),
+  'lastSentAt' : IDL.Opt(Timestamp),
+  'inviter' : IDL.Principal,
+  'createdAt' : Timestamp,
+  'requestedPermissions' : IDL.Vec(WorkspacePermission),
+  'message' : IDL.Opt(IDL.Text),
+  'workspace' : IDL.Opt(NationId),
+  'exhibitionAccess' : IDL.Bool,
+  'acceptedAt' : IDL.Opt(Timestamp),
+  'acceptedBy' : IDL.Opt(IDL.Principal),
+  'purpose' : InvitationPurpose,
+  'revokedAt' : IDL.Opt(Timestamp),
+  'recipientLabel' : IDL.Text,
+  'recipientEmail' : IDL.Opt(IDL.Text),
+});
+export const NationLanguageSummary = IDL.Record({
+  'entryCount' : IDL.Nat,
+  'languages' : IDL.Vec(IDL.Text),
+  'canReview' : IDL.Bool,
+  'nationName' : IDL.Text,
+  'nationId' : LanguageNationId,
+});
+export const LanguageResult_7 = IDL.Variant({
+  'ok' : IDL.Vec(NationLanguageSummary),
+  'err' : LanguageError,
+});
+export const Result__1_12 = IDL.Variant({
+  'ok' : IDL.Vec(Note),
+  'err' : ProductivityError,
+});
+export const Result__1_11 = IDL.Variant({
+  'ok' : IDL.Vec(ObjectiveCheckIn),
+  'err' : ProductivityError,
+});
+export const OrganizationFrameworkId = IDL.Nat;
+export const OrganizationFramework = IDL.Record({
+  'id' : OrganizationFrameworkId,
+  'owner' : IDL.Principal,
+  'name' : IDL.Text,
+  'createdAt' : Timestamp,
+  'scopeId' : IDL.Nat,
+  'updatedAt' : Timestamp,
+  'knowledgeTopics' : IDL.Vec(IDL.Text),
+  'principles' : IDL.Vec(IDL.Text),
+});
+export const InvitationMatchKind = IDL.Variant({
+  'possibleNameMatch' : IDL.Null,
+  'acceptedInvitation' : IDL.Null,
+});
+export const InvitationMatch = IDL.Record({
+  'detectedAt' : Timestamp,
+  'personName' : IDL.Text,
+  'invitation' : InvitationRef,
+  'personId' : PersonId,
+  'acceptedBy' : IDL.Opt(IDL.Principal),
+  'matchKind' : InvitationMatchKind,
+});
+export const InvitationMatchListResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Vec(InvitationMatch),
+});
+export const KinPendingAction = IDL.Record({
+  'id' : KinPendingActionId,
+  'expiresAt' : Timestamp,
+  'createdAt' : Timestamp,
+  'summary' : IDL.Text,
+  'toolName' : IDL.Text,
+});
+export const PeopleListResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Vec(PersonRecord),
+});
+export const SuggestionSurface = IDL.Variant({
+  'typed' : IDL.Null,
+  'voice' : IDL.Null,
+});
+export const PeopleSuggestion = IDL.Record({
+  'id' : PeopleSuggestionId,
+  'context' : IDL.Text,
+  'existingPersonId' : IDL.Opt(PersonId),
+  'name' : IDL.Text,
+  'createdAt' : Timestamp,
+  'surface' : SuggestionSurface,
+  'conversationId' : IDL.Opt(IDL.Nat),
+  'reason' : IDL.Text,
+});
+export const PeopleSuggestionListResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Vec(PeopleSuggestion),
+});
+export const Result__1_10 = IDL.Variant({
+  'ok' : IDL.Vec(PersonalTask),
+  'err' : ProductivityError,
+});
+export const Result__1_9 = IDL.Variant({
+  'ok' : IDL.Vec(RecurringObjective),
+  'err' : ProductivityError,
+});
+export const ReflectionId = IDL.Nat;
+export const ReflectionKind = IDL.Variant({
+  'clarification' : IDL.Null,
+  'correction' : IDL.Null,
+  'confirmation' : IDL.Null,
+});
+export const Reflection = IDL.Record({
+  'id' : ReflectionId,
+  'resolved' : IDL.Bool,
+  'subject' : IDL.Principal,
+  'kind' : ReflectionKind,
+  'createdAt' : Timestamp,
+  'text' : IDL.Text,
+  'resolvedAt' : IDL.Opt(Timestamp),
+});
+export const Result__1_8 = IDL.Variant({
+  'ok' : IDL.Vec(ScheduledItem),
+  'err' : ProductivityError,
 });
 export const StakingId = IDL.Nat;
 export const StakingStatus = IDL.Variant({
@@ -1535,6 +4476,36 @@ export const StakingView = IDL.Record({
   'lockStart' : Timestamp,
   'maturityRateBps' : IDL.Nat,
   'lockedAmount' : IDL.Nat,
+});
+export const TranscriptSummary = IDL.Record({
+  'id' : TranscriptId,
+  'nation' : IDL.Nat,
+  'createdAt' : Timestamp,
+  'surface' : TranscriptSurface,
+  'updatedAt' : Timestamp,
+  'messageCount' : IDL.Nat,
+  'sessionId' : IDL.Text,
+});
+export const SavedVocabularyId = IDL.Nat;
+export const SavedVocabularyItem = IDL.Record({
+  'id' : SavedVocabularyId,
+  'term' : IDL.Text,
+  'entryId' : IDL.Opt(LanguageEntryId),
+  'language' : IDL.Text,
+  'translation' : IDL.Text,
+  'savedAt' : Timestamp,
+});
+export const LanguageResult_6 = IDL.Variant({
+  'ok' : IDL.Vec(SavedVocabularyItem),
+  'err' : LanguageError,
+});
+export const WorkspaceCollaborator = IDL.Record({
+  'grants' : IDL.Vec(WorkspacePermission),
+  'collaborator' : IDL.Principal,
+  'invitationId' : InvitationId,
+  'activeShareIds' : IDL.Vec(ShareRecordId),
+  'workspace' : NationId,
+  'acceptedAt' : Timestamp,
 });
 export const NationFile = IDL.Record({
   'id' : NationFileId,
@@ -1565,6 +4536,18 @@ export const NationMember = IDL.Record({
   'timestamp' : Timestamp,
   'roleLabel' : IDL.Text,
 });
+export const ShareRecord = IDL.Record({
+  'id' : ShareRecordId,
+  'revoked' : IDL.Bool,
+  'grantedBy' : IDL.Principal,
+  'nation' : NationId,
+  'resourceId' : IDL.Nat,
+  'recipient' : ShareRecipientKind,
+  'resourceKind' : ShareResourceKind,
+  'timestamp' : Timestamp,
+  'outcome' : PermissionCheckOutcome,
+  'reason' : IDL.Text,
+});
 export const NationTreasuryTransactionId = IDL.Nat;
 export const NationTreasuryDirection = IDL.Variant({
   'expense' : IDL.Null,
@@ -1579,14 +4562,24 @@ export const NationTreasuryTransaction = IDL.Record({
   'category' : IDL.Text,
   'amount' : IDL.Nat,
 });
-export const NetworkNationProfile = IDL.Record({
-  'region' : IDL.Text,
-  'nation' : NationId,
-  'networkOptIn' : IDL.Bool,
-  'name' : IDL.Text,
-  'shortDescription' : IDL.Text,
+export const NextAction = IDL.Record({
+  'labelText' : IDL.Text,
+  'readOnly' : IDL.Bool,
+  'capabilityKey' : IDL.Text,
+  'reason' : IDL.Text,
+});
+export const OnboardingAnswerId = IDL.Nat;
+export const OnboardingAnswer = IDL.Record({
+  'id' : OnboardingAnswerId,
+  'stepKey' : IDL.Text,
+  'answerValue' : IDL.Text,
+  'session' : OnboardingSessionId,
   'timestamp' : Timestamp,
-  'collaborationInterests' : IDL.Vec(IDL.Text),
+});
+export const PermissionContract = IDL.Record({
+  'requiresConfirmation' : IDL.Bool,
+  'scope' : IDL.Text,
+  'permissionKey' : IDL.Text,
 });
 export const PipelineInteraction = IDL.Record({
   'id' : IDL.Nat,
@@ -1604,6 +4597,17 @@ export const PipelineItem = IDL.Record({
   'timestamp' : Timestamp,
   'submissionId' : SubmissionId,
   'proposalId' : IDL.Opt(ProposalId),
+});
+export const ProjectHistoryId = IDL.Nat;
+export const ProjectHistory = IDL.Record({
+  'id' : ProjectHistoryId,
+  'completedAt' : Timestamp,
+  'title' : IDL.Text,
+  'participants' : IDL.Vec(IDL.Principal),
+  'nation' : NationId,
+  'summary' : IDL.Text,
+  'timestamp' : Timestamp,
+  'project' : ProjectId,
 });
 export const RecommendationKind = IDL.Variant({
   'relevantProposal' : IDL.Null,
@@ -1638,6 +4642,22 @@ export const RoleDelegation = IDL.Record({
   'delegator' : IDL.Principal,
   'timestamp' : Timestamp,
 });
+export const VisitorTransition = IDL.Record({
+  'id' : VisitorTransitionId,
+  'startedAt' : Timestamp,
+  'endedAt' : IDL.Opt(Timestamp),
+  'sessionId' : ExhibitionSessionId,
+  'sequence' : IDL.Nat,
+});
+export const SharedWithMeItem = IDL.Record({
+  'grantedBy' : IDL.Principal,
+  'nation' : NationId,
+  'resourceId' : IDL.Nat,
+  'shareId' : ShareRecordId,
+  'resourceKind' : ShareResourceKind,
+  'timestamp' : Timestamp,
+  'reason' : IDL.Text,
+});
 export const StakePreset = IDL.Record({
   'termLabel' : IDL.Text,
   'termSeconds' : IDL.Nat,
@@ -1667,6 +4687,18 @@ export const TreasuryTransaction = IDL.Record({
   'category' : TreasuryCategory,
   'amount' : IDL.Nat,
 });
+export const ComponentAction = IDL.Variant({
+  'resume' : IDL.Null,
+  'minimize' : IDL.Null,
+  'save' : IDL.Null,
+  'dismiss' : IDL.Null,
+  'expand' : IDL.Null,
+});
+export const VisualComponentContract = IDL.Record({
+  'payloadFields' : IDL.Vec(IDL.Text),
+  'componentKind' : IDL.Text,
+  'allowedActions' : IDL.Vec(ComponentAction),
+});
 export const WaitlistEntryId = IDL.Nat;
 export const WaitlistInterestArea = IDL.Variant({
   'digitalSovereigntyAndDataGovernance' : IDL.Null,
@@ -1695,6 +4727,43 @@ export const StakingRecord = IDL.Record({
   'maturityRateBps' : IDL.Nat,
   'lockedAmount' : IDL.Nat,
 });
+export const InvitationPublicView = IDL.Record({
+  'status' : InvitationStatus,
+  'permissions' : IDL.Vec(WorkspacePermission),
+  'expiresAt' : Timestamp,
+  'workspaceName' : IDL.Opt(IDL.Text),
+  'message' : IDL.Opt(IDL.Text),
+  'exhibitionAccess' : IDL.Bool,
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : IDL.Text,
+});
+export const KinLanguageMatch = IDL.Record({
+  'meaning' : IDL.Text,
+  'term' : IDL.Text,
+  'dialect' : IDL.Text,
+  'nationId' : LanguageNationId,
+  'entryId' : LanguageEntryId,
+  'language' : IDL.Text,
+  'pronunciation' : IDL.Opt(IDL.Text),
+  'translation' : IDL.Text,
+  'durationSeconds' : IDL.Nat,
+  'recording' : IDL.Opt(ExternalBlob),
+  'classification' : LanguageClassification,
+});
+export const LanguageResult_5 = IDL.Variant({
+  'ok' : IDL.Vec(KinLanguageMatch),
+  'err' : LanguageError,
+});
+export const ExternalData = IDL.Record({
+  'content' : IDL.Text,
+  'providerKey' : IDL.Text,
+  'dataOnly' : IDL.Bool,
+});
+export const NeedTarget = IDL.Variant({
+  'research' : IDL.Text,
+  'task' : TaskId,
+  'project' : ProjectId,
+});
 export const ModerateCommentResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : VisitorError,
@@ -1707,13 +4776,87 @@ export const RenameFolderResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : FileError,
 });
+export const WindowField = IDL.Record({
+  'value' : IDL.Text,
+  'labelText' : IDL.Text,
+  'fieldKey' : IDL.Text,
+  'dirty' : IDL.Bool,
+});
+export const LivingWindow = IDL.Record({
+  'nation' : IDL.Nat,
+  'displayName' : IDL.Text,
+  'hasUnsavedChanges' : IDL.Bool,
+  'fields' : IDL.Vec(WindowField),
+  'updatedAt' : Timestamp,
+  'route' : IDL.Text,
+  'capabilityKey' : IDL.Text,
+});
+export const OpenLivingWindowResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : LivingWindow,
+});
+export const VoiceTurnPersistResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'persisted' : IDL.Record({
+    'messageId' : TranscriptMessageId,
+    'transcriptId' : TranscriptId,
+  }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'duplicate' : IDL.Record({
+    'messageId' : TranscriptMessageId,
+    'transcriptId' : TranscriptId,
+  }),
+});
 export const SaveDiscussionPostResult = IDL.Variant({
   'ok' : DiscussionPostId,
   'err' : SovereignError,
 });
+export const InvitationDraft = IDL.Record({
+  'permissions' : IDL.Vec(WorkspacePermission),
+  'expiresInDays' : IDL.Opt(IDL.Nat),
+  'deliverByEmail' : IDL.Bool,
+  'message' : IDL.Opt(IDL.Text),
+  'workspace' : IDL.Opt(NationId),
+  'exhibitionAccess' : IDL.Opt(IDL.Bool),
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : IDL.Text,
+  'recipientEmail' : IDL.Opt(IDL.Text),
+});
+export const InvitationPreview = IDL.Record({
+  'permissions' : IDL.Vec(WorkspacePermission),
+  'expiresAt' : Timestamp,
+  'workspaceName' : IDL.Opt(IDL.Text),
+  'sharesPrivateData' : IDL.Bool,
+  'deliveryChannel' : DeliveryChannel,
+  'emailSubject' : IDL.Text,
+  'grantsAuthority' : IDL.Bool,
+  'emailAvailable' : IDL.Bool,
+  'summary' : IDL.Text,
+  'workspace' : IDL.Opt(NationId),
+  'emailBody' : IDL.Text,
+  'exhibitionAccess' : IDL.Bool,
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : IDL.Text,
+  'recipientEmail' : IDL.Opt(IDL.Text),
+});
+export const InvitationPreviewResult = IDL.Variant({
+  'ok' : InvitationPreview,
+  'err' : InvitationError,
+});
 export const SaveAmendmentProposalResult = IDL.Variant({
   'ok' : AmendmentProposalId,
   'err' : LifecycleError,
+});
+export const SaveRelationshipResult = IDL.Variant({
+  'ok' : RelationshipId,
+  'err' : CollectiveError,
+});
+export const SavePublishedExpertiseResult = IDL.Variant({
+  'ok' : PublishedExpertiseId,
+  'err' : CollectiveError,
 });
 export const RatifyAmendmentResult = IDL.Variant({
   'ok' : ConstitutionVersionId,
@@ -1732,14 +4875,103 @@ export const RecordImpressionResult = IDL.Variant({
   'ok' : ChallengeImpressionId,
   'err' : VisitorError,
 });
+export const ReturnConversationResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Null,
+  'recorded' : IDL.Opt(IDL.Nat),
+  'notOwned' : IDL.Null,
+});
+export const SaveProjectHistoryResult = IDL.Variant({
+  'ok' : ProjectHistoryId,
+  'err' : CollectiveError,
+});
+export const RollingSummaryResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'saved' : IDL.Bool,
+    'summary' : IDL.Opt(ConversationSummary),
+  }),
+});
+export const RegisterCallerResult = IDL.Variant({
+  'ok' : IDL.Record({ 'alreadyRegistered' : IDL.Bool }),
+  'err' : GovernanceError,
+});
+export const FutureConceptResult = IDL.Variant({
+  'ok' : FutureConcept,
+  'err' : ImageGenerationError,
+});
+export const LanguageResult_4 = IDL.Variant({
+  'ok' : IDL.Bool,
+  'err' : LanguageError,
+});
+export const FutureConceptUpload = IDL.Record({
+  'height' : IDL.Nat,
+  'contentType' : IDL.Text,
+  'byteSize' : IDL.Nat,
+  'image' : ExternalBlob,
+  'width' : IDL.Nat,
+});
 export const CommentReportId = IDL.Nat;
 export const ReportCommentResult = IDL.Variant({
   'ok' : CommentReportId,
   'err' : VisitorError,
 });
+export const VoiceSessionReportResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
 export const RequestIntroductionResult = IDL.Variant({
   'ok' : IntroductionRequestId,
   'err' : DiscoveryError,
+});
+export const VisitorConversationGrant = IDL.Record({
+  'expiresAt' : IDL.Int,
+  'session' : RealtimeSessionGrant,
+  'visitorSessionId' : IDL.Text,
+});
+export const VisitorConversationResult = IDL.Variant({
+  'granted' : VisitorConversationGrant,
+  'unavailable' : IDL.Record({
+    'message' : IDL.Text,
+    'reason' : VisitorUnavailableReason,
+  }),
+});
+export const DeliveryOutcome = IDL.Record({
+  'shareToken' : IDL.Text,
+  'emailError' : IDL.Opt(IDL.Text),
+  'emailSent' : IDL.Bool,
+  'channel' : DeliveryChannel,
+});
+export const SendInvitationResult = IDL.Variant({
+  'ok' : IDL.Record({
+    'invitation' : Invitation,
+    'delivery' : DeliveryOutcome,
+  }),
+  'err' : InvitationError,
+});
+export const ResolvedTime = IDL.Record({
+  'localDisplay' : IDL.Text,
+  'utcNanos' : Timestamp,
+  'interpretation' : IDL.Text,
+  'timeZone' : IDL.Text,
+});
+export const RelativeTimeResolution = IDL.Variant({
+  'resolved' : ResolvedTime,
+  'unrecognized' : IDL.Record({
+    'expression' : IDL.Text,
+    'message' : IDL.Text,
+  }),
+  'ambiguous' : IDL.Record({
+    'expression' : IDL.Text,
+    'prompt' : IDL.Text,
+    'candidates' : IDL.Vec(ResolvedTime),
+  }),
+});
+export const Result__1_7 = IDL.Variant({
+  'ok' : RelativeTimeResolution,
+  'err' : ProductivityError,
 });
 export const RespondIntroductionResult = IDL.Variant({
   'ok' : IntroductionStatus,
@@ -1749,6 +4981,15 @@ export const RestoreEmergencySuspensionResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : LifecycleError,
 });
+export const ResumeConversationResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'recentTurns' : IDL.Vec(ConversationTurn),
+    'conversation' : SidekickConversation,
+    'summary' : IDL.Opt(ConversationSummary),
+  }),
+});
 export const ResumeLaunchResult = IDL.Variant({
   'ok' : LaunchStatus,
   'err' : GovernanceError,
@@ -1756,6 +4997,39 @@ export const ResumeLaunchResult = IDL.Variant({
 export const ReviewJoinRequestResult = IDL.Variant({
   'ok' : JoinRequestStatus,
   'err' : GovernanceError,
+});
+export const InvitationResult = IDL.Variant({
+  'ok' : Invitation,
+  'err' : InvitationError,
+});
+export const IntelligenceConfigResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'invalid' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'message' : IDL.Text }),
+});
+export const SaveShareResult = IDL.Variant({
+  'ok' : ShareRecordId,
+  'err' : CollectiveError,
+});
+export const SaveAffiliationResult = IDL.Variant({
+  'ok' : MemberAffiliationId,
+  'err' : CollectiveError,
+});
+export const SaveAvailabilityResult = IDL.Variant({
+  'ok' : MemberAvailabilityId,
+  'err' : CollectiveError,
+});
+export const CollaborationProfile = IDL.Record({
+  'id' : CollaborationProfileId,
+  'displayName' : IDL.Text,
+  'interests' : IDL.Vec(IDL.Text),
+  'needs' : IDL.Vec(IDL.Text),
+  'timestamp' : Timestamp,
+  'partnershipOpportunities' : IDL.Vec(IDL.Text),
+  'party' : CollaborationParty,
+  'skills' : IDL.Vec(IDL.Text),
+  'discoveryOptIn' : IDL.Bool,
 });
 export const SaveCollaborationProfileResult = IDL.Variant({
   'ok' : CollaborationProfileId,
@@ -1765,6 +5039,27 @@ export const SaveCommunityProfileResult = IDL.Variant({
   'ok' : CommunityId,
   'err' : DiscoveryError,
 });
+export const ConversationalDocumentInput = IDL.Record({
+  'title' : IDL.Text,
+  'content' : ExternalBlob,
+  'nation' : IDL.Opt(IDL.Nat),
+  'contentType' : IDL.Text,
+  'body' : IDL.Text,
+  'rows' : IDL.Opt(IDL.Vec(IDL.Vec(IDL.Text))),
+});
+export const SaveExpertiseResult = IDL.Variant({
+  'ok' : ExpertiseEntryId,
+  'err' : CollectiveError,
+});
+export const RateLimitScope = IDL.Variant({
+  'sender' : IDL.Null,
+  'overall' : IDL.Null,
+});
+export const RateLimitRefusal = IDL.Record({
+  'scope' : RateLimitScope,
+  'message' : IDL.Text,
+  'retryAfterNanos' : IDL.Int,
+});
 export const LeadError = IDL.Variant({
   'invalidEmail' : IDL.Null,
   'notAuthorized' : IDL.Null,
@@ -1773,6 +5068,7 @@ export const LeadError = IDL.Variant({
   'unknownLead' : IDL.Null,
   'missingEmail' : IDL.Null,
   'missingName' : IDL.Null,
+  'rateLimited' : RateLimitRefusal,
 });
 export const UpdateLeadResult = IDL.Variant({
   'ok' : IDL.Null,
@@ -1794,6 +5090,30 @@ export const SaveSuccessionPlanResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : LifecycleError,
 });
+export const SaveVisualResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({
+    'fileId' : IDL.Nat,
+    'message' : IDL.Text,
+    'folderId' : IDL.Opt(IDL.Nat),
+  }),
+});
+export const SaveVisualFileResult = IDL.Variant({
+  'ok' : NationFileId,
+  'err' : FileError,
+});
+export const SavedVocabularyInput = IDL.Record({
+  'term' : IDL.Text,
+  'entryId' : IDL.Opt(LanguageEntryId),
+  'language' : IDL.Text,
+  'translation' : IDL.Text,
+});
+export const LanguageResult_3 = IDL.Variant({
+  'ok' : SavedVocabularyItem,
+  'err' : LanguageError,
+});
 export const DirectoryEntryKind = IDL.Variant({
   'community' : IDL.Null,
   'opportunity' : IDL.Null,
@@ -1805,14 +5125,95 @@ export const DirectoryEntry = IDL.Record({
   'referenceId' : IDL.Nat,
   'description' : IDL.Text,
 });
+export const MatchCriteria = IDL.Record({
+  'region' : IDL.Opt(IDL.Text),
+  'interest' : IDL.Opt(IDL.Text),
+  'role' : IDL.Opt(IDL.Text),
+  'term' : IDL.Opt(IDL.Text),
+  'skill' : IDL.Opt(IDL.Text),
+  'availability' : IDL.Opt(IDL.Text),
+});
+export const TranscriptSearchHit = IDL.Record({
+  'matches' : IDL.Vec(TranscriptMessage),
+  'transcript' : TranscriptSummary,
+});
+export const TranscriptSearchResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : IDL.Record({ 'hits' : IDL.Vec(TranscriptSearchHit) }),
+});
+export const SendMessageResult = IDL.Variant({
+  'ok' : MessageId,
+  'err' : CollectiveError,
+});
+export const ExhibitionModeAction = IDL.Variant({
+  'resume' : IDL.Null,
+  'stop' : IDL.Null,
+  'start' : IDL.Text,
+  'pause' : IDL.Null,
+});
+export const ImageGenerationSettingsInput = IDL.Record({
+  'model' : IDL.Text,
+  'visitorImagesEnabled' : IDL.Bool,
+  'enabled' : IDL.Bool,
+  'dailyCap' : IDL.Nat,
+  'perSessionCap' : IDL.Nat,
+});
+export const KinError = IDL.Variant({
+  'anonymous' : IDL.Null,
+  'invalidName' : IDL.Text,
+  'invalidRelationshipContext' : IDL.Text,
+});
+export const KinResult = IDL.Variant({ 'ok' : KinSettings, 'err' : KinError });
+export const PrivacyUpdateError = IDL.Variant({
+  'notFound' : IDL.Null,
+  'notOwner' : IDL.Null,
+});
+export const PrivacyUpdateResult = IDL.Variant({
+  'ok' : KnowledgePrivacy,
+  'err' : PrivacyUpdateError,
+});
+export const QuietHoursInput = IDL.Record({
+  'timezoneOffsetMinutes' : IDL.Int,
+  'enabled' : IDL.Bool,
+  'endMinute' : IDL.Nat,
+  'startMinute' : IDL.Nat,
+});
+export const Result__1_5 = IDL.Variant({
+  'ok' : TimeZoneSetting,
+  'err' : ProductivityError,
+});
+export const TimeZoneSource = IDL.Variant({
+  'deviceDetected' : IDL.Null,
+  'manual' : IDL.Null,
+});
+export const TimeZoneUpdate = IDL.Record({
+  'setting' : TimeZoneSetting,
+  'applied' : IDL.Bool,
+});
+export const Result__1_4 = IDL.Variant({
+  'ok' : TimeZoneUpdate,
+  'err' : ProductivityError,
+});
 export const SetNetworkOptInResult = IDL.Variant({
   'ok' : IDL.Null,
   'err' : SovereignError,
+});
+export const RetentionSwitch = IDL.Variant({
+  'personalMemory' : IDL.Null,
+  'transcripts' : IDL.Null,
+  'knowledgeExtraction' : IDL.Null,
+  'relationshipMemory' : IDL.Null,
 });
 export const ChallengeStartId = IDL.Nat;
 export const StartChallengeResult = IDL.Variant({
   'ok' : ChallengeStartId,
   'err' : VisitorError,
+});
+export const ConversationResult = IDL.Variant({
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'notFound' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : SidekickConversation,
 });
 export const ChallengeResponseId = IDL.Nat;
 export const SubmitChallengeResponseResult = IDL.Variant({
@@ -1842,12 +5243,121 @@ export const WaitlistError = IDL.Variant({
   'invalidEmail' : IDL.Null,
   'missingEmail' : IDL.Null,
   'missingName' : IDL.Null,
+  'rateLimited' : RateLimitRefusal,
 });
 export const WaitlistSubmitResult = IDL.Variant({
   'ok' : WaitlistEntryId,
   'err' : WaitlistError,
 });
+export const NationSwitchRefusal = IDL.Variant({
+  'notAuthorized' : IDL.Null,
+  'notSignedIn' : IDL.Null,
+  'unknownNation' : IDL.Null,
+});
+export const NationSwitchResult = IDL.Variant({
+  'success' : IDL.Record({ 'nation' : Nation, 'message' : IDL.Text }),
+  'refused' : IDL.Record({
+    'message' : IDL.Text,
+    'reason' : NationSwitchRefusal,
+  }),
+});
+export const WindowEdit = IDL.Record({
+  'value' : IDL.Text,
+  'fieldKey' : IDL.Text,
+});
+export const WindowSyncResult = IDL.Variant({
+  'failure' : IDL.Record({ 'message' : IDL.Text }),
+  'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+  'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+  'success' : LivingWindow,
+});
+export const ConnectionTestOutcome = IDL.Record({
+  'status' : IDL.Nat,
+  'code' : IDL.Text,
+  'summary' : IDL.Text,
+  'message' : IDL.Text,
+  'succeeded' : IDL.Bool,
+});
+export const IntelligenceConnectionTests = IDL.Record({
+  'realtime' : ConnectionTestOutcome,
+  'text' : ConnectionTestOutcome,
+});
+export const HttpHeader = IDL.Record({ 'value' : IDL.Text, 'name' : IDL.Text });
+export const HttpRequestResult = IDL.Record({
+  'status' : IDL.Nat,
+  'body' : IDL.Vec(IDL.Nat8),
+  'headers' : IDL.Vec(HttpHeader),
+});
+export const TransformationInput = IDL.Record({
+  'context' : IDL.Vec(IDL.Nat8),
+  'response' : HttpRequestResult,
+});
+export const TransformationOutput = IDL.Record({
+  'status' : IDL.Nat,
+  'body' : IDL.Vec(IDL.Nat8),
+  'headers' : IDL.Vec(HttpHeader),
+});
 export const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+export const LanguageEntryUpdate = IDL.Record({
+  'accessLevel' : LanguageAccessLevel,
+  'consent' : LanguageConsentInput,
+  'meaning' : IDL.Text,
+  'term' : IDL.Text,
+  'dialect' : IDL.Text,
+  'language' : IDL.Text,
+  'pronunciation' : IDL.Opt(IDL.Text),
+  'translation' : IDL.Text,
+  'durationSeconds' : IDL.Nat,
+  'notes' : IDL.Text,
+  'sizeBytes' : IDL.Nat,
+  'recording' : IDL.Opt(ExternalBlob),
+});
+export const KinSettingsUpdate = IDL.Record({
+  'personality' : IDL.Opt(KinPersonality),
+  'conversationalStyle' : IDL.Opt(KinConversationalStyle),
+  'micSensitivity' : IDL.Opt(KinMicSensitivity),
+  'firstPerson' : IDL.Opt(IDL.Bool),
+  'voice' : IDL.Opt(KinVoice),
+  'name' : IDL.Opt(IDL.Text),
+  'relationshipContext' : IDL.Opt(IDL.Text),
+  'environment' : IDL.Opt(KinEnvironment),
+  'pushToTalk' : IDL.Opt(IDL.Bool),
+  'avatar' : IDL.Opt(KinAvatarStyle),
+});
+export const NoteUpdate = IDL.Record({
+  'title' : IDL.Opt(IDL.Text),
+  'body' : IDL.Opt(IDL.Text),
+});
+export const PersonalTaskUpdate = IDL.Record({
+  'title' : IDL.Opt(IDL.Text),
+  'notes' : IDL.Opt(IDL.Text),
+  'clearDueAt' : IDL.Bool,
+  'dueAt' : IDL.Opt(Timestamp),
+});
+export const RecurringObjectiveUpdate = IDL.Record({
+  'title' : IDL.Opt(IDL.Text),
+  'emailOptIn' : IDL.Opt(IDL.Bool),
+  'details' : IDL.Opt(IDL.Text),
+  'nextCheckInAt' : IDL.Opt(Timestamp),
+  'cadence' : IDL.Opt(Cadence),
+});
+export const ScheduledItemUpdate = IDL.Record({
+  'title' : IDL.Opt(IDL.Text),
+  'emailOptIn' : IDL.Opt(IDL.Bool),
+  'endAt' : IDL.Opt(Timestamp),
+  'details' : IDL.Opt(IDL.Text),
+});
+export const UsageLimitsUpdate = IDL.Record({
+  'window' : UsageWindowKind,
+  'settings' : InferenceQuotaSettings,
+});
+export const UsageLimitsResult = IDL.Variant({
+  'ok' : UsageOverview,
+  'err' : IDL.Variant({
+    'notAuthorized' : IDL.Null,
+    'invalidWindow' : IDL.Text,
+  }),
+});
 
 export const idlService = IDL.Service({
   '_immutableObjectStorageBlobsAreLive' : IDL.Func(
@@ -1884,6 +5394,11 @@ export const idlService = IDL.Service({
       [RecordAuthorityTermEventResult],
       [],
     ),
+  'acceptFindingSuggestion' : IDL.Func(
+      [FindingId, IDL.Nat],
+      [IDL.Opt(Finding)],
+      [],
+    ),
   'acceptFoundingAppointment' : IDL.Func(
       [NationId, IDL.Nat],
       [ActivateFoundingResult],
@@ -1894,20 +5409,48 @@ export const idlService = IDL.Service({
       [ActivateFoundingResult],
       [],
     ),
+  'acceptFoundingInvitationLink' : IDL.Func(
+      [NationId, IDL.Text],
+      [AcceptFoundingLinkResult],
+      [],
+    ),
+  'acceptGeneralInvitationLink' : IDL.Func(
+      [NationId, IDL.Text],
+      [AcceptGeneralLinkResult],
+      [],
+    ),
+  'acceptInvitation' : IDL.Func([IDL.Text], [AcceptInvitationResult__1], []),
   'acceptMembershipInvitation' : IDL.Func(
       [NationId, IDL.Text],
       [AcceptInvitationResult],
       [],
     ),
+  'acceptReferral' : IDL.Func([IDL.Text], [AcceptReferralResult], []),
+  'acknowledgeExternalAiProcessing' : IDL.Func([], [DisclosureResult], []),
+  'acknowledgeInAppDelivery' : IDL.Func([DueNoticeRef], [Result__1_18], []),
   'activateFounding' : IDL.Func([NationId], [ActivateFoundingResult], []),
+  'activateUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
   'addAppealEvidence' : IDL.Func(
       [AppealId, IDL.Text, IDL.Text],
       [SaveAppealResult],
       [],
     ),
+  'addLanguageEntry' : IDL.Func([LanguageEntryInput], [LanguageResult], []),
+  'addMyPerson' : IDL.Func([PersonInput], [PersonResult], []),
+  'addMyPrinciple' : IDL.Func([IDL.Text], [IntelligenceFrameworkResult], []),
   'addPipelineInteraction' : IDL.Func(
       [PipelineItemId, PipelineInteractionKind, IDL.Text],
       [AddInteractionResult],
+      [],
+    ),
+  'addProfileFact' : IDL.Func(
+      [LivingProfileCategory, IDL.Text, MemorySource],
+      [MemoryResult],
+      [],
+    ),
+  'addTask' : IDL.Func(
+      [ProjectId, IDL.Text, IDL.Principal, Timestamp, TaskStatus],
+      [SaveTaskResult],
       [],
     ),
   'advanceAssignmentStatus' : IDL.Func(
@@ -1925,9 +5468,34 @@ export const idlService = IDL.Service({
       [SaveAmendmentResult],
       [],
     ),
+  'answerOnboardingStep' : IDL.Func(
+      [OnboardingSessionId, IDL.Text, IDL.Text],
+      [OnboardingResult],
+      [],
+    ),
   'appealMemberDeparture' : IDL.Func(
       [NationId, MemberDepartureId, IDL.Text],
       [SaveMemberDepartureResult],
+      [],
+    ),
+  'appendRealtimeExchange' : IDL.Func(
+      [
+        RealtimeExchange,
+        IDL.Opt(IDL.Text),
+        IDL.Opt(ConversationContext),
+        IDL.Opt(SidekickConversationId),
+      ],
+      [RealtimeExchangeResult],
+      [],
+    ),
+  'appendTranscriptMessage' : IDL.Func(
+      [IDL.Text, TranscriptSurface, IDL.Nat, SidekickSpeaker, IDL.Text],
+      [TranscriptAppendResult],
+      [],
+    ),
+  'applyOnboardingControl' : IDL.Func(
+      [OnboardingSessionId, ControlWord],
+      [OnboardingResult],
       [],
     ),
   'appointAuthoritySuccessor' : IDL.Func(
@@ -1940,11 +5508,17 @@ export const idlService = IDL.Service({
       [SaveConstitutionResult],
       [],
     ),
+  'approveCollaborationRequest' : IDL.Func(
+      [CollaborationRequestId, NationId],
+      [SaveCollaborationRequestResult],
+      [],
+    ),
   'approveEmergencySuspension' : IDL.Func(
       [NationId, EmergencySuspensionId],
       [SaveEmergencySuspensionResult],
       [],
     ),
+  'approveKinAction' : IDL.Func([KinPendingActionId], [KinPendingDecision], []),
   'approveMembership' : IDL.Func(
       [NationId, IDL.Principal],
       [MembershipApprovalResult],
@@ -1957,9 +5531,19 @@ export const idlService = IDL.Service({
     ),
   'askCopilot' : IDL.Func([NationId, IDL.Text], [AskCopilotResult], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+  'assignOpenAiRealtimeProvider' : IDL.Func(
+      [],
+      [RealtimeProviderAssignmentResult],
+      [],
+    ),
   'assignRole' : IDL.Func(
       [NationId, IDL.Principal, GovernanceRoleId],
       [SaveRoleAssignmentResult],
+      [],
+    ),
+  'attachCapturedImageAnalysis' : IDL.Func(
+      [IDL.Opt(SidekickConversationId), IDL.Text, CapturedImageMetadata],
+      [AttachImageAnalysisResult],
       [],
     ),
   'attachFileToTarget' : IDL.Func(
@@ -1972,7 +5556,13 @@ export const idlService = IDL.Service({
       [SaveExecutionRequestResult],
       [],
     ),
+  'beginConnection' : IDL.Func([IDL.Text, IDL.Text], [ConnectionOpResult], []),
   'beginFoundingSetup' : IDL.Func([NationId], [ActivateFoundingResult], []),
+  'beginWorkflow' : IDL.Func(
+      [IDL.Text, WorkflowKind, IDL.Text],
+      [IDL.Opt(WorkflowState)],
+      [],
+    ),
   'callerHasCapability' : IDL.Func(
       [NationId, GovernanceCapability],
       [IDL.Bool],
@@ -1985,6 +5575,8 @@ export const idlService = IDL.Service({
       [],
     ),
   'cancelFoundingSetup' : IDL.Func([NationId], [ActivateFoundingResult], []),
+  'cancelRecurringObjective' : IDL.Func([ObjectiveId], [Result__1_1], []),
+  'cancelScheduledItem' : IDL.Func([ScheduledItemId], [Result__1], []),
   'castDissolutionVote' : IDL.Func(
       [NationId, DissolutionId, VoteChoice],
       [SaveDissolutionResult],
@@ -2001,9 +5593,79 @@ export const idlService = IDL.Service({
       [],
     ),
   'castVote' : IDL.Func([ProposalId, VoteChoice], [], []),
+  'chatGeneral' : IDL.Func(
+      [IDL.Text, IDL.Opt(NationId)],
+      [ChatAnswerResult],
+      [],
+    ),
+  'chatWithCanvas' : IDL.Func(
+      [
+        IDL.Text,
+        IDL.Opt(NationId),
+        IDL.Opt(CanvasContext),
+        IDL.Opt(SidekickConversationId),
+      ],
+      [KinChatResult],
+      [],
+    ),
+  'chatWithCanvasExhibition' : IDL.Func(
+      [IDL.Text, IDL.Opt(CanvasContext), IDL.Opt(ExhibitionTurnContext)],
+      [KinChatResult],
+      [],
+    ),
+  'chatWithVisuals' : IDL.Func(
+      [IDL.Text, IDL.Opt(NationId), IDL.Opt(SidekickConversationId)],
+      [KinChatResult],
+      [],
+    ),
+  'checkConnectionScope' : IDL.Func(
+      [ExternalConnectionId, IDL.Vec(IDL.Text)],
+      [ConnectionResult],
+      ['query'],
+    ),
+  'checkConversationOwnership' : IDL.Func(
+      [SidekickConversationId],
+      [ConversationOwnership],
+      ['query'],
+    ),
+  'checkImageModelAvailability' : IDL.Func([], [ImageSettingsResult], []),
+  'checkInRecurringObjective' : IDL.Func(
+      [ObjectiveId, IDL.Text, CheckInInput],
+      [Result__1_17],
+      [],
+    ),
+  'checkSharePermission' : IDL.Func(
+      [NationId, ShareResourceKind, IDL.Nat, ShareRecipientKind],
+      [PermissionCheckOutcome],
+      ['query'],
+    ),
+  'checkVisitorCapability' : IDL.Func(
+      [IDL.Text],
+      [VisitorCapabilityDecision],
+      ['query'],
+    ),
+  'classifyRealtimeFailure' : IDL.Func(
+      [RealtimeFailure],
+      [RealtimeFailureKind],
+      ['query'],
+    ),
+  'clearMyConversationSummaries' : IDL.Func([], [MemoryResult], []),
+  'clearMyLivingProfile' : IDL.Func([], [MemoryResult], []),
+  'clearMyMemory' : IDL.Func([], [MemoryResult], []),
+  'clearMyMemoryWithRetention' : IDL.Func([], [ClearMemoryResult], []),
+  'clearMyProfileFacts' : IDL.Func([], [SidekickResult], []),
+  'clearMySidekickTurns' : IDL.Func([], [SidekickResult], []),
+  'clearRealtimeVoiceError' : IDL.Func([], [RealtimeErrorClearResult], []),
+  'clearSharedProviderError' : IDL.Func([], [RealtimeErrorClearResult], []),
+  'closeAllMyExhibitionSessions' : IDL.Func([], [IDL.Nat], []),
   'closeDissolutionVoting' : IDL.Func(
       [NationId, DissolutionId],
       [SaveDissolutionResult],
+      [],
+    ),
+  'closeExhibitionSession' : IDL.Func(
+      [ExhibitionSessionId],
+      [ExhibitionResult],
       [],
     ),
   'closeGovernanceProposal' : IDL.Func(
@@ -2012,14 +5674,83 @@ export const idlService = IDL.Service({
       [],
     ),
   'closeProposal' : IDL.Func([ProposalId], [ProposalStatus], []),
+  'completePersonalTask' : IDL.Func([PersonalTaskId], [Result__1_2], []),
   'configureWeeklyChallenge' : IDL.Func(
       [IDL.Text, IDL.Text, IDL.Vec(ChallengeOption)],
       [ConfigureWeeklyChallengeResult],
       [],
     ),
+  'confirmAiSuggestion' : IDL.Func(
+      [ExpertiseEntryId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'confirmDraft' : IDL.Func([DraftId], [DraftResult], []),
   'confirmFoundingSeat' : IDL.Func(
       [NationId, IDL.Nat],
       [ConfirmFoundingSeatResult],
+      [],
+    ),
+  'confirmInvitationPrincipalLink' : IDL.Func(
+      [PersonId, InvitationRef],
+      [PersonResult],
+      [],
+    ),
+  'confirmPeopleSuggestion' : IDL.Func(
+      [PeopleSuggestionId, IDL.Opt(PersonInput)],
+      [PersonResult],
+      [],
+    ),
+  'confirmRelationship' : IDL.Func(
+      [RelationshipId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'confirmSidekickAction' : IDL.Func(
+      [IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [SidekickResult],
+      [],
+    ),
+  'confirmSuggestedMemory' : IDL.Func([MemoryEntryId], [MemoryResult], []),
+  'confirmSuggestedProfileFact' : IDL.Func([MemoryEntryId], [MemoryResult], []),
+  'confirmVisitorFacts' : IDL.Func(
+      [
+        ExhibitionSessionId,
+        VisitorTransitionId,
+        IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+      ],
+      [ExhibitionResult],
+      [],
+    ),
+  'correctAiSuggestedMatch' : IDL.Func(
+      [IDL.Text, ExpertiseCorrectionKind, IDL.Opt(IDL.Text)],
+      [SaveCorrectionResult],
+      [],
+    ),
+  'correctAiSuggestion' : IDL.Func(
+      [ExpertiseEntryId, ExpertiseCorrectionKind, IDL.Opt(IDL.Text)],
+      [SaveCorrectionResult],
+      [],
+    ),
+  'correctFindingSuggestion' : IDL.Func(
+      [FindingId, IDL.Nat, IDL.Text],
+      [IDL.Opt(Finding)],
+      [],
+    ),
+  'correctKnowledgePacket' : IDL.Func(
+      [KnowledgePacketId, IDL.Text, IDL.Text, KnowledgeLabel],
+      [KnowledgeResult],
+      [],
+    ),
+  'correctLivingProfileFact' : IDL.Func(
+      [MemoryEntryId, IDL.Text],
+      [MemoryResult],
+      [],
+    ),
+  'correctMemory' : IDL.Func([MemoryEntryId, IDL.Text], [MemoryResult], []),
+  'correctProfileFact' : IDL.Func(
+      [ProfileFactId, IDL.Text],
+      [SidekickResult],
       [],
     ),
   'createAuthorityPosition' : IDL.Func(
@@ -2027,9 +5758,34 @@ export const idlService = IDL.Service({
       [SaveAuthorityPositionResult],
       [],
     ),
+  'createCollaborationRequest' : IDL.Func(
+      [NationId, NationId, IDL.Text],
+      [SaveCollaborationRequestResult],
+      [],
+    ),
   'createCustomRole' : IDL.Func(
       [NationId, IDL.Text, IDL.Text, IDL.Vec(GovernanceCapability)],
       [SaveRoleResult],
+      [],
+    ),
+  'createDraft' : IDL.Func(
+      [IDL.Nat, IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [DraftResult],
+      [],
+    ),
+  'createExhibitionRealtimeSession' : IDL.Func(
+      [IDL.Opt(AudioRoute), IDL.Opt(ExhibitionTurnContext)],
+      [RealtimeSessionConsentResult],
+      [],
+    ),
+  'createFoundingInvitationLink' : IDL.Func(
+      [NationId, IDL.Text],
+      [InvitationLinkResult],
+      [],
+    ),
+  'createGeneralInvitationLink' : IDL.Func(
+      [NationId],
+      [InvitationLinkResult],
       [],
     ),
   'createGovernanceProposal' : IDL.Func(
@@ -2046,6 +5802,11 @@ export const idlService = IDL.Service({
         IDL.Text,
       ],
       [SaveGovernanceProposalResult],
+      [],
+    ),
+  'createGroupConversation' : IDL.Func(
+      [NationId, IDL.Text, IDL.Vec(IDL.Principal), IDL.Opt(ProjectId)],
+      [SaveConversationResult],
       [],
     ),
   'createNationFile' : IDL.Func(
@@ -2070,9 +5831,31 @@ export const idlService = IDL.Service({
       [CreateNationResult],
       [],
     ),
+  'createNote' : IDL.Func([IDL.Text, NoteInput], [Result__1_3], []),
+  'createOrganizationFramework' : IDL.Func(
+      [IDL.Nat, IDL.Text, IDL.Vec(IDL.Text), IDL.Vec(IDL.Text)],
+      [IntelligenceFrameworkResult],
+      [],
+    ),
+  'createPersonalTask' : IDL.Func(
+      [IDL.Text, PersonalTaskInput],
+      [Result__1_2],
+      [],
+    ),
   'createPipelineItem' : IDL.Func(
       [SubmissionId, IDL.Text],
       [CreatePipelineItemResult],
+      [],
+    ),
+  'createProject' : IDL.Func(
+      [
+        NationId,
+        IDL.Text,
+        IDL.Text,
+        IDL.Opt(IDL.Principal),
+        IDL.Vec(IDL.Principal),
+      ],
+      [SaveProjectResult],
       [],
     ),
   'createProposal' : IDL.Func(
@@ -2083,6 +5866,30 @@ export const idlService = IDL.Service({
   'createProposalFromPipelineItem' : IDL.Func(
       [PipelineItemId],
       [CreateProposalFromItemResult],
+      [],
+    ),
+  'createRealtimeSession' : IDL.Func(
+      [
+        IDL.Opt(SidekickConversationId),
+        IDL.Opt(VisitContext),
+        IDL.Opt(AudioRoute),
+      ],
+      [RealtimeSessionResult],
+      [],
+    ),
+  'createRealtimeSessionWithConsent' : IDL.Func(
+      [
+        IDL.Opt(SidekickConversationId),
+        IDL.Opt(VisitContext),
+        IDL.Opt(AudioRoute),
+      ],
+      [RealtimeSessionConsentResult],
+      [],
+    ),
+  'createRealtimeVoiceSession' : IDL.Func([], [RealtimeVoiceResult], []),
+  'createRecurringObjective' : IDL.Func(
+      [IDL.Text, RecurringObjectiveInput],
+      [Result__1_1],
       [],
     ),
   'createRoleDelegation' : IDL.Func(
@@ -2096,9 +5903,40 @@ export const idlService = IDL.Service({
       [SaveRoleDelegationResult],
       [],
     ),
+  'createScheduledItem' : IDL.Func(
+      [IDL.Text, ScheduledItemInput],
+      [Result__1],
+      [],
+    ),
+  'custodianApproveEntry' : IDL.Func(
+      [LanguageEntryId, IDL.Text],
+      [LanguageResult],
+      [],
+    ),
+  'custodianCorrectEntry' : IDL.Func(
+      [LanguageEntryId, LanguageCorrectionInput],
+      [LanguageResult],
+      [],
+    ),
+  'custodianRestrictEntry' : IDL.Func(
+      [LanguageEntryId, IDL.Vec(IDL.Principal), IDL.Text],
+      [LanguageResult],
+      [],
+    ),
+  'custodianWithdrawEntry' : IDL.Func(
+      [LanguageEntryId, IDL.Text],
+      [LanguageResult],
+      [],
+    ),
+  'deactivateUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
   'decideAppeal' : IDL.Func(
       [AppealId, IDL.Bool, IDL.Text],
       [SaveAppealResult],
+      [],
+    ),
+  'declineCollaborationRequest' : IDL.Func(
+      [CollaborationRequestId, NationId],
+      [SaveCollaborationRequestResult],
       [],
     ),
   'declineFoundingAppointment' : IDL.Func(
@@ -2106,7 +5944,20 @@ export const idlService = IDL.Service({
       [ActivateFoundingResult],
       [],
     ),
+  'declineKinAction' : IDL.Func([KinPendingActionId], [KinPendingDecision], []),
+  'declineSidekickAction' : IDL.Func(
+      [IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [SidekickResult],
+      [],
+    ),
   'delegateVote' : IDL.Func([IDL.Principal], [], []),
+  'deleteKnowledgePacket' : IDL.Func(
+      [KnowledgePacketId],
+      [KnowledgeResult],
+      [],
+    ),
+  'deleteMyPerson' : IDL.Func([PersonId], [PeopleActionResult], []),
+  'deleteMyTranscript' : IDL.Func([TranscriptId], [KnowledgeResult], []),
   'deleteNationFile' : IDL.Func(
       [NationId, NationFileId],
       [DeleteFileResult],
@@ -2117,16 +5968,89 @@ export const idlService = IDL.Service({
       [DeleteFolderResult],
       [],
     ),
+  'deleteNote' : IDL.Func([NoteId], [Result__1_16], []),
+  'deletePersonalTask' : IDL.Func([PersonalTaskId], [Result__1_16], []),
+  'deleteProfileFact' : IDL.Func([MemoryEntryId], [MemoryResult], []),
+  'describeImage' : IDL.Func(
+      [ImageUnderstandingRequest],
+      [ImageUnderstandingResult],
+      [],
+    ),
   'detachFile' : IDL.Func([NationId, FileAttachmentId], [DeleteFileResult], []),
+  'disableMemoryRetention' : IDL.Func([], [MemoryResult], []),
+  'dismissPeopleSuggestion' : IDL.Func(
+      [PeopleSuggestionId],
+      [PeopleActionResult],
+      [],
+    ),
+  'dismissScheduledItem' : IDL.Func([ScheduledItemId], [Result__1], []),
+  'editRelationship' : IDL.Func(
+      [RelationshipId, RelationshipKind, IDL.Text],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'enableMemoryRetention' : IDL.Func([], [MemoryResult], []),
+  'ensureConversationalFilesFolder' : IDL.Func(
+      [NationId],
+      [SaveFolderResult],
+      [],
+    ),
   'ensureNationRoles' : IDL.Func([NationId], [IDL.Vec(GovernanceRole)], []),
+  'ensurePersonalContext' : IDL.Func([], [PersonalContextResult], []),
   'ensureSampleWorkspace' : IDL.Func([], [NationId], []),
-  'execute' : IDL.Func([IDL.Text], [Result__1], ['query']),
+  'execute' : IDL.Func([IDL.Text], [Result__2], ['query']),
+  'executeAwarenessTool' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [AwarenessToolResult],
+      [],
+    ),
+  'executeRealtimeTool' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [RealtimeToolResult],
+      [],
+    ),
   'executeRequest' : IDL.Func(
       [ExecutionRequestId],
       [SaveExecutionRequestResult],
       [],
     ),
+  'executeWorkflowPlan' : IDL.Func(
+      [WorkflowPlanId, IDL.Bool],
+      [CapabilityResult],
+      [],
+    ),
+  'exportMyKnowledge' : IDL.Func(
+      [KnowledgeExportFormat],
+      [KnowledgeExportResult],
+      ['query'],
+    ),
+  'exportMyLivingProfile' : IDL.Func(
+      [],
+      [
+        IDL.Record({
+          'owner' : IDL.Principal,
+          'summaries' : IDL.Vec(ConversationSummary__2),
+          'exportedAt' : Timestamp,
+          'facts' : IDL.Vec(LivingProfileFactView),
+        }),
+      ],
+      ['query'],
+    ),
+  'exportMyMemory' : IDL.Func([], [MemoryExport], ['query']),
   'exportMyRecords' : IDL.Func([NationId], [PersonalRecordExport], ['query']),
+  'exportMyTranscripts' : IDL.Func([], [KnowledgeExport], ['query']),
+  'extractKnowledgePacket' : IDL.Func(
+      [
+        TranscriptId,
+        IDL.Opt(TranscriptMessageId),
+        IDL.Text,
+        IDL.Text,
+        KnowledgeLabel,
+        KnowledgeVisibility,
+      ],
+      [KnowledgeExtractResult],
+      [],
+    ),
   'fileAppeal' : IDL.Func(
       [NationId, AppealKind, IDL.Nat, IDL.Text],
       [SaveAppealResult],
@@ -2137,6 +6061,13 @@ export const idlService = IDL.Service({
       [SaveMemberDepartureResult],
       [],
     ),
+  'gatewayComplete' : IDL.Func(
+      [IntelligenceSurface, IDL.Text, ConversationGrounding],
+      [GatewayResponse],
+      [],
+    ),
+  'generateFutureConcept' : IDL.Func([IDL.Text], [ImageGenerationResult], []),
+  'generateImage' : IDL.Func([IDL.Text, IDL.Text], [ImageGenerationResult], []),
   'getActivationRequirements' : IDL.Func(
       [NationId],
       [
@@ -2156,6 +6087,7 @@ export const idlService = IDL.Service({
       [IDL.Opt(Constitution)],
       ['query'],
     ),
+  'getActiveNation' : IDL.Func([], [IDL.Opt(Nation)], ['query']),
   'getActiveRuleSet' : IDL.Func(
       [NationId],
       [IDL.Opt(GovernanceRuleSet)],
@@ -2163,6 +6095,7 @@ export const idlService = IDL.Service({
     ),
   'getApiDoc' : IDL.Func([], [IDL.Text], ['query']),
   'getAppeal' : IDL.Func([AppealId], [IDL.Opt(Appeal)], ['query']),
+  'getBackendBuildIdentity' : IDL.Func([], [BackendBuildIdentity], ['query']),
   'getCallerCapabilities' : IDL.Func(
       [NationId],
       [IDL.Vec(GovernanceCapability)],
@@ -2176,7 +6109,30 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+  'getCapability' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(CapabilityRegistryEntry)],
+      ['query'],
+    ),
+  'getCapabilityRegistry' : IDL.Func(
+      [],
+      [IDL.Vec(CapabilityToolSpec)],
+      ['query'],
+    ),
+  'getCapabilityReport' : IDL.Func([], [CapabilityReport], ['query']),
+  'getCapabilityStatus' : IDL.Func([], [CapabilityStatusReport], ['query']),
+  'getCapture' : IDL.Func([CaptureId], [IDL.Opt(Capture)], ['query']),
   'getCensusSummary' : IDL.Func([NationId], [CensusSummary], ['query']),
+  'getCollaboratingNation' : IDL.Func(
+      [NationId],
+      [IDL.Opt(DiscoveryView)],
+      ['query'],
+    ),
+  'getCollaborationRequest' : IDL.Func(
+      [CollaborationRequestId],
+      [IDL.Opt(CollaborationRequest)],
+      ['query'],
+    ),
   'getCollaborationState' : IDL.Func(
       [NationId],
       [IDL.Opt(CollaborationState)],
@@ -2192,8 +6148,44 @@ export const idlService = IDL.Service({
       [IDL.Opt(CommunityProfile)],
       ['query'],
     ),
+  'getCompanionExpression' : IDL.Func(
+      [CompanionState, IDL.Opt(IDL.Text), IDL.Bool, IDL.Bool],
+      [CompanionExpression],
+      ['query'],
+    ),
+  'getConnection' : IDL.Func(
+      [ExternalConnectionId],
+      [IDL.Opt(ExternalConnection)],
+      ['query'],
+    ),
+  'getConversation' : IDL.Func(
+      [ConversationId],
+      [IDL.Opt(Conversation)],
+      ['query'],
+    ),
+  'getConversationSummary' : IDL.Func(
+      [SidekickConversationId],
+      [ConversationSummaryResult],
+      ['query'],
+    ),
+  'getConversationTurns' : IDL.Func(
+      [SidekickConversationId],
+      [ConversationTurnsResult],
+      ['query'],
+    ),
+  'getConversationalOnboardingPlan' : IDL.Func(
+      [OnboardingKind, OnboardingPath],
+      [ConversationalOnboardingPlan],
+      ['query'],
+    ),
+  'getConversationalRecommendations' : IDL.Func(
+      [],
+      [IDL.Vec(Recommendation__1)],
+      ['query'],
+    ),
   'getDefaultRuleSet' : IDL.Func([IDL.Text], [GovernanceRuleSet], ['query']),
   'getDissolution' : IDL.Func([NationId], [IDL.Opt(Dissolution)], ['query']),
+  'getDraft' : IDL.Func([DraftId], [DraftResult], ['query']),
   'getEmergencySuspension' : IDL.Func(
       [EmergencySuspensionId],
       [IDL.Opt(EmergencySuspension)],
@@ -2207,6 +6199,28 @@ export const idlService = IDL.Service({
   'getExecutionRequest' : IDL.Func(
       [ExecutionRequestId],
       [IDL.Opt(ExecutionRequest)],
+      ['query'],
+    ),
+  'getExhibitionReturnConversation' : IDL.Func(
+      [],
+      [IDL.Opt(SidekickConversationId)],
+      ['query'],
+    ),
+  'getExhibitionSession' : IDL.Func(
+      [ExhibitionSessionId],
+      [ExhibitionResult],
+      ['query'],
+    ),
+  'getExternalAiDisclosure' : IDL.Func([], [ExternalAiDisclosure], ['query']),
+  'getFinding' : IDL.Func([FindingId], [IDL.Opt(Finding)], ['query']),
+  'getFoundingInvitationOutcome' : IDL.Func(
+      [NationId, IDL.Text],
+      [InvitationLinkOutcome],
+      ['query'],
+    ),
+  'getFoundingInvitationSummary' : IDL.Func(
+      [NationId],
+      [FoundingInvitationSummaryResult],
       ['query'],
     ),
   'getFoundingSetup' : IDL.Func(
@@ -2225,11 +6239,62 @@ export const idlService = IDL.Service({
       ],
       ['query'],
     ),
+  'getFutureConcept' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(FutureConcept)],
+      ['query'],
+    ),
+  'getGeneralInvitationLink' : IDL.Func(
+      [NationId],
+      [IDL.Opt(GeneralInvitationLink)],
+      ['query'],
+    ),
+  'getGeneralInvitationOutcome' : IDL.Func(
+      [NationId, IDL.Text],
+      [InvitationLinkOutcome],
+      ['query'],
+    ),
   'getGovernanceProposal' : IDL.Func(
       [GovernanceProposalId],
       [IDL.Opt(GovernanceProposal)],
       ['query'],
     ),
+  'getImageGenerationSettings' : IDL.Func([], [ImageSettingsResult], ['query']),
+  'getImageUnderstandingAvailability' : IDL.Func(
+      [],
+      [ImageUnderstandingAvailability],
+      ['query'],
+    ),
+  'getImageUsageStatus' : IDL.Func([IDL.Text], [ImageUsageStatus], ['query']),
+  'getInferenceQuotaSettings' : IDL.Func(
+      [],
+      [InferenceQuotaSettings],
+      ['query'],
+    ),
+  'getIntelligenceConfig' : IDL.Func([], [IntelligenceConfigView], ['query']),
+  'getIntelligenceConnectionStatus' : IDL.Func(
+      [],
+      [IntelligenceConnectionStatus],
+      ['query'],
+    ),
+  'getIntelligenceDiagnostics' : IDL.Func(
+      [],
+      [IntelligenceDiagnostics],
+      ['query'],
+    ),
+  'getKnowledgeConsent' : IDL.Func([], [KnowledgeConsentResult], ['query']),
+  'getLanguageEntry' : IDL.Func([LanguageEntryId], [LanguageResult], ['query']),
+  'getLanguageEntryHistory' : IDL.Func(
+      [LanguageEntryId],
+      [LanguageResult_8],
+      ['query'],
+    ),
+  'getLanguageLimits' : IDL.Func(
+      [LanguageNationId],
+      [LanguageResult_1],
+      ['query'],
+    ),
+  'getLaunchProgress' : IDL.Func([NationId], [LaunchProgressResult], ['query']),
   'getLaunchStatus' : IDL.Func([NationId], [IDL.Opt(LaunchStatus)], ['query']),
   'getLeadAnalytics' : IDL.Func([], [LeadAnalytics], ['query']),
   'getMemberDeparture' : IDL.Func(
@@ -2247,7 +6312,46 @@ export const idlService = IDL.Service({
       [MembershipVotingConfig],
       ['query'],
     ),
+  'getMemoryEntry' : IDL.Func([MemoryEntryId], [MemoryResult], ['query']),
+  'getMeteringSummaryFor' : IDL.Func(
+      [IDL.Principal, IDL.Nat],
+      [MeteringSummary],
+      ['query'],
+    ),
+  'getMyConversationResume' : IDL.Func([], [ConversationResume], ['query']),
   'getMyDelegation' : IDL.Func([], [IDL.Opt(VoteDelegation)], ['query']),
+  'getMyEmailDeliveryAvailability' : IDL.Func([], [IDL.Bool], ['query']),
+  'getMyInferenceQuota' : IDL.Func([], [InferenceQuotaStatus], ['query']),
+  'getMyKinSettings' : IDL.Func([], [KinSettings], ['query']),
+  'getMyLivingProfile' : IDL.Func(
+      [],
+      [IDL.Vec(LivingProfileFactView)],
+      ['query'],
+    ),
+  'getMyLivingProfileSnapshot' : IDL.Func(
+      [],
+      [LivingProfileSnapshot],
+      ['query'],
+    ),
+  'getMyMeteringSummary' : IDL.Func([], [MeteringSummary], ['query']),
+  'getMyPerson' : IDL.Func([PersonId], [PersonResult], ['query']),
+  'getMyPrinciples' : IDL.Func([], [IdentityPrinciples], ['query']),
+  'getMyQuietHours' : IDL.Func([], [Result__1_6], ['query']),
+  'getMyReferralCode' : IDL.Func([], [ReferralCodeResult], []),
+  'getMyReferralConversions' : IDL.Func([], [ReferralConversions], ['query']),
+  'getMyTimeZone' : IDL.Func([], [Result__1_15], ['query']),
+  'getMyTranscript' : IDL.Func(
+      [TranscriptId],
+      [IDL.Opt(Transcript)],
+      ['query'],
+    ),
+  'getMyUndripFramework' : IDL.Func([], [IDL.Opt(UndripFramework)], ['query']),
+  'getMyUndripFrameworkStatus' : IDL.Func(
+      [],
+      [UndripFrameworkStatus],
+      ['query'],
+    ),
+  'getMyUsageAllowance' : IDL.Func([], [UsageAllowance], ['query']),
   'getNation' : IDL.Func([NationId], [IDL.Opt(Nation)], ['query']),
   'getNationDocument' : IDL.Func(
       [NationDocumentId],
@@ -2296,11 +6400,94 @@ export const idlService = IDL.Service({
       [IDL.Vec(NetworkActivityEntry)],
       ['query'],
     ),
+  'getOnboardingExplanations' : IDL.Func([], [IDL.Vec(Explanation)], ['query']),
+  'getOnboardingProgress' : IDL.Func(
+      [],
+      [
+        IDL.Opt(
+          IDL.Record({
+            'outstanding' : IDL.Vec(IDL.Text),
+            'outstandingMandatory' : IDL.Vec(IDL.Text),
+            'complete' : IDL.Bool,
+            'currentStepKey' : IDL.Text,
+            'session' : OnboardingSession,
+            'currentQuestion' : IDL.Text,
+          })
+        ),
+      ],
+      ['query'],
+    ),
+  'getOnboardingSession' : IDL.Func(
+      [],
+      [IDL.Opt(OnboardingSession)],
+      ['query'],
+    ),
+  'getOnboardingSessionById' : IDL.Func(
+      [OnboardingSessionId],
+      [IDL.Opt(OnboardingSession)],
+      ['query'],
+    ),
+  'getOnboardingSuggestions' : IDL.Func(
+      [OnboardingKind],
+      [SuggestedDefaults],
+      ['query'],
+    ),
+  'getOrganizationFieldSchema' : IDL.Func(
+      [],
+      [IDL.Vec(OrgFieldDefinition)],
+      ['query'],
+    ),
+  'getPendingFutureConceptImage' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(GeneratedImage)],
+      ['query'],
+    ),
   'getPrivacySettings' : IDL.Func([NationId], [PrivacySettings], ['query']),
+  'getProject' : IDL.Func([ProjectId], [IDL.Opt(ProjectView)], ['query']),
   'getProposal' : IDL.Func([ProposalId], [IDL.Opt(ProposalView)], ['query']),
+  'getPublicFormLimitSettings' : IDL.Func(
+      [],
+      [PublicFormLimitSettings],
+      ['query'],
+    ),
+  'getRealtimeContinuity' : IDL.Func(
+      [IDL.Opt(SidekickConversationId), IDL.Opt(VisitContext)],
+      [RealtimeContinuity],
+      ['query'],
+    ),
+  'getRealtimeImageSupport' : IDL.Func([], [RealtimeImageSupport], ['query']),
+  'getRealtimeProviderResolution' : IDL.Func(
+      [],
+      [RealtimeProviderResolution],
+      ['query'],
+    ),
+  'getRealtimeVoiceModels' : IDL.Func(
+      [],
+      [IDL.Vec(RealtimeVoiceModelOption)],
+      ['query'],
+    ),
+  'getRealtimeVoiceSelection' : IDL.Func(
+      [],
+      [RealtimeVoiceSelection],
+      ['query'],
+    ),
+  'getRealtimeVoiceStatus' : IDL.Func([], [RealtimeVoiceStatus], ['query']),
+  'getRetentionConsent' : IDL.Func([], [RetentionConsentResult], ['query']),
+  'getRetentionDecision' : IDL.Func([], [RetentionDecisionResult], ['query']),
+  'getReturningGreeting' : IDL.Func([], [IDL.Opt(IDL.Text)], ['query']),
   'getRolePermissions' : IDL.Func(
       [NationId],
       [IDL.Vec(RolePermissionEntry)],
+      ['query'],
+    ),
+  'getSidekickConnectionStatus' : IDL.Func(
+      [],
+      [SidekickConnectionStatus],
+      ['query'],
+    ),
+  'getSovFoundationalKnowledge' : IDL.Func(
+      [],
+      [IDL.Vec(SovKnowledgeSection)],
       ['query'],
     ),
   'getSuccessionPlan' : IDL.Func(
@@ -2308,13 +6495,57 @@ export const idlService = IDL.Service({
       [IDL.Opt(SuccessionRecoveryPlan)],
       ['query'],
     ),
+  'getSystemAwareness' : IDL.Func([], [SystemAwarenessReport], ['query']),
   'getTokenomicsConfig' : IDL.Func([], [TokenomicsConfig], ['query']),
   'getTreasurySummary' : IDL.Func([], [TreasurySummary], ['query']),
+  'getUndripArticle' : IDL.Func([IDL.Nat], [IDL.Opt(UndripArticle)], ['query']),
+  'getUndripArticlesForQuestion' : IDL.Func(
+      [IDL.Text, IDL.Nat],
+      [IDL.Vec(UndripArticle)],
+      ['query'],
+    ),
+  'getUndripConversationalContext' : IDL.Func(
+      [IDL.Text, IDL.Nat],
+      [UndripConversationalContext],
+      ['query'],
+    ),
+  'getUsageOverview' : IDL.Func([], [UsageOverview], ['query']),
   'getVisitorAnalytics' : IDL.Func([], [VisitorAnalytics], ['query']),
+  'getVisitorCapabilityBoundary' : IDL.Func(
+      [],
+      [IDL.Opt(VisitorCapabilityBoundary)],
+      ['query'],
+    ),
+  'getVisitorConversationStatus' : IDL.Func(
+      [],
+      [VisitorConversationStatus],
+      ['query'],
+    ),
+  'getVisitorProfile' : IDL.Func(
+      [ExhibitionSessionId, VisitorTransitionId],
+      [IDL.Opt(VisitorProfile)],
+      ['query'],
+    ),
+  'getVoiceSessionStatus' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(VoiceSessionStatus)],
+      ['query'],
+    ),
   'getVotingEligibility' : IDL.Func([NationId], [VotingEligibility], ['query']),
   'getWaitlistCount' : IDL.Func([], [IDL.Nat], ['query']),
   'getWeeklyChallenge' : IDL.Func([], [IDL.Opt(WeeklyChallenge)], ['query']),
+  'getWorkflowPlan' : IDL.Func(
+      [WorkflowPlanId],
+      [IDL.Opt(WorkflowPlan)],
+      ['query'],
+    ),
+  'getWorkflowState' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(WorkflowState)],
+      ['query'],
+    ),
   'getWorkspace' : IDL.Func([NationId], [IDL.Opt(Workspace)], ['query']),
+  'hasExhibitionAccess' : IDL.Func([], [IDL.Bool], ['query']),
   'inviteFoundingAuthority' : IDL.Func(
       [NationId, IDL.Text, IDL.Text],
       [SaveConstitutionResult],
@@ -2322,15 +6553,35 @@ export const idlService = IDL.Service({
     ),
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
   'isCallerReviewer' : IDL.Func([], [IDL.Bool], ['query']),
+  'isHighRiskClassification' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
   'isMemberDeparted' : IDL.Func(
       [NationId, IDL.Principal],
       [IDL.Bool],
       ['query'],
     ),
+  'isMemoryRetentionEnabled' : IDL.Func([], [IDL.Bool], ['query']),
   'issueMembershipInvitation' : IDL.Func(
       [NationId, IDL.Text],
       [IssueInvitationResult],
       [],
+    ),
+  'linkInvitationToPerson' : IDL.Func(
+      [PersonId, InvitationRef],
+      [PersonResult],
+      [],
+    ),
+  'listActionKinds' : IDL.Func([], [IDL.Vec(ActionKind)], ['query']),
+  'listActionLog' : IDL.Func([NationId], [IDL.Vec(ActionLogEntry)], ['query']),
+  'listActionLogByKind' : IDL.Func(
+      [NationId, ActionKind],
+      [IDL.Vec(ActionLogEntry)],
+      ['query'],
+    ),
+  'listAiSuggestedMatches' : IDL.Func([], [IDL.Vec(MatchResult)], ['query']),
+  'listAllowedVisitorCapabilities' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Text)],
+      ['query'],
     ),
   'listAmendmentProposals' : IDL.Func(
       [NationId],
@@ -2355,12 +6606,38 @@ export const idlService = IDL.Service({
       [IDL.Vec(CalendarEvent)],
       ['query'],
     ),
+  'listCapabilities' : IDL.Func(
+      [],
+      [IDL.Vec(CapabilityRegistryEntry)],
+      ['query'],
+    ),
+  'listCapabilityCatalogue' : IDL.Func(
+      [],
+      [IDL.Vec(CapabilityDescriptor)],
+      ['query'],
+    ),
+  'listCapabilityContracts' : IDL.Func(
+      [],
+      [IDL.Vec(CapabilityContract)],
+      ['query'],
+    ),
   'listCensusEntries' : IDL.Func([NationId], [IDL.Vec(CensusEntry)], ['query']),
+  'listCollaboratingNations' : IDL.Func(
+      [],
+      [IDL.Vec(DiscoveryView)],
+      ['query'],
+    ),
+  'listCollaborationRequests' : IDL.Func(
+      [NationId],
+      [IDL.Vec(CollaborationRequest)],
+      ['query'],
+    ),
   'listCommunitySubmissions' : IDL.Func(
       [CommunityId],
       [IDL.Vec(DiscoverySubmission)],
       ['query'],
     ),
+  'listConnections' : IDL.Func([], [IDL.Vec(ExternalConnection)], ['query']),
   'listConstitutionTemplates' : IDL.Func(
       [],
       [IDL.Vec(GovernanceModelOption)],
@@ -2371,6 +6648,7 @@ export const idlService = IDL.Service({
       [IDL.Vec(ConstitutionVersion)],
       ['query'],
     ),
+  'listConversations' : IDL.Func([], [ConversationListResult], ['query']),
   'listDiscussionPosts' : IDL.Func(
       [DiscussionThreadId],
       [IDL.Vec(DiscussionPost)],
@@ -2402,11 +6680,22 @@ export const idlService = IDL.Service({
       [IDL.Vec(FileAttachment)],
       ['query'],
     ),
+  'listFindingsForCapture' : IDL.Func(
+      [CaptureId],
+      [IDL.Vec(Finding)],
+      ['query'],
+    ),
   'listFoundingAppointments' : IDL.Func(
       [NationId],
       [IDL.Vec(FoundingAppointment)],
       ['query'],
     ),
+  'listFoundingInvitationLinks' : IDL.Func(
+      [NationId],
+      [IDL.Vec(FoundingInvitationLink)],
+      ['query'],
+    ),
+  'listFutureConcepts' : IDL.Func([], [IDL.Vec(FutureConcept)], ['query']),
   'listGovernanceHistory' : IDL.Func(
       [NationId],
       [IDL.Vec(GovernanceHistoryEntry)],
@@ -2423,10 +6712,31 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'listJoinRequests' : IDL.Func([NationId], [IDL.Vec(JoinRequest)], ['query']),
+  'listKinVoiceOptions' : IDL.Func([], [IDL.Vec(KinVoiceOption)], ['query']),
+  'listLanguageEntries' : IDL.Func(
+      [LanguageNationId, LanguageEntryFilter],
+      [LanguageResult_2],
+      ['query'],
+    ),
+  'listLanguageReviewQueue' : IDL.Func(
+      [LanguageNationId],
+      [LanguageResult_2],
+      ['query'],
+    ),
   'listLeads' : IDL.Func([LeadPathway], [LeadList], ['query']),
   'listMatchingCollaborators' : IDL.Func(
       [CommunityId],
-      [IDL.Vec(CollaborationProfile)],
+      [IDL.Vec(CollaboratorMatch)],
+      ['query'],
+    ),
+  'listMemberAffiliations' : IDL.Func(
+      [NationId, IDL.Principal],
+      [IDL.Vec(MemberAffiliation)],
+      ['query'],
+    ),
+  'listMemberAvailability' : IDL.Func(
+      [NationId, IDL.Principal],
+      [IDL.Vec(MemberAvailability)],
       ['query'],
     ),
   'listMemberDepartures' : IDL.Func(
@@ -2434,16 +6744,152 @@ export const idlService = IDL.Service({
       [IDL.Vec(MemberDeparture)],
       ['query'],
     ),
+  'listMemberExpertise' : IDL.Func(
+      [NationId, IDL.Principal],
+      [IDL.Vec(ExpertiseEntry)],
+      ['query'],
+    ),
+  'listMemberRelationships' : IDL.Func(
+      [NationId, IDL.Principal],
+      [IDL.Vec(Relationship)],
+      ['query'],
+    ),
+  'listMessages' : IDL.Func([ConversationId], [IDL.Vec(Message)], ['query']),
+  'listMyActivity' : IDL.Func([IDL.Nat], [Result__1_14], ['query']),
+  'listMyCapabilityInvocations' : IDL.Func(
+      [],
+      [IDL.Vec(CapabilityInvocation)],
+      ['query'],
+    ),
+  'listMyCaptures' : IDL.Func([], [IDL.Vec(Capture)], ['query']),
+  'listMyConversationSummaries' : IDL.Func(
+      [],
+      [IDL.Vec(ConversationSummary__2)],
+      ['query'],
+    ),
+  'listMyConversations' : IDL.Func(
+      [NationId],
+      [IDL.Vec(ConversationSummary__1)],
+      ['query'],
+    ),
+  'listMyCorrections' : IDL.Func(
+      [NationId],
+      [IDL.Vec(ExpertiseCorrection)],
+      ['query'],
+    ),
+  'listMyDiscoveryObservations' : IDL.Func(
+      [],
+      [IDL.Vec(DiscoveryObservation)],
+      ['query'],
+    ),
+  'listMyDrafts' : IDL.Func([], [IDL.Vec(Draft)], ['query']),
+  'listMyDraftsInNation' : IDL.Func([IDL.Nat], [IDL.Vec(Draft)], ['query']),
+  'listMyDueNotices' : IDL.Func([], [Result__1_13], ['query']),
+  'listMyExhibitionSessions' : IDL.Func(
+      [],
+      [IDL.Vec(ExhibitionSession)],
+      ['query'],
+    ),
+  'listMyFindings' : IDL.Func([], [IDL.Vec(Finding)], ['query']),
+  'listMyInferenceUsage' : IDL.Func(
+      [],
+      [IDL.Vec(InferenceUsageRecord)],
+      ['query'],
+    ),
   'listMyIntroductions' : IDL.Func(
       [],
       [IDL.Vec(IntroductionRequest)],
       ['query'],
     ),
+  'listMyInvitations' : IDL.Func([], [IDL.Vec(Invitation)], ['query']),
+  'listMyJoinRequests' : IDL.Func([], [IDL.Vec(JoinRequest)], ['query']),
+  'listMyKnowledgePackets' : IDL.Func(
+      [],
+      [IDL.Vec(KnowledgePacket)],
+      ['query'],
+    ),
+  'listMyMemory' : IDL.Func([], [IDL.Vec(MemoryEntry)], ['query']),
+  'listMyMemoryByKind' : IDL.Func(
+      [MemoryKind],
+      [IDL.Vec(MemoryEntry)],
+      ['query'],
+    ),
   'listMyNations' : IDL.Func([], [IDL.Vec(Nation)], ['query']),
+  'listMyNationsLanguages' : IDL.Func([], [LanguageResult_7], ['query']),
+  'listMyNotes' : IDL.Func([], [Result__1_12], ['query']),
+  'listMyObjectiveCheckIns' : IDL.Func(
+      [ObjectiveId],
+      [Result__1_11],
+      ['query'],
+    ),
+  'listMyOnboardingNations' : IDL.Func([], [IDL.Vec(Nation)], ['query']),
+  'listMyOrganizationFrameworks' : IDL.Func(
+      [],
+      [IDL.Vec(OrganizationFramework)],
+      ['query'],
+    ),
+  'listMyPendingInvitationMatches' : IDL.Func(
+      [],
+      [InvitationMatchListResult],
+      ['query'],
+    ),
+  'listMyPendingKinActions' : IDL.Func(
+      [],
+      [IDL.Vec(KinPendingAction)],
+      ['query'],
+    ),
+  'listMyPeople' : IDL.Func([], [PeopleListResult], ['query']),
+  'listMyPeopleSuggestions' : IDL.Func(
+      [],
+      [PeopleSuggestionListResult],
+      ['query'],
+    ),
+  'listMyPersonalTasks' : IDL.Func([], [Result__1_10], ['query']),
+  'listMyProfileFactHistory' : IDL.Func(
+      [],
+      [IDL.Vec(LivingProfileFactView)],
+      ['query'],
+    ),
+  'listMyProfileFacts' : IDL.Func([], [IDL.Vec(ProfileFact)], ['query']),
+  'listMyProfileFactsByCategory' : IDL.Func(
+      [LivingProfileCategory],
+      [IDL.Vec(LivingProfileFactView)],
+      ['query'],
+    ),
+  'listMyProjects' : IDL.Func([], [IDL.Vec(ProjectView)], ['query']),
+  'listMyRecurringObjectives' : IDL.Func([], [Result__1_9], ['query']),
+  'listMyReflections' : IDL.Func([], [IDL.Vec(Reflection)], ['query']),
+  'listMyRelationships' : IDL.Func(
+      [NationId],
+      [IDL.Vec(Relationship)],
+      ['query'],
+    ),
+  'listMyScheduledItems' : IDL.Func([], [Result__1_8], ['query']),
+  'listMySidekickTurns' : IDL.Func([], [IDL.Vec(ConversationTurn)], ['query']),
   'listMyStakes' : IDL.Func([], [IDL.Vec(StakingView)], ['query']),
+  'listMyTasks' : IDL.Func([], [IDL.Vec(Task)], ['query']),
+  'listMyTranscripts' : IDL.Func([], [IDL.Vec(TranscriptSummary)], ['query']),
+  'listMyUnfinishedWork' : IDL.Func([], [IDL.Vec(MemoryEntry)], ['query']),
+  'listMyVocabulary' : IDL.Func([], [LanguageResult_6], ['query']),
+  'listMyWorkflowMemory' : IDL.Func(
+      [IDL.Nat],
+      [IDL.Vec(MemoryEntry)],
+      ['query'],
+    ),
+  'listMyWorkflows' : IDL.Func([], [IDL.Vec(WorkflowState)], ['query']),
+  'listMyWorkspaceCollaborators' : IDL.Func(
+      [],
+      [IDL.Vec(WorkspaceCollaborator)],
+      ['query'],
+    ),
   'listNationDocuments' : IDL.Func(
       [NationId],
       [IDL.Vec(NationDocument)],
+      ['query'],
+    ),
+  'listNationExpertise' : IDL.Func(
+      [NationId],
+      [IDL.Vec(ExpertiseEntry)],
       ['query'],
     ),
   'listNationFiles' : IDL.Func(
@@ -2461,6 +6907,11 @@ export const idlService = IDL.Service({
       [IDL.Vec(NationMember)],
       ['query'],
     ),
+  'listNationProjects' : IDL.Func(
+      [NationId],
+      [IDL.Vec(ProjectView)],
+      ['query'],
+    ),
   'listNationProposals' : IDL.Func(
       [NationId],
       [IDL.Vec(NationProposal)],
@@ -2471,6 +6922,7 @@ export const idlService = IDL.Service({
       [IDL.Vec(GovernanceRole)],
       ['query'],
     ),
+  'listNationShares' : IDL.Func([NationId], [IDL.Vec(ShareRecord)], ['query']),
   'listNationTreasuryTransactions' : IDL.Func(
       [NationId],
       [IDL.Vec(NationTreasuryTransaction)],
@@ -2482,7 +6934,36 @@ export const idlService = IDL.Service({
       [IDL.Vec(NetworkNationProfile)],
       ['query'],
     ),
+  'listNextActions' : IDL.Func([], [IDL.Vec(NextAction)], ['query']),
+  'listOnboardingAnswers' : IDL.Func(
+      [OnboardingSessionId],
+      [IDL.Vec(OnboardingAnswer)],
+      ['query'],
+    ),
+  'listOnboardingKinds' : IDL.Func(
+      [],
+      [
+        IDL.Vec(
+          IDL.Record({
+            'labelText' : IDL.Text,
+            'templateKey' : IDL.Text,
+            'kindKey' : IDL.Text,
+          })
+        ),
+      ],
+      ['query'],
+    ),
+  'listOnboardingPaths' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Record({ 'pathKey' : IDL.Text, 'labelText' : IDL.Text }))],
+      ['query'],
+    ),
   'listPendingContributions' : IDL.Func([], [IDL.Vec(Contribution)], ['query']),
+  'listPermissionContracts' : IDL.Func(
+      [],
+      [IDL.Vec(PermissionContract)],
+      ['query'],
+    ),
   'listPipelineInteractions' : IDL.Func(
       [PipelineItemId],
       [IDL.Vec(PipelineInteraction)],
@@ -2493,11 +6974,22 @@ export const idlService = IDL.Service({
       [IDL.Vec(PipelineItem)],
       ['query'],
     ),
+  'listProjectHistory' : IDL.Func(
+      [NationId],
+      [IDL.Vec(ProjectHistory)],
+      ['query'],
+    ),
+  'listProjectTasks' : IDL.Func([ProjectId], [IDL.Vec(Task)], ['query']),
   'listProposals' : IDL.Func([], [IDL.Vec(ProposalView)], ['query']),
   'listPublicComments' : IDL.Func([], [IDL.Vec(PublicComment)], ['query']),
   'listPublicSubmissions' : IDL.Func(
       [],
       [IDL.Vec(DiscoverySubmission)],
+      ['query'],
+    ),
+  'listPublishedExpertise' : IDL.Func(
+      [NationId],
+      [IDL.Vec(PublishedExpertise)],
       ['query'],
     ),
   'listRecommendations' : IDL.Func(
@@ -2520,10 +7012,33 @@ export const idlService = IDL.Service({
       [IDL.Vec(RoleDelegation)],
       ['query'],
     ),
+  'listSessionTransitions' : IDL.Func(
+      [ExhibitionSessionId],
+      [IDL.Vec(VisitorTransition)],
+      ['query'],
+    ),
+  'listSessionVisitorProfiles' : IDL.Func(
+      [ExhibitionSessionId],
+      [IDL.Vec(VisitorProfile)],
+      ['query'],
+    ),
+  'listSharedWithMe' : IDL.Func([], [IDL.Vec(SharedWithMeItem)], ['query']),
   'listStakePresets' : IDL.Func([], [IDL.Vec(StakePreset)], ['query']),
+  'listSupportedTimeZones' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
   'listTreasuryTransactions' : IDL.Func(
       [],
       [IDL.Vec(TreasuryTransaction)],
+      ['query'],
+    ),
+  'listUndripArticles' : IDL.Func([], [IDL.Vec(UndripArticle)], ['query']),
+  'listUndripInitiatives' : IDL.Func(
+      [],
+      [IDL.Vec(UndripAuthorizationRecord)],
+      ['query'],
+    ),
+  'listVisualComponentContracts' : IDL.Func(
+      [],
+      [IDL.Vec(VisualComponentContract)],
       ['query'],
     ),
   'listWaitlistEntries' : IDL.Func([], [IDL.Vec(WaitlistEntry)], ['query']),
@@ -2532,7 +7047,39 @@ export const idlService = IDL.Service({
       [IDL.Vec(WorkspaceApp)],
       ['query'],
     ),
+  'loadUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
   'lockStake' : IDL.Func([IDL.Nat, IDL.Nat], [StakingRecord], []),
+  'lookupInvitationByToken' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(InvitationPublicView)],
+      ['query'],
+    ),
+  'lookupLanguageForKin' : IDL.Func(
+      [IDL.Opt(LanguageNationId), IDL.Text],
+      [LanguageResult_5],
+      ['query'],
+    ),
+  'lookupReferralCode' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
+  'markConversationRead' : IDL.Func(
+      [ConversationId, MessageId],
+      [SaveConversationResult],
+      [],
+    ),
+  'markExternalData' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [ExternalData],
+      ['query'],
+    ),
+  'markProfileFactReplaced' : IDL.Func(
+      [MemoryEntryId, IDL.Opt(MemoryEntryId)],
+      [MemoryResult],
+      [],
+    ),
+  'matchPeopleToNeed' : IDL.Func(
+      [NeedTarget],
+      [IDL.Vec(MatchResult)],
+      ['query'],
+    ),
   'moderateComment' : IDL.Func(
       [CommentId, CommentModerationStatus],
       [ModerateCommentResult],
@@ -2553,9 +7100,30 @@ export const idlService = IDL.Service({
       [SaveDissolutionResult],
       [],
     ),
+  'openExhibitionSession' : IDL.Func([IDL.Text], [ExhibitionResult], []),
+  'openLivingWindow' : IDL.Func(
+      [IDL.Text, IDL.Opt(NationId)],
+      [OpenLivingWindowResult],
+      [],
+    ),
+  'pauseExhibitionSession' : IDL.Func(
+      [ExhibitionSessionId],
+      [ExhibitionResult],
+      [],
+    ),
+  'persistVoiceTurn' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Nat, SidekickSpeaker, IDL.Text],
+      [VoiceTurnPersistResult],
+      [],
+    ),
   'postDiscussionReply' : IDL.Func(
       [DiscussionThreadId, IDL.Text],
       [SaveDiscussionPostResult],
+      [],
+    ),
+  'previewInvitation' : IDL.Func(
+      [InvitationDraft],
+      [InvitationPreviewResult],
       [],
     ),
   'proposeAmendment' : IDL.Func(
@@ -2566,6 +7134,16 @@ export const idlService = IDL.Service({
   'proposeDissolution' : IDL.Func(
       [NationId, IDL.Text, IDL.Text],
       [SaveDissolutionResult],
+      [],
+    ),
+  'proposeRelationship' : IDL.Func(
+      [NationId, IDL.Principal, RelationshipKind, IDL.Text],
+      [SaveRelationshipResult],
+      [],
+    ),
+  'publishExpertise' : IDL.Func(
+      [NationId, IDL.Text, IDL.Text, IDL.Opt(IDL.Principal)],
+      [SavePublishedExpertiseResult],
       [],
     ),
   'raiseAssignmentPriority' : IDL.Func(
@@ -2584,9 +7162,25 @@ export const idlService = IDL.Service({
       [RatifySuccessionPlanResult],
       [],
     ),
+  'recordAction' : IDL.Func(
+      [NationId, ActionKind, IDL.Text, IDL.Text],
+      [IDL.Variant({ 'ok' : ActionLogId, 'err' : CollectiveError })],
+      [],
+    ),
   'recordAuthorityDeparture' : IDL.Func(
       [NationId, AuthorityPositionId, AuthorityTermEventKind, IDL.Text],
       [RecordAuthorityTermEventResult],
+      [],
+    ),
+  'recordCapture' : IDL.Func(
+      [
+        CaptureKind,
+        IDL.Text,
+        IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+        IDL.Opt(CaptureLocation),
+        IDL.Bool,
+      ],
+      [IDL.Opt(Capture)],
       [],
     ),
   'recordCensusEntry' : IDL.Func(
@@ -2607,9 +7201,35 @@ export const idlService = IDL.Service({
       [RecordImpressionResult],
       [],
     ),
+  'recordConnectionScopes' : IDL.Func(
+      [ExternalConnectionId, IDL.Vec(IDL.Text)],
+      [ConnectionOpResult],
+      [],
+    ),
+  'recordConversationSummary' : IDL.Func([IDL.Text], [MemoryResult], []),
   'recordDataExport' : IDL.Func(
       [NationId, DissolutionId, IDL.Text],
       [SaveDissolutionResult],
+      [],
+    ),
+  'recordDiscoveryObservation' : IDL.Func(
+      [IDL.Text, IDL.Nat],
+      [IntelligenceFrameworkResult],
+      [],
+    ),
+  'recordExhibitionReturnConversation' : IDL.Func(
+      [IDL.Opt(SidekickConversationId)],
+      [ReturnConversationResult],
+      [],
+    ),
+  'recordFinding' : IDL.Func(
+      [CaptureId, IDL.Text, IDL.Vec(LabelSuggestion)],
+      [IDL.Opt(Finding)],
+      [],
+    ),
+  'recordManualDraftEdit' : IDL.Func(
+      [DraftId, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [DraftResult],
       [],
     ),
   'recordMemberDeparture' : IDL.Func(
@@ -2622,12 +7242,72 @@ export const idlService = IDL.Service({
       [SaveDissolutionResult],
       [],
     ),
+  'recordProjectCompletion' : IDL.Func(
+      [ProjectId, IDL.Text],
+      [SaveProjectHistoryResult],
+      [],
+    ),
+  'recordReflection' : IDL.Func(
+      [ReflectionKind, IDL.Text],
+      [IntelligenceFrameworkResult],
+      [],
+    ),
   'recordTreasuryTransaction' : IDL.Func(
       [TreasuryCategory, TreasuryDirection, IDL.Nat, IDL.Text],
       [TreasuryTransaction],
       [],
     ),
+  'recordUndripAuthorizationStage' : IDL.Func(
+      [UndripAuthorizationStageId, UndripAuthorizationStage, IDL.Opt(IDL.Text)],
+      [UndripFrameworkResult],
+      [],
+    ),
+  'recordUndripInitiative' : IDL.Func([IDL.Text], [UndripFrameworkResult], []),
+  'recordVoiceSession' : IDL.Func([IDL.Nat], [VoiceMetering], []),
   'recuseFromAppeal' : IDL.Func([AppealId, IDL.Text], [SaveAppealResult], []),
+  'refreshRollingSummary' : IDL.Func(
+      [SidekickConversationId, IDL.Opt(VisitContext)],
+      [RollingSummaryResult],
+      [],
+    ),
+  'regenerateFutureConcept' : IDL.Func([IDL.Text], [ImageGenerationResult], []),
+  'registerCaller' : IDL.Func([], [RegisterCallerResult], []),
+  'rejectFindingSuggestion' : IDL.Func(
+      [FindingId, IDL.Nat],
+      [IDL.Opt(Finding)],
+      [],
+    ),
+  'rejectInvitationMatch' : IDL.Func(
+      [PersonId, InvitationRef],
+      [PeopleActionResult],
+      [],
+    ),
+  'removeAffiliation' : IDL.Func(
+      [MemberAffiliationId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'removeAvailability' : IDL.Func(
+      [MemberAvailabilityId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'removeExpertise' : IDL.Func(
+      [ExpertiseEntryId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'removeFutureConceptImage' : IDL.Func([IDL.Text], [FutureConceptResult], []),
+  'removeRelationship' : IDL.Func(
+      [RelationshipId],
+      [IDL.Opt(CollectiveError)],
+      [],
+    ),
+  'removeVocabularyItem' : IDL.Func(
+      [SavedVocabularyId],
+      [LanguageResult_4],
+      [],
+    ),
   'renameNationFile' : IDL.Func(
       [NationId, NationFileId, IDL.Text],
       [SaveFileResult],
@@ -2643,9 +7323,19 @@ export const idlService = IDL.Service({
       [SaveConstitutionResult],
       [],
     ),
+  'replaceFutureConceptImage' : IDL.Func(
+      [IDL.Text, FutureConceptUpload],
+      [FutureConceptResult],
+      [],
+    ),
   'reportComment' : IDL.Func(
       [VisitorSessionId, CommentId, IDL.Opt(IDL.Text)],
       [ReportCommentResult],
+      [],
+    ),
+  'reportVoiceSessionEnded' : IDL.Func(
+      [IDL.Text],
+      [VoiceSessionReportResult],
       [],
     ),
   'requestAssignment' : IDL.Func(
@@ -2668,6 +7358,28 @@ export const idlService = IDL.Service({
       [RequestIntroductionResult],
       [],
     ),
+  'requestVisitorConversation' : IDL.Func(
+      [IDL.Bool],
+      [VisitorConversationResult],
+      [],
+    ),
+  'rescheduleScheduledItem' : IDL.Func(
+      [ScheduledItemId, Timestamp],
+      [Result__1],
+      [],
+    ),
+  'resendInvitation' : IDL.Func([InvitationId], [SendInvitationResult], []),
+  'resolveMyRelativeTime' : IDL.Func([IDL.Text], [Result__1_7], ['query']),
+  'resolveReflection' : IDL.Func(
+      [ReflectionId, ReflectionKind],
+      [IntelligenceFrameworkResult],
+      [],
+    ),
+  'resolveWorkflowPlan' : IDL.Func(
+      [NationId, IDL.Text],
+      [CapabilityResult],
+      [],
+    ),
   'respondToIntroduction' : IDL.Func(
       [IntroductionRequestId, IDL.Bool],
       [RespondIntroductionResult],
@@ -2678,7 +7390,28 @@ export const idlService = IDL.Service({
       [RestoreEmergencySuspensionResult],
       [],
     ),
+  'resumeConversation' : IDL.Func(
+      [SidekickConversationId],
+      [ResumeConversationResult],
+      [],
+    ),
+  'resumeExhibitionSession' : IDL.Func(
+      [ExhibitionSessionId],
+      [ExhibitionResult],
+      [],
+    ),
   'resumeLaunch' : IDL.Func([NationId], [ResumeLaunchResult], []),
+  'retainConversationKnowledge' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Text, KnowledgeLabel],
+      [KnowledgeExtractResult],
+      [],
+    ),
+  'retainMemory' : IDL.Func(
+      [MemoryScope, IDL.Nat, MemoryKind, MemorySource, IDL.Text],
+      [MemoryResult],
+      [],
+    ),
+  'retrySidekickMessage' : IDL.Func([IDL.Opt(NationId)], [SidekickResult], []),
   'reviewContribution' : IDL.Func(
       [
         ContributionId,
@@ -2698,7 +7431,28 @@ export const idlService = IDL.Service({
       [SaveMemberDepartureResult],
       [],
     ),
+  'revokeConnection' : IDL.Func(
+      [ExternalConnectionId],
+      [ConnectionOpResult],
+      [],
+    ),
   'revokeDelegation' : IDL.Func([], [], []),
+  'revokeFoundingInvitationLink' : IDL.Func(
+      [NationId, IDL.Nat],
+      [InvitationLinkResult],
+      [],
+    ),
+  'revokeGeneralInvitationLink' : IDL.Func(
+      [NationId],
+      [InvitationLinkResult],
+      [],
+    ),
+  'revokeInvitation' : IDL.Func([InvitationId], [InvitationResult], []),
+  'revokeProviderCredential' : IDL.Func(
+      [ProviderId],
+      [IntelligenceConfigResult],
+      [],
+    ),
   'revokeRole' : IDL.Func(
       [NationId, RoleAssignmentId],
       [SaveRoleAssignmentResult],
@@ -2707,6 +7461,17 @@ export const idlService = IDL.Service({
   'revokeRoleDelegation' : IDL.Func(
       [NationId, RoleDelegationId],
       [SaveRoleDelegationResult],
+      [],
+    ),
+  'revokeShare' : IDL.Func([ShareRecordId], [SaveShareResult], []),
+  'saveAffiliation' : IDL.Func(
+      [NationId, IDL.Text, IDL.Text],
+      [SaveAffiliationResult],
+      [],
+    ),
+  'saveAvailability' : IDL.Func(
+      [NationId, IDL.Text, IDL.Opt(IDL.Nat)],
+      [SaveAvailabilityResult],
       [],
     ),
   'saveCollaborationProfile' : IDL.Func(
@@ -2724,6 +7489,16 @@ export const idlService = IDL.Service({
       [SaveConstitutionResult],
       [],
     ),
+  'saveConversationalDocument' : IDL.Func(
+      [ConversationalDocumentInput],
+      [ActionOutcome],
+      [],
+    ),
+  'saveExpertise' : IDL.Func(
+      [NationId, IDL.Text, ExpertiseProvenance, IDL.Opt(IDL.Text)],
+      [SaveExpertiseResult],
+      [],
+    ),
   'saveLeadNote' : IDL.Func(
       [LeadId, IDL.Opt(IDL.Text)],
       [UpdateLeadResult],
@@ -2737,6 +7512,11 @@ export const idlService = IDL.Service({
   'saveNationTheme' : IDL.Func(
       [NationId, NationTheme],
       [SaveNationThemeResult],
+      [],
+    ),
+  'saveOnboardingAnswer' : IDL.Func(
+      [OnboardingSessionId, IDL.Text, IDL.Text],
+      [OnboardingResult],
       [],
     ),
   'savePrivacySettings' : IDL.Func(
@@ -2754,15 +7534,102 @@ export const idlService = IDL.Service({
       [SaveSuccessionPlanResult],
       [],
     ),
+  'saveVisualToFiles' : IDL.Func(
+      [NationId, IDL.Opt(NationFolderId), IDL.Text, IDL.Text, ExternalBlob],
+      [SaveVisualResult],
+      [],
+    ),
+  'saveVisualToFilesWithCounter' : IDL.Func(
+      [NationId, IDL.Opt(NationFolderId), IDL.Text, IDL.Text, ExternalBlob],
+      [SaveVisualFileResult],
+      [],
+    ),
+  'saveVocabularyItem' : IDL.Func(
+      [SavedVocabularyInput],
+      [LanguageResult_3],
+      [],
+    ),
   'schema' : IDL.Func([], [IDL.Text], ['query']),
+  'searchCapabilities' : IDL.Func(
+      [IDL.Text],
+      [IDL.Vec(CapabilityDescriptor)],
+      ['query'],
+    ),
   'searchDirectory' : IDL.Func(
       [IDL.Text, IDL.Opt(DirectoryEntryKind)],
       [IDL.Vec(DirectoryEntry)],
       ['query'],
     ),
+  'searchLanguageEntries' : IDL.Func(
+      [LanguageNationId, IDL.Text],
+      [LanguageResult_2],
+      ['query'],
+    ),
+  'searchMatches' : IDL.Func(
+      [MatchCriteria],
+      [IDL.Vec(MatchResult)],
+      ['query'],
+    ),
+  'searchMyTranscripts' : IDL.Func(
+      [IDL.Text],
+      [TranscriptSearchResult],
+      ['query'],
+    ),
+  'searchUndripArticles' : IDL.Func(
+      [IDL.Text],
+      [IDL.Vec(UndripArticle)],
+      ['query'],
+    ),
+  'seedCapabilityRegistry' : IDL.Func([], [IDL.Nat], []),
+  'sendInvitation' : IDL.Func([InvitationDraft], [SendInvitationResult], []),
+  'sendMessage' : IDL.Func([ConversationId, IDL.Text], [SendMessageResult], []),
+  'sendSidekickMessage' : IDL.Func(
+      [IDL.Text, IDL.Opt(NationId)],
+      [SidekickResult],
+      [],
+    ),
+  'setEmergencyShutdown' : IDL.Func([IDL.Bool], [IntelligenceConfigResult], []),
   'setExecutionPaused' : IDL.Func(
       [NationId, IDL.Bool],
       [SaveExecutionRequestResult],
+      [],
+    ),
+  'setExhibitionMode' : IDL.Func(
+      [ExhibitionModeAction],
+      [ExhibitionResult],
+      [],
+    ),
+  'setImageGenerationSettings' : IDL.Func(
+      [ImageGenerationSettingsInput],
+      [ImageSettingsResult],
+      [],
+    ),
+  'setKinOnboardingStatus' : IDL.Func([KinOnboardingStatus], [KinResult], []),
+  'setKnowledgeConsent' : IDL.Func(
+      [IDL.Bool, IDL.Bool],
+      [KnowledgeConsentResult],
+      [],
+    ),
+  'setKnowledgePacketActive' : IDL.Func(
+      [KnowledgePacketId, IDL.Bool],
+      [KnowledgeResult],
+      [],
+    ),
+  'setKnowledgePacketVisibility' : IDL.Func(
+      [KnowledgePacketId, KnowledgePrivacy],
+      [PrivacyUpdateResult],
+      [],
+    ),
+  'setLanguageLimits' : IDL.Func(
+      [LanguageNationId, LanguageLimits],
+      [LanguageResult_1],
+      [],
+    ),
+  'setMyQuietHours' : IDL.Func([QuietHoursInput], [Result__1_6], []),
+  'setMyTimeZone' : IDL.Func([IDL.Text], [Result__1_5], []),
+  'setMyTimeZoneFromSource' : IDL.Func(
+      [IDL.Text, TimeZoneSource],
+      [Result__1_4],
       [],
     ),
   'setNetworkOptIn' : IDL.Func(
@@ -2770,8 +7637,80 @@ export const idlService = IDL.Service({
       [SetNetworkOptInResult],
       [],
     ),
+  'setProfileFactVisibility' : IDL.Func(
+      [MemoryEntryId, KnowledgePrivacy],
+      [PrivacyUpdateResult],
+      [],
+    ),
+  'setProviderCredential' : IDL.Func(
+      [ProviderId, IDL.Text],
+      [IntelligenceConfigResult],
+      [],
+    ),
+  'setRealtimeVoiceSelection' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [IntelligenceConfigResult],
+      [],
+    ),
+  'setRetentionConsent' : IDL.Func(
+      [IDL.Bool, IDL.Bool, IDL.Bool],
+      [RetentionConsentResult],
+      [],
+    ),
+  'setRetentionSwitch' : IDL.Func(
+      [RetentionSwitch, IDL.Bool],
+      [RetentionConsentResult],
+      [],
+    ),
   'setReviewerRole' : IDL.Func([IDL.Principal, IDL.Bool], [], []),
+  'setSurfaceAssignment' : IDL.Func(
+      [IntelligenceSurface, ProviderId, IDL.Text],
+      [IntelligenceConfigResult],
+      [],
+    ),
+  'setVisitorCapabilityBoundary' : IDL.Func(
+      [IDL.Vec(IDL.Text), IDL.Bool],
+      [ExhibitionResult],
+      [],
+    ),
+  'setVisitorConsent' : IDL.Func(
+      [ExhibitionSessionId, VisitorTransitionId, VisitorConsentState],
+      [ExhibitionResult],
+      [],
+    ),
+  'setWorkflowStatus' : IDL.Func(
+      [IDL.Text, WorkflowStatus],
+      [IDL.Opt(WorkflowState)],
+      [],
+    ),
+  'shareResource' : IDL.Func(
+      [NationId, ShareResourceKind, IDL.Nat, ShareRecipientKind],
+      [SaveShareResult],
+      [],
+    ),
+  'snoozeScheduledItem' : IDL.Func([ScheduledItemId, IDL.Nat], [Result__1], []),
   'startChallenge' : IDL.Func([VisitorSessionId], [StartChallengeResult], []),
+  'startConversation' : IDL.Func([IDL.Opt(IDL.Text)], [ConversationResult], []),
+  'startDirectConversation' : IDL.Func(
+      [NationId, IDL.Principal],
+      [SaveConversationResult],
+      [],
+    ),
+  'startOnboarding' : IDL.Func(
+      [OnboardingKind, OnboardingPath],
+      [OnboardingResult],
+      [],
+    ),
+  'startVisitorTransition' : IDL.Func(
+      [ExhibitionSessionId],
+      [ExhibitionResult],
+      [],
+    ),
+  'storeFutureConceptImage' : IDL.Func(
+      [IDL.Text, ExternalBlob],
+      [FutureConceptResult],
+      [],
+    ),
   'submitChallengeResponse' : IDL.Func(
       [VisitorSessionId, IDL.Nat, IDL.Opt(IDL.Text)],
       [SubmitChallengeResponseResult],
@@ -2839,15 +7778,124 @@ export const idlService = IDL.Service({
       [WaitlistSubmitResult],
       [],
     ),
+  'suggestVisitorFacts' : IDL.Func(
+      [
+        ExhibitionSessionId,
+        VisitorTransitionId,
+        IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+      ],
+      [ExhibitionResult],
+      [],
+    ),
+  'switchActiveNation' : IDL.Func([NationId], [NationSwitchResult], []),
+  'syncLivingWindow' : IDL.Func(
+      [IDL.Text, IDL.Vec(WindowEdit)],
+      [WindowSyncResult],
+      [],
+    ),
+  'testIntelligenceConnections' : IDL.Func(
+      [],
+      [IntelligenceConnectionTests],
+      [],
+    ),
+  'testProviderConnection' : IDL.Func([ProviderId], [ConnectionTestResult], []),
+  'testRealtimeVoiceConnection' : IDL.Func([], [ConnectionTestOutcome], []),
+  'testTextConnection' : IDL.Func([], [ConnectionTestOutcome], []),
+  'transform' : IDL.Func(
+      [TransformationInput],
+      [TransformationOutput],
+      ['query'],
+    ),
   'unlockStake' : IDL.Func([StakingId], [StakingRecord], []),
+  'unpublishExpertise' : IDL.Func(
+      [NationId, PublishedExpertiseId],
+      [SavePublishedExpertiseResult],
+      [],
+    ),
+  'updateConnectionScopes' : IDL.Func(
+      [ExternalConnectionId, IDL.Vec(IDL.Text)],
+      [ConnectionOpResult],
+      [],
+    ),
+  'updateDraft' : IDL.Func(
+      [DraftId, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [DraftResult],
+      [],
+    ),
   'updateEmissionSchedule' : IDL.Func([IDL.Nat, IDL.Nat], [Result], []),
+  'updateInferenceQuotaSettings' : IDL.Func(
+      [InferenceQuotaSettings],
+      [InferenceQuotaSettings],
+      [],
+    ),
+  'updateLanguageEntry' : IDL.Func(
+      [LanguageEntryId, LanguageEntryUpdate],
+      [LanguageResult],
+      [],
+    ),
   'updateLeadStatus' : IDL.Func([LeadId, LeadStatus], [UpdateLeadResult], []),
+  'updateMyKinSettings' : IDL.Func([KinSettingsUpdate], [KinResult], []),
+  'updateMyPerson' : IDL.Func([PersonId, PersonInput], [PersonResult], []),
+  'updateNote' : IDL.Func([NoteId, NoteUpdate], [Result__1_3], []),
+  'updatePersonalTask' : IDL.Func(
+      [PersonalTaskId, PersonalTaskUpdate],
+      [Result__1_2],
+      [],
+    ),
+  'updateProject' : IDL.Func(
+      [
+        ProjectId,
+        IDL.Text,
+        IDL.Text,
+        IDL.Opt(IDL.Principal),
+        IDL.Vec(IDL.Principal),
+      ],
+      [SaveProjectResult],
+      [],
+    ),
+  'updateProjectContextNote' : IDL.Func(
+      [ProjectId, IDL.Text],
+      [SaveProjectResult],
+      [],
+    ),
+  'updatePublicFormLimitSettings' : IDL.Func([PublicFormLimitSettings], [], []),
+  'updateRecurringObjective' : IDL.Func(
+      [ObjectiveId, RecurringObjectiveUpdate],
+      [Result__1_1],
+      [],
+    ),
   'updateRoleCapabilities' : IDL.Func(
       [NationId, GovernanceRoleId, IDL.Vec(GovernanceCapability)],
       [SaveRoleResult],
       [],
     ),
+  'updateScheduledItem' : IDL.Func(
+      [ScheduledItemId, ScheduledItemUpdate],
+      [Result__1],
+      [],
+    ),
+  'updateTask' : IDL.Func(
+      [TaskId, IDL.Text, IDL.Principal, Timestamp, TaskStatus],
+      [SaveTaskResult],
+      [],
+    ),
   'updateTokenomicsConfig' : IDL.Func([IDL.Vec(TokenAllocation)], [Result], []),
+  'updateUsageLimits' : IDL.Func([UsageLimitsUpdate], [UsageLimitsResult], []),
+  'updateVisitorConversationSettings' : IDL.Func(
+      [VisitorConversationSettings],
+      [VisitorConversationStatus],
+      [],
+    ),
+  'updateWorkflowState' : IDL.Func(
+      [IDL.Text, IDL.Nat, IDL.Text, IDL.Text],
+      [IDL.Opt(WorkflowState)],
+      [],
+    ),
+  'uploadFutureConceptImage' : IDL.Func(
+      [IDL.Text, FutureConceptUpload],
+      [FutureConceptResult],
+      [],
+    ),
   'validateGovernanceRuleSet' : IDL.Func(
       [GovernanceRuleSet],
       [IDL.Opt(GovernanceError)],
@@ -2941,11 +7989,35 @@ export const idlFactory = ({ IDL }) => {
     'ok' : AuthorityTermEventId,
     'err' : LifecycleError,
   });
+  const FindingId = IDL.Nat;
+  const SuggestionStatus = IDL.Variant({
+    'suggested' : IDL.Null,
+    'rejected' : IDL.Null,
+    'accepted' : IDL.Null,
+    'corrected' : IDL.Null,
+  });
+  const LabelSuggestion = IDL.Record({
+    'status' : SuggestionStatus,
+    'suggestedLabel' : IDL.Text,
+    'correctedLabel' : IDL.Opt(IDL.Text),
+  });
+  const Timestamp = IDL.Int;
+  const CaptureId = IDL.Nat;
+  const Finding = IDL.Record({
+    'id' : FindingId,
+    'title' : IDL.Text,
+    'suggestions' : IDL.Vec(LabelSuggestion),
+    'owner' : IDL.Principal,
+    'timestamp' : Timestamp,
+    'capture' : CaptureId,
+    'verifiedLabels' : IDL.Vec(IDL.Text),
+  });
   const GovernanceError = IDL.Variant({
     'setupCancelledRecoverable' : IDL.Null,
     'unknownConstitution' : IDL.Null,
     'notInFoundingSetup' : IDL.Null,
     'missingTitle' : IDL.Null,
+    'textTooLong' : IDL.Nat,
     'notAuthorized' : IDL.Null,
     'alreadyVoted' : IDL.Null,
     'invalidTimelock' : IDL.Null,
@@ -2957,6 +8029,7 @@ export const idlFactory = ({ IDL }) => {
     'unknownRole' : IDL.Null,
     'unknownExecutionRequest' : IDL.Null,
     'notNationMember' : IDL.Null,
+    'titleTooLong' : IDL.Nat,
     'invalidRuleSet' : IDL.Null,
     'setupExpiredRecoverable' : IDL.Null,
     'proposalNotPassed' : IDL.Null,
@@ -2964,6 +8037,7 @@ export const idlFactory = ({ IDL }) => {
     'delegationExpired' : IDL.Null,
     'notFoundingAuthority' : IDL.Null,
     'missingName' : IDL.Null,
+    'nameTooLong' : IDL.Nat,
     'missingSummary' : IDL.Null,
     'conflictOfInterest' : IDL.Null,
     'unknownNation' : IDL.Null,
@@ -2973,15 +8047,306 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : GovernanceError,
   });
+  const InvitationLinkStatus = IDL.Variant({
+    'active' : IDL.Null,
+    'revoked' : IDL.Null,
+    'expired' : IDL.Null,
+    'accepted' : IDL.Null,
+  });
+  const InvitationLinkOutcome = IDL.Record({
+    'status' : InvitationLinkStatus,
+    'nation' : NationId,
+    'kind' : IDL.Variant({ 'founding' : IDL.Null, 'general' : IDL.Null }),
+    'canAccept' : IDL.Bool,
+    'nationName' : IDL.Text,
+    'message' : IDL.Text,
+  });
+  const AcceptFoundingLinkResult = IDL.Variant({
+    'ok' : InvitationLinkOutcome,
+    'err' : GovernanceError,
+  });
+  const AcceptGeneralLinkResult = IDL.Variant({
+    'ok' : InvitationLinkOutcome,
+    'err' : GovernanceError,
+  });
+  const ShareRecordId = IDL.Nat;
+  const InvitationId = IDL.Nat;
+  const InvitationPurpose = IDL.Variant({
+    'introduction' : IDL.Null,
+    'workspaceCollaborator' : IDL.Null,
+  });
+  const InvitationErrorKind = IDL.Variant({
+    'invalidEmail' : IDL.Null,
+    'revoked' : IDL.Null,
+    'expired' : IDL.Null,
+    'notAuthorized' : IDL.Null,
+    'selfInvitation' : IDL.Null,
+    'invalidRecipient' : IDL.Null,
+    'notFound' : IDL.Null,
+    'invalidCode' : IDL.Null,
+    'notSignedIn' : IDL.Null,
+    'alreadyAccepted' : IDL.Null,
+    'workspaceNotFound' : IDL.Null,
+    'exhibitionAccessNotAllowed' : IDL.Null,
+    'resourceNotAvailable' : IDL.Null,
+  });
+  const InvitationError = IDL.Record({
+    'kind' : InvitationErrorKind,
+    'message' : IDL.Text,
+  });
+  const AcceptInvitationResult__1 = IDL.Variant({
+    'ok' : IDL.Record({
+      'appliedShareIds' : IDL.Vec(ShareRecordId),
+      'invitationId' : InvitationId,
+      'workspace' : IDL.Opt(NationId),
+      'purpose' : InvitationPurpose,
+    }),
+    'err' : InvitationError,
+  });
   const MemberAdmissionId = IDL.Nat;
   const AcceptInvitationResult = IDL.Variant({
     'ok' : MemberAdmissionId,
     'err' : GovernanceError,
   });
+  const AcceptReferralResult = IDL.Variant({
+    'ok' : IDL.Null,
+    'err' : InvitationError,
+  });
+  const DisclosureResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ScheduledItemId = IDL.Nat;
+  const ObjectiveId = IDL.Nat;
+  const DueNoticeRef = IDL.Variant({
+    'scheduledItem' : ScheduledItemId,
+    'objectiveCheckIn' : ObjectiveId,
+  });
+  const DeliveryStatus = IDL.Variant({
+    'scheduled' : IDL.Null,
+    'emailed' : IDL.Null,
+    'cancelled' : IDL.Null,
+    'deliveredInApp' : IDL.Null,
+    'snoozed' : IDL.Null,
+    'dismissed' : IDL.Null,
+    'heldForQuietHours' : IDL.Null,
+    'failed' : IDL.Text,
+  });
+  const ScheduledKind = IDL.Variant({
+    'alarm' : IDL.Null,
+    'appointment' : IDL.Null,
+    'reminder' : IDL.Null,
+  });
+  const ScheduledItem = IDL.Record({
+    'id' : ScheduledItemId,
+    'status' : DeliveryStatus,
+    'title' : IDL.Text,
+    'deliveredAt' : IDL.Opt(Timestamp),
+    'owner' : IDL.Principal,
+    'kind' : ScheduledKind,
+    'createdAt' : Timestamp,
+    'emailOptIn' : IDL.Bool,
+    'endAt' : IDL.Opt(Timestamp),
+    'firedAt' : IDL.Opt(Timestamp),
+    'updatedAt' : Timestamp,
+    'clientRequestId' : IDL.Text,
+    'fireAt' : Timestamp,
+    'details' : IDL.Text,
+    'snoozeCount' : IDL.Nat,
+    'timeZone' : IDL.Text,
+  });
+  const ObjectiveState = IDL.Variant({
+    'active' : IDL.Null,
+    'cancelled' : IDL.Null,
+  });
+  const Cadence = IDL.Variant({
+    'monthly' : IDL.Null,
+    'daily' : IDL.Null,
+    'weekly' : IDL.Null,
+  });
+  const RecurringObjective = IDL.Record({
+    'id' : ObjectiveId,
+    'status' : DeliveryStatus,
+    'title' : IDL.Text,
+    'deliveredAt' : IDL.Opt(Timestamp),
+    'lastFiredAt' : IDL.Opt(Timestamp),
+    'owner' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'emailOptIn' : IDL.Bool,
+    'checkInPending' : IDL.Bool,
+    'updatedAt' : Timestamp,
+    'state' : ObjectiveState,
+    'clientRequestId' : IDL.Text,
+    'details' : IDL.Text,
+    'nextCheckInAt' : Timestamp,
+    'cadence' : Cadence,
+  });
+  const DueNotice = IDL.Variant({
+    'scheduledItem' : ScheduledItem,
+    'objectiveCheckIn' : RecurringObjective,
+  });
+  const ProductivityError = IDL.Variant({
+    'notAllowed' : IDL.Text,
+    'invalidInput' : IDL.Text,
+    'anonymous' : IDL.Null,
+    'notFound' : IDL.Null,
+  });
+  const Result__1_18 = IDL.Variant({
+    'ok' : DueNotice,
+    'err' : ProductivityError,
+  });
+  const UndripFrameworkResult = IDL.Variant({
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
   const AppealId = IDL.Nat;
   const SaveAppealResult = IDL.Variant({
     'ok' : AppealId,
     'err' : GovernanceError,
+  });
+  const LanguageAccessLevel = IDL.Variant({
+    'public' : IDL.Null,
+    'communityOnly' : IDL.Null,
+    'private' : IDL.Null,
+    'restricted' : IDL.Vec(IDL.Principal),
+  });
+  const LanguageConsentInput = IDL.Record({
+    'aiUseAllowed' : IDL.Bool,
+    'scope' : IDL.Text,
+    'speakerName' : IDL.Opt(IDL.Text),
+    'consentGiven' : IDL.Bool,
+  });
+  const LanguageNationId = IDL.Nat;
+  const ExternalBlob = IDL.Vec(IDL.Nat8);
+  const LanguageClassification = IDL.Variant({
+    'verified' : IDL.Null,
+    'corrected' : IDL.Null,
+    'aiGenerated' : IDL.Null,
+    'contributed' : IDL.Null,
+  });
+  const LanguageEntryInput = IDL.Record({
+    'accessLevel' : LanguageAccessLevel,
+    'consent' : LanguageConsentInput,
+    'meaning' : IDL.Text,
+    'term' : IDL.Text,
+    'dialect' : IDL.Text,
+    'nationId' : LanguageNationId,
+    'language' : IDL.Text,
+    'pronunciation' : IDL.Opt(IDL.Text),
+    'translation' : IDL.Text,
+    'durationSeconds' : IDL.Nat,
+    'notes' : IDL.Text,
+    'sizeBytes' : IDL.Nat,
+    'recording' : IDL.Opt(ExternalBlob),
+    'classification' : LanguageClassification,
+  });
+  const LanguageEntryId = IDL.Nat;
+  const LanguageEntryStatus = IDL.Variant({
+    'pendingReview' : IDL.Null,
+    'approved' : IDL.Null,
+    'restricted' : IDL.Null,
+    'withdrawn' : IDL.Null,
+  });
+  const ConsentRecord = IDL.Record({
+    'aiUseAllowed' : IDL.Bool,
+    'recordedAt' : Timestamp,
+    'recordedBy' : IDL.Principal,
+    'scope' : IDL.Text,
+    'speakerName' : IDL.Opt(IDL.Text),
+    'consentGiven' : IDL.Bool,
+  });
+  const CorrectionEvent = IDL.Record({
+    'at' : Timestamp,
+    'by' : IDL.Principal,
+    'previousMeaning' : IDL.Text,
+    'previousTranslation' : IDL.Text,
+    'note' : IDL.Text,
+    'previousClassification' : LanguageClassification,
+    'previousTerm' : IDL.Text,
+    'previousStatus' : LanguageEntryStatus,
+  });
+  const LanguageEntry = IDL.Record({
+    'id' : LanguageEntryId,
+    'accessLevel' : LanguageAccessLevel,
+    'status' : LanguageEntryStatus,
+    'consent' : ConsentRecord,
+    'meaning' : IDL.Text,
+    'createdAt' : Timestamp,
+    'term' : IDL.Text,
+    'dialect' : IDL.Text,
+    'nationId' : LanguageNationId,
+    'language' : IDL.Text,
+    'correctionHistory' : IDL.Vec(CorrectionEvent),
+    'pronunciation' : IDL.Opt(IDL.Text),
+    'updatedAt' : Timestamp,
+    'translation' : IDL.Text,
+    'durationSeconds' : IDL.Nat,
+    'notes' : IDL.Text,
+    'sizeBytes' : IDL.Nat,
+    'recording' : IDL.Opt(ExternalBlob),
+    'classification' : LanguageClassification,
+    'contributor' : IDL.Principal,
+  });
+  const LanguageError = IDL.Variant({
+    'consentRequired' : IDL.Null,
+    'invalidState' : IDL.Text,
+    'notAuthorized' : IDL.Text,
+    'invalidInput' : IDL.Text,
+    'notMember' : IDL.Null,
+    'notFound' : IDL.Null,
+    'limitExceeded' : IDL.Text,
+    'notSignedIn' : IDL.Null,
+  });
+  const LanguageResult = IDL.Variant({
+    'ok' : LanguageEntry,
+    'err' : LanguageError,
+  });
+  const PersonStatus = IDL.Variant({
+    'selfIdentifiedUser' : IDL.Null,
+    'invited' : IDL.Null,
+    'confirmedConnection' : IDL.Null,
+    'mentioned' : IDL.Null,
+    'organizationMember' : IDL.Null,
+  });
+  const PersonInput = IDL.Record({
+    'status' : IDL.Opt(PersonStatus),
+    'linkedObjectives' : IDL.Vec(IDL.Text),
+    'context' : IDL.Text,
+    'name' : IDL.Text,
+    'notes' : IDL.Text,
+  });
+  const PersonId = IDL.Nat;
+  const InvitationKind = IDL.Variant({
+    'founding' : IDL.Null,
+    'membership' : IDL.Null,
+    'general' : IDL.Null,
+  });
+  const InvitationRef = IDL.Record({ 'id' : IDL.Nat, 'kind' : InvitationKind });
+  const PersonRecord = IDL.Record({
+    'id' : PersonId,
+    'status' : PersonStatus,
+    'linkedObjectives' : IDL.Vec(IDL.Text),
+    'context' : IDL.Text,
+    'name' : IDL.Text,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'notes' : IDL.Text,
+    'linkedInvitation' : IDL.Opt(InvitationRef),
+    'linkedPrincipal' : IDL.Opt(IDL.Principal),
+  });
+  const PersonResult = IDL.Variant({
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : PersonRecord,
+  });
+  const IntelligenceFrameworkResult = IDL.Variant({
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
   });
   const PipelineItemId = IDL.Nat;
   const PipelineInteractionKind = IDL.Variant({
@@ -3007,6 +8372,74 @@ export const idlFactory = ({ IDL }) => {
   const AddInteractionResult = IDL.Variant({
     'ok' : IDL.Nat,
     'err' : DiscoveryError,
+  });
+  const LivingProfileCategory = IDL.Variant({
+    'decision' : IDL.Null,
+    'interest' : IDL.Null,
+    'relationship' : IDL.Null,
+    'challenge' : IDL.Null,
+    'mission' : IDL.Null,
+    'objective' : IDL.Null,
+    'values' : IDL.Null,
+    'ambition' : IDL.Null,
+    'profession' : IDL.Null,
+    'preference' : IDL.Null,
+    'expertise' : IDL.Null,
+    'identity' : IDL.Null,
+    'organization' : IDL.Null,
+    'project' : IDL.Null,
+  });
+  const MemorySource = IDL.Variant({
+    'verified' : IDL.Null,
+    'suggested' : IDL.Null,
+    'userProvided' : IDL.Null,
+  });
+  const MemoryResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ProjectId = IDL.Nat;
+  const TaskStatus = IDL.Variant({
+    'done' : IDL.Null,
+    'open' : IDL.Null,
+    'inProgress' : IDL.Null,
+  });
+  const TaskId = IDL.Nat;
+  const CollectiveError = IDL.Variant({
+    'noteTooLong' : IDL.Nat,
+    'invalidStatus' : IDL.Null,
+    'notParticipant' : IDL.Null,
+    'alreadyConfirmed' : IDL.Null,
+    'unknownCollaborationRequest' : IDL.Null,
+    'missingTitle' : IDL.Null,
+    'notAuthorized' : IDL.Null,
+    'unknownMessage' : IDL.Null,
+    'bodyTooLong' : IDL.Nat,
+    'permissionDenied' : IDL.Null,
+    'notProjectMember' : IDL.Null,
+    'duplicateEntry' : IDL.Null,
+    'unknownTask' : IDL.Null,
+    'notNationMember' : IDL.Null,
+    'descriptionTooLong' : IDL.Nat,
+    'titleTooLong' : IDL.Nat,
+    'unknownCapability' : IDL.Null,
+    'missingLabel' : IDL.Null,
+    'unknownRelationship' : IDL.Null,
+    'alreadyRevoked' : IDL.Null,
+    'invalidRecipient' : IDL.Null,
+    'unknownProject' : IDL.Null,
+    'unknownShare' : IDL.Null,
+    'labelTooLong' : IDL.Nat,
+    'missingBody' : IDL.Null,
+    'unknownConversation' : IDL.Null,
+    'notConfirmedByBoth' : IDL.Null,
+    'unknownNation' : IDL.Null,
+  });
+  const SaveTaskResult = IDL.Variant({
+    'ok' : TaskId,
+    'err' : CollectiveError,
   });
   const AssignmentId = IDL.Nat;
   const AssignmentStatus = IDL.Variant({
@@ -3073,20 +8506,90 @@ export const idlFactory = ({ IDL }) => {
     'ok' : AmendmentId,
     'err' : GovernanceError,
   });
+  const OnboardingSessionId = IDL.Nat;
+  const OnboardingResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
   const MemberDepartureId = IDL.Nat;
   const SaveMemberDepartureResult = IDL.Variant({
     'ok' : MemberDepartureId,
     'err' : LifecycleError,
+  });
+  const RealtimeExchange = IDL.Record({
+    'model' : IDL.Text,
+    'userText' : IDL.Text,
+    'assistantText' : IDL.Text,
+  });
+  const ConversationContext = IDL.Variant({
+    'personal' : IDL.Null,
+    'visitor' : IDL.Null,
+    'projection' : IDL.Null,
+    'exhibition' : IDL.Null,
+  });
+  const SidekickConversationId = IDL.Nat;
+  const RealtimeExchangeResult = IDL.Variant({
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const TranscriptSurface = IDL.Variant({
+    'realtime' : IDL.Null,
+    'sidekick' : IDL.Null,
+  });
+  const SidekickSpeaker = IDL.Variant({
+    'sidekick' : IDL.Null,
+    'user' : IDL.Null,
+  });
+  const TranscriptMessageId = IDL.Nat;
+  const TranscriptId = IDL.Nat;
+  const TranscriptAppendResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }),
+  });
+  const ControlWord = IDL.Variant({
+    'notNow' : IDL.Null,
+    'goBack' : IDL.Null,
+    'next' : IDL.Null,
+    'skip' : IDL.Null,
+    'stop' : IDL.Null,
+    'whereWereWe' : IDL.Null,
+    'letsDoSomethingElse' : IDL.Null,
+    'saveForLater' : IDL.Null,
+    'decideLater' : IDL.Null,
   });
   const ConstitutionId = IDL.Nat;
   const SaveConstitutionResult = IDL.Variant({
     'ok' : ConstitutionId,
     'err' : GovernanceError,
   });
+  const CollaborationRequestId = IDL.Nat;
+  const SaveCollaborationRequestResult = IDL.Variant({
+    'ok' : CollaborationRequestId,
+    'err' : CollectiveError,
+  });
   const EmergencySuspensionId = IDL.Nat;
   const SaveEmergencySuspensionResult = IDL.Variant({
     'ok' : EmergencySuspensionId,
     'err' : LifecycleError,
+  });
+  const KinPendingActionId = IDL.Nat;
+  const KinPendingDecision = IDL.Variant({
+    'expired' : IDL.Null,
+    'approved' : IDL.Record({
+      'message' : IDL.Text,
+      'recordId' : IDL.Opt(IDL.Nat),
+    }),
+    'notFound' : IDL.Null,
+    'declined' : IDL.Null,
+    'failed' : IDL.Text,
   });
   const MembershipApprovalResult = IDL.Variant({
     'ok' : IDL.Record({ 'admitted' : IDL.Bool, 'approvalId' : IDL.Nat }),
@@ -3097,7 +8600,6 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : LifecycleError,
   });
-  const Timestamp = IDL.Int;
   const CopilotSource = IDL.Record({
     'title' : IDL.Text,
     'referenceId' : IDL.Nat,
@@ -3118,6 +8620,7 @@ export const idlFactory = ({ IDL }) => {
     'bodyTooLong' : IDL.Null,
     'unknownThread' : IDL.Null,
     'notNationMember' : IDL.Null,
+    'titleTooLong' : IDL.Null,
     'unknownDocument' : IDL.Null,
     'unknownEvent' : IDL.Null,
     'unknownProposal' : IDL.Null,
@@ -3127,6 +8630,7 @@ export const idlFactory = ({ IDL }) => {
     'missingBody' : IDL.Null,
     'unknownWorkspace' : IDL.Null,
     'missingName' : IDL.Null,
+    'nameTooLong' : IDL.Null,
     'unknownMember' : IDL.Null,
     'invalidTimeRange' : IDL.Null,
     'unknownNation' : IDL.Null,
@@ -3141,11 +8645,101 @@ export const idlFactory = ({ IDL }) => {
     'user' : IDL.Null,
     'guest' : IDL.Null,
   });
+  const ProviderId = IDL.Variant({
+    'openAI' : IDL.Null,
+    'caffeineInference' : IDL.Null,
+    'anthropic' : IDL.Null,
+  });
+  const IntelligenceSurface = IDL.Variant({
+    'sidekick' : IDL.Null,
+    'discovery' : IDL.Null,
+  });
+  const SurfaceAssignment = IDL.Record({
+    'model' : IDL.Text,
+    'provider' : ProviderId,
+    'surface' : IntelligenceSurface,
+  });
+  const RealtimeProviderAssignmentResult = IDL.Variant({
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'assignment' : SurfaceAssignment,
+      'message' : IDL.Text,
+    }),
+  });
   const GovernanceRoleId = IDL.Nat;
   const RoleAssignmentId = IDL.Nat;
   const SaveRoleAssignmentResult = IDL.Variant({
     'ok' : RoleAssignmentId,
     'err' : GovernanceError,
+  });
+  const CapturedImageMetadata = IDL.Record({
+    'height' : IDL.Opt(IDL.Nat),
+    'byteSize' : IDL.Opt(IDL.Nat),
+    'mimeType' : IDL.Text,
+    'width' : IDL.Opt(IDL.Nat),
+    'capturedAt' : IDL.Opt(Timestamp),
+  });
+  const SidekickTurnId = IDL.Nat;
+  const AnswerSource = IDL.Variant({
+    'deterministicFallback' : IDL.Null,
+    'inference' : IDL.Null,
+  });
+  const FallbackReason = IDL.Variant({
+    'providerError' : IDL.Null,
+    'noCredential' : IDL.Null,
+    'none' : IDL.Null,
+    'quotaReached' : IDL.Null,
+    'emergencyShutdown' : IDL.Null,
+  });
+  const ComponentDescriptor = IDL.Record({
+    'direction' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+    'exploration' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+    'dataPayload' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'confirmation' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))),
+    'componentKind' : IDL.Text,
+  });
+  const ActionExecutionResult = IDL.Variant({
+    'notRun' : IDL.Null,
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'failed' : IDL.Record({ 'message' : IDL.Text }),
+    'succeeded' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ActionConfirmationState = IDL.Variant({
+    'awaitingConfirmation' : IDL.Null,
+    'confirmed' : IDL.Null,
+    'declined' : IDL.Null,
+    'notRequired' : IDL.Null,
+  });
+  const ProposedAction = IDL.Record({
+    'result' : ActionExecutionResult,
+    'confirmationState' : ActionConfirmationState,
+    'description' : IDL.Text,
+    'readOnly' : IDL.Bool,
+    'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'capabilityKey' : IDL.Text,
+  });
+  const ConversationTurn = IDL.Record({
+    'id' : SidekickTurnId,
+    'answerSource' : AnswerSource,
+    'owner' : IDL.Principal,
+    'text' : IDL.Text,
+    'fallbackReason' : FallbackReason,
+    'components' : IDL.Vec(ComponentDescriptor),
+    'conversationId' : IDL.Nat,
+    'intent' : IDL.Text,
+    'timestamp' : Timestamp,
+    'speaker' : SidekickSpeaker,
+    'proposedActions' : IDL.Vec(ProposedAction),
+  });
+  const AttachImageAnalysisResult = IDL.Variant({
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'turn' : IDL.Opt(ConversationTurn),
+      'message' : IDL.Text,
+    }),
   });
   const NationFileId = IDL.Nat;
   const DiscussionPostId = IDL.Nat;
@@ -3185,6 +8779,53 @@ export const idlFactory = ({ IDL }) => {
     'ok' : ExecutionRequestId,
     'err' : GovernanceError,
   });
+  const ExternalConnectionId = IDL.Nat;
+  const ConnectionResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ConnectionOpResult = IDL.Variant({
+    'ok' : ExternalConnectionId,
+    'err' : ConnectionResult,
+  });
+  const WorkflowKind = IDL.Variant({
+    'custom' : IDL.Null,
+    'vote' : IDL.Null,
+    'share' : IDL.Null,
+    'message' : IDL.Null,
+    'onboarding' : IDL.Null,
+    'capture' : IDL.Null,
+    'proposal' : IDL.Null,
+  });
+  const WorkflowStateId = IDL.Nat;
+  const WorkflowStatus = IDL.Variant({
+    'active' : IDL.Null,
+    'completed' : IDL.Null,
+    'saved' : IDL.Null,
+    'dismissed' : IDL.Null,
+    'paused' : IDL.Null,
+  });
+  const WorkflowLifecycle = IDL.Variant({
+    'active' : IDL.Null,
+    'saved' : IDL.Null,
+    'complete' : IDL.Null,
+    'deferred' : IDL.Null,
+  });
+  const WorkflowState = IDL.Record({
+    'id' : WorkflowStateId,
+    'status' : WorkflowStatus,
+    'workflowKey' : IDL.Text,
+    'owner' : IDL.Principal,
+    'kind' : WorkflowKind,
+    'fields' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'updatedAt' : Timestamp,
+    'currentStep' : IDL.Nat,
+    'currentStepKey' : IDL.Text,
+    'lifecycle' : WorkflowLifecycle,
+    'stepCount' : IDL.Nat,
+    'capabilityKey' : IDL.Text,
+  });
   const GovernanceCapability = IDL.Variant({
     'view' : IDL.Null,
     'vote' : IDL.Null,
@@ -3192,6 +8833,14 @@ export const idlFactory = ({ IDL }) => {
     'modify' : IDL.Null,
     'execute' : IDL.Null,
     'propose' : IDL.Null,
+  });
+  const Result__1_1 = IDL.Variant({
+    'ok' : RecurringObjective,
+    'err' : ProductivityError,
+  });
+  const Result__1 = IDL.Variant({
+    'ok' : ScheduledItem,
+    'err' : ProductivityError,
   });
   const VoteChoice = IDL.Variant({
     'against' : IDL.Null,
@@ -3212,11 +8861,488 @@ export const idlFactory = ({ IDL }) => {
     'err' : SovereignError,
   });
   const ProposalId = IDL.Nat;
+  const RecordQueryOutcome = IDL.Variant({
+    'notQueried' : IDL.Null,
+    'denied' : IDL.Null,
+    'empty' : IDL.Null,
+    'returned' : IDL.Null,
+  });
+  const VisualKind = IDL.Variant({
+    'map' : IDL.Null,
+    'table' : IDL.Null,
+    'chart' : IDL.Null,
+    'diagram' : IDL.Null,
+    'image' : IDL.Null,
+  });
+  const VisualDescriptor = IDL.Record({
+    'title' : IDL.Text,
+    'kind' : VisualKind,
+    'dataJson' : IDL.Text,
+  });
+  const ChatAnswerResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'model' : IDL.Text,
+      'recordQuery' : RecordQueryOutcome,
+      'provider' : ProviderId,
+      'text' : IDL.Text,
+      'visuals' : IDL.Vec(VisualDescriptor),
+    }),
+  });
+  const CanvasContext = IDL.Record({
+    'visualKind' : IDL.Opt(IDL.Text),
+    'visualId' : IDL.Opt(IDL.Text),
+    'title' : IDL.Opt(IDL.Text),
+    'snapshot' : IDL.Opt(IDL.Text),
+    'edited' : IDL.Bool,
+    'appKey' : IDL.Opt(IDL.Text),
+  });
+  const AppTarget = IDL.Variant({
+    'files' : IDL.Null,
+    'census' : IDL.Null,
+    'members' : IDL.Null,
+    'projects' : IDL.Null,
+    'launcher' : IDL.Null,
+    'undrip' : IDL.Null,
+    'calendar' : IDL.Null,
+    'foundingCouncil' : IDL.Null,
+    'constitution' : IDL.Null,
+    'camera' : IDL.Null,
+    'governance' : IDL.Null,
+    'treasury' : IDL.Null,
+  });
+  const OrgType = IDL.Variant({
+    'nonprofit' : IDL.Null,
+    'nation' : IDL.Null,
+    'custom' : IDL.Text,
+    'team' : IDL.Null,
+    'community' : IDL.Null,
+    'business' : IDL.Null,
+    'cooperative' : IDL.Null,
+  });
+  const OrganizationPrefill = IDL.Record({
+    'orgType' : OrgType,
+    'mission' : IDL.Opt(IDL.Text),
+    'name' : IDL.Opt(IDL.Text),
+    'voting' : IDL.Opt(IDL.Text),
+    'membership' : IDL.Opt(IDL.Text),
+    'governance' : IDL.Opt(IDL.Text),
+  });
+  const AppOpenMode = IDL.Variant({ 'edit' : IDL.Null, 'view' : IDL.Null });
+  const AppOpenDirective = IDL.Record({
+    'app' : AppTarget,
+    'nation' : IDL.Opt(IDL.Nat),
+    'prefill' : IDL.Opt(OrganizationPrefill),
+    'mode' : AppOpenMode,
+    'recordId' : IDL.Opt(IDL.Nat),
+    'route' : IDL.Text,
+  });
+  const TypographyMood = IDL.Variant({
+    'ceremonial' : IDL.Null,
+    'calm' : IDL.Null,
+    'warm' : IDL.Null,
+    'energetic' : IDL.Null,
+    'reflective' : IDL.Null,
+  });
+  const AmbienceScene = IDL.Variant({
+    'shoreline' : IDL.Null,
+    'cedar' : IDL.Null,
+    'aurora' : IDL.Null,
+    'riverbank' : IDL.Null,
+    'meadow' : IDL.Null,
+  });
+  const CinematicPhrase = IDL.Record({
+    'text' : IDL.Text,
+    'uncertain' : IDL.Bool,
+    'language' : IDL.Opt(IDL.Text),
+    'translation' : IDL.Opt(IDL.Text),
+  });
+  const Ambience = IDL.Record({
+    'mood' : IDL.Opt(TypographyMood),
+    'scene' : IDL.Opt(AmbienceScene),
+    'phrases' : IDL.Vec(CinematicPhrase),
+  });
+  const ActionOutcome = IDL.Variant({
+    'denied' : IDL.Record({ 'reason' : IDL.Text }),
+    'empty' : IDL.Record({ 'message' : IDL.Text }),
+    'saved' : IDL.Record({
+      'recordKind' : IDL.Text,
+      'message' : IDL.Text,
+      'recordId' : IDL.Nat,
+    }),
+    'failed' : IDL.Record({ 'reason' : IDL.Text }),
+  });
+  const RealtimeToolRefusal = IDL.Variant({
+    'permissionDenied' : IDL.Null,
+    'unknownCapability' : IDL.Null,
+    'notSignedIn' : IDL.Null,
+  });
+  const VisualProvenance = IDL.Variant({
+    'illustration' : IDL.Null,
+    'futureConcept' : IDL.Null,
+    'sourced' : IDL.Null,
+    'draft' : IDL.Null,
+    'aiGenerated' : IDL.Null,
+    'record' : IDL.Null,
+  });
+  const MapFocus = IDL.Variant({
+    'region' : IDL.Text,
+    'center' : IDL.Record({
+      'lat' : IDL.Float64,
+      'lng' : IDL.Float64,
+      'zoom' : IDL.Nat,
+    }),
+    'fitPoints' : IDL.Null,
+  });
+  const RegionEmphasis = IDL.Variant({
+    'secondary' : IDL.Null,
+    'primary' : IDL.Null,
+  });
+  const MapRegion = IDL.Record({
+    'emphasis' : RegionEmphasis,
+    'code' : IDL.Opt(IDL.Text),
+    'name' : IDL.Text,
+    'parent' : IDL.Opt(IDL.Text),
+  });
+  const MapPoint = IDL.Record({
+    'lat' : IDL.Float64,
+    'lng' : IDL.Float64,
+    'pointLabel' : IDL.Text,
+    'detail' : IDL.Opt(IDL.Text),
+  });
+  const MapVisual = IDL.Record({
+    'focus' : MapFocus,
+    'title' : IDL.Text,
+    'regions' : IDL.Vec(MapRegion),
+    'points' : IDL.Vec(MapPoint),
+  });
+  const TableVisual = IDL.Record({
+    'title' : IDL.Text,
+    'rows' : IDL.Vec(IDL.Vec(IDL.Text)),
+    'headers' : IDL.Vec(IDL.Text),
+  });
+  const FormFieldType = IDL.Variant({
+    'date' : IDL.Null,
+    'text' : IDL.Null,
+    'select' : IDL.Vec(IDL.Text),
+    'email' : IDL.Null,
+    'number' : IDL.Null,
+    'longText' : IDL.Null,
+    'checkbox' : IDL.Null,
+    'dateTime' : IDL.Null,
+  });
+  const FormField = IDL.Record({
+    'value' : IDL.Text,
+    'fieldLabel' : IDL.Text,
+    'name' : IDL.Text,
+    'required' : IDL.Bool,
+    'fieldType' : FormFieldType,
+  });
+  const FormVisual = IDL.Record({
+    'title' : IDL.Text,
+    'recordKind' : IDL.Text,
+    'fields' : IDL.Vec(FormField),
+    'recordId' : IDL.Opt(IDL.Nat),
+  });
+  const ChartType = IDL.Variant({
+    'bar' : IDL.Null,
+    'pie' : IDL.Null,
+    'area' : IDL.Null,
+    'line' : IDL.Null,
+    'scatter' : IDL.Null,
+  });
+  const ChartPoint = IDL.Record({ 'x' : IDL.Text, 'y' : IDL.Float64 });
+  const ChartSeries = IDL.Record({
+    'seriesLabel' : IDL.Text,
+    'points' : IDL.Vec(ChartPoint),
+  });
+  const ChartVisual = IDL.Record({
+    'title' : IDL.Text,
+    'chartType' : ChartType,
+    'yAxisLabel' : IDL.Opt(IDL.Text),
+    'series' : IDL.Vec(ChartSeries),
+    'xAxisLabel' : IDL.Opt(IDL.Text),
+  });
+  const DiagramEdge = IDL.Record({
+    'toNode' : IDL.Text,
+    'fromNode' : IDL.Text,
+    'edgeLabel' : IDL.Opt(IDL.Text),
+  });
+  const DiagramNode = IDL.Record({
+    'nodeLabel' : IDL.Text,
+    'nodeId' : IDL.Text,
+  });
+  const DiagramVisual = IDL.Record({
+    'title' : IDL.Text,
+    'edges' : IDL.Vec(DiagramEdge),
+    'nodes' : IDL.Vec(DiagramNode),
+  });
+  const DocumentVisual = IDL.Record({ 'title' : IDL.Text, 'body' : IDL.Text });
+  const ResearchCardKind = IDL.Variant({
+    'map' : IDL.Null,
+    'person' : IDL.Null,
+    'chart' : IDL.Null,
+    'news' : IDL.Null,
+    'website' : IDL.Null,
+    'event' : IDL.Null,
+    'statistic' : IDL.Null,
+    'opportunity' : IDL.Null,
+    'organization' : IDL.Null,
+    'location' : IDL.Null,
+    'product' : IDL.Null,
+  });
+  const ResearchCardLink = IDL.Record({
+    'url' : IDL.Text,
+    'linkLabel' : IDL.Text,
+  });
+  const KinRelevance = IDL.Record({
+    'nextSteps' : IDL.Vec(IDL.Text),
+    'whyItMatters' : IDL.Text,
+  });
+  const ResearchCardDetail = IDL.Record({
+    'value' : IDL.Text,
+    'detailLabel' : IDL.Text,
+  });
+  const ResearchCitation = IDL.Record({
+    'url' : IDL.Text,
+    'title' : IDL.Text,
+    'index' : IDL.Nat,
+  });
+  const ResearchCardImage = IDL.Record({
+    'url' : IDL.Text,
+    'sourceUrl' : IDL.Text,
+    'attribution' : IDL.Text,
+  });
+  const ResearchCard = IDL.Record({
+    'title' : IDL.Text,
+    'kind' : ResearchCardKind,
+    'links' : IDL.Vec(ResearchCardLink),
+    'summary' : IDL.Text,
+    'relevance' : IDL.Opt(KinRelevance),
+    'details' : IDL.Vec(ResearchCardDetail),
+    'citations' : IDL.Vec(ResearchCitation),
+    'cardId' : IDL.Text,
+    'image' : IDL.Opt(ResearchCardImage),
+  });
+  const ResearchCardsVisual = IDL.Record({
+    'title' : IDL.Text,
+    'topic' : IDL.Text,
+    'cards' : IDL.Vec(ResearchCard),
+  });
+  const ImageVisual = IDL.Record({
+    'model' : IDL.Opt(IDL.Text),
+    'title' : IDL.Text,
+    'contentType' : IDL.Opt(IDL.Text),
+    'conceptId' : IDL.Opt(IDL.Text),
+    'futureConcept' : IDL.Bool,
+    'caption' : IDL.Text,
+    'image' : IDL.Opt(ExternalBlob),
+    'attribution' : IDL.Text,
+    'altText' : IDL.Text,
+  });
+  const VisualContent = IDL.Variant({
+    'map' : MapVisual,
+    'table' : TableVisual,
+    'form' : FormVisual,
+    'chart' : ChartVisual,
+    'diagram' : DiagramVisual,
+    'document' : DocumentVisual,
+    'researchCards' : ResearchCardsVisual,
+    'image' : ImageVisual,
+  });
+  const StructuredVisual = IDL.Record({
+    'provenance' : IDL.Opt(VisualProvenance),
+    'visualId' : IDL.Text,
+    'content' : VisualContent,
+    'updatedAt' : Timestamp,
+    'revision' : IDL.Nat,
+  });
+  const CapabilityToolResult = IDL.Record({
+    'openApp' : IDL.Opt(AppOpenDirective),
+    'ambience' : IDL.Opt(Ambience),
+    'name' : IDL.Text,
+    'proposedAction' : IDL.Opt(ProposedAction),
+    'resultText' : IDL.Text,
+    'executed' : IDL.Bool,
+    'outcome' : IDL.Opt(ActionOutcome),
+    'refusal' : IDL.Opt(RealtimeToolRefusal),
+    'visual' : IDL.Opt(StructuredVisual),
+  });
+  const KinChatResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'model' : IDL.Text,
+      'recordQuery' : RecordQueryOutcome,
+      'provider' : ProviderId,
+      'openApp' : IDL.Opt(AppOpenDirective),
+      'ambience' : IDL.Opt(Ambience),
+      'text' : IDL.Text,
+      'toolResults' : IDL.Vec(CapabilityToolResult),
+      'visuals' : IDL.Vec(VisualDescriptor),
+      'visual' : IDL.Opt(StructuredVisual),
+    }),
+  });
+  const ExhibitionTurnContext = IDL.Record({ 'recentExchanges' : IDL.Text });
+  const ConversationOwnership = IDL.Variant({
+    'owned' : IDL.Null,
+    'notFound' : IDL.Null,
+    'notOwned' : IDL.Null,
+  });
+  const ConnectionTestResult = IDL.Variant({
+    'failed' : IDL.Record({ 'message' : IDL.Text }),
+    'succeeded' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ImageGenerationSettings = IDL.Record({
+    'model' : IDL.Text,
+    'visitorImagesEnabled' : IDL.Bool,
+    'checkedModel' : IDL.Opt(IDL.Text),
+    'lastFailureReason' : IDL.Opt(IDL.Text),
+    'enabled' : IDL.Bool,
+    'updatedAt' : IDL.Opt(Timestamp),
+    'lastCheck' : IDL.Opt(ConnectionTestResult),
+    'dailyCap' : IDL.Nat,
+    'lastCheckAt' : IDL.Opt(Timestamp),
+    'perSessionCap' : IDL.Nat,
+  });
+  const ImageGenerationErrorKind = IDL.Variant({
+    'notAuthorized' : IDL.Null,
+    'other' : IDL.Null,
+    'contentRefused' : IDL.Null,
+    'disabled' : IDL.Null,
+    'invalidKey' : IDL.Null,
+    'modelUnavailable' : IDL.Null,
+    'quotaExceeded' : IDL.Null,
+    'limitReached' : IDL.Null,
+    'regionRestricted' : IDL.Null,
+  });
+  const ImageGenerationError = IDL.Record({
+    'httpStatus' : IDL.Opt(IDL.Nat),
+    'kind' : ImageGenerationErrorKind,
+    'message' : IDL.Text,
+  });
+  const ImageSettingsResult = IDL.Variant({
+    'ok' : ImageGenerationSettings,
+    'err' : ImageGenerationError,
+  });
+  const CheckInInput = IDL.Record({
+    'note' : IDL.Text,
+    'progress' : IDL.Opt(IDL.Nat),
+  });
+  const CheckInId = IDL.Nat;
+  const ObjectiveCheckIn = IDL.Record({
+    'at' : Timestamp,
+    'id' : CheckInId,
+    'owner' : IDL.Principal,
+    'note' : IDL.Text,
+    'clientRequestId' : IDL.Text,
+    'progress' : IDL.Opt(IDL.Nat),
+    'objectiveId' : ObjectiveId,
+  });
+  const Result__1_17 = IDL.Variant({
+    'ok' : ObjectiveCheckIn,
+    'err' : ProductivityError,
+  });
+  const ShareResourceKind = IDL.Variant({
+    'file' : IDL.Null,
+    'task' : IDL.Null,
+    'conversation' : IDL.Null,
+    'document' : IDL.Null,
+    'project' : IDL.Null,
+  });
+  const ShareRecipientKind = IDL.Variant({
+    'member' : IDL.Principal,
+    'nation' : NationId,
+    'team' : ProjectId,
+  });
+  const PermissionCheckOutcome = IDL.Variant({
+    'allowed' : IDL.Null,
+    'denied' : IDL.Null,
+  });
+  const VisitorCapabilityDecision = IDL.Record({
+    'allowed' : IDL.Bool,
+    'reason' : IDL.Text,
+  });
+  const RealtimeFailure = IDL.Record({
+    'httpStatus' : IDL.Nat,
+    'providerErrorCode' : IDL.Text,
+    'providerErrorMessage' : IDL.Text,
+    'summary' : IDL.Text,
+  });
+  const RealtimeFailureKind = IDL.Variant({
+    'credentialRejected' : IDL.Null,
+    'providerError' : IDL.Null,
+    'unreachable' : IDL.Null,
+    'missingClientSecret' : IDL.Null,
+    'notFound' : IDL.Null,
+    'billingExhausted' : IDL.Null,
+    'rejected' : IDL.Null,
+    'geographicRestriction' : IDL.Null,
+    'authenticationFailed' : IDL.Null,
+    'rateLimited' : IDL.Null,
+    'networkFailure' : IDL.Null,
+    'applicationError' : IDL.Null,
+  });
+  const RetentionConsent = IDL.Record({
+    'transcriptRetention' : IDL.Bool,
+    'updatedAt' : Timestamp,
+    'memoryRetention' : IDL.Bool,
+    'knowledgeExtraction' : IDL.Bool,
+    'relationshipMemory' : IDL.Bool,
+  });
+  const ClearMemoryResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'retention' : RetentionConsent,
+      'message' : IDL.Text,
+      'removed' : IDL.Nat,
+    }),
+  });
+  const SidekickResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'needsConfirmation' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const RealtimeErrorClearResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ExhibitionSessionId = IDL.Nat;
+  const ExhibitionResult = IDL.Variant({
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
   const ProposalStatus = IDL.Variant({
     'closed' : IDL.Null,
     'open' : IDL.Null,
     'rejected' : IDL.Null,
     'passed' : IDL.Null,
+  });
+  const PersonalTaskId = IDL.Nat;
+  const PersonalTask = IDL.Record({
+    'id' : PersonalTaskId,
+    'completedAt' : IDL.Opt(Timestamp),
+    'title' : IDL.Text,
+    'owner' : IDL.Principal,
+    'done' : IDL.Bool,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'clientRequestId' : IDL.Text,
+    'notes' : IDL.Text,
+    'dueAt' : IDL.Opt(Timestamp),
+  });
+  const Result__1_2 = IDL.Variant({
+    'ok' : PersonalTask,
+    'err' : ProductivityError,
   });
   const ChallengeOption = IDL.Record({
     'optionId' : IDL.Nat,
@@ -3237,10 +9363,59 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : VisitorError,
   });
+  const ExpertiseEntryId = IDL.Nat;
+  const DraftId = IDL.Nat;
+  const DraftLifecycle = IDL.Variant({
+    'executed' : IDL.Null,
+    'confirmed' : IDL.Null,
+    'draft' : IDL.Null,
+  });
+  const Draft = IDL.Record({
+    'id' : DraftId,
+    'nation' : IDL.Nat,
+    'owner' : IDL.Principal,
+    'fields' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'updatedAt' : Timestamp,
+    'lifecycle' : DraftLifecycle,
+    'revision' : IDL.Nat,
+    'capabilityKey' : IDL.Text,
+  });
+  const DraftResult = IDL.Variant({
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text, 'draft' : Draft }),
+  });
   const ConfirmFoundingSeatResult = IDL.Variant({
     'ok' : IDL.Nat,
     'err' : GovernanceError,
   });
+  const PeopleSuggestionId = IDL.Nat;
+  const RelationshipId = IDL.Nat;
+  const MemoryEntryId = IDL.Nat;
+  const VisitorTransitionId = IDL.Nat;
+  const ExpertiseCorrectionKind = IDL.Variant({
+    'corrected' : IDL.Null,
+    'removed' : IDL.Null,
+  });
+  const ExpertiseCorrectionId = IDL.Nat;
+  const SaveCorrectionResult = IDL.Variant({
+    'ok' : ExpertiseCorrectionId,
+    'err' : CollectiveError,
+  });
+  const KnowledgePacketId = IDL.Nat;
+  const KnowledgeLabel = IDL.Variant({
+    'verified' : IDL.Null,
+    'userConfirmed' : IDL.Null,
+    'aiInferred' : IDL.Null,
+  });
+  const KnowledgeResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const ProfileFactId = IDL.Nat;
   const SaveAuthorityPositionResult = IDL.Variant({
     'ok' : AuthorityPositionId,
     'err' : LifecycleError,
@@ -3249,8 +9424,78 @@ export const idlFactory = ({ IDL }) => {
     'ok' : GovernanceRoleId,
     'err' : GovernanceError,
   });
+  const AudioRoute = IDL.Variant({
+    'bluetooth' : IDL.Null,
+    'builtIn' : IDL.Null,
+    'wired' : IDL.Null,
+    'unknown' : IDL.Null,
+  });
+  const RealtimeNoiseReduction = IDL.Variant({
+    'nearField' : IDL.Null,
+    'farField' : IDL.Null,
+  });
+  const SemanticVadEagerness = IDL.Variant({
+    'low' : IDL.Null,
+    'auto' : IDL.Null,
+    'high' : IDL.Null,
+    'medium' : IDL.Null,
+  });
+  const RealtimeTurnDetection = IDL.Variant({
+    'semanticVad' : IDL.Record({ 'eagerness' : SemanticVadEagerness }),
+    'serverVad' : IDL.Record({
+      'prefixPaddingMs' : IDL.Nat,
+      'threshold' : IDL.Float64,
+      'silenceDurationMs' : IDL.Nat,
+    }),
+    'disabled' : IDL.Null,
+  });
+  const RealtimeVoiceTuning = IDL.Record({
+    'interruptResponse' : IDL.Bool,
+    'noiseReduction' : IDL.Opt(RealtimeNoiseReduction),
+    'audioRoute' : AudioRoute,
+    'turnDetection' : RealtimeTurnDetection,
+    'pushToTalk' : IDL.Bool,
+    'createResponse' : IDL.Bool,
+  });
+  const RealtimeSessionGrant = IDL.Record({
+    'model' : IDL.Text,
+    'expiresAt' : Timestamp,
+    'provider' : ProviderId,
+    'voice' : IDL.Text,
+    'pushToTalkTuning' : RealtimeVoiceTuning,
+    'remainingSpendMicros' : IDL.Nat,
+    'callsUrl' : IDL.Text,
+    'handsFreeTuning' : RealtimeVoiceTuning,
+    'remainingSessions' : IDL.Nat,
+    'sessionId' : IDL.Text,
+    'remainingMinutes' : IDL.Nat,
+    'startsInPushToTalk' : IDL.Bool,
+    'clientSecret' : IDL.Text,
+  });
+  const RealtimeSessionRefusal = IDL.Variant({
+    'externalAiConsentRequired' : IDL.Null,
+    'emergencyShutdown' : IDL.Null,
+    'providerNotConfigured' : IDL.Null,
+    'allowanceExhausted' : IDL.Null,
+  });
+  const RealtimeSessionConsentResult = IDL.Variant({
+    'granted' : RealtimeSessionGrant,
+    'failed' : RealtimeFailure,
+    'refused' : IDL.Record({
+      'message' : IDL.Text,
+      'reason' : RealtimeSessionRefusal,
+    }),
+  });
+  const InvitationLinkResult = IDL.Variant({
+    'ok' : InvitationLinkOutcome,
+    'err' : GovernanceError,
+  });
+  const ConversationId = IDL.Nat;
+  const SaveConversationResult = IDL.Variant({
+    'ok' : ConversationId,
+    'err' : CollectiveError,
+  });
   const NationFolderId = IDL.Nat;
-  const ExternalBlob = IDL.Vec(IDL.Nat8);
   const SaveFileResult = IDL.Variant({
     'ok' : NationFileId,
     'err' : FileError,
@@ -3294,10 +9539,31 @@ export const idlFactory = ({ IDL }) => {
     'ok' : NationId,
     'err' : SovereignError,
   });
+  const NoteInput = IDL.Record({ 'title' : IDL.Text, 'body' : IDL.Text });
+  const NoteId = IDL.Nat;
+  const Note = IDL.Record({
+    'id' : NoteId,
+    'title' : IDL.Text,
+    'owner' : IDL.Principal,
+    'body' : IDL.Text,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'clientRequestId' : IDL.Text,
+  });
+  const Result__1_3 = IDL.Variant({ 'ok' : Note, 'err' : ProductivityError });
+  const PersonalTaskInput = IDL.Record({
+    'title' : IDL.Text,
+    'notes' : IDL.Text,
+    'dueAt' : IDL.Opt(Timestamp),
+  });
   const SubmissionId = IDL.Nat;
   const CreatePipelineItemResult = IDL.Variant({
     'ok' : PipelineItemId,
     'err' : DiscoveryError,
+  });
+  const SaveProjectResult = IDL.Variant({
+    'ok' : ProjectId,
+    'err' : CollectiveError,
   });
   const ProposalCategory = IDL.Variant({
     'grantsAndRewards' : IDL.Null,
@@ -3311,15 +9577,106 @@ export const idlFactory = ({ IDL }) => {
     'ok' : ProposalId,
     'err' : DiscoveryError,
   });
+  const VisitContext = IDL.Record({
+    'recentExchanges' : IDL.Text,
+    'visitSummary' : IDL.Text,
+  });
+  const RealtimeVoiceRefusal = IDL.Variant({
+    'externalAiConsentRequired' : IDL.Null,
+    'emergencyShutdown' : IDL.Null,
+    'providerNotConfigured' : IDL.Null,
+    'allowanceExhausted' : IDL.Null,
+  });
+  const RealtimeSessionResult = IDL.Variant({
+    'granted' : RealtimeSessionGrant,
+    'failed' : RealtimeFailure,
+    'refused' : IDL.Record({
+      'message' : IDL.Text,
+      'reason' : RealtimeVoiceRefusal,
+    }),
+  });
+  const RealtimeVoiceSession = IDL.Record({
+    'ephemeralToken' : IDL.Text,
+    'model' : IDL.Text,
+    'expiresAt' : Timestamp,
+    'provider' : ProviderId,
+    'voice' : IDL.Text,
+    'remainingSpendMicros' : IDL.Nat,
+    'remainingSessions' : IDL.Nat,
+    'sessionId' : IDL.Text,
+    'remainingMinutes' : IDL.Nat,
+  });
+  const RealtimeVoiceResult = IDL.Variant({
+    'granted' : RealtimeVoiceSession,
+    'refused' : IDL.Record({
+      'message' : IDL.Text,
+      'reason' : RealtimeVoiceRefusal,
+    }),
+  });
+  const RecurringObjectiveInput = IDL.Record({
+    'title' : IDL.Text,
+    'emailOptIn' : IDL.Bool,
+    'details' : IDL.Text,
+    'cadence' : Cadence,
+    'firstCheckInAt' : Timestamp,
+  });
   const RoleDelegationId = IDL.Nat;
   const SaveRoleDelegationResult = IDL.Variant({
     'ok' : RoleDelegationId,
     'err' : GovernanceError,
   });
+  const ScheduledItemInput = IDL.Record({
+    'title' : IDL.Text,
+    'kind' : ScheduledKind,
+    'emailOptIn' : IDL.Bool,
+    'endAt' : IDL.Opt(Timestamp),
+    'fireAt' : Timestamp,
+    'details' : IDL.Text,
+    'timeZone' : IDL.Opt(IDL.Text),
+  });
+  const LanguageCorrectionInput = IDL.Record({
+    'meaning' : IDL.Text,
+    'note' : IDL.Text,
+    'term' : IDL.Text,
+    'translation' : IDL.Text,
+  });
+  const PeopleActionResult = IDL.Variant({
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
   const DeleteFileResult = IDL.Variant({ 'ok' : IDL.Null, 'err' : FileError });
   const DeleteFolderResult = IDL.Variant({
     'ok' : IDL.Null,
     'err' : FileError,
+  });
+  const Result__1_16 = IDL.Variant({
+    'ok' : IDL.Null,
+    'err' : ProductivityError,
+  });
+  const CapturedImage = IDL.Variant({
+    'dataUrl' : IDL.Text,
+    'bytes' : IDL.Record({ 'data' : IDL.Vec(IDL.Nat8), 'mimeType' : IDL.Text }),
+  });
+  const ImageUnderstandingRequest = IDL.Record({
+    'prompt' : IDL.Text,
+    'image' : CapturedImage,
+  });
+  const ImageUnderstandingResult = IDL.Variant({
+    'described' : IDL.Record({
+      'model' : IDL.Text,
+      'provider' : ProviderId,
+      'text' : IDL.Text,
+    }),
+    'denied' : IDL.Record({ 'reason' : IDL.Text }),
+    'failed' : IDL.Record({ 'reason' : IDL.Text }),
+    'unavailable' : IDL.Record({ 'reason' : IDL.Text }),
+  });
+  const RelationshipKind = IDL.Variant({
+    'mentor' : IDL.Null,
+    'collaborator' : IDL.Null,
+    'colleague' : IDL.Null,
   });
   const GovernanceRoleKind = IDL.Variant({
     'member' : IDL.Null,
@@ -3344,6 +9701,20 @@ export const idlFactory = ({ IDL }) => {
     'isCustom' : IDL.Bool,
     'timestamp' : Timestamp,
   });
+  const PersonalProfile = IDL.Record({
+    'principal' : IDL.Principal,
+    'createdAt' : Timestamp,
+  });
+  const PersonalContext = IDL.Record({
+    'principal' : IDL.Principal,
+    'activeNation' : IDL.Opt(NationId),
+    'profile' : PersonalProfile,
+  });
+  const PersonalContextResult = IDL.Variant({
+    'registrationRequired' : IDL.Record({ 'reason' : IDL.Text }),
+    'anonymous' : IDL.Null,
+    'ready' : PersonalContext,
+  });
   const Value = IDL.Variant({
     'int' : IDL.Int,
     'nat' : IDL.Nat,
@@ -3353,9 +9724,117 @@ export const idlFactory = ({ IDL }) => {
     'text' : IDL.Text,
   });
   const Cell = IDL.Record({ 'value' : Value, 'name' : IDL.Text });
-  const Result__1 = IDL.Record({
+  const Result__2 = IDL.Record({
     'hasMore' : IDL.Bool,
     'rows' : IDL.Vec(IDL.Vec(Cell)),
+  });
+  const AwarenessToolResult = IDL.Record({
+    'name' : IDL.Text,
+    'resultText' : IDL.Text,
+    'outcome' : RecordQueryOutcome,
+    'refusal' : IDL.Opt(RealtimeToolRefusal),
+  });
+  const RealtimeToolResult = IDL.Record({
+    'openApp' : IDL.Opt(AppOpenDirective),
+    'ambience' : IDL.Opt(Ambience),
+    'name' : IDL.Text,
+    'proposedAction' : IDL.Opt(ProposedAction),
+    'resultText' : IDL.Text,
+    'executed' : IDL.Bool,
+    'outcome' : IDL.Opt(ActionOutcome),
+    'refusal' : IDL.Opt(RealtimeToolRefusal),
+    'visual' : IDL.Opt(StructuredVisual),
+  });
+  const WorkflowPlanId = IDL.Nat;
+  const CapabilityResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'duplicateSuppressed' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'needsConfirmation' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const KnowledgeExportFormat = IDL.Variant({
+    'humanReadable' : IDL.Null,
+    'structured' : IDL.Null,
+  });
+  const KnowledgeExportDocument = IDL.Record({
+    'body' : IDL.Text,
+    'renderedAt' : Timestamp,
+    'format' : KnowledgeExportFormat,
+  });
+  const KnowledgeExportResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : KnowledgeExportDocument,
+  });
+  const ConversationSummary__2 = IDL.Record({
+    'id' : MemoryEntryId,
+    'createdAt' : Timestamp,
+    'summary' : IDL.Text,
+    'updatedAt' : Timestamp,
+  });
+  const ProfileFactStatus = IDL.Variant({
+    'active' : IDL.Null,
+    'replaced' : IDL.Record({
+      'replacedAt' : Timestamp,
+      'replacedBy' : IDL.Opt(IDL.Nat),
+    }),
+  });
+  const KnowledgePrivacy = IDL.Variant({
+    'private' : IDL.Null,
+    'restricted' : IDL.Null,
+    'discoverable' : IDL.Null,
+  });
+  const LivingProfileCorrection = IDL.Record({
+    'id' : MemoryEntryId,
+    'newValue' : IDL.Text,
+    'previousValue' : IDL.Text,
+    'timestamp' : Timestamp,
+  });
+  const LivingProfileFactView = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : ProfileFactStatus,
+    'active' : IDL.Bool,
+    'consent' : IDL.Bool,
+    'value' : IDL.Text,
+    'source' : MemorySource,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'privacy' : KnowledgePrivacy,
+    'corrections' : IDL.Vec(LivingProfileCorrection),
+    'category' : LivingProfileCategory,
+  });
+  const MemoryKind = IDL.Variant({
+    'workflow' : IDL.Null,
+    'relationship' : IDL.Null,
+    'preference' : IDL.Null,
+    'correction' : IDL.Null,
+    'expertise' : IDL.Null,
+    'unfinishedWork' : IDL.Null,
+    'project' : IDL.Null,
+  });
+  const MemoryScope = IDL.Variant({
+    'nation' : IDL.Null,
+    'personal' : IDL.Null,
+    'organization' : IDL.Null,
+  });
+  const MemoryEntry = IDL.Record({
+    'id' : MemoryEntryId,
+    'active' : IDL.Bool,
+    'content' : IDL.Text,
+    'source' : MemorySource,
+    'owner' : IDL.Principal,
+    'kind' : MemoryKind,
+    'createdAt' : Timestamp,
+    'scopeId' : IDL.Nat,
+    'scope' : MemoryScope,
+    'updatedAt' : Timestamp,
+  });
+  const MemoryExport = IDL.Record({
+    'owner' : IDL.Principal,
+    'exportedAt' : Timestamp,
+    'entries' : IDL.Vec(MemoryEntry),
   });
   const CensusEntryId = IDL.Nat;
   const CensusEventKind = IDL.Variant({
@@ -3437,13 +9916,137 @@ export const idlFactory = ({ IDL }) => {
     'recordedVotes' : IDL.Vec(RecordedVote),
     'departures' : IDL.Vec(MemberDeparture),
   });
+  const KnowledgeSource = IDL.Record({
+    'messageId' : IDL.Opt(TranscriptMessageId),
+    'extractedAt' : Timestamp,
+    'sessionId' : IDL.Text,
+    'transcriptId' : IDL.Opt(TranscriptId),
+  });
+  const KnowledgeVisibility = IDL.Variant({
+    'nation' : IDL.Nat,
+    'personal' : IDL.Null,
+  });
+  const KnowledgePacket = IDL.Record({
+    'id' : KnowledgePacketId,
+    'topic' : IDL.Text,
+    'active' : IDL.Bool,
+    'content' : IDL.Text,
+    'source' : KnowledgeSource,
+    'owner' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'labelText' : KnowledgeLabel,
+    'updatedAt' : Timestamp,
+    'privacy' : KnowledgePrivacy,
+    'visibility' : KnowledgeVisibility,
+  });
+  const TranscriptMessage = IDL.Record({
+    'id' : TranscriptMessageId,
+    'text' : IDL.Text,
+    'timestamp' : Timestamp,
+    'speaker' : SidekickSpeaker,
+  });
+  const Transcript = IDL.Record({
+    'id' : TranscriptId,
+    'nation' : IDL.Nat,
+    'messages' : IDL.Vec(TranscriptMessage),
+    'owner' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'surface' : TranscriptSurface,
+    'updatedAt' : Timestamp,
+    'sessionId' : IDL.Text,
+  });
+  const KnowledgeExport = IDL.Record({
+    'owner' : IDL.Principal,
+    'packets' : IDL.Vec(KnowledgePacket),
+    'exportedAt' : Timestamp,
+    'transcripts' : IDL.Vec(Transcript),
+  });
+  const KnowledgeExtractResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'packetId' : KnowledgePacketId }),
+  });
   const AppealKind = IDL.Variant({
     'governanceDecision' : IDL.Null,
     'inactivity' : IDL.Null,
     'membershipRejection' : IDL.Null,
   });
-  const PlanRatification = IDL.Record({
+  const GroundingTurn = IDL.Record({
+    'text' : IDL.Text,
+    'intent' : IDL.Text,
+    'speaker' : SidekickSpeaker,
+  });
+  const ConversationGrounding = IDL.Record({
+    'contextSummary' : IDL.Text,
+    'recentTurns' : IDL.Vec(GroundingTurn),
+    'relevantMemory' : IDL.Vec(MemoryEntry),
+  });
+  const AnswerSource__1 = IDL.Variant({
+    'blockedByShutdown' : IDL.Null,
+    'deterministicFallback' : IDL.Null,
+    'blockedByQuota' : IDL.Null,
+    'activeModel' : IDL.Null,
+  });
+  const InferenceQuotaSettings = IDL.Record({
+    'perPersonTokenBudget' : IDL.Nat,
+    'perNationRequestLimit' : IDL.Nat,
+    'globalSpendingCapMicros' : IDL.Nat,
+    'perNationTokenBudget' : IDL.Nat,
+    'perPersonRequestLimit' : IDL.Nat,
+    'estimatedCostPerThousandTokensMicros' : IDL.Nat,
+  });
+  const InferenceQuotaStatus = IDL.Record({
+    'globalCapMicros' : IDL.Nat,
+    'nationTokensUsed' : IDL.Nat,
+    'globalSpentMicros' : IDL.Nat,
+    'personTokensUsed' : IDL.Nat,
+    'globalCapReached' : IDL.Bool,
+    'personTokensRemaining' : IDL.Nat,
+    'nationRequestsUsed' : IDL.Nat,
+    'settings' : InferenceQuotaSettings,
+    'personRequestsRemaining' : IDL.Nat,
+    'personRequestsUsed' : IDL.Nat,
+  });
+  const InferenceMetering = IDL.Record({
+    'model' : IDL.Text,
+    'source' : AnswerSource,
+    'estimatedCostMicros' : IDL.Nat,
+    'latencyMs' : IDL.Nat,
+    'completionTokens' : IDL.Nat,
+    'promptTokens' : IDL.Nat,
+  });
+  const GatewayResponse = IDL.Record({
+    'model' : IDL.Text,
+    'provider' : ProviderId,
+    'answerSource' : AnswerSource__1,
+    'text' : IDL.Text,
+    'fallbackReason' : FallbackReason,
+    'quota' : InferenceQuotaStatus,
+    'metering' : InferenceMetering,
+  });
+  const ImageQuality = IDL.Variant({
+    'low' : IDL.Null,
+    'high' : IDL.Null,
+    'medium' : IDL.Null,
+  });
+  const GeneratedImage = IDL.Record({
+    'model' : IDL.Text,
+    'contentType' : IDL.Text,
+    'quality' : ImageQuality,
+    'generatedAt' : Timestamp,
+    'size' : IDL.Text,
+    'image' : IDL.Opt(ExternalBlob),
+    'bytes' : IDL.Vec(IDL.Nat8),
+    'imageId' : IDL.Text,
+  });
+  const ImageGenerationResult = IDL.Variant({
+    'ok' : GeneratedImage,
+    'err' : ImageGenerationError,
+  });
+  const ConstitutionRatification = IDL.Record({
     'ratifiedAt' : Timestamp,
+    'constitutionVersion' : IDL.Nat,
     'authority' : IDL.Principal,
   });
   const Constitution = IDL.Record({
@@ -3454,8 +10057,24 @@ export const idlFactory = ({ IDL }) => {
     'templateKey' : IDL.Text,
     'version' : IDL.Nat,
     'timestamp' : Timestamp,
-    'ratifications' : IDL.Opt(IDL.Vec(PlanRatification)),
+    'ratifications' : IDL.Opt(IDL.Vec(ConstitutionRatification)),
     'rules' : GovernanceRuleSet,
+  });
+  const PrivacyLevel = IDL.Variant({
+    'publiclyVisible' : IDL.Null,
+    'privateToMembers' : IDL.Null,
+    'openToCollaboration' : IDL.Null,
+  });
+  const Nation = IDL.Record({
+    'id' : NationId,
+    'region' : IDL.Text,
+    'governanceModel' : IDL.Text,
+    'name' : IDL.Text,
+    'privacyLevel' : PrivacyLevel,
+    'isSample' : IDL.Bool,
+    'shortDescription' : IDL.Text,
+    'openToCollaboration' : IDL.Bool,
+    'timestamp' : Timestamp,
   });
   const AppealStatus = IDL.Variant({
     'submitted' : IDL.Null,
@@ -3488,6 +10107,11 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'decidedBy' : IDL.Opt(IDL.Principal),
     'appellant' : IDL.Principal,
+  });
+  const BackendBuildIdentity = IDL.Record({
+    'buildTimestamp' : Timestamp,
+    'buildId' : IDL.Text,
+    'deployedVersion' : IDL.Text,
   });
   const ContributionId = IDL.Nat;
   const ContributionStatus = IDL.Variant({
@@ -3534,6 +10158,100 @@ export const idlFactory = ({ IDL }) => {
     'txType' : SrcTransactionType,
     'amount' : IDL.Nat,
   });
+  const CapabilityRegistryId = IDL.Nat;
+  const CapabilityAvailability = IDL.Variant({
+    'preview' : IDL.Null,
+    'available' : IDL.Null,
+    'unavailable' : IDL.Null,
+  });
+  const CapabilityRegistryEntry = IDL.Record({
+    'id' : CapabilityRegistryId,
+    'requiredPermission' : IDL.Text,
+    'displayName' : IDL.Text,
+    'description' : IDL.Text,
+    'availability' : CapabilityAvailability,
+    'timestamp' : Timestamp,
+    'route' : IDL.Text,
+    'capabilityKey' : IDL.Text,
+  });
+  const CapabilityToolKind = IDL.Variant({
+    'openApp' : IDL.Null,
+    'readOnly' : IDL.Null,
+    'consequential' : IDL.Null,
+    'draft' : IDL.Null,
+    'visual' : IDL.Null,
+  });
+  const CapabilityToolSpec = IDL.Record({
+    'parametersJson' : IDL.Text,
+    'requiresConfirmation' : IDL.Bool,
+    'kind' : CapabilityToolKind,
+    'name' : IDL.Text,
+    'description' : IDL.Text,
+  });
+  const CapabilityStatus = IDL.Variant({
+    'simulated' : IDL.Null,
+    'deterministicFallback' : IDL.Null,
+    'real' : IDL.Null,
+    'modelAssisted' : IDL.Null,
+  });
+  const CapabilityReportEntry = IDL.Record({
+    'status' : CapabilityStatus,
+    'displayName' : IDL.Text,
+    'limitations' : IDL.Text,
+    'toolExecutionDescription' : IDL.Text,
+    'costDescription' : IDL.Text,
+    'memoryDescription' : IDL.Text,
+    'modelName' : IDL.Text,
+    'backendIntegrationDescription' : IDL.Text,
+    'capabilityKey' : IDL.Text,
+  });
+  const CapabilityReport = IDL.Record({
+    'limitations' : IDL.Text,
+    'estimatedCostMicros' : IDL.Nat,
+    'generatedAt' : Timestamp,
+    'inferenceSource' : AnswerSource,
+    'quota' : InferenceQuotaStatus,
+    'inferenceModel' : IDL.Text,
+    'entries' : IDL.Vec(CapabilityReportEntry),
+    'latencyMs' : IDL.Nat,
+    'completionTokens' : IDL.Nat,
+    'promptTokens' : IDL.Nat,
+  });
+  const CapabilityState = IDL.Variant({
+    'pending' : IDL.Null,
+    'working' : IDL.Null,
+  });
+  const CapabilityStatusItem = IDL.Record({
+    'displayName' : IDL.Text,
+    'description' : IDL.Text,
+    'state' : CapabilityState,
+    'capabilityKey' : IDL.Text,
+  });
+  const CapabilityStatusReport = IDL.Record({
+    'pending' : IDL.Vec(CapabilityStatusItem),
+    'generatedAt' : Timestamp,
+    'working' : IDL.Vec(CapabilityStatusItem),
+  });
+  const CaptureKind = IDL.Variant({
+    'document' : IDL.Null,
+    'photo' : IDL.Null,
+    'fieldObservation' : IDL.Null,
+  });
+  const CaptureLocation = IDL.Record({
+    'latitude' : IDL.Text,
+    'labelText' : IDL.Opt(IDL.Text),
+    'longitude' : IDL.Text,
+  });
+  const Capture = IDL.Record({
+    'id' : CaptureId,
+    'consent' : IDL.Bool,
+    'owner' : IDL.Principal,
+    'metadata' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'kind' : CaptureKind,
+    'fileHash' : IDL.Text,
+    'timestamp' : Timestamp,
+    'location' : IDL.Opt(CaptureLocation),
+  });
   const CensusSummary = IDL.Record({
     'nation' : NationId,
     'disputes' : IDL.Nat,
@@ -3543,6 +10261,45 @@ export const idlFactory = ({ IDL }) => {
     'proposals' : IDL.Nat,
     'activeMembers' : IDL.Nat,
     'eligibleMembers' : IDL.Nat,
+  });
+  const PublishedExpertiseId = IDL.Nat;
+  const PublishedExpertise = IDL.Record({
+    'id' : PublishedExpertiseId,
+    'member' : IDL.Opt(IDL.Principal),
+    'nation' : NationId,
+    'published' : IDL.Bool,
+    'labelText' : IDL.Text,
+    'description' : IDL.Text,
+    'timestamp' : Timestamp,
+  });
+  const NetworkNationProfile = IDL.Record({
+    'region' : IDL.Text,
+    'nation' : NationId,
+    'networkOptIn' : IDL.Bool,
+    'name' : IDL.Text,
+    'shortDescription' : IDL.Text,
+    'timestamp' : Timestamp,
+    'collaborationInterests' : IDL.Vec(IDL.Text),
+  });
+  const DiscoveryView = IDL.Record({
+    'expertise' : IDL.Vec(PublishedExpertise),
+    'profile' : NetworkNationProfile,
+  });
+  const CollaborationRequestStatus = IDL.Variant({
+    'pending' : IDL.Null,
+    'approved' : IDL.Null,
+    'declined' : IDL.Null,
+  });
+  const CollaborationRequest = IDL.Record({
+    'id' : CollaborationRequestId,
+    'status' : CollaborationRequestStatus,
+    'requestingNation' : NationId,
+    'requestingApprover' : IDL.Opt(IDL.Principal),
+    'requestingPrincipal' : IDL.Principal,
+    'targetApprover' : IDL.Opt(IDL.Principal),
+    'timestamp' : Timestamp,
+    'sharedScope' : IDL.Text,
+    'targetNation' : NationId,
   });
   const CollaborationState = IDL.Record({
     'nation' : NationId,
@@ -3578,6 +10335,105 @@ export const idlFactory = ({ IDL }) => {
     'objectives' : IDL.Vec(IDL.Text),
     'discoveryOptIn' : IDL.Bool,
   });
+  const CompanionState = IDL.Variant({
+    'idle' : IDL.Null,
+    'speaking' : IDL.Null,
+    'thinking' : IDL.Null,
+    'resting' : IDL.Null,
+    'exploring' : IDL.Null,
+    'listening' : IDL.Null,
+    'reacting' : IDL.Null,
+  });
+  const CompanionExpression = IDL.Record({
+    'state' : CompanionState,
+    'reducedMotion' : IDL.Bool,
+    'caption' : IDL.Opt(IDL.Text),
+    'silent' : IDL.Bool,
+  });
+  const ConnectionStatus = IDL.Variant({
+    'revoked' : IDL.Null,
+    'pending' : IDL.Null,
+    'connected' : IDL.Null,
+  });
+  const ExternalConnection = IDL.Record({
+    'id' : ExternalConnectionId,
+    'status' : ConnectionStatus,
+    'displayName' : IDL.Text,
+    'owner' : IDL.Principal,
+    'providerKey' : IDL.Text,
+    'connectedAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'grantedScopes' : IDL.Vec(IDL.Text),
+  });
+  const ConversationKind = IDL.Variant({
+    'group' : IDL.Null,
+    'direct' : IDL.Null,
+  });
+  const MessageId = IDL.Nat;
+  const ReadMarker = IDL.Record({
+    'participant' : IDL.Principal,
+    'timestamp' : Timestamp,
+    'lastReadMessageId' : MessageId,
+  });
+  const Conversation = IDL.Record({
+    'id' : ConversationId,
+    'title' : IDL.Text,
+    'participants' : IDL.Vec(IDL.Principal),
+    'nation' : NationId,
+    'kind' : ConversationKind,
+    'timestamp' : Timestamp,
+    'readMarkers' : IDL.Vec(ReadMarker),
+    'project' : IDL.Opt(ProjectId),
+  });
+  const ConversationSummary = IDL.Record({
+    'turnCount' : IDL.Nat,
+    'owner' : IDL.Principal,
+    'summary' : IDL.Text,
+    'updatedAt' : Timestamp,
+    'conversationId' : SidekickConversationId,
+    'lastTurnId' : IDL.Opt(SidekickTurnId),
+  });
+  const ConversationSummaryResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Opt(ConversationSummary),
+  });
+  const ConversationTurnsResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Vec(ConversationTurn),
+  });
+  const OnboardingKind = IDL.Variant({
+    'nonprofit' : IDL.Null,
+    'nation' : IDL.Null,
+    'team' : IDL.Null,
+    'community' : IDL.Null,
+    'business' : IDL.Null,
+    'individual' : IDL.Null,
+    'cooperative' : IDL.Null,
+  });
+  const OnboardingPath = IDL.Variant({
+    'personalWorkspace' : IDL.Null,
+    'joinOrganization' : IDL.Null,
+    'establishOwn' : IDL.Null,
+  });
+  const OnboardingStepRequirement = IDL.Record({
+    'title' : IDL.Text,
+    'optional' : IDL.Bool,
+    'mandatory' : IDL.Bool,
+    'stepKey' : IDL.Text,
+  });
+  const ConversationalOnboardingPlan = IDL.Record({
+    'kind' : OnboardingKind,
+    'path' : OnboardingPath,
+    'steps' : IDL.Vec(OnboardingStepRequirement),
+    'prompt' : IDL.Text,
+  });
+  const Recommendation__1 = IDL.Record({
+    'title' : IDL.Text,
+    'capabilityKey' : IDL.Text,
+    'reason' : IDL.Text,
+  });
   const DissolutionStatus = IDL.Variant({
     'voting' : IDL.Null,
     'approved' : IDL.Null,
@@ -3593,6 +10449,10 @@ export const idlFactory = ({ IDL }) => {
     'quorumPercent' : IDL.Nat,
     'votesAbstain' : IDL.Nat,
     'votesInFavor' : IDL.Nat,
+  });
+  const PlanRatification = IDL.Record({
+    'ratifiedAt' : Timestamp,
+    'authority' : IDL.Principal,
   });
   const ObligationsReview = IDL.Record({
     'note' : IDL.Text,
@@ -3680,6 +10540,25 @@ export const idlFactory = ({ IDL }) => {
     'proposal' : GovernanceProposalId,
     'requestedBy' : IDL.Principal,
   });
+  const ExternalAiDisclosure = IDL.Record({
+    'acknowledgedAt' : IDL.Opt(Timestamp),
+    'disclosureText' : IDL.Text,
+    'acknowledged' : IDL.Bool,
+  });
+  const FoundingInvitationSummary = IDL.Record({
+    'nation' : NationId,
+    'acceptedLinks' : IDL.Nat,
+    'revokedLinks' : IDL.Nat,
+    'acceptedAppointments' : IDL.Nat,
+    'pendingAppointments' : IDL.Nat,
+    'totalAppointments' : IDL.Nat,
+    'activeLinks' : IDL.Nat,
+    'expiredLinks' : IDL.Nat,
+  });
+  const FoundingInvitationSummaryResult = IDL.Variant({
+    'ok' : FoundingInvitationSummary,
+    'err' : InvitationError,
+  });
   const FoundingSetupStatus = IDL.Variant({
     'activated' : IDL.Null,
     'cancelled' : IDL.Null,
@@ -3693,6 +10572,36 @@ export const idlFactory = ({ IDL }) => {
     'foundingAuthority' : IDL.Principal,
     'timestamp' : Timestamp,
     'activatedConstitutionVersion' : IDL.Opt(IDL.Nat),
+  });
+  const FutureConceptImageSource = IDL.Variant({
+    'generated' : IDL.Null,
+    'uploaded' : IDL.Null,
+  });
+  const FutureConcept = IDL.Record({
+    'id' : IDL.Text,
+    'height' : IDL.Opt(IDL.Nat),
+    'model' : IDL.Opt(IDL.Text),
+    'title' : IDL.Text,
+    'contentType' : IDL.Opt(IDL.Text),
+    'themeKey' : IDL.Text,
+    'quality' : ImageQuality,
+    'currentFunctionality' : IDL.Text,
+    'generatedAt' : IDL.Opt(Timestamp),
+    'generatedBy' : IDL.Opt(IDL.Principal),
+    'size' : IDL.Text,
+    'byteSize' : IDL.Opt(IDL.Nat),
+    'description' : IDL.Text,
+    'futureConcept' : IDL.Bool,
+    'imageSource' : IDL.Opt(FutureConceptImageSource),
+    'image' : IDL.Opt(ExternalBlob),
+    'width' : IDL.Opt(IDL.Nat),
+  });
+  const GeneralInvitationLink = IDL.Record({
+    'status' : InvitationLinkStatus,
+    'token' : IDL.Text,
+    'nation' : NationId,
+    'createdBy' : IDL.Principal,
+    'timestamp' : Timestamp,
   });
   const GovernanceProposalStatus = IDL.Variant({
     'review' : IDL.Null,
@@ -3730,6 +10639,115 @@ export const idlFactory = ({ IDL }) => {
     'outcome' : IDL.Opt(ProposalOutcome),
     'classification' : IDL.Text,
   });
+  const ImageUnderstandingAvailability = IDL.Record({
+    'model' : IDL.Opt(IDL.Text),
+    'provider' : IDL.Opt(ProviderId),
+    'available' : IDL.Bool,
+    'reason' : IDL.Opt(IDL.Text),
+  });
+  const ImageUsageStatus = IDL.Record({
+    'dailyRemaining' : IDL.Nat,
+    'visitorImagesEnabled' : IDL.Bool,
+    'sessionCap' : IDL.Nat,
+    'dailyUsed' : IDL.Nat,
+    'sessionUsed' : IDL.Nat,
+    'enabled' : IDL.Bool,
+    'dailyCap' : IDL.Nat,
+    'sessionRemaining' : IDL.Nat,
+  });
+  const CredentialView = IDL.Record({
+    'maskedHint' : IDL.Text,
+    'stored' : IDL.Bool,
+    'rotatedAt' : IDL.Opt(Timestamp),
+    'setAt' : IDL.Opt(Timestamp),
+  });
+  const ProviderActivationState = IDL.Variant({
+    'active' : IDL.Null,
+    'inactive' : IDL.Null,
+    'unconfigured' : IDL.Null,
+  });
+  const ProviderConfigView = IDL.Record({
+    'model' : IDL.Text,
+    'credential' : CredentialView,
+    'provider' : ProviderId,
+    'activation' : ProviderActivationState,
+    'statusLabel' : IDL.Text,
+    'lastTest' : IDL.Opt(ConnectionTestResult),
+  });
+  const IntelligenceConfigView = IDL.Record({
+    'assignments' : IDL.Vec(SurfaceAssignment),
+    'updatedAt' : Timestamp,
+    'emergencyShutdown' : IDL.Bool,
+    'providers' : IDL.Vec(ProviderConfigView),
+  });
+  const IntelligenceConnectionStatus = IDL.Record({
+    'model' : IDL.Text,
+    'provider' : ProviderId,
+    'providerLabel' : IDL.Text,
+    'message' : IDL.Text,
+    'connected' : IDL.Bool,
+    'checkedAt' : Timestamp,
+    'activation' : ProviderActivationState,
+    'reason' : IDL.Opt(IDL.Text),
+  });
+  const VoiceSessionState = IDL.Variant({
+    'active' : IDL.Null,
+    'terminated' : IDL.Null,
+    'ended' : IDL.Null,
+  });
+  const IntelligenceDiagnostics = IDL.Record({
+    'globalCapMicros' : IDL.Nat,
+    'textConnectivity' : ProviderActivationState,
+    'model' : IDL.Text,
+    'realtimeCredentialStored' : IDL.Bool,
+    'perPersonTokenBudget' : IDL.Nat,
+    'globalSpentMicros' : IDL.Nat,
+    'voiceMinutesRemaining' : IDL.Nat,
+    'buildTimestamp' : Timestamp,
+    'provider' : ProviderId,
+    'providerLabel' : IDL.Text,
+    'generatedAt' : Timestamp,
+    'lastFailureReason' : IDL.Opt(IDL.Text),
+    'lastSessionState' : IDL.Opt(VoiceSessionState),
+    'realtimeProvider' : ProviderId,
+    'globalCapReached' : IDL.Bool,
+    'realtimeActivated' : IDL.Bool,
+    'lastVoiceError' : IDL.Opt(IDL.Text),
+    'lastTestAt' : IDL.Opt(Timestamp),
+    'perPersonRequestLimit' : IDL.Nat,
+    'emergencyShutdown' : IDL.Bool,
+    'realtimeModel' : IDL.Text,
+    'lastSessionId' : IDL.Opt(IDL.Text),
+    'activation' : ProviderActivationState,
+    'voiceConnectivity' : ProviderActivationState,
+    'lastTest' : IDL.Opt(ConnectionTestResult),
+    'deployedVersion' : IDL.Text,
+    'voiceSessionsRemaining' : IDL.Nat,
+    'realtimeProviderLabel' : IDL.Text,
+  });
+  const KnowledgeConsent = IDL.Record({
+    'transcriptRetention' : IDL.Bool,
+    'updatedAt' : Timestamp,
+    'knowledgeExtraction' : IDL.Bool,
+  });
+  const KnowledgeConsentResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : KnowledgeConsent,
+  });
+  const LanguageResult_8 = IDL.Variant({
+    'ok' : IDL.Vec(CorrectionEvent),
+    'err' : LanguageError,
+  });
+  const LanguageLimits = IDL.Record({
+    'maxStorageBytes' : IDL.Nat,
+    'maxRecordingBytes' : IDL.Nat,
+    'maxRecordingSeconds' : IDL.Nat,
+  });
+  const LanguageResult_1 = IDL.Variant({
+    'ok' : LanguageLimits,
+    'err' : LanguageError,
+  });
   const FoundingAppointmentStatus = IDL.Variant({
     'replaced' : IDL.Null,
     'expired' : IDL.Null,
@@ -3745,6 +10763,15 @@ export const idlFactory = ({ IDL }) => {
     'authority' : IDL.Principal,
     'appointmentId' : IDL.Nat,
   });
+  const LaunchStep = IDL.Variant({
+    'nationCreated' : IDL.Null,
+    'active' : IDL.Null,
+    'pendingActivation' : IDL.Null,
+    'foundingSeatRecorded' : IDL.Null,
+    'constitutionSaved' : IDL.Null,
+    'seatConfirmed' : IDL.Null,
+    'registered' : IDL.Null,
+  });
   const NationLifecycleState = IDL.Variant({
     'active' : IDL.Null,
     'pendingDissolution' : IDL.Null,
@@ -3753,6 +10780,22 @@ export const idlFactory = ({ IDL }) => {
     'draft' : IDL.Null,
     'restrictedGovernance' : IDL.Null,
     'archived' : IDL.Null,
+  });
+  const LaunchProgress = IDL.Record({
+    'nation' : NationId,
+    'requiredAuthorities' : IDL.Nat,
+    'callerSeat' : IDL.Opt(FoundingSeatSummary),
+    'pendingActivation' : IDL.Bool,
+    'canResume' : IDL.Bool,
+    'currentStep' : LaunchStep,
+    'acceptedAuthorities' : IDL.Nat,
+    'blockedReason' : IDL.Text,
+    'nextStep' : IDL.Opt(LaunchStep),
+    'lifecycleState' : NationLifecycleState,
+  });
+  const LaunchProgressResult = IDL.Variant({
+    'ok' : LaunchProgress,
+    'err' : GovernanceError,
   });
   const LaunchStatus = IDL.Record({
     'nation' : NationId,
@@ -3795,27 +10838,233 @@ export const idlFactory = ({ IDL }) => {
     'organizationTypeCounts' : IDL.Vec(IDL.Tuple(OrganizationType, IDL.Nat)),
     'strategicFundingPartnerCount' : IDL.Nat,
   });
+  const VoiceMetering = IDL.Record({
+    'voiceMinutes' : IDL.Nat,
+    'voiceSessions' : IDL.Nat,
+  });
+  const MeteringSummary = IDL.Record({
+    'globalCapMicros' : IDL.Nat,
+    'globalSpentMicros' : IDL.Nat,
+    'organizationEstimatedCostMicros' : IDL.Nat,
+    'voice' : VoiceMetering,
+    'organizationTokensRemaining' : IDL.Nat,
+    'organizationTokens' : IDL.Nat,
+    'personRequests' : IDL.Nat,
+    'personTokens' : IDL.Nat,
+    'globalCapReached' : IDL.Bool,
+    'personTokensRemaining' : IDL.Nat,
+    'emergencyShutdown' : IDL.Bool,
+    'personRequestsRemaining' : IDL.Nat,
+    'organizationRequestsRemaining' : IDL.Nat,
+    'organizationRequests' : IDL.Nat,
+    'personEstimatedCostMicros' : IDL.Nat,
+  });
+  const ConversationResume = IDL.Record({
+    'interruptedWorkflowPrompt' : IDL.Opt(IDL.Text),
+    'hasResume' : IDL.Bool,
+    'recentTurns' : IDL.Vec(ConversationTurn),
+    'summaries' : IDL.Vec(IDL.Text),
+    'interruptedWorkflowCapability' : IDL.Opt(IDL.Text),
+  });
   const VoteDelegation = IDL.Record({
     'active' : IDL.Bool,
     'delegate' : IDL.Principal,
     'delegator' : IDL.Principal,
     'timestamp' : Timestamp,
   });
-  const PrivacyLevel = IDL.Variant({
-    'publiclyVisible' : IDL.Null,
-    'privateToMembers' : IDL.Null,
-    'openToCollaboration' : IDL.Null,
+  const KinPersonality = IDL.Variant({
+    'calm' : IDL.Null,
+    'warm' : IDL.Null,
+    'playful' : IDL.Null,
+    'direct' : IDL.Null,
+    'curious' : IDL.Null,
   });
-  const Nation = IDL.Record({
-    'id' : NationId,
-    'region' : IDL.Text,
-    'governanceModel' : IDL.Text,
+  const KinConversationalStyle = IDL.Variant({
+    'concise' : IDL.Null,
+    'detailed' : IDL.Null,
+    'conversational' : IDL.Null,
+    'reflective' : IDL.Null,
+    'balanced' : IDL.Null,
+  });
+  const KinMicSensitivity = IDL.Variant({
+    'reducedSensitivity' : IDL.Null,
+    'natural' : IDL.Null,
+    'exhibition' : IDL.Null,
+  });
+  const KinVoice = IDL.Variant({
+    'ash' : IDL.Null,
+    'shimmer' : IDL.Null,
+    'marin' : IDL.Null,
+    'alloy' : IDL.Null,
+    'verse' : IDL.Null,
+    'echo' : IDL.Null,
+    'cedar' : IDL.Null,
+    'coral' : IDL.Null,
+    'sage' : IDL.Null,
+    'ballad' : IDL.Null,
+  });
+  const KinOnboardingStatus = IDL.Variant({
+    'notStarted' : IDL.Null,
+    'skipped' : IDL.Null,
+    'completed' : IDL.Null,
+  });
+  const KinEnvironment = IDL.Variant({
+    'ocean' : IDL.Null,
+    'desert' : IDL.Null,
+    'night' : IDL.Null,
+    'mountain' : IDL.Null,
+    'riverbank' : IDL.Null,
+    'meadow' : IDL.Null,
+    'forest' : IDL.Null,
+  });
+  const KinAvatarStyle = IDL.Variant({
+    'air' : IDL.Null,
+    'fire' : IDL.Null,
+    'earth' : IDL.Null,
+    'water' : IDL.Null,
+  });
+  const KinSettings = IDL.Record({
+    'personality' : KinPersonality,
+    'conversationalStyle' : KinConversationalStyle,
+    'micSensitivity' : KinMicSensitivity,
+    'firstPerson' : IDL.Bool,
+    'voice' : KinVoice,
     'name' : IDL.Text,
-    'privacyLevel' : PrivacyLevel,
-    'isSample' : IDL.Bool,
-    'shortDescription' : IDL.Text,
-    'openToCollaboration' : IDL.Bool,
-    'timestamp' : Timestamp,
+    'updatedAt' : IDL.Opt(Timestamp),
+    'relationshipContext' : IDL.Text,
+    'onboarding' : KinOnboardingStatus,
+    'environment' : KinEnvironment,
+    'pushToTalk' : IDL.Bool,
+    'avatar' : KinAvatarStyle,
+  });
+  const FoundationalPrinciple = IDL.Variant({
+    'connect' : IDL.Null,
+    'serve' : IDL.Null,
+    'evolve' : IDL.Null,
+    'discover' : IDL.Null,
+    'empower' : IDL.Null,
+    'protect' : IDL.Null,
+  });
+  const IdentityPrinciples = IDL.Record({
+    'owner' : IDL.Principal,
+    'updatedAt' : Timestamp,
+    'additional' : IDL.Vec(IDL.Text),
+    'foundational' : IDL.Vec(FoundationalPrinciple),
+  });
+  const LivingProfileSnapshot = IDL.Record({
+    'memoryEntries' : IDL.Vec(MemoryEntry),
+    'owner' : IDL.Principal,
+    'generatedAt' : Timestamp,
+    'principles' : IdentityPrinciples,
+  });
+  const QuietHours = IDL.Record({
+    'timezoneOffsetMinutes' : IDL.Int,
+    'enabled' : IDL.Bool,
+    'updatedAt' : IDL.Opt(Timestamp),
+    'endMinute' : IDL.Nat,
+    'startMinute' : IDL.Nat,
+  });
+  const Result__1_6 = IDL.Variant({
+    'ok' : QuietHours,
+    'err' : ProductivityError,
+  });
+  const ReferralCodeResult = IDL.Variant({
+    'ok' : IDL.Record({ 'code' : IDL.Text }),
+    'err' : InvitationError,
+  });
+  const ReferralConversion = IDL.Record({
+    'invitationId' : IDL.Opt(InvitationId),
+    'recipient' : IDL.Principal,
+    'acceptedAt' : Timestamp,
+  });
+  const ReferralConversions = IDL.Record({
+    'count' : IDL.Nat,
+    'acceptedRecipients' : IDL.Vec(ReferralConversion),
+  });
+  const TimeZoneSetting = IDL.Record({
+    'ianaName' : IDL.Text,
+    'manualOverride' : IDL.Bool,
+    'updatedAt' : Timestamp,
+  });
+  const Result__1_15 = IDL.Variant({
+    'ok' : IDL.Opt(TimeZoneSetting),
+    'err' : ProductivityError,
+  });
+  const UndripFrameworkStatus = IDL.Variant({
+    'active' : IDL.Null,
+    'loaded' : IDL.Null,
+    'notLoaded' : IDL.Null,
+  });
+  const UndripAuthorizationStageId = IDL.Nat;
+  const UndripAuthorizationStage = IDL.Variant({
+    'collectiveGovernanceAuthorization' : IDL.Null,
+    'formalCollectiveConsent' : IDL.Null,
+    'communityAuthorization' : IDL.Null,
+  });
+  const UndripAuthorizationStageState = IDL.Variant({
+    'pending' : IDL.Null,
+    'complete' : IDL.Null,
+    'inProgress' : IDL.Null,
+  });
+  const UndripAuthorizationStageRecord = IDL.Record({
+    'note' : IDL.Opt(IDL.Text),
+    'recordedAt' : IDL.Opt(Timestamp),
+    'recordedBy' : IDL.Opt(IDL.Principal),
+    'stage' : UndripAuthorizationStage,
+    'state' : UndripAuthorizationStageState,
+  });
+  const LegislativeInitiativeActivation = IDL.Variant({
+    'activated' : IDL.Null,
+    'notActivated' : IDL.Null,
+  });
+  const UndripAuthorizationRecord = IDL.Record({
+    'id' : UndripAuthorizationStageId,
+    'stages' : IDL.Vec(UndripAuthorizationStageRecord),
+    'initiativeTitle' : IDL.Text,
+    'owner' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'activation' : LegislativeInitiativeActivation,
+  });
+  const UndripTheme = IDL.Variant({
+    'selfDetermination' : IDL.Null,
+    'other' : IDL.Null,
+    'sevenGenerationStewardship' : IDL.Null,
+    'economicSovereignty' : IDL.Null,
+    'traditionalGovernance' : IDL.Null,
+  });
+  const UndripArticleNumber = IDL.Nat;
+  const UndripArticle = IDL.Record({
+    'title' : IDL.Text,
+    'fullText' : IDL.Text,
+    'themes' : IDL.Vec(UndripTheme),
+    'articleNumber' : UndripArticleNumber,
+  });
+  const UndripFramework = IDL.Record({
+    'status' : UndripFrameworkStatus,
+    'owner' : IDL.Principal,
+    'authorizations' : IDL.Vec(UndripAuthorizationRecord),
+    'articles' : IDL.Vec(UndripArticle),
+    'updatedAt' : Timestamp,
+    'loadedAt' : IDL.Opt(Timestamp),
+  });
+  const UsageWindowKind = IDL.Variant({
+    'hours' : IDL.Nat,
+    'monthly' : IDL.Null,
+    'daily' : IDL.Null,
+  });
+  const UsageAllowance = IDL.Record({
+    'requestLimit' : IDL.Nat,
+    'tokensRemaining' : IDL.Nat,
+    'resetsAt' : Timestamp,
+    'window' : UsageWindowKind,
+    'tokensUsed' : IDL.Nat,
+    'tokenBudget' : IDL.Nat,
+    'windowStart' : Timestamp,
+    'requestsUsed' : IDL.Nat,
+    'globalCapReached' : IDL.Bool,
+    'requestsRemaining' : IDL.Nat,
+    'estimatedSpendMicros' : IDL.Nat,
   });
   const NationDocument = IDL.Record({
     'id' : NationDocumentId,
@@ -3907,6 +11156,82 @@ export const idlFactory = ({ IDL }) => {
     'summary' : IDL.Text,
     'timestamp' : Timestamp,
   });
+  const Explanation = IDL.Record({
+    'title' : IDL.Text,
+    'body' : IDL.Text,
+    'topicKey' : IDL.Text,
+  });
+  const OnboardingStepStatus = IDL.Variant({
+    'pending' : IDL.Null,
+    'skipped' : IDL.Null,
+    'completed' : IDL.Null,
+    'deferred' : IDL.Null,
+  });
+  const OnboardingStep = IDL.Record({
+    'status' : OnboardingStepStatus,
+    'title' : IDL.Text,
+    'stepKey' : IDL.Text,
+  });
+  const OnboardingSession = IDL.Record({
+    'id' : OnboardingSessionId,
+    'owner' : IDL.Principal,
+    'kind' : OnboardingKind,
+    'path' : OnboardingPath,
+    'steps' : IDL.Vec(OnboardingStep),
+    'currentStep' : IDL.Nat,
+    'timestamp' : Timestamp,
+    'resumeToken' : IDL.Text,
+  });
+  const SuggestedDefaults = IDL.Record({
+    'theme' : NationTheme,
+    'templateKey' : IDL.Text,
+    'selectedApps' : IDL.Vec(SelectedApp),
+    'membershipVoting' : MembershipVotingConfig,
+    'rules' : GovernanceRuleSet,
+    'governanceModelKey' : IDL.Text,
+  });
+  const OrgFieldKey = IDL.Variant({
+    'region' : IDL.Null,
+    'theme' : IDL.Null,
+    'orgType' : IDL.Null,
+    'mission' : IDL.Null,
+    'name' : IDL.Null,
+    'voting' : IDL.Null,
+    'membership' : IDL.Null,
+    'applications' : IDL.Null,
+    'governanceModelKey' : IDL.Null,
+  });
+  const OrgFieldDefinition = IDL.Record({
+    'key' : OrgFieldKey,
+    'requiredForLaunch' : IDL.Bool,
+    'title' : IDL.Text,
+    'description' : IDL.Text,
+    'argName' : IDL.Text,
+  });
+  const Task = IDL.Record({
+    'id' : TaskId,
+    'status' : TaskStatus,
+    'assignee' : IDL.Principal,
+    'title' : IDL.Text,
+    'nation' : NationId,
+    'dueDate' : Timestamp,
+    'timestamp' : Timestamp,
+    'project' : ProjectId,
+  });
+  const Project = IDL.Record({
+    'id' : ProjectId,
+    'title' : IDL.Text,
+    'members' : IDL.Vec(IDL.Principal),
+    'nation' : NationId,
+    'contextNote' : IDL.Text,
+    'owner' : IDL.Principal,
+    'description' : IDL.Text,
+    'timestamp' : Timestamp,
+  });
+  const ProjectView = IDL.Record({
+    'tasks' : IDL.Vec(Task),
+    'project' : Project,
+  });
   const ProposalTally = IDL.Record({
     'against' : IDL.Nat,
     'abstain' : IDL.Nat,
@@ -3923,10 +11248,144 @@ export const idlFactory = ({ IDL }) => {
     'proposer' : IDL.Principal,
     'openTimestamp' : Timestamp,
   });
+  const PublicFormLimitSettings = IDL.Record({
+    'overallLimit' : IDL.Nat,
+    'windowNanos' : IDL.Int,
+    'perSenderLimit' : IDL.Nat,
+  });
+  const ProfileFactSource = IDL.Variant({
+    'suggested' : IDL.Null,
+    'userProvided' : IDL.Null,
+    'confirmed' : IDL.Null,
+  });
+  const ProfileFactKind = IDL.Variant({
+    'decision' : IDL.Null,
+    'interest' : IDL.Null,
+    'challenge' : IDL.Null,
+    'mission' : IDL.Null,
+    'objective' : IDL.Null,
+    'goal' : IDL.Null,
+    'values' : IDL.Null,
+    'profession' : IDL.Null,
+    'preference' : IDL.Null,
+    'expertise' : IDL.Null,
+    'identity' : IDL.Null,
+    'organization' : IDL.Null,
+  });
+  const ProfileFact = IDL.Record({
+    'id' : ProfileFactId,
+    'status' : ProfileFactStatus,
+    'consent' : IDL.Bool,
+    'value' : IDL.Text,
+    'source' : ProfileFactSource,
+    'owner' : IDL.Principal,
+    'kind' : ProfileFactKind,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+  });
+  const RealtimeContinuity = IDL.Record({
+    'memoryEntries' : IDL.Vec(MemoryEntry),
+    'recentTurns' : IDL.Vec(ConversationTurn),
+    'summaries' : IDL.Vec(IDL.Text),
+    'conversationId' : IDL.Opt(IDL.Nat),
+    'memoryFacts' : IDL.Vec(ProfileFact),
+    'rollingSummary' : IDL.Opt(IDL.Text),
+    'visitContext' : IDL.Opt(VisitContext),
+    'historyAvailable' : IDL.Bool,
+  });
+  const RealtimeImageSupport = IDL.Record({
+    'model' : IDL.Text,
+    'imageInput' : IDL.Bool,
+  });
+  const RealtimeProviderResolution = IDL.Record({
+    'activated' : IDL.Bool,
+    'usable' : IDL.Bool,
+    'assignedProvider' : ProviderId,
+    'resolvedProvider' : ProviderId,
+    'credentialStored' : IDL.Bool,
+    'reason' : IDL.Opt(IDL.Text),
+  });
+  const RealtimeVoiceModelOption = IDL.Record({
+    'model' : IDL.Text,
+    'labelText' : IDL.Text,
+  });
+  const RealtimeVoiceSelection = IDL.Record({
+    'model' : IDL.Text,
+    'voice' : IDL.Text,
+  });
+  const RealtimeVoiceConnectionState = IDL.Variant({
+    'notConfigured' : IDL.Null,
+    'shutdown' : IDL.Null,
+    'error' : IDL.Null,
+    'connected' : IDL.Null,
+    'allowanceExhausted' : IDL.Null,
+  });
+  const RealtimeVoiceStatus = IDL.Record({
+    'sessionsRemaining' : IDL.Nat,
+    'model' : IDL.Text,
+    'provider' : ProviderId,
+    'providerLabel' : IDL.Text,
+    'voice' : IDL.Text,
+    'lastSessionState' : IDL.Opt(VoiceSessionState),
+    'spendRemainingMicros' : IDL.Nat,
+    'state' : RealtimeVoiceConnectionState,
+    'checkedAt' : Timestamp,
+    'lastSessionId' : IDL.Opt(IDL.Text),
+    'lastError' : IDL.Opt(IDL.Text),
+    'minutesRemaining' : IDL.Nat,
+    'statusLabel' : IDL.Text,
+  });
+  const RetentionConsentResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : RetentionConsent,
+  });
+  const RetentionDecision = IDL.Record({
+    'extractKnowledge' : IDL.Bool,
+    'transcriptRetention' : IDL.Bool,
+    'buildSummary' : IDL.Bool,
+    'saveTurns' : IDL.Bool,
+    'learnProfile' : IDL.Bool,
+    'memoryRetention' : IDL.Bool,
+    'knowledgeExtraction' : IDL.Bool,
+    'learnPeople' : IDL.Bool,
+    'relationshipMemory' : IDL.Bool,
+  });
+  const RetentionDecisionResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : RetentionDecision,
+  });
   const RolePermissionEntry = IDL.Record({
     'allowed' : IDL.Bool,
     'roleLabel' : IDL.Text,
     'capability' : IDL.Text,
+  });
+  const SidekickConnectionState = IDL.Variant({
+    'quotaReached' : IDL.Null,
+    'notConfigured' : IDL.Null,
+    'shutdown' : IDL.Null,
+    'error' : IDL.Null,
+    'connected' : IDL.Null,
+  });
+  const SidekickConnectionStatus = IDL.Record({
+    'model' : IDL.Text,
+    'tokensRemaining' : IDL.Nat,
+    'provider' : IDL.Text,
+    'generatedAt' : Timestamp,
+    'tokensUsed' : IDL.Nat,
+    'lastFallbackReason' : FallbackReason,
+    'requestsUsed' : IDL.Nat,
+    'state' : SidekickConnectionState,
+    'lastAnswerSource' : AnswerSource,
+    'sessionId' : IDL.Text,
+    'lastError' : IDL.Text,
+    'requestsRemaining' : IDL.Nat,
+    'statusLabel' : IDL.Text,
+  });
+  const SovKnowledgeSection = IDL.Record({
+    'title' : IDL.Text,
+    'body' : IDL.Text,
+    'sectionId' : IDL.Text,
   });
   const RecoveryTrustee = IDL.Record({
     'trustee' : IDL.Principal,
@@ -3957,6 +11416,20 @@ export const idlFactory = ({ IDL }) => {
     'ratifications' : IDL.Vec(PlanRatification),
     'identityRecoveryProcedure' : IDL.Text,
     'alternateAuthorities' : IDL.Vec(AlternateAuthority),
+  });
+  const AwareCapability = IDL.Record({
+    'requiredPermission' : IDL.Text,
+    'displayName' : IDL.Text,
+    'requiresConfirmation' : IDL.Bool,
+    'description' : IDL.Text,
+    'available' : IDL.Bool,
+    'category' : IDL.Text,
+    'route' : IDL.Text,
+    'capabilityKey' : IDL.Text,
+  });
+  const SystemAwarenessReport = IDL.Record({
+    'capabilities' : IDL.Vec(AwareCapability),
+    'generatedAt' : Timestamp,
   });
   const AllocationCategory = IDL.Variant({
     'adminDeveloperAllocation' : IDL.Null,
@@ -3993,6 +11466,30 @@ export const idlFactory = ({ IDL }) => {
     'totalExpense' : IDL.Nat,
     'otherOperatingCost' : IDL.Nat,
     'monthlyOperatingCost' : IDL.Nat,
+  });
+  const UndripConversationalContext = IDL.Record({
+    'active' : IDL.Bool,
+    'articles' : IDL.Vec(UndripArticle),
+  });
+  const PersonUsageSummary = IDL.Record({
+    'requestLimit' : IDL.Nat,
+    'person' : IDL.Principal,
+    'tokenBudget' : IDL.Nat,
+    'tokens' : IDL.Nat,
+    'requests' : IDL.Nat,
+    'estimatedSpendMicros' : IDL.Nat,
+  });
+  const UsageOverview = IDL.Record({
+    'globalCapMicros' : IDL.Nat,
+    'globalSpentMicros' : IDL.Nat,
+    'people' : IDL.Vec(PersonUsageSummary),
+    'window' : UsageWindowKind,
+    'windowStart' : Timestamp,
+    'globalCapReached' : IDL.Bool,
+    'settings' : InferenceQuotaSettings,
+    'windowEnd' : Timestamp,
+    'globalTokens' : IDL.Nat,
+    'globalRequests' : IDL.Nat,
   });
   const ReturningVisitorActivity = IDL.Record({
     'returningSessions' : IDL.Nat,
@@ -4056,6 +11553,61 @@ export const idlFactory = ({ IDL }) => {
     'totals' : EngagementTotals,
     'conversion' : ParticipationConversion,
   });
+  const VisitorCapabilityBoundary = IDL.Record({
+    'owner' : IDL.Principal,
+    'allowedKeys' : IDL.Vec(IDL.Text),
+    'enforced' : IDL.Bool,
+    'updatedAt' : Timestamp,
+  });
+  const VisitorConversationSettings = IDL.Record({
+    'sessionLifetimeSeconds' : IDL.Nat,
+    'maxSessionsPerDay' : IDL.Nat,
+    'enabled' : IDL.Bool,
+    'maxConcurrentSessions' : IDL.Nat,
+  });
+  const VisitorUnavailableReason = IDL.Variant({
+    'capReached' : IDL.Null,
+    'consentRequired' : IDL.Null,
+    'disabled' : IDL.Null,
+    'providerUnavailable' : IDL.Null,
+    'regionRestricted' : IDL.Null,
+  });
+  const VisitorConversationStatus = IDL.Record({
+    'sessionsToday' : IDL.Nat,
+    'available' : IDL.Bool,
+    'settings' : VisitorConversationSettings,
+    'activeSessions' : IDL.Nat,
+    'reason' : IDL.Opt(VisitorUnavailableReason),
+  });
+  const VisitorProfileId = IDL.Nat;
+  const VisitorConsentState = IDL.Variant({
+    'granted' : IDL.Null,
+    'notAsked' : IDL.Null,
+    'declined' : IDL.Null,
+  });
+  const VisitorProfile = IDL.Record({
+    'id' : VisitorProfileId,
+    'consent' : VisitorConsentState,
+    'suggestedFacts' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'displayName' : IDL.Opt(IDL.Text),
+    'owner' : IDL.Principal,
+    'confirmedFacts' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+    'transitionId' : VisitorTransitionId,
+    'sessionId' : ExhibitionSessionId,
+  });
+  const VoiceTerminationReason = IDL.Variant({
+    'providerRevoked' : IDL.Null,
+    'emergencyShutdown' : IDL.Null,
+    'allowanceExhausted' : IDL.Null,
+  });
+  const VoiceSessionStatus = IDL.Record({
+    'terminationReason' : IDL.Opt(VoiceTerminationReason),
+    'mustTerminate' : IDL.Bool,
+    'state' : VoiceSessionState,
+    'sessionId' : IDL.Text,
+  });
   const EligibilityRestriction = IDL.Variant({
     'inactivity' : IDL.Null,
     'notAdmitted' : IDL.Null,
@@ -4072,10 +11624,63 @@ export const idlFactory = ({ IDL }) => {
     'updatedAt' : Timestamp,
     'options' : IDL.Vec(ChallengeOption),
   });
+  const WorkflowStepStatus = IDL.Variant({
+    'pending' : IDL.Null,
+    'skipped' : IDL.Null,
+    'completed' : IDL.Null,
+    'failed' : IDL.Null,
+    'running' : IDL.Null,
+  });
+  const WorkflowStep = IDL.Record({
+    'status' : WorkflowStepStatus,
+    'stepIndex' : IDL.Nat,
+    'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'capabilityKey' : IDL.Text,
+  });
+  const WorkflowPlan = IDL.Record({
+    'id' : WorkflowPlanId,
+    'title' : IDL.Text,
+    'requiresConfirmation' : IDL.Bool,
+    'steps' : IDL.Vec(WorkflowStep),
+    'timestamp' : Timestamp,
+    'caller' : IDL.Principal,
+  });
   const MembershipInvitationId = IDL.Nat;
   const IssueInvitationResult = IDL.Variant({
     'ok' : MembershipInvitationId,
     'err' : GovernanceError,
+  });
+  const ActionKind = IDL.Variant({
+    'aiSuggestedAction' : IDL.Null,
+    'crossNationApproval' : IDL.Null,
+    'permissionCheck' : IDL.Null,
+    'share' : IDL.Null,
+    'roleChange' : IDL.Null,
+  });
+  const ActionLogId = IDL.Nat;
+  const ActionLogEntry = IDL.Record({
+    'id' : ActionLogId,
+    'targetDescription' : IDL.Text,
+    'nation' : NationId,
+    'kind' : ActionKind,
+    'timestamp' : Timestamp,
+    'actorPrincipal' : IDL.Principal,
+    'outcome' : IDL.Text,
+  });
+  const MatchKind = IDL.Variant({
+    'member' : IDL.Null,
+    'team' : IDL.Null,
+    'organization' : IDL.Null,
+  });
+  const MatchResult = IDL.Record({
+    'member' : IDL.Opt(IDL.Principal),
+    'title' : IDL.Text,
+    'kind' : MatchKind,
+    'explanation' : IDL.Text,
+    'referenceId' : IDL.Nat,
+    'sharedTags' : IDL.Vec(IDL.Text),
+    'score' : IDL.Nat,
+    'aiSuggested' : IDL.Bool,
   });
   const AmendmentProposalId = IDL.Nat;
   const AmendmentProposalStatus = IDL.Variant({
@@ -4188,6 +11793,37 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'location' : IDL.Text,
   });
+  const CapabilityInput = IDL.Record({
+    'inputType' : IDL.Text,
+    'description' : IDL.Text,
+    'required' : IDL.Bool,
+    'inputKey' : IDL.Text,
+  });
+  const CapabilityOutput = IDL.Record({
+    'description' : IDL.Text,
+    'outputType' : IDL.Text,
+    'outputKey' : IDL.Text,
+  });
+  const CapabilityDescriptor = IDL.Record({
+    'requiredPermission' : IDL.Text,
+    'displayName' : IDL.Text,
+    'requiresConfirmation' : IDL.Bool,
+    'description' : IDL.Text,
+    'availability' : CapabilityAvailability,
+    'inputs' : IDL.Vec(CapabilityInput),
+    'dependencies' : IDL.Vec(IDL.Text),
+    'category' : IDL.Text,
+    'outputs' : IDL.Vec(CapabilityOutput),
+    'renderableComponents' : IDL.Vec(IDL.Text),
+    'capabilityKey' : IDL.Text,
+  });
+  const CapabilityContract = IDL.Record({
+    'requiredPermission' : IDL.Text,
+    'inputs' : IDL.Vec(CapabilityInput),
+    'outputs' : IDL.Vec(CapabilityOutput),
+    'renderableComponents' : IDL.Vec(IDL.Text),
+    'capabilityKey' : IDL.Text,
+  });
   const SubmissionVisibility = IDL.Variant({
     'publicVisible' : IDL.Null,
     'communityOnly' : IDL.Null,
@@ -4226,6 +11862,17 @@ export const idlFactory = ({ IDL }) => {
     'producedByAmendment' : IDL.Opt(AmendmentProposalId),
     'rules' : GovernanceRuleSet,
     'effectiveDate' : Timestamp,
+  });
+  const SidekickConversation = IDL.Record({
+    'id' : SidekickConversationId,
+    'title' : IDL.Text,
+    'owner' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'updatedAt' : Timestamp,
+  });
+  const ConversationListResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Vec(SidekickConversation),
   });
   const DiscussionPost = IDL.Record({
     'id' : DiscussionPostId,
@@ -4270,6 +11917,18 @@ export const idlFactory = ({ IDL }) => {
     'invitedEmail' : IDL.Opt(IDL.Text),
     'invitationToken' : IDL.Text,
   });
+  const FoundingInvitationLink = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : InvitationLinkStatus,
+    'token' : IDL.Text,
+    'expiresAt' : Timestamp,
+    'nation' : NationId,
+    'appointmentLabel' : IDL.Text,
+    'createdBy' : IDL.Principal,
+    'timestamp' : Timestamp,
+    'acceptedBy' : IDL.Opt(IDL.Principal),
+    'appointmentId' : IDL.Nat,
+  });
   const GovernanceHistoryId = IDL.Nat;
   const GovernanceHistoryKind = IDL.Variant({
     'appointment' : IDL.Null,
@@ -4312,6 +11971,21 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'approvers' : IDL.Vec(IDL.Principal),
   });
+  const KinVoiceOption = IDL.Record({
+    'id' : IDL.Text,
+    'displayName' : IDL.Text,
+    'voice' : KinVoice,
+    'description' : IDL.Text,
+  });
+  const LanguageEntryFilter = IDL.Record({
+    'dialect' : IDL.Opt(IDL.Text),
+    'language' : IDL.Opt(IDL.Text),
+    'classification' : IDL.Opt(LanguageClassification),
+  });
+  const LanguageResult_2 = IDL.Variant({
+    'ok' : IDL.Vec(LanguageEntry),
+    'err' : LanguageError,
+  });
   const LeadPathway = IDL.Variant({
     'freeEarlyAccess' : IDL.Null,
     'foundingOrganization' : IDL.Null,
@@ -4348,20 +12022,183 @@ export const idlFactory = ({ IDL }) => {
     'leads' : IDL.Vec(Lead),
   });
   const CollaborationProfileId = IDL.Nat;
+  const CollaboratorMatchSource = IDL.Variant({
+    'livingProfileFact' : IDL.Null,
+    'collaborationProfile' : IDL.Null,
+  });
   const CollaborationParty = IDL.Variant({
     'member' : IDL.Principal,
     'community' : CommunityId,
   });
-  const CollaborationProfile = IDL.Record({
+  const CollaboratorMatch = IDL.Record({
     'id' : CollaborationProfileId,
+    'discoverableFact' : IDL.Opt(IDL.Text),
     'displayName' : IDL.Text,
     'interests' : IDL.Vec(IDL.Text),
+    'matchReason' : IDL.Opt(IDL.Text),
     'needs' : IDL.Vec(IDL.Text),
     'timestamp' : Timestamp,
     'partnershipOpportunities' : IDL.Vec(IDL.Text),
+    'matchSource' : IDL.Opt(CollaboratorMatchSource),
     'party' : CollaborationParty,
     'skills' : IDL.Vec(IDL.Text),
     'discoveryOptIn' : IDL.Bool,
+  });
+  const MemberAffiliationId = IDL.Nat;
+  const MemberAffiliation = IDL.Record({
+    'id' : MemberAffiliationId,
+    'member' : IDL.Principal,
+    'organizationName' : IDL.Text,
+    'nation' : NationId,
+    'timestamp' : Timestamp,
+    'roleLabel' : IDL.Text,
+  });
+  const MemberAvailabilityId = IDL.Nat;
+  const MemberAvailability = IDL.Record({
+    'id' : MemberAvailabilityId,
+    'member' : IDL.Principal,
+    'nation' : NationId,
+    'hoursPerWeek' : IDL.Opt(IDL.Nat),
+    'timestamp' : Timestamp,
+    'availabilityLabel' : IDL.Text,
+  });
+  const ExpertiseProvenance = IDL.Variant({
+    'verified' : IDL.Null,
+    'selfReported' : IDL.Null,
+    'aiSuggested' : IDL.Null,
+  });
+  const ExpertiseEntry = IDL.Record({
+    'id' : ExpertiseEntryId,
+    'provenance' : ExpertiseProvenance,
+    'member' : IDL.Principal,
+    'nation' : NationId,
+    'labelText' : IDL.Text,
+    'credentialReference' : IDL.Opt(IDL.Text),
+    'timestamp' : Timestamp,
+  });
+  const Relationship = IDL.Record({
+    'id' : RelationshipId,
+    'memberA' : IDL.Principal,
+    'memberB' : IDL.Principal,
+    'nation' : NationId,
+    'contextNote' : IDL.Text,
+    'kind' : RelationshipKind,
+    'timestamp' : Timestamp,
+    'confirmedByA' : IDL.Bool,
+    'confirmedByB' : IDL.Bool,
+  });
+  const Message = IDL.Record({
+    'id' : MessageId,
+    'nation' : NationId,
+    'body' : IDL.Text,
+    'conversation' : ConversationId,
+    'sender' : IDL.Principal,
+    'timestamp' : Timestamp,
+  });
+  const ActivityId = IDL.Nat;
+  const ActivityAction = IDL.Variant({
+    'fired' : IDL.Null,
+    'created' : IDL.Null,
+    'deleted' : IDL.Null,
+    'emailed' : IDL.Null,
+    'cancelled' : IDL.Null,
+    'edited' : IDL.Null,
+    'rescheduled' : IDL.Null,
+    'completed' : IDL.Null,
+    'checkedIn' : IDL.Null,
+    'delivered' : IDL.Null,
+    'snoozed' : IDL.Null,
+    'dismissed' : IDL.Null,
+  });
+  const ActivitySubject = IDL.Variant({
+    'scheduledItem' : ScheduledItemId,
+    'objective' : ObjectiveId,
+    'quietHours' : IDL.Null,
+    'note' : NoteId,
+    'task' : PersonalTaskId,
+  });
+  const ActivityEntry = IDL.Record({
+    'at' : Timestamp,
+    'id' : ActivityId,
+    'action' : ActivityAction,
+    'subject' : ActivitySubject,
+    'owner' : IDL.Principal,
+    'detail' : IDL.Text,
+  });
+  const Result__1_14 = IDL.Variant({
+    'ok' : IDL.Vec(ActivityEntry),
+    'err' : ProductivityError,
+  });
+  const CapabilityInvocationId = IDL.Nat;
+  const CapabilityOutcome = IDL.Variant({
+    'duplicateSuppressed' : IDL.Null,
+    'needsClarification' : IDL.Null,
+    'permissionDenied' : IDL.Null,
+    'needsConfirmation' : IDL.Null,
+    'failed' : IDL.Null,
+    'succeeded' : IDL.Null,
+  });
+  const CapabilityInvocation = IDL.Record({
+    'id' : CapabilityInvocationId,
+    'explanation' : IDL.Text,
+    'timestamp' : Timestamp,
+    'caller' : IDL.Principal,
+    'deduplicationKey' : IDL.Text,
+    'outcome' : CapabilityOutcome,
+    'arguments' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'capabilityKey' : IDL.Text,
+  });
+  const ConversationSummary__1 = IDL.Record({
+    'lastMessageId' : IDL.Opt(MessageId),
+    'conversation' : Conversation,
+    'unreadCount' : IDL.Nat,
+  });
+  const ExpertiseCorrection = IDL.Record({
+    'id' : ExpertiseCorrectionId,
+    'member' : IDL.Principal,
+    'nation' : NationId,
+    'kind' : ExpertiseCorrectionKind,
+    'note' : IDL.Opt(IDL.Text),
+    'labelText' : IDL.Text,
+    'timestamp' : Timestamp,
+    'correctedBy' : IDL.Principal,
+  });
+  const DiscoveryObservationId = IDL.Nat;
+  const DiscoveryObservation = IDL.Record({
+    'id' : DiscoveryObservationId,
+    'subject' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'recordedBy' : IDL.Principal,
+    'observation' : IDL.Text,
+    'sessionId' : IDL.Opt(ExhibitionSessionId),
+    'confidence' : IDL.Nat,
+  });
+  const Result__1_13 = IDL.Variant({
+    'ok' : IDL.Vec(DueNotice),
+    'err' : ProductivityError,
+  });
+  const ExhibitionSessionState = IDL.Variant({
+    'closed' : IDL.Null,
+    'open' : IDL.Null,
+    'paused' : IDL.Null,
+  });
+  const ExhibitionSession = IDL.Record({
+    'id' : ExhibitionSessionId,
+    'startedAt' : Timestamp,
+    'context' : IDL.Text,
+    'owner' : IDL.Principal,
+    'endedAt' : IDL.Opt(Timestamp),
+    'activeVisitor' : IDL.Opt(VisitorTransitionId),
+    'state' : ExhibitionSessionState,
+  });
+  const InferenceUsageId = IDL.Nat;
+  const InferenceUsageRecord = IDL.Record({
+    'id' : InferenceUsageId,
+    'nation' : IDL.Nat,
+    'owner' : IDL.Principal,
+    'metering' : InferenceMetering,
+    'timestamp' : Timestamp,
+    'capabilityKey' : IDL.Text,
   });
   const IntroductionRequestId = IDL.Nat;
   const IntroductionStatus = IDL.Variant({
@@ -4378,6 +12215,144 @@ export const idlFactory = ({ IDL }) => {
     'message' : IDL.Text,
     'targetApproved' : IDL.Bool,
     'timestamp' : Timestamp,
+  });
+  const InvitationStatus = IDL.Variant({
+    'revoked' : IDL.Null,
+    'expired' : IDL.Null,
+    'pending' : IDL.Null,
+    'accepted' : IDL.Null,
+  });
+  const DeliveryChannel = IDL.Variant({
+    'link' : IDL.Null,
+    'email' : IDL.Null,
+  });
+  const WorkspacePermission = IDL.Record({
+    'resourceId' : IDL.Nat,
+    'resourceKind' : ShareResourceKind,
+  });
+  const Invitation = IDL.Record({
+    'id' : InvitationId,
+    'status' : InvitationStatus,
+    'sendCount' : IDL.Nat,
+    'lastDelivery' : IDL.Opt(DeliveryChannel),
+    'token' : IDL.Text,
+    'expiresAt' : Timestamp,
+    'appliedShareIds' : IDL.Vec(ShareRecordId),
+    'lastSentAt' : IDL.Opt(Timestamp),
+    'inviter' : IDL.Principal,
+    'createdAt' : Timestamp,
+    'requestedPermissions' : IDL.Vec(WorkspacePermission),
+    'message' : IDL.Opt(IDL.Text),
+    'workspace' : IDL.Opt(NationId),
+    'exhibitionAccess' : IDL.Bool,
+    'acceptedAt' : IDL.Opt(Timestamp),
+    'acceptedBy' : IDL.Opt(IDL.Principal),
+    'purpose' : InvitationPurpose,
+    'revokedAt' : IDL.Opt(Timestamp),
+    'recipientLabel' : IDL.Text,
+    'recipientEmail' : IDL.Opt(IDL.Text),
+  });
+  const NationLanguageSummary = IDL.Record({
+    'entryCount' : IDL.Nat,
+    'languages' : IDL.Vec(IDL.Text),
+    'canReview' : IDL.Bool,
+    'nationName' : IDL.Text,
+    'nationId' : LanguageNationId,
+  });
+  const LanguageResult_7 = IDL.Variant({
+    'ok' : IDL.Vec(NationLanguageSummary),
+    'err' : LanguageError,
+  });
+  const Result__1_12 = IDL.Variant({
+    'ok' : IDL.Vec(Note),
+    'err' : ProductivityError,
+  });
+  const Result__1_11 = IDL.Variant({
+    'ok' : IDL.Vec(ObjectiveCheckIn),
+    'err' : ProductivityError,
+  });
+  const OrganizationFrameworkId = IDL.Nat;
+  const OrganizationFramework = IDL.Record({
+    'id' : OrganizationFrameworkId,
+    'owner' : IDL.Principal,
+    'name' : IDL.Text,
+    'createdAt' : Timestamp,
+    'scopeId' : IDL.Nat,
+    'updatedAt' : Timestamp,
+    'knowledgeTopics' : IDL.Vec(IDL.Text),
+    'principles' : IDL.Vec(IDL.Text),
+  });
+  const InvitationMatchKind = IDL.Variant({
+    'possibleNameMatch' : IDL.Null,
+    'acceptedInvitation' : IDL.Null,
+  });
+  const InvitationMatch = IDL.Record({
+    'detectedAt' : Timestamp,
+    'personName' : IDL.Text,
+    'invitation' : InvitationRef,
+    'personId' : PersonId,
+    'acceptedBy' : IDL.Opt(IDL.Principal),
+    'matchKind' : InvitationMatchKind,
+  });
+  const InvitationMatchListResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Vec(InvitationMatch),
+  });
+  const KinPendingAction = IDL.Record({
+    'id' : KinPendingActionId,
+    'expiresAt' : Timestamp,
+    'createdAt' : Timestamp,
+    'summary' : IDL.Text,
+    'toolName' : IDL.Text,
+  });
+  const PeopleListResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Vec(PersonRecord),
+  });
+  const SuggestionSurface = IDL.Variant({
+    'typed' : IDL.Null,
+    'voice' : IDL.Null,
+  });
+  const PeopleSuggestion = IDL.Record({
+    'id' : PeopleSuggestionId,
+    'context' : IDL.Text,
+    'existingPersonId' : IDL.Opt(PersonId),
+    'name' : IDL.Text,
+    'createdAt' : Timestamp,
+    'surface' : SuggestionSurface,
+    'conversationId' : IDL.Opt(IDL.Nat),
+    'reason' : IDL.Text,
+  });
+  const PeopleSuggestionListResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Vec(PeopleSuggestion),
+  });
+  const Result__1_10 = IDL.Variant({
+    'ok' : IDL.Vec(PersonalTask),
+    'err' : ProductivityError,
+  });
+  const Result__1_9 = IDL.Variant({
+    'ok' : IDL.Vec(RecurringObjective),
+    'err' : ProductivityError,
+  });
+  const ReflectionId = IDL.Nat;
+  const ReflectionKind = IDL.Variant({
+    'clarification' : IDL.Null,
+    'correction' : IDL.Null,
+    'confirmation' : IDL.Null,
+  });
+  const Reflection = IDL.Record({
+    'id' : ReflectionId,
+    'resolved' : IDL.Bool,
+    'subject' : IDL.Principal,
+    'kind' : ReflectionKind,
+    'createdAt' : Timestamp,
+    'text' : IDL.Text,
+    'resolvedAt' : IDL.Opt(Timestamp),
+  });
+  const Result__1_8 = IDL.Variant({
+    'ok' : IDL.Vec(ScheduledItem),
+    'err' : ProductivityError,
   });
   const StakingId = IDL.Nat;
   const StakingStatus = IDL.Variant({
@@ -4397,6 +12372,36 @@ export const idlFactory = ({ IDL }) => {
     'lockStart' : Timestamp,
     'maturityRateBps' : IDL.Nat,
     'lockedAmount' : IDL.Nat,
+  });
+  const TranscriptSummary = IDL.Record({
+    'id' : TranscriptId,
+    'nation' : IDL.Nat,
+    'createdAt' : Timestamp,
+    'surface' : TranscriptSurface,
+    'updatedAt' : Timestamp,
+    'messageCount' : IDL.Nat,
+    'sessionId' : IDL.Text,
+  });
+  const SavedVocabularyId = IDL.Nat;
+  const SavedVocabularyItem = IDL.Record({
+    'id' : SavedVocabularyId,
+    'term' : IDL.Text,
+    'entryId' : IDL.Opt(LanguageEntryId),
+    'language' : IDL.Text,
+    'translation' : IDL.Text,
+    'savedAt' : Timestamp,
+  });
+  const LanguageResult_6 = IDL.Variant({
+    'ok' : IDL.Vec(SavedVocabularyItem),
+    'err' : LanguageError,
+  });
+  const WorkspaceCollaborator = IDL.Record({
+    'grants' : IDL.Vec(WorkspacePermission),
+    'collaborator' : IDL.Principal,
+    'invitationId' : InvitationId,
+    'activeShareIds' : IDL.Vec(ShareRecordId),
+    'workspace' : NationId,
+    'acceptedAt' : Timestamp,
   });
   const NationFile = IDL.Record({
     'id' : NationFileId,
@@ -4427,6 +12432,18 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'roleLabel' : IDL.Text,
   });
+  const ShareRecord = IDL.Record({
+    'id' : ShareRecordId,
+    'revoked' : IDL.Bool,
+    'grantedBy' : IDL.Principal,
+    'nation' : NationId,
+    'resourceId' : IDL.Nat,
+    'recipient' : ShareRecipientKind,
+    'resourceKind' : ShareResourceKind,
+    'timestamp' : Timestamp,
+    'outcome' : PermissionCheckOutcome,
+    'reason' : IDL.Text,
+  });
   const NationTreasuryTransactionId = IDL.Nat;
   const NationTreasuryDirection = IDL.Variant({
     'expense' : IDL.Null,
@@ -4441,14 +12458,24 @@ export const idlFactory = ({ IDL }) => {
     'category' : IDL.Text,
     'amount' : IDL.Nat,
   });
-  const NetworkNationProfile = IDL.Record({
-    'region' : IDL.Text,
-    'nation' : NationId,
-    'networkOptIn' : IDL.Bool,
-    'name' : IDL.Text,
-    'shortDescription' : IDL.Text,
+  const NextAction = IDL.Record({
+    'labelText' : IDL.Text,
+    'readOnly' : IDL.Bool,
+    'capabilityKey' : IDL.Text,
+    'reason' : IDL.Text,
+  });
+  const OnboardingAnswerId = IDL.Nat;
+  const OnboardingAnswer = IDL.Record({
+    'id' : OnboardingAnswerId,
+    'stepKey' : IDL.Text,
+    'answerValue' : IDL.Text,
+    'session' : OnboardingSessionId,
     'timestamp' : Timestamp,
-    'collaborationInterests' : IDL.Vec(IDL.Text),
+  });
+  const PermissionContract = IDL.Record({
+    'requiresConfirmation' : IDL.Bool,
+    'scope' : IDL.Text,
+    'permissionKey' : IDL.Text,
   });
   const PipelineInteraction = IDL.Record({
     'id' : IDL.Nat,
@@ -4466,6 +12493,17 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'submissionId' : SubmissionId,
     'proposalId' : IDL.Opt(ProposalId),
+  });
+  const ProjectHistoryId = IDL.Nat;
+  const ProjectHistory = IDL.Record({
+    'id' : ProjectHistoryId,
+    'completedAt' : Timestamp,
+    'title' : IDL.Text,
+    'participants' : IDL.Vec(IDL.Principal),
+    'nation' : NationId,
+    'summary' : IDL.Text,
+    'timestamp' : Timestamp,
+    'project' : ProjectId,
   });
   const RecommendationKind = IDL.Variant({
     'relevantProposal' : IDL.Null,
@@ -4500,6 +12538,22 @@ export const idlFactory = ({ IDL }) => {
     'delegator' : IDL.Principal,
     'timestamp' : Timestamp,
   });
+  const VisitorTransition = IDL.Record({
+    'id' : VisitorTransitionId,
+    'startedAt' : Timestamp,
+    'endedAt' : IDL.Opt(Timestamp),
+    'sessionId' : ExhibitionSessionId,
+    'sequence' : IDL.Nat,
+  });
+  const SharedWithMeItem = IDL.Record({
+    'grantedBy' : IDL.Principal,
+    'nation' : NationId,
+    'resourceId' : IDL.Nat,
+    'shareId' : ShareRecordId,
+    'resourceKind' : ShareResourceKind,
+    'timestamp' : Timestamp,
+    'reason' : IDL.Text,
+  });
   const StakePreset = IDL.Record({
     'termLabel' : IDL.Text,
     'termSeconds' : IDL.Nat,
@@ -4529,6 +12583,18 @@ export const idlFactory = ({ IDL }) => {
     'category' : TreasuryCategory,
     'amount' : IDL.Nat,
   });
+  const ComponentAction = IDL.Variant({
+    'resume' : IDL.Null,
+    'minimize' : IDL.Null,
+    'save' : IDL.Null,
+    'dismiss' : IDL.Null,
+    'expand' : IDL.Null,
+  });
+  const VisualComponentContract = IDL.Record({
+    'payloadFields' : IDL.Vec(IDL.Text),
+    'componentKind' : IDL.Text,
+    'allowedActions' : IDL.Vec(ComponentAction),
+  });
   const WaitlistEntryId = IDL.Nat;
   const WaitlistInterestArea = IDL.Variant({
     'digitalSovereigntyAndDataGovernance' : IDL.Null,
@@ -4557,6 +12623,43 @@ export const idlFactory = ({ IDL }) => {
     'maturityRateBps' : IDL.Nat,
     'lockedAmount' : IDL.Nat,
   });
+  const InvitationPublicView = IDL.Record({
+    'status' : InvitationStatus,
+    'permissions' : IDL.Vec(WorkspacePermission),
+    'expiresAt' : Timestamp,
+    'workspaceName' : IDL.Opt(IDL.Text),
+    'message' : IDL.Opt(IDL.Text),
+    'exhibitionAccess' : IDL.Bool,
+    'purpose' : InvitationPurpose,
+    'recipientLabel' : IDL.Text,
+  });
+  const KinLanguageMatch = IDL.Record({
+    'meaning' : IDL.Text,
+    'term' : IDL.Text,
+    'dialect' : IDL.Text,
+    'nationId' : LanguageNationId,
+    'entryId' : LanguageEntryId,
+    'language' : IDL.Text,
+    'pronunciation' : IDL.Opt(IDL.Text),
+    'translation' : IDL.Text,
+    'durationSeconds' : IDL.Nat,
+    'recording' : IDL.Opt(ExternalBlob),
+    'classification' : LanguageClassification,
+  });
+  const LanguageResult_5 = IDL.Variant({
+    'ok' : IDL.Vec(KinLanguageMatch),
+    'err' : LanguageError,
+  });
+  const ExternalData = IDL.Record({
+    'content' : IDL.Text,
+    'providerKey' : IDL.Text,
+    'dataOnly' : IDL.Bool,
+  });
+  const NeedTarget = IDL.Variant({
+    'research' : IDL.Text,
+    'task' : TaskId,
+    'project' : ProjectId,
+  });
   const ModerateCommentResult = IDL.Variant({
     'ok' : IDL.Null,
     'err' : VisitorError,
@@ -4566,13 +12669,87 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : FileError,
   });
+  const WindowField = IDL.Record({
+    'value' : IDL.Text,
+    'labelText' : IDL.Text,
+    'fieldKey' : IDL.Text,
+    'dirty' : IDL.Bool,
+  });
+  const LivingWindow = IDL.Record({
+    'nation' : IDL.Nat,
+    'displayName' : IDL.Text,
+    'hasUnsavedChanges' : IDL.Bool,
+    'fields' : IDL.Vec(WindowField),
+    'updatedAt' : Timestamp,
+    'route' : IDL.Text,
+    'capabilityKey' : IDL.Text,
+  });
+  const OpenLivingWindowResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : LivingWindow,
+  });
+  const VoiceTurnPersistResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'persisted' : IDL.Record({
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'duplicate' : IDL.Record({
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }),
+  });
   const SaveDiscussionPostResult = IDL.Variant({
     'ok' : DiscussionPostId,
     'err' : SovereignError,
   });
+  const InvitationDraft = IDL.Record({
+    'permissions' : IDL.Vec(WorkspacePermission),
+    'expiresInDays' : IDL.Opt(IDL.Nat),
+    'deliverByEmail' : IDL.Bool,
+    'message' : IDL.Opt(IDL.Text),
+    'workspace' : IDL.Opt(NationId),
+    'exhibitionAccess' : IDL.Opt(IDL.Bool),
+    'purpose' : InvitationPurpose,
+    'recipientLabel' : IDL.Text,
+    'recipientEmail' : IDL.Opt(IDL.Text),
+  });
+  const InvitationPreview = IDL.Record({
+    'permissions' : IDL.Vec(WorkspacePermission),
+    'expiresAt' : Timestamp,
+    'workspaceName' : IDL.Opt(IDL.Text),
+    'sharesPrivateData' : IDL.Bool,
+    'deliveryChannel' : DeliveryChannel,
+    'emailSubject' : IDL.Text,
+    'grantsAuthority' : IDL.Bool,
+    'emailAvailable' : IDL.Bool,
+    'summary' : IDL.Text,
+    'workspace' : IDL.Opt(NationId),
+    'emailBody' : IDL.Text,
+    'exhibitionAccess' : IDL.Bool,
+    'purpose' : InvitationPurpose,
+    'recipientLabel' : IDL.Text,
+    'recipientEmail' : IDL.Opt(IDL.Text),
+  });
+  const InvitationPreviewResult = IDL.Variant({
+    'ok' : InvitationPreview,
+    'err' : InvitationError,
+  });
   const SaveAmendmentProposalResult = IDL.Variant({
     'ok' : AmendmentProposalId,
     'err' : LifecycleError,
+  });
+  const SaveRelationshipResult = IDL.Variant({
+    'ok' : RelationshipId,
+    'err' : CollectiveError,
+  });
+  const SavePublishedExpertiseResult = IDL.Variant({
+    'ok' : PublishedExpertiseId,
+    'err' : CollectiveError,
   });
   const RatifyAmendmentResult = IDL.Variant({
     'ok' : ConstitutionVersionId,
@@ -4591,14 +12768,103 @@ export const idlFactory = ({ IDL }) => {
     'ok' : ChallengeImpressionId,
     'err' : VisitorError,
   });
+  const ReturnConversationResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Null,
+    'recorded' : IDL.Opt(IDL.Nat),
+    'notOwned' : IDL.Null,
+  });
+  const SaveProjectHistoryResult = IDL.Variant({
+    'ok' : ProjectHistoryId,
+    'err' : CollectiveError,
+  });
+  const RollingSummaryResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'saved' : IDL.Bool,
+      'summary' : IDL.Opt(ConversationSummary),
+    }),
+  });
+  const RegisterCallerResult = IDL.Variant({
+    'ok' : IDL.Record({ 'alreadyRegistered' : IDL.Bool }),
+    'err' : GovernanceError,
+  });
+  const FutureConceptResult = IDL.Variant({
+    'ok' : FutureConcept,
+    'err' : ImageGenerationError,
+  });
+  const LanguageResult_4 = IDL.Variant({
+    'ok' : IDL.Bool,
+    'err' : LanguageError,
+  });
+  const FutureConceptUpload = IDL.Record({
+    'height' : IDL.Nat,
+    'contentType' : IDL.Text,
+    'byteSize' : IDL.Nat,
+    'image' : ExternalBlob,
+    'width' : IDL.Nat,
+  });
   const CommentReportId = IDL.Nat;
   const ReportCommentResult = IDL.Variant({
     'ok' : CommentReportId,
     'err' : VisitorError,
   });
+  const VoiceSessionReportResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
   const RequestIntroductionResult = IDL.Variant({
     'ok' : IntroductionRequestId,
     'err' : DiscoveryError,
+  });
+  const VisitorConversationGrant = IDL.Record({
+    'expiresAt' : IDL.Int,
+    'session' : RealtimeSessionGrant,
+    'visitorSessionId' : IDL.Text,
+  });
+  const VisitorConversationResult = IDL.Variant({
+    'granted' : VisitorConversationGrant,
+    'unavailable' : IDL.Record({
+      'message' : IDL.Text,
+      'reason' : VisitorUnavailableReason,
+    }),
+  });
+  const DeliveryOutcome = IDL.Record({
+    'shareToken' : IDL.Text,
+    'emailError' : IDL.Opt(IDL.Text),
+    'emailSent' : IDL.Bool,
+    'channel' : DeliveryChannel,
+  });
+  const SendInvitationResult = IDL.Variant({
+    'ok' : IDL.Record({
+      'invitation' : Invitation,
+      'delivery' : DeliveryOutcome,
+    }),
+    'err' : InvitationError,
+  });
+  const ResolvedTime = IDL.Record({
+    'localDisplay' : IDL.Text,
+    'utcNanos' : Timestamp,
+    'interpretation' : IDL.Text,
+    'timeZone' : IDL.Text,
+  });
+  const RelativeTimeResolution = IDL.Variant({
+    'resolved' : ResolvedTime,
+    'unrecognized' : IDL.Record({
+      'expression' : IDL.Text,
+      'message' : IDL.Text,
+    }),
+    'ambiguous' : IDL.Record({
+      'expression' : IDL.Text,
+      'prompt' : IDL.Text,
+      'candidates' : IDL.Vec(ResolvedTime),
+    }),
+  });
+  const Result__1_7 = IDL.Variant({
+    'ok' : RelativeTimeResolution,
+    'err' : ProductivityError,
   });
   const RespondIntroductionResult = IDL.Variant({
     'ok' : IntroductionStatus,
@@ -4608,6 +12874,15 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : LifecycleError,
   });
+  const ResumeConversationResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'recentTurns' : IDL.Vec(ConversationTurn),
+      'conversation' : SidekickConversation,
+      'summary' : IDL.Opt(ConversationSummary),
+    }),
+  });
   const ResumeLaunchResult = IDL.Variant({
     'ok' : LaunchStatus,
     'err' : GovernanceError,
@@ -4615,6 +12890,39 @@ export const idlFactory = ({ IDL }) => {
   const ReviewJoinRequestResult = IDL.Variant({
     'ok' : JoinRequestStatus,
     'err' : GovernanceError,
+  });
+  const InvitationResult = IDL.Variant({
+    'ok' : Invitation,
+    'err' : InvitationError,
+  });
+  const IntelligenceConfigResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'invalid' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'message' : IDL.Text }),
+  });
+  const SaveShareResult = IDL.Variant({
+    'ok' : ShareRecordId,
+    'err' : CollectiveError,
+  });
+  const SaveAffiliationResult = IDL.Variant({
+    'ok' : MemberAffiliationId,
+    'err' : CollectiveError,
+  });
+  const SaveAvailabilityResult = IDL.Variant({
+    'ok' : MemberAvailabilityId,
+    'err' : CollectiveError,
+  });
+  const CollaborationProfile = IDL.Record({
+    'id' : CollaborationProfileId,
+    'displayName' : IDL.Text,
+    'interests' : IDL.Vec(IDL.Text),
+    'needs' : IDL.Vec(IDL.Text),
+    'timestamp' : Timestamp,
+    'partnershipOpportunities' : IDL.Vec(IDL.Text),
+    'party' : CollaborationParty,
+    'skills' : IDL.Vec(IDL.Text),
+    'discoveryOptIn' : IDL.Bool,
   });
   const SaveCollaborationProfileResult = IDL.Variant({
     'ok' : CollaborationProfileId,
@@ -4624,6 +12932,27 @@ export const idlFactory = ({ IDL }) => {
     'ok' : CommunityId,
     'err' : DiscoveryError,
   });
+  const ConversationalDocumentInput = IDL.Record({
+    'title' : IDL.Text,
+    'content' : ExternalBlob,
+    'nation' : IDL.Opt(IDL.Nat),
+    'contentType' : IDL.Text,
+    'body' : IDL.Text,
+    'rows' : IDL.Opt(IDL.Vec(IDL.Vec(IDL.Text))),
+  });
+  const SaveExpertiseResult = IDL.Variant({
+    'ok' : ExpertiseEntryId,
+    'err' : CollectiveError,
+  });
+  const RateLimitScope = IDL.Variant({
+    'sender' : IDL.Null,
+    'overall' : IDL.Null,
+  });
+  const RateLimitRefusal = IDL.Record({
+    'scope' : RateLimitScope,
+    'message' : IDL.Text,
+    'retryAfterNanos' : IDL.Int,
+  });
   const LeadError = IDL.Variant({
     'invalidEmail' : IDL.Null,
     'notAuthorized' : IDL.Null,
@@ -4632,6 +12961,7 @@ export const idlFactory = ({ IDL }) => {
     'unknownLead' : IDL.Null,
     'missingEmail' : IDL.Null,
     'missingName' : IDL.Null,
+    'rateLimited' : RateLimitRefusal,
   });
   const UpdateLeadResult = IDL.Variant({ 'ok' : IDL.Null, 'err' : LeadError });
   const SaveMembershipVotingResult = IDL.Variant({
@@ -4650,6 +12980,30 @@ export const idlFactory = ({ IDL }) => {
     'ok' : IDL.Null,
     'err' : LifecycleError,
   });
+  const SaveVisualResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({
+      'fileId' : IDL.Nat,
+      'message' : IDL.Text,
+      'folderId' : IDL.Opt(IDL.Nat),
+    }),
+  });
+  const SaveVisualFileResult = IDL.Variant({
+    'ok' : NationFileId,
+    'err' : FileError,
+  });
+  const SavedVocabularyInput = IDL.Record({
+    'term' : IDL.Text,
+    'entryId' : IDL.Opt(LanguageEntryId),
+    'language' : IDL.Text,
+    'translation' : IDL.Text,
+  });
+  const LanguageResult_3 = IDL.Variant({
+    'ok' : SavedVocabularyItem,
+    'err' : LanguageError,
+  });
   const DirectoryEntryKind = IDL.Variant({
     'community' : IDL.Null,
     'opportunity' : IDL.Null,
@@ -4661,14 +13015,95 @@ export const idlFactory = ({ IDL }) => {
     'referenceId' : IDL.Nat,
     'description' : IDL.Text,
   });
+  const MatchCriteria = IDL.Record({
+    'region' : IDL.Opt(IDL.Text),
+    'interest' : IDL.Opt(IDL.Text),
+    'role' : IDL.Opt(IDL.Text),
+    'term' : IDL.Opt(IDL.Text),
+    'skill' : IDL.Opt(IDL.Text),
+    'availability' : IDL.Opt(IDL.Text),
+  });
+  const TranscriptSearchHit = IDL.Record({
+    'matches' : IDL.Vec(TranscriptMessage),
+    'transcript' : TranscriptSummary,
+  });
+  const TranscriptSearchResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : IDL.Record({ 'hits' : IDL.Vec(TranscriptSearchHit) }),
+  });
+  const SendMessageResult = IDL.Variant({
+    'ok' : MessageId,
+    'err' : CollectiveError,
+  });
+  const ExhibitionModeAction = IDL.Variant({
+    'resume' : IDL.Null,
+    'stop' : IDL.Null,
+    'start' : IDL.Text,
+    'pause' : IDL.Null,
+  });
+  const ImageGenerationSettingsInput = IDL.Record({
+    'model' : IDL.Text,
+    'visitorImagesEnabled' : IDL.Bool,
+    'enabled' : IDL.Bool,
+    'dailyCap' : IDL.Nat,
+    'perSessionCap' : IDL.Nat,
+  });
+  const KinError = IDL.Variant({
+    'anonymous' : IDL.Null,
+    'invalidName' : IDL.Text,
+    'invalidRelationshipContext' : IDL.Text,
+  });
+  const KinResult = IDL.Variant({ 'ok' : KinSettings, 'err' : KinError });
+  const PrivacyUpdateError = IDL.Variant({
+    'notFound' : IDL.Null,
+    'notOwner' : IDL.Null,
+  });
+  const PrivacyUpdateResult = IDL.Variant({
+    'ok' : KnowledgePrivacy,
+    'err' : PrivacyUpdateError,
+  });
+  const QuietHoursInput = IDL.Record({
+    'timezoneOffsetMinutes' : IDL.Int,
+    'enabled' : IDL.Bool,
+    'endMinute' : IDL.Nat,
+    'startMinute' : IDL.Nat,
+  });
+  const Result__1_5 = IDL.Variant({
+    'ok' : TimeZoneSetting,
+    'err' : ProductivityError,
+  });
+  const TimeZoneSource = IDL.Variant({
+    'deviceDetected' : IDL.Null,
+    'manual' : IDL.Null,
+  });
+  const TimeZoneUpdate = IDL.Record({
+    'setting' : TimeZoneSetting,
+    'applied' : IDL.Bool,
+  });
+  const Result__1_4 = IDL.Variant({
+    'ok' : TimeZoneUpdate,
+    'err' : ProductivityError,
+  });
   const SetNetworkOptInResult = IDL.Variant({
     'ok' : IDL.Null,
     'err' : SovereignError,
+  });
+  const RetentionSwitch = IDL.Variant({
+    'personalMemory' : IDL.Null,
+    'transcripts' : IDL.Null,
+    'knowledgeExtraction' : IDL.Null,
+    'relationshipMemory' : IDL.Null,
   });
   const ChallengeStartId = IDL.Nat;
   const StartChallengeResult = IDL.Variant({
     'ok' : ChallengeStartId,
     'err' : VisitorError,
+  });
+  const ConversationResult = IDL.Variant({
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'notFound' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : SidekickConversation,
   });
   const ChallengeResponseId = IDL.Nat;
   const SubmitChallengeResponseResult = IDL.Variant({
@@ -4695,12 +13130,118 @@ export const idlFactory = ({ IDL }) => {
     'invalidEmail' : IDL.Null,
     'missingEmail' : IDL.Null,
     'missingName' : IDL.Null,
+    'rateLimited' : RateLimitRefusal,
   });
   const WaitlistSubmitResult = IDL.Variant({
     'ok' : WaitlistEntryId,
     'err' : WaitlistError,
   });
+  const NationSwitchRefusal = IDL.Variant({
+    'notAuthorized' : IDL.Null,
+    'notSignedIn' : IDL.Null,
+    'unknownNation' : IDL.Null,
+  });
+  const NationSwitchResult = IDL.Variant({
+    'success' : IDL.Record({ 'nation' : Nation, 'message' : IDL.Text }),
+    'refused' : IDL.Record({
+      'message' : IDL.Text,
+      'reason' : NationSwitchRefusal,
+    }),
+  });
+  const WindowEdit = IDL.Record({ 'value' : IDL.Text, 'fieldKey' : IDL.Text });
+  const WindowSyncResult = IDL.Variant({
+    'failure' : IDL.Record({ 'message' : IDL.Text }),
+    'needsClarification' : IDL.Record({ 'message' : IDL.Text }),
+    'permissionDenied' : IDL.Record({ 'message' : IDL.Text }),
+    'success' : LivingWindow,
+  });
+  const ConnectionTestOutcome = IDL.Record({
+    'status' : IDL.Nat,
+    'code' : IDL.Text,
+    'summary' : IDL.Text,
+    'message' : IDL.Text,
+    'succeeded' : IDL.Bool,
+  });
+  const IntelligenceConnectionTests = IDL.Record({
+    'realtime' : ConnectionTestOutcome,
+    'text' : ConnectionTestOutcome,
+  });
+  const HttpHeader = IDL.Record({ 'value' : IDL.Text, 'name' : IDL.Text });
+  const HttpRequestResult = IDL.Record({
+    'status' : IDL.Nat,
+    'body' : IDL.Vec(IDL.Nat8),
+    'headers' : IDL.Vec(HttpHeader),
+  });
+  const TransformationInput = IDL.Record({
+    'context' : IDL.Vec(IDL.Nat8),
+    'response' : HttpRequestResult,
+  });
+  const TransformationOutput = IDL.Record({
+    'status' : IDL.Nat,
+    'body' : IDL.Vec(IDL.Nat8),
+    'headers' : IDL.Vec(HttpHeader),
+  });
   const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+  const LanguageEntryUpdate = IDL.Record({
+    'accessLevel' : LanguageAccessLevel,
+    'consent' : LanguageConsentInput,
+    'meaning' : IDL.Text,
+    'term' : IDL.Text,
+    'dialect' : IDL.Text,
+    'language' : IDL.Text,
+    'pronunciation' : IDL.Opt(IDL.Text),
+    'translation' : IDL.Text,
+    'durationSeconds' : IDL.Nat,
+    'notes' : IDL.Text,
+    'sizeBytes' : IDL.Nat,
+    'recording' : IDL.Opt(ExternalBlob),
+  });
+  const KinSettingsUpdate = IDL.Record({
+    'personality' : IDL.Opt(KinPersonality),
+    'conversationalStyle' : IDL.Opt(KinConversationalStyle),
+    'micSensitivity' : IDL.Opt(KinMicSensitivity),
+    'firstPerson' : IDL.Opt(IDL.Bool),
+    'voice' : IDL.Opt(KinVoice),
+    'name' : IDL.Opt(IDL.Text),
+    'relationshipContext' : IDL.Opt(IDL.Text),
+    'environment' : IDL.Opt(KinEnvironment),
+    'pushToTalk' : IDL.Opt(IDL.Bool),
+    'avatar' : IDL.Opt(KinAvatarStyle),
+  });
+  const NoteUpdate = IDL.Record({
+    'title' : IDL.Opt(IDL.Text),
+    'body' : IDL.Opt(IDL.Text),
+  });
+  const PersonalTaskUpdate = IDL.Record({
+    'title' : IDL.Opt(IDL.Text),
+    'notes' : IDL.Opt(IDL.Text),
+    'clearDueAt' : IDL.Bool,
+    'dueAt' : IDL.Opt(Timestamp),
+  });
+  const RecurringObjectiveUpdate = IDL.Record({
+    'title' : IDL.Opt(IDL.Text),
+    'emailOptIn' : IDL.Opt(IDL.Bool),
+    'details' : IDL.Opt(IDL.Text),
+    'nextCheckInAt' : IDL.Opt(Timestamp),
+    'cadence' : IDL.Opt(Cadence),
+  });
+  const ScheduledItemUpdate = IDL.Record({
+    'title' : IDL.Opt(IDL.Text),
+    'emailOptIn' : IDL.Opt(IDL.Bool),
+    'endAt' : IDL.Opt(Timestamp),
+    'details' : IDL.Opt(IDL.Text),
+  });
+  const UsageLimitsUpdate = IDL.Record({
+    'window' : UsageWindowKind,
+    'settings' : InferenceQuotaSettings,
+  });
+  const UsageLimitsResult = IDL.Variant({
+    'ok' : UsageOverview,
+    'err' : IDL.Variant({
+      'notAuthorized' : IDL.Null,
+      'invalidWindow' : IDL.Text,
+    }),
+  });
   
   return IDL.Service({
     '_immutableObjectStorageBlobsAreLive' : IDL.Func(
@@ -4737,6 +13278,11 @@ export const idlFactory = ({ IDL }) => {
         [RecordAuthorityTermEventResult],
         [],
       ),
+    'acceptFindingSuggestion' : IDL.Func(
+        [FindingId, IDL.Nat],
+        [IDL.Opt(Finding)],
+        [],
+      ),
     'acceptFoundingAppointment' : IDL.Func(
         [NationId, IDL.Nat],
         [ActivateFoundingResult],
@@ -4747,20 +13293,48 @@ export const idlFactory = ({ IDL }) => {
         [ActivateFoundingResult],
         [],
       ),
+    'acceptFoundingInvitationLink' : IDL.Func(
+        [NationId, IDL.Text],
+        [AcceptFoundingLinkResult],
+        [],
+      ),
+    'acceptGeneralInvitationLink' : IDL.Func(
+        [NationId, IDL.Text],
+        [AcceptGeneralLinkResult],
+        [],
+      ),
+    'acceptInvitation' : IDL.Func([IDL.Text], [AcceptInvitationResult__1], []),
     'acceptMembershipInvitation' : IDL.Func(
         [NationId, IDL.Text],
         [AcceptInvitationResult],
         [],
       ),
+    'acceptReferral' : IDL.Func([IDL.Text], [AcceptReferralResult], []),
+    'acknowledgeExternalAiProcessing' : IDL.Func([], [DisclosureResult], []),
+    'acknowledgeInAppDelivery' : IDL.Func([DueNoticeRef], [Result__1_18], []),
     'activateFounding' : IDL.Func([NationId], [ActivateFoundingResult], []),
+    'activateUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
     'addAppealEvidence' : IDL.Func(
         [AppealId, IDL.Text, IDL.Text],
         [SaveAppealResult],
         [],
       ),
+    'addLanguageEntry' : IDL.Func([LanguageEntryInput], [LanguageResult], []),
+    'addMyPerson' : IDL.Func([PersonInput], [PersonResult], []),
+    'addMyPrinciple' : IDL.Func([IDL.Text], [IntelligenceFrameworkResult], []),
     'addPipelineInteraction' : IDL.Func(
         [PipelineItemId, PipelineInteractionKind, IDL.Text],
         [AddInteractionResult],
+        [],
+      ),
+    'addProfileFact' : IDL.Func(
+        [LivingProfileCategory, IDL.Text, MemorySource],
+        [MemoryResult],
+        [],
+      ),
+    'addTask' : IDL.Func(
+        [ProjectId, IDL.Text, IDL.Principal, Timestamp, TaskStatus],
+        [SaveTaskResult],
         [],
       ),
     'advanceAssignmentStatus' : IDL.Func(
@@ -4778,9 +13352,34 @@ export const idlFactory = ({ IDL }) => {
         [SaveAmendmentResult],
         [],
       ),
+    'answerOnboardingStep' : IDL.Func(
+        [OnboardingSessionId, IDL.Text, IDL.Text],
+        [OnboardingResult],
+        [],
+      ),
     'appealMemberDeparture' : IDL.Func(
         [NationId, MemberDepartureId, IDL.Text],
         [SaveMemberDepartureResult],
+        [],
+      ),
+    'appendRealtimeExchange' : IDL.Func(
+        [
+          RealtimeExchange,
+          IDL.Opt(IDL.Text),
+          IDL.Opt(ConversationContext),
+          IDL.Opt(SidekickConversationId),
+        ],
+        [RealtimeExchangeResult],
+        [],
+      ),
+    'appendTranscriptMessage' : IDL.Func(
+        [IDL.Text, TranscriptSurface, IDL.Nat, SidekickSpeaker, IDL.Text],
+        [TranscriptAppendResult],
+        [],
+      ),
+    'applyOnboardingControl' : IDL.Func(
+        [OnboardingSessionId, ControlWord],
+        [OnboardingResult],
         [],
       ),
     'appointAuthoritySuccessor' : IDL.Func(
@@ -4793,9 +13392,19 @@ export const idlFactory = ({ IDL }) => {
         [SaveConstitutionResult],
         [],
       ),
+    'approveCollaborationRequest' : IDL.Func(
+        [CollaborationRequestId, NationId],
+        [SaveCollaborationRequestResult],
+        [],
+      ),
     'approveEmergencySuspension' : IDL.Func(
         [NationId, EmergencySuspensionId],
         [SaveEmergencySuspensionResult],
+        [],
+      ),
+    'approveKinAction' : IDL.Func(
+        [KinPendingActionId],
+        [KinPendingDecision],
         [],
       ),
     'approveMembership' : IDL.Func(
@@ -4810,9 +13419,19 @@ export const idlFactory = ({ IDL }) => {
       ),
     'askCopilot' : IDL.Func([NationId, IDL.Text], [AskCopilotResult], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+    'assignOpenAiRealtimeProvider' : IDL.Func(
+        [],
+        [RealtimeProviderAssignmentResult],
+        [],
+      ),
     'assignRole' : IDL.Func(
         [NationId, IDL.Principal, GovernanceRoleId],
         [SaveRoleAssignmentResult],
+        [],
+      ),
+    'attachCapturedImageAnalysis' : IDL.Func(
+        [IDL.Opt(SidekickConversationId), IDL.Text, CapturedImageMetadata],
+        [AttachImageAnalysisResult],
         [],
       ),
     'attachFileToTarget' : IDL.Func(
@@ -4825,7 +13444,17 @@ export const idlFactory = ({ IDL }) => {
         [SaveExecutionRequestResult],
         [],
       ),
+    'beginConnection' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [ConnectionOpResult],
+        [],
+      ),
     'beginFoundingSetup' : IDL.Func([NationId], [ActivateFoundingResult], []),
+    'beginWorkflow' : IDL.Func(
+        [IDL.Text, WorkflowKind, IDL.Text],
+        [IDL.Opt(WorkflowState)],
+        [],
+      ),
     'callerHasCapability' : IDL.Func(
         [NationId, GovernanceCapability],
         [IDL.Bool],
@@ -4838,6 +13467,8 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'cancelFoundingSetup' : IDL.Func([NationId], [ActivateFoundingResult], []),
+    'cancelRecurringObjective' : IDL.Func([ObjectiveId], [Result__1_1], []),
+    'cancelScheduledItem' : IDL.Func([ScheduledItemId], [Result__1], []),
     'castDissolutionVote' : IDL.Func(
         [NationId, DissolutionId, VoteChoice],
         [SaveDissolutionResult],
@@ -4854,9 +13485,79 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'castVote' : IDL.Func([ProposalId, VoteChoice], [], []),
+    'chatGeneral' : IDL.Func(
+        [IDL.Text, IDL.Opt(NationId)],
+        [ChatAnswerResult],
+        [],
+      ),
+    'chatWithCanvas' : IDL.Func(
+        [
+          IDL.Text,
+          IDL.Opt(NationId),
+          IDL.Opt(CanvasContext),
+          IDL.Opt(SidekickConversationId),
+        ],
+        [KinChatResult],
+        [],
+      ),
+    'chatWithCanvasExhibition' : IDL.Func(
+        [IDL.Text, IDL.Opt(CanvasContext), IDL.Opt(ExhibitionTurnContext)],
+        [KinChatResult],
+        [],
+      ),
+    'chatWithVisuals' : IDL.Func(
+        [IDL.Text, IDL.Opt(NationId), IDL.Opt(SidekickConversationId)],
+        [KinChatResult],
+        [],
+      ),
+    'checkConnectionScope' : IDL.Func(
+        [ExternalConnectionId, IDL.Vec(IDL.Text)],
+        [ConnectionResult],
+        ['query'],
+      ),
+    'checkConversationOwnership' : IDL.Func(
+        [SidekickConversationId],
+        [ConversationOwnership],
+        ['query'],
+      ),
+    'checkImageModelAvailability' : IDL.Func([], [ImageSettingsResult], []),
+    'checkInRecurringObjective' : IDL.Func(
+        [ObjectiveId, IDL.Text, CheckInInput],
+        [Result__1_17],
+        [],
+      ),
+    'checkSharePermission' : IDL.Func(
+        [NationId, ShareResourceKind, IDL.Nat, ShareRecipientKind],
+        [PermissionCheckOutcome],
+        ['query'],
+      ),
+    'checkVisitorCapability' : IDL.Func(
+        [IDL.Text],
+        [VisitorCapabilityDecision],
+        ['query'],
+      ),
+    'classifyRealtimeFailure' : IDL.Func(
+        [RealtimeFailure],
+        [RealtimeFailureKind],
+        ['query'],
+      ),
+    'clearMyConversationSummaries' : IDL.Func([], [MemoryResult], []),
+    'clearMyLivingProfile' : IDL.Func([], [MemoryResult], []),
+    'clearMyMemory' : IDL.Func([], [MemoryResult], []),
+    'clearMyMemoryWithRetention' : IDL.Func([], [ClearMemoryResult], []),
+    'clearMyProfileFacts' : IDL.Func([], [SidekickResult], []),
+    'clearMySidekickTurns' : IDL.Func([], [SidekickResult], []),
+    'clearRealtimeVoiceError' : IDL.Func([], [RealtimeErrorClearResult], []),
+    'clearSharedProviderError' : IDL.Func([], [RealtimeErrorClearResult], []),
+    'closeAllMyExhibitionSessions' : IDL.Func([], [IDL.Nat], []),
     'closeDissolutionVoting' : IDL.Func(
         [NationId, DissolutionId],
         [SaveDissolutionResult],
+        [],
+      ),
+    'closeExhibitionSession' : IDL.Func(
+        [ExhibitionSessionId],
+        [ExhibitionResult],
         [],
       ),
     'closeGovernanceProposal' : IDL.Func(
@@ -4865,14 +13566,87 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'closeProposal' : IDL.Func([ProposalId], [ProposalStatus], []),
+    'completePersonalTask' : IDL.Func([PersonalTaskId], [Result__1_2], []),
     'configureWeeklyChallenge' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Vec(ChallengeOption)],
         [ConfigureWeeklyChallengeResult],
         [],
       ),
+    'confirmAiSuggestion' : IDL.Func(
+        [ExpertiseEntryId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'confirmDraft' : IDL.Func([DraftId], [DraftResult], []),
     'confirmFoundingSeat' : IDL.Func(
         [NationId, IDL.Nat],
         [ConfirmFoundingSeatResult],
+        [],
+      ),
+    'confirmInvitationPrincipalLink' : IDL.Func(
+        [PersonId, InvitationRef],
+        [PersonResult],
+        [],
+      ),
+    'confirmPeopleSuggestion' : IDL.Func(
+        [PeopleSuggestionId, IDL.Opt(PersonInput)],
+        [PersonResult],
+        [],
+      ),
+    'confirmRelationship' : IDL.Func(
+        [RelationshipId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'confirmSidekickAction' : IDL.Func(
+        [IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [SidekickResult],
+        [],
+      ),
+    'confirmSuggestedMemory' : IDL.Func([MemoryEntryId], [MemoryResult], []),
+    'confirmSuggestedProfileFact' : IDL.Func(
+        [MemoryEntryId],
+        [MemoryResult],
+        [],
+      ),
+    'confirmVisitorFacts' : IDL.Func(
+        [
+          ExhibitionSessionId,
+          VisitorTransitionId,
+          IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+        ],
+        [ExhibitionResult],
+        [],
+      ),
+    'correctAiSuggestedMatch' : IDL.Func(
+        [IDL.Text, ExpertiseCorrectionKind, IDL.Opt(IDL.Text)],
+        [SaveCorrectionResult],
+        [],
+      ),
+    'correctAiSuggestion' : IDL.Func(
+        [ExpertiseEntryId, ExpertiseCorrectionKind, IDL.Opt(IDL.Text)],
+        [SaveCorrectionResult],
+        [],
+      ),
+    'correctFindingSuggestion' : IDL.Func(
+        [FindingId, IDL.Nat, IDL.Text],
+        [IDL.Opt(Finding)],
+        [],
+      ),
+    'correctKnowledgePacket' : IDL.Func(
+        [KnowledgePacketId, IDL.Text, IDL.Text, KnowledgeLabel],
+        [KnowledgeResult],
+        [],
+      ),
+    'correctLivingProfileFact' : IDL.Func(
+        [MemoryEntryId, IDL.Text],
+        [MemoryResult],
+        [],
+      ),
+    'correctMemory' : IDL.Func([MemoryEntryId, IDL.Text], [MemoryResult], []),
+    'correctProfileFact' : IDL.Func(
+        [ProfileFactId, IDL.Text],
+        [SidekickResult],
         [],
       ),
     'createAuthorityPosition' : IDL.Func(
@@ -4880,9 +13654,34 @@ export const idlFactory = ({ IDL }) => {
         [SaveAuthorityPositionResult],
         [],
       ),
+    'createCollaborationRequest' : IDL.Func(
+        [NationId, NationId, IDL.Text],
+        [SaveCollaborationRequestResult],
+        [],
+      ),
     'createCustomRole' : IDL.Func(
         [NationId, IDL.Text, IDL.Text, IDL.Vec(GovernanceCapability)],
         [SaveRoleResult],
+        [],
+      ),
+    'createDraft' : IDL.Func(
+        [IDL.Nat, IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [DraftResult],
+        [],
+      ),
+    'createExhibitionRealtimeSession' : IDL.Func(
+        [IDL.Opt(AudioRoute), IDL.Opt(ExhibitionTurnContext)],
+        [RealtimeSessionConsentResult],
+        [],
+      ),
+    'createFoundingInvitationLink' : IDL.Func(
+        [NationId, IDL.Text],
+        [InvitationLinkResult],
+        [],
+      ),
+    'createGeneralInvitationLink' : IDL.Func(
+        [NationId],
+        [InvitationLinkResult],
         [],
       ),
     'createGovernanceProposal' : IDL.Func(
@@ -4899,6 +13698,11 @@ export const idlFactory = ({ IDL }) => {
           IDL.Text,
         ],
         [SaveGovernanceProposalResult],
+        [],
+      ),
+    'createGroupConversation' : IDL.Func(
+        [NationId, IDL.Text, IDL.Vec(IDL.Principal), IDL.Opt(ProjectId)],
+        [SaveConversationResult],
         [],
       ),
     'createNationFile' : IDL.Func(
@@ -4923,9 +13727,31 @@ export const idlFactory = ({ IDL }) => {
         [CreateNationResult],
         [],
       ),
+    'createNote' : IDL.Func([IDL.Text, NoteInput], [Result__1_3], []),
+    'createOrganizationFramework' : IDL.Func(
+        [IDL.Nat, IDL.Text, IDL.Vec(IDL.Text), IDL.Vec(IDL.Text)],
+        [IntelligenceFrameworkResult],
+        [],
+      ),
+    'createPersonalTask' : IDL.Func(
+        [IDL.Text, PersonalTaskInput],
+        [Result__1_2],
+        [],
+      ),
     'createPipelineItem' : IDL.Func(
         [SubmissionId, IDL.Text],
         [CreatePipelineItemResult],
+        [],
+      ),
+    'createProject' : IDL.Func(
+        [
+          NationId,
+          IDL.Text,
+          IDL.Text,
+          IDL.Opt(IDL.Principal),
+          IDL.Vec(IDL.Principal),
+        ],
+        [SaveProjectResult],
         [],
       ),
     'createProposal' : IDL.Func(
@@ -4936,6 +13762,30 @@ export const idlFactory = ({ IDL }) => {
     'createProposalFromPipelineItem' : IDL.Func(
         [PipelineItemId],
         [CreateProposalFromItemResult],
+        [],
+      ),
+    'createRealtimeSession' : IDL.Func(
+        [
+          IDL.Opt(SidekickConversationId),
+          IDL.Opt(VisitContext),
+          IDL.Opt(AudioRoute),
+        ],
+        [RealtimeSessionResult],
+        [],
+      ),
+    'createRealtimeSessionWithConsent' : IDL.Func(
+        [
+          IDL.Opt(SidekickConversationId),
+          IDL.Opt(VisitContext),
+          IDL.Opt(AudioRoute),
+        ],
+        [RealtimeSessionConsentResult],
+        [],
+      ),
+    'createRealtimeVoiceSession' : IDL.Func([], [RealtimeVoiceResult], []),
+    'createRecurringObjective' : IDL.Func(
+        [IDL.Text, RecurringObjectiveInput],
+        [Result__1_1],
         [],
       ),
     'createRoleDelegation' : IDL.Func(
@@ -4949,9 +13799,40 @@ export const idlFactory = ({ IDL }) => {
         [SaveRoleDelegationResult],
         [],
       ),
+    'createScheduledItem' : IDL.Func(
+        [IDL.Text, ScheduledItemInput],
+        [Result__1],
+        [],
+      ),
+    'custodianApproveEntry' : IDL.Func(
+        [LanguageEntryId, IDL.Text],
+        [LanguageResult],
+        [],
+      ),
+    'custodianCorrectEntry' : IDL.Func(
+        [LanguageEntryId, LanguageCorrectionInput],
+        [LanguageResult],
+        [],
+      ),
+    'custodianRestrictEntry' : IDL.Func(
+        [LanguageEntryId, IDL.Vec(IDL.Principal), IDL.Text],
+        [LanguageResult],
+        [],
+      ),
+    'custodianWithdrawEntry' : IDL.Func(
+        [LanguageEntryId, IDL.Text],
+        [LanguageResult],
+        [],
+      ),
+    'deactivateUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
     'decideAppeal' : IDL.Func(
         [AppealId, IDL.Bool, IDL.Text],
         [SaveAppealResult],
+        [],
+      ),
+    'declineCollaborationRequest' : IDL.Func(
+        [CollaborationRequestId, NationId],
+        [SaveCollaborationRequestResult],
         [],
       ),
     'declineFoundingAppointment' : IDL.Func(
@@ -4959,7 +13840,24 @@ export const idlFactory = ({ IDL }) => {
         [ActivateFoundingResult],
         [],
       ),
+    'declineKinAction' : IDL.Func(
+        [KinPendingActionId],
+        [KinPendingDecision],
+        [],
+      ),
+    'declineSidekickAction' : IDL.Func(
+        [IDL.Text, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [SidekickResult],
+        [],
+      ),
     'delegateVote' : IDL.Func([IDL.Principal], [], []),
+    'deleteKnowledgePacket' : IDL.Func(
+        [KnowledgePacketId],
+        [KnowledgeResult],
+        [],
+      ),
+    'deleteMyPerson' : IDL.Func([PersonId], [PeopleActionResult], []),
+    'deleteMyTranscript' : IDL.Func([TranscriptId], [KnowledgeResult], []),
     'deleteNationFile' : IDL.Func(
         [NationId, NationFileId],
         [DeleteFileResult],
@@ -4970,20 +13868,93 @@ export const idlFactory = ({ IDL }) => {
         [DeleteFolderResult],
         [],
       ),
+    'deleteNote' : IDL.Func([NoteId], [Result__1_16], []),
+    'deletePersonalTask' : IDL.Func([PersonalTaskId], [Result__1_16], []),
+    'deleteProfileFact' : IDL.Func([MemoryEntryId], [MemoryResult], []),
+    'describeImage' : IDL.Func(
+        [ImageUnderstandingRequest],
+        [ImageUnderstandingResult],
+        [],
+      ),
     'detachFile' : IDL.Func(
         [NationId, FileAttachmentId],
         [DeleteFileResult],
         [],
       ),
+    'disableMemoryRetention' : IDL.Func([], [MemoryResult], []),
+    'dismissPeopleSuggestion' : IDL.Func(
+        [PeopleSuggestionId],
+        [PeopleActionResult],
+        [],
+      ),
+    'dismissScheduledItem' : IDL.Func([ScheduledItemId], [Result__1], []),
+    'editRelationship' : IDL.Func(
+        [RelationshipId, RelationshipKind, IDL.Text],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'enableMemoryRetention' : IDL.Func([], [MemoryResult], []),
+    'ensureConversationalFilesFolder' : IDL.Func(
+        [NationId],
+        [SaveFolderResult],
+        [],
+      ),
     'ensureNationRoles' : IDL.Func([NationId], [IDL.Vec(GovernanceRole)], []),
+    'ensurePersonalContext' : IDL.Func([], [PersonalContextResult], []),
     'ensureSampleWorkspace' : IDL.Func([], [NationId], []),
-    'execute' : IDL.Func([IDL.Text], [Result__1], ['query']),
+    'execute' : IDL.Func([IDL.Text], [Result__2], ['query']),
+    'executeAwarenessTool' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [AwarenessToolResult],
+        [],
+      ),
+    'executeRealtimeTool' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [RealtimeToolResult],
+        [],
+      ),
     'executeRequest' : IDL.Func(
         [ExecutionRequestId],
         [SaveExecutionRequestResult],
         [],
       ),
+    'executeWorkflowPlan' : IDL.Func(
+        [WorkflowPlanId, IDL.Bool],
+        [CapabilityResult],
+        [],
+      ),
+    'exportMyKnowledge' : IDL.Func(
+        [KnowledgeExportFormat],
+        [KnowledgeExportResult],
+        ['query'],
+      ),
+    'exportMyLivingProfile' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'owner' : IDL.Principal,
+            'summaries' : IDL.Vec(ConversationSummary__2),
+            'exportedAt' : Timestamp,
+            'facts' : IDL.Vec(LivingProfileFactView),
+          }),
+        ],
+        ['query'],
+      ),
+    'exportMyMemory' : IDL.Func([], [MemoryExport], ['query']),
     'exportMyRecords' : IDL.Func([NationId], [PersonalRecordExport], ['query']),
+    'exportMyTranscripts' : IDL.Func([], [KnowledgeExport], ['query']),
+    'extractKnowledgePacket' : IDL.Func(
+        [
+          TranscriptId,
+          IDL.Opt(TranscriptMessageId),
+          IDL.Text,
+          IDL.Text,
+          KnowledgeLabel,
+          KnowledgeVisibility,
+        ],
+        [KnowledgeExtractResult],
+        [],
+      ),
     'fileAppeal' : IDL.Func(
         [NationId, AppealKind, IDL.Nat, IDL.Text],
         [SaveAppealResult],
@@ -4992,6 +13963,17 @@ export const idlFactory = ({ IDL }) => {
     'finalizeMemberDeparture' : IDL.Func(
         [NationId, MemberDepartureId],
         [SaveMemberDepartureResult],
+        [],
+      ),
+    'gatewayComplete' : IDL.Func(
+        [IntelligenceSurface, IDL.Text, ConversationGrounding],
+        [GatewayResponse],
+        [],
+      ),
+    'generateFutureConcept' : IDL.Func([IDL.Text], [ImageGenerationResult], []),
+    'generateImage' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [ImageGenerationResult],
         [],
       ),
     'getActivationRequirements' : IDL.Func(
@@ -5013,6 +13995,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(Constitution)],
         ['query'],
       ),
+    'getActiveNation' : IDL.Func([], [IDL.Opt(Nation)], ['query']),
     'getActiveRuleSet' : IDL.Func(
         [NationId],
         [IDL.Opt(GovernanceRuleSet)],
@@ -5020,6 +14003,7 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getApiDoc' : IDL.Func([], [IDL.Text], ['query']),
     'getAppeal' : IDL.Func([AppealId], [IDL.Opt(Appeal)], ['query']),
+    'getBackendBuildIdentity' : IDL.Func([], [BackendBuildIdentity], ['query']),
     'getCallerCapabilities' : IDL.Func(
         [NationId],
         [IDL.Vec(GovernanceCapability)],
@@ -5033,7 +14017,30 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+    'getCapability' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(CapabilityRegistryEntry)],
+        ['query'],
+      ),
+    'getCapabilityRegistry' : IDL.Func(
+        [],
+        [IDL.Vec(CapabilityToolSpec)],
+        ['query'],
+      ),
+    'getCapabilityReport' : IDL.Func([], [CapabilityReport], ['query']),
+    'getCapabilityStatus' : IDL.Func([], [CapabilityStatusReport], ['query']),
+    'getCapture' : IDL.Func([CaptureId], [IDL.Opt(Capture)], ['query']),
     'getCensusSummary' : IDL.Func([NationId], [CensusSummary], ['query']),
+    'getCollaboratingNation' : IDL.Func(
+        [NationId],
+        [IDL.Opt(DiscoveryView)],
+        ['query'],
+      ),
+    'getCollaborationRequest' : IDL.Func(
+        [CollaborationRequestId],
+        [IDL.Opt(CollaborationRequest)],
+        ['query'],
+      ),
     'getCollaborationState' : IDL.Func(
         [NationId],
         [IDL.Opt(CollaborationState)],
@@ -5049,8 +14056,44 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(CommunityProfile)],
         ['query'],
       ),
+    'getCompanionExpression' : IDL.Func(
+        [CompanionState, IDL.Opt(IDL.Text), IDL.Bool, IDL.Bool],
+        [CompanionExpression],
+        ['query'],
+      ),
+    'getConnection' : IDL.Func(
+        [ExternalConnectionId],
+        [IDL.Opt(ExternalConnection)],
+        ['query'],
+      ),
+    'getConversation' : IDL.Func(
+        [ConversationId],
+        [IDL.Opt(Conversation)],
+        ['query'],
+      ),
+    'getConversationSummary' : IDL.Func(
+        [SidekickConversationId],
+        [ConversationSummaryResult],
+        ['query'],
+      ),
+    'getConversationTurns' : IDL.Func(
+        [SidekickConversationId],
+        [ConversationTurnsResult],
+        ['query'],
+      ),
+    'getConversationalOnboardingPlan' : IDL.Func(
+        [OnboardingKind, OnboardingPath],
+        [ConversationalOnboardingPlan],
+        ['query'],
+      ),
+    'getConversationalRecommendations' : IDL.Func(
+        [],
+        [IDL.Vec(Recommendation__1)],
+        ['query'],
+      ),
     'getDefaultRuleSet' : IDL.Func([IDL.Text], [GovernanceRuleSet], ['query']),
     'getDissolution' : IDL.Func([NationId], [IDL.Opt(Dissolution)], ['query']),
+    'getDraft' : IDL.Func([DraftId], [DraftResult], ['query']),
     'getEmergencySuspension' : IDL.Func(
         [EmergencySuspensionId],
         [IDL.Opt(EmergencySuspension)],
@@ -5064,6 +14107,28 @@ export const idlFactory = ({ IDL }) => {
     'getExecutionRequest' : IDL.Func(
         [ExecutionRequestId],
         [IDL.Opt(ExecutionRequest)],
+        ['query'],
+      ),
+    'getExhibitionReturnConversation' : IDL.Func(
+        [],
+        [IDL.Opt(SidekickConversationId)],
+        ['query'],
+      ),
+    'getExhibitionSession' : IDL.Func(
+        [ExhibitionSessionId],
+        [ExhibitionResult],
+        ['query'],
+      ),
+    'getExternalAiDisclosure' : IDL.Func([], [ExternalAiDisclosure], ['query']),
+    'getFinding' : IDL.Func([FindingId], [IDL.Opt(Finding)], ['query']),
+    'getFoundingInvitationOutcome' : IDL.Func(
+        [NationId, IDL.Text],
+        [InvitationLinkOutcome],
+        ['query'],
+      ),
+    'getFoundingInvitationSummary' : IDL.Func(
+        [NationId],
+        [FoundingInvitationSummaryResult],
         ['query'],
       ),
     'getFoundingSetup' : IDL.Func(
@@ -5082,9 +14147,72 @@ export const idlFactory = ({ IDL }) => {
         ],
         ['query'],
       ),
+    'getFutureConcept' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(FutureConcept)],
+        ['query'],
+      ),
+    'getGeneralInvitationLink' : IDL.Func(
+        [NationId],
+        [IDL.Opt(GeneralInvitationLink)],
+        ['query'],
+      ),
+    'getGeneralInvitationOutcome' : IDL.Func(
+        [NationId, IDL.Text],
+        [InvitationLinkOutcome],
+        ['query'],
+      ),
     'getGovernanceProposal' : IDL.Func(
         [GovernanceProposalId],
         [IDL.Opt(GovernanceProposal)],
+        ['query'],
+      ),
+    'getImageGenerationSettings' : IDL.Func(
+        [],
+        [ImageSettingsResult],
+        ['query'],
+      ),
+    'getImageUnderstandingAvailability' : IDL.Func(
+        [],
+        [ImageUnderstandingAvailability],
+        ['query'],
+      ),
+    'getImageUsageStatus' : IDL.Func([IDL.Text], [ImageUsageStatus], ['query']),
+    'getInferenceQuotaSettings' : IDL.Func(
+        [],
+        [InferenceQuotaSettings],
+        ['query'],
+      ),
+    'getIntelligenceConfig' : IDL.Func([], [IntelligenceConfigView], ['query']),
+    'getIntelligenceConnectionStatus' : IDL.Func(
+        [],
+        [IntelligenceConnectionStatus],
+        ['query'],
+      ),
+    'getIntelligenceDiagnostics' : IDL.Func(
+        [],
+        [IntelligenceDiagnostics],
+        ['query'],
+      ),
+    'getKnowledgeConsent' : IDL.Func([], [KnowledgeConsentResult], ['query']),
+    'getLanguageEntry' : IDL.Func(
+        [LanguageEntryId],
+        [LanguageResult],
+        ['query'],
+      ),
+    'getLanguageEntryHistory' : IDL.Func(
+        [LanguageEntryId],
+        [LanguageResult_8],
+        ['query'],
+      ),
+    'getLanguageLimits' : IDL.Func(
+        [LanguageNationId],
+        [LanguageResult_1],
+        ['query'],
+      ),
+    'getLaunchProgress' : IDL.Func(
+        [NationId],
+        [LaunchProgressResult],
         ['query'],
       ),
     'getLaunchStatus' : IDL.Func(
@@ -5108,7 +14236,50 @@ export const idlFactory = ({ IDL }) => {
         [MembershipVotingConfig],
         ['query'],
       ),
+    'getMemoryEntry' : IDL.Func([MemoryEntryId], [MemoryResult], ['query']),
+    'getMeteringSummaryFor' : IDL.Func(
+        [IDL.Principal, IDL.Nat],
+        [MeteringSummary],
+        ['query'],
+      ),
+    'getMyConversationResume' : IDL.Func([], [ConversationResume], ['query']),
     'getMyDelegation' : IDL.Func([], [IDL.Opt(VoteDelegation)], ['query']),
+    'getMyEmailDeliveryAvailability' : IDL.Func([], [IDL.Bool], ['query']),
+    'getMyInferenceQuota' : IDL.Func([], [InferenceQuotaStatus], ['query']),
+    'getMyKinSettings' : IDL.Func([], [KinSettings], ['query']),
+    'getMyLivingProfile' : IDL.Func(
+        [],
+        [IDL.Vec(LivingProfileFactView)],
+        ['query'],
+      ),
+    'getMyLivingProfileSnapshot' : IDL.Func(
+        [],
+        [LivingProfileSnapshot],
+        ['query'],
+      ),
+    'getMyMeteringSummary' : IDL.Func([], [MeteringSummary], ['query']),
+    'getMyPerson' : IDL.Func([PersonId], [PersonResult], ['query']),
+    'getMyPrinciples' : IDL.Func([], [IdentityPrinciples], ['query']),
+    'getMyQuietHours' : IDL.Func([], [Result__1_6], ['query']),
+    'getMyReferralCode' : IDL.Func([], [ReferralCodeResult], []),
+    'getMyReferralConversions' : IDL.Func([], [ReferralConversions], ['query']),
+    'getMyTimeZone' : IDL.Func([], [Result__1_15], ['query']),
+    'getMyTranscript' : IDL.Func(
+        [TranscriptId],
+        [IDL.Opt(Transcript)],
+        ['query'],
+      ),
+    'getMyUndripFramework' : IDL.Func(
+        [],
+        [IDL.Opt(UndripFramework)],
+        ['query'],
+      ),
+    'getMyUndripFrameworkStatus' : IDL.Func(
+        [],
+        [UndripFrameworkStatus],
+        ['query'],
+      ),
+    'getMyUsageAllowance' : IDL.Func([], [UsageAllowance], ['query']),
     'getNation' : IDL.Func([NationId], [IDL.Opt(Nation)], ['query']),
     'getNationDocument' : IDL.Func(
         [NationDocumentId],
@@ -5161,11 +14332,98 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(NetworkActivityEntry)],
         ['query'],
       ),
+    'getOnboardingExplanations' : IDL.Func(
+        [],
+        [IDL.Vec(Explanation)],
+        ['query'],
+      ),
+    'getOnboardingProgress' : IDL.Func(
+        [],
+        [
+          IDL.Opt(
+            IDL.Record({
+              'outstanding' : IDL.Vec(IDL.Text),
+              'outstandingMandatory' : IDL.Vec(IDL.Text),
+              'complete' : IDL.Bool,
+              'currentStepKey' : IDL.Text,
+              'session' : OnboardingSession,
+              'currentQuestion' : IDL.Text,
+            })
+          ),
+        ],
+        ['query'],
+      ),
+    'getOnboardingSession' : IDL.Func(
+        [],
+        [IDL.Opt(OnboardingSession)],
+        ['query'],
+      ),
+    'getOnboardingSessionById' : IDL.Func(
+        [OnboardingSessionId],
+        [IDL.Opt(OnboardingSession)],
+        ['query'],
+      ),
+    'getOnboardingSuggestions' : IDL.Func(
+        [OnboardingKind],
+        [SuggestedDefaults],
+        ['query'],
+      ),
+    'getOrganizationFieldSchema' : IDL.Func(
+        [],
+        [IDL.Vec(OrgFieldDefinition)],
+        ['query'],
+      ),
+    'getPendingFutureConceptImage' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(GeneratedImage)],
+        ['query'],
+      ),
     'getPrivacySettings' : IDL.Func([NationId], [PrivacySettings], ['query']),
+    'getProject' : IDL.Func([ProjectId], [IDL.Opt(ProjectView)], ['query']),
     'getProposal' : IDL.Func([ProposalId], [IDL.Opt(ProposalView)], ['query']),
+    'getPublicFormLimitSettings' : IDL.Func(
+        [],
+        [PublicFormLimitSettings],
+        ['query'],
+      ),
+    'getRealtimeContinuity' : IDL.Func(
+        [IDL.Opt(SidekickConversationId), IDL.Opt(VisitContext)],
+        [RealtimeContinuity],
+        ['query'],
+      ),
+    'getRealtimeImageSupport' : IDL.Func([], [RealtimeImageSupport], ['query']),
+    'getRealtimeProviderResolution' : IDL.Func(
+        [],
+        [RealtimeProviderResolution],
+        ['query'],
+      ),
+    'getRealtimeVoiceModels' : IDL.Func(
+        [],
+        [IDL.Vec(RealtimeVoiceModelOption)],
+        ['query'],
+      ),
+    'getRealtimeVoiceSelection' : IDL.Func(
+        [],
+        [RealtimeVoiceSelection],
+        ['query'],
+      ),
+    'getRealtimeVoiceStatus' : IDL.Func([], [RealtimeVoiceStatus], ['query']),
+    'getRetentionConsent' : IDL.Func([], [RetentionConsentResult], ['query']),
+    'getRetentionDecision' : IDL.Func([], [RetentionDecisionResult], ['query']),
+    'getReturningGreeting' : IDL.Func([], [IDL.Opt(IDL.Text)], ['query']),
     'getRolePermissions' : IDL.Func(
         [NationId],
         [IDL.Vec(RolePermissionEntry)],
+        ['query'],
+      ),
+    'getSidekickConnectionStatus' : IDL.Func(
+        [],
+        [SidekickConnectionStatus],
+        ['query'],
+      ),
+    'getSovFoundationalKnowledge' : IDL.Func(
+        [],
+        [IDL.Vec(SovKnowledgeSection)],
         ['query'],
       ),
     'getSuccessionPlan' : IDL.Func(
@@ -5173,9 +14431,46 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(SuccessionRecoveryPlan)],
         ['query'],
       ),
+    'getSystemAwareness' : IDL.Func([], [SystemAwarenessReport], ['query']),
     'getTokenomicsConfig' : IDL.Func([], [TokenomicsConfig], ['query']),
     'getTreasurySummary' : IDL.Func([], [TreasurySummary], ['query']),
+    'getUndripArticle' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Opt(UndripArticle)],
+        ['query'],
+      ),
+    'getUndripArticlesForQuestion' : IDL.Func(
+        [IDL.Text, IDL.Nat],
+        [IDL.Vec(UndripArticle)],
+        ['query'],
+      ),
+    'getUndripConversationalContext' : IDL.Func(
+        [IDL.Text, IDL.Nat],
+        [UndripConversationalContext],
+        ['query'],
+      ),
+    'getUsageOverview' : IDL.Func([], [UsageOverview], ['query']),
     'getVisitorAnalytics' : IDL.Func([], [VisitorAnalytics], ['query']),
+    'getVisitorCapabilityBoundary' : IDL.Func(
+        [],
+        [IDL.Opt(VisitorCapabilityBoundary)],
+        ['query'],
+      ),
+    'getVisitorConversationStatus' : IDL.Func(
+        [],
+        [VisitorConversationStatus],
+        ['query'],
+      ),
+    'getVisitorProfile' : IDL.Func(
+        [ExhibitionSessionId, VisitorTransitionId],
+        [IDL.Opt(VisitorProfile)],
+        ['query'],
+      ),
+    'getVoiceSessionStatus' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(VoiceSessionStatus)],
+        ['query'],
+      ),
     'getVotingEligibility' : IDL.Func(
         [NationId],
         [VotingEligibility],
@@ -5183,7 +14478,18 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getWaitlistCount' : IDL.Func([], [IDL.Nat], ['query']),
     'getWeeklyChallenge' : IDL.Func([], [IDL.Opt(WeeklyChallenge)], ['query']),
+    'getWorkflowPlan' : IDL.Func(
+        [WorkflowPlanId],
+        [IDL.Opt(WorkflowPlan)],
+        ['query'],
+      ),
+    'getWorkflowState' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(WorkflowState)],
+        ['query'],
+      ),
     'getWorkspace' : IDL.Func([NationId], [IDL.Opt(Workspace)], ['query']),
+    'hasExhibitionAccess' : IDL.Func([], [IDL.Bool], ['query']),
     'inviteFoundingAuthority' : IDL.Func(
         [NationId, IDL.Text, IDL.Text],
         [SaveConstitutionResult],
@@ -5191,15 +14497,39 @@ export const idlFactory = ({ IDL }) => {
       ),
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
     'isCallerReviewer' : IDL.Func([], [IDL.Bool], ['query']),
+    'isHighRiskClassification' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
     'isMemberDeparted' : IDL.Func(
         [NationId, IDL.Principal],
         [IDL.Bool],
         ['query'],
       ),
+    'isMemoryRetentionEnabled' : IDL.Func([], [IDL.Bool], ['query']),
     'issueMembershipInvitation' : IDL.Func(
         [NationId, IDL.Text],
         [IssueInvitationResult],
         [],
+      ),
+    'linkInvitationToPerson' : IDL.Func(
+        [PersonId, InvitationRef],
+        [PersonResult],
+        [],
+      ),
+    'listActionKinds' : IDL.Func([], [IDL.Vec(ActionKind)], ['query']),
+    'listActionLog' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ActionLogEntry)],
+        ['query'],
+      ),
+    'listActionLogByKind' : IDL.Func(
+        [NationId, ActionKind],
+        [IDL.Vec(ActionLogEntry)],
+        ['query'],
+      ),
+    'listAiSuggestedMatches' : IDL.Func([], [IDL.Vec(MatchResult)], ['query']),
+    'listAllowedVisitorCapabilities' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Text)],
+        ['query'],
       ),
     'listAmendmentProposals' : IDL.Func(
         [NationId],
@@ -5224,9 +14554,34 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(CalendarEvent)],
         ['query'],
       ),
+    'listCapabilities' : IDL.Func(
+        [],
+        [IDL.Vec(CapabilityRegistryEntry)],
+        ['query'],
+      ),
+    'listCapabilityCatalogue' : IDL.Func(
+        [],
+        [IDL.Vec(CapabilityDescriptor)],
+        ['query'],
+      ),
+    'listCapabilityContracts' : IDL.Func(
+        [],
+        [IDL.Vec(CapabilityContract)],
+        ['query'],
+      ),
     'listCensusEntries' : IDL.Func(
         [NationId],
         [IDL.Vec(CensusEntry)],
+        ['query'],
+      ),
+    'listCollaboratingNations' : IDL.Func(
+        [],
+        [IDL.Vec(DiscoveryView)],
+        ['query'],
+      ),
+    'listCollaborationRequests' : IDL.Func(
+        [NationId],
+        [IDL.Vec(CollaborationRequest)],
         ['query'],
       ),
     'listCommunitySubmissions' : IDL.Func(
@@ -5234,6 +14589,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(DiscoverySubmission)],
         ['query'],
       ),
+    'listConnections' : IDL.Func([], [IDL.Vec(ExternalConnection)], ['query']),
     'listConstitutionTemplates' : IDL.Func(
         [],
         [IDL.Vec(GovernanceModelOption)],
@@ -5244,6 +14600,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(ConstitutionVersion)],
         ['query'],
       ),
+    'listConversations' : IDL.Func([], [ConversationListResult], ['query']),
     'listDiscussionPosts' : IDL.Func(
         [DiscussionThreadId],
         [IDL.Vec(DiscussionPost)],
@@ -5279,11 +14636,22 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(FileAttachment)],
         ['query'],
       ),
+    'listFindingsForCapture' : IDL.Func(
+        [CaptureId],
+        [IDL.Vec(Finding)],
+        ['query'],
+      ),
     'listFoundingAppointments' : IDL.Func(
         [NationId],
         [IDL.Vec(FoundingAppointment)],
         ['query'],
       ),
+    'listFoundingInvitationLinks' : IDL.Func(
+        [NationId],
+        [IDL.Vec(FoundingInvitationLink)],
+        ['query'],
+      ),
+    'listFutureConcepts' : IDL.Func([], [IDL.Vec(FutureConcept)], ['query']),
     'listGovernanceHistory' : IDL.Func(
         [NationId],
         [IDL.Vec(GovernanceHistoryEntry)],
@@ -5304,10 +14672,31 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(JoinRequest)],
         ['query'],
       ),
+    'listKinVoiceOptions' : IDL.Func([], [IDL.Vec(KinVoiceOption)], ['query']),
+    'listLanguageEntries' : IDL.Func(
+        [LanguageNationId, LanguageEntryFilter],
+        [LanguageResult_2],
+        ['query'],
+      ),
+    'listLanguageReviewQueue' : IDL.Func(
+        [LanguageNationId],
+        [LanguageResult_2],
+        ['query'],
+      ),
     'listLeads' : IDL.Func([LeadPathway], [LeadList], ['query']),
     'listMatchingCollaborators' : IDL.Func(
         [CommunityId],
-        [IDL.Vec(CollaborationProfile)],
+        [IDL.Vec(CollaboratorMatch)],
+        ['query'],
+      ),
+    'listMemberAffiliations' : IDL.Func(
+        [NationId, IDL.Principal],
+        [IDL.Vec(MemberAffiliation)],
+        ['query'],
+      ),
+    'listMemberAvailability' : IDL.Func(
+        [NationId, IDL.Principal],
+        [IDL.Vec(MemberAvailability)],
         ['query'],
       ),
     'listMemberDepartures' : IDL.Func(
@@ -5315,16 +14704,156 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(MemberDeparture)],
         ['query'],
       ),
+    'listMemberExpertise' : IDL.Func(
+        [NationId, IDL.Principal],
+        [IDL.Vec(ExpertiseEntry)],
+        ['query'],
+      ),
+    'listMemberRelationships' : IDL.Func(
+        [NationId, IDL.Principal],
+        [IDL.Vec(Relationship)],
+        ['query'],
+      ),
+    'listMessages' : IDL.Func([ConversationId], [IDL.Vec(Message)], ['query']),
+    'listMyActivity' : IDL.Func([IDL.Nat], [Result__1_14], ['query']),
+    'listMyCapabilityInvocations' : IDL.Func(
+        [],
+        [IDL.Vec(CapabilityInvocation)],
+        ['query'],
+      ),
+    'listMyCaptures' : IDL.Func([], [IDL.Vec(Capture)], ['query']),
+    'listMyConversationSummaries' : IDL.Func(
+        [],
+        [IDL.Vec(ConversationSummary__2)],
+        ['query'],
+      ),
+    'listMyConversations' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ConversationSummary__1)],
+        ['query'],
+      ),
+    'listMyCorrections' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ExpertiseCorrection)],
+        ['query'],
+      ),
+    'listMyDiscoveryObservations' : IDL.Func(
+        [],
+        [IDL.Vec(DiscoveryObservation)],
+        ['query'],
+      ),
+    'listMyDrafts' : IDL.Func([], [IDL.Vec(Draft)], ['query']),
+    'listMyDraftsInNation' : IDL.Func([IDL.Nat], [IDL.Vec(Draft)], ['query']),
+    'listMyDueNotices' : IDL.Func([], [Result__1_13], ['query']),
+    'listMyExhibitionSessions' : IDL.Func(
+        [],
+        [IDL.Vec(ExhibitionSession)],
+        ['query'],
+      ),
+    'listMyFindings' : IDL.Func([], [IDL.Vec(Finding)], ['query']),
+    'listMyInferenceUsage' : IDL.Func(
+        [],
+        [IDL.Vec(InferenceUsageRecord)],
+        ['query'],
+      ),
     'listMyIntroductions' : IDL.Func(
         [],
         [IDL.Vec(IntroductionRequest)],
         ['query'],
       ),
+    'listMyInvitations' : IDL.Func([], [IDL.Vec(Invitation)], ['query']),
+    'listMyJoinRequests' : IDL.Func([], [IDL.Vec(JoinRequest)], ['query']),
+    'listMyKnowledgePackets' : IDL.Func(
+        [],
+        [IDL.Vec(KnowledgePacket)],
+        ['query'],
+      ),
+    'listMyMemory' : IDL.Func([], [IDL.Vec(MemoryEntry)], ['query']),
+    'listMyMemoryByKind' : IDL.Func(
+        [MemoryKind],
+        [IDL.Vec(MemoryEntry)],
+        ['query'],
+      ),
     'listMyNations' : IDL.Func([], [IDL.Vec(Nation)], ['query']),
+    'listMyNationsLanguages' : IDL.Func([], [LanguageResult_7], ['query']),
+    'listMyNotes' : IDL.Func([], [Result__1_12], ['query']),
+    'listMyObjectiveCheckIns' : IDL.Func(
+        [ObjectiveId],
+        [Result__1_11],
+        ['query'],
+      ),
+    'listMyOnboardingNations' : IDL.Func([], [IDL.Vec(Nation)], ['query']),
+    'listMyOrganizationFrameworks' : IDL.Func(
+        [],
+        [IDL.Vec(OrganizationFramework)],
+        ['query'],
+      ),
+    'listMyPendingInvitationMatches' : IDL.Func(
+        [],
+        [InvitationMatchListResult],
+        ['query'],
+      ),
+    'listMyPendingKinActions' : IDL.Func(
+        [],
+        [IDL.Vec(KinPendingAction)],
+        ['query'],
+      ),
+    'listMyPeople' : IDL.Func([], [PeopleListResult], ['query']),
+    'listMyPeopleSuggestions' : IDL.Func(
+        [],
+        [PeopleSuggestionListResult],
+        ['query'],
+      ),
+    'listMyPersonalTasks' : IDL.Func([], [Result__1_10], ['query']),
+    'listMyProfileFactHistory' : IDL.Func(
+        [],
+        [IDL.Vec(LivingProfileFactView)],
+        ['query'],
+      ),
+    'listMyProfileFacts' : IDL.Func([], [IDL.Vec(ProfileFact)], ['query']),
+    'listMyProfileFactsByCategory' : IDL.Func(
+        [LivingProfileCategory],
+        [IDL.Vec(LivingProfileFactView)],
+        ['query'],
+      ),
+    'listMyProjects' : IDL.Func([], [IDL.Vec(ProjectView)], ['query']),
+    'listMyRecurringObjectives' : IDL.Func([], [Result__1_9], ['query']),
+    'listMyReflections' : IDL.Func([], [IDL.Vec(Reflection)], ['query']),
+    'listMyRelationships' : IDL.Func(
+        [NationId],
+        [IDL.Vec(Relationship)],
+        ['query'],
+      ),
+    'listMyScheduledItems' : IDL.Func([], [Result__1_8], ['query']),
+    'listMySidekickTurns' : IDL.Func(
+        [],
+        [IDL.Vec(ConversationTurn)],
+        ['query'],
+      ),
     'listMyStakes' : IDL.Func([], [IDL.Vec(StakingView)], ['query']),
+    'listMyTasks' : IDL.Func([], [IDL.Vec(Task)], ['query']),
+    'listMyTranscripts' : IDL.Func([], [IDL.Vec(TranscriptSummary)], ['query']),
+    'listMyUnfinishedWork' : IDL.Func([], [IDL.Vec(MemoryEntry)], ['query']),
+    'listMyVocabulary' : IDL.Func([], [LanguageResult_6], ['query']),
+    'listMyWorkflowMemory' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Vec(MemoryEntry)],
+        ['query'],
+      ),
+    'listMyWorkflows' : IDL.Func([], [IDL.Vec(WorkflowState)], ['query']),
+    'listMyWorkspaceCollaborators' : IDL.Func(
+        [],
+        [IDL.Vec(WorkspaceCollaborator)],
+        ['query'],
+      ),
     'listNationDocuments' : IDL.Func(
         [NationId],
         [IDL.Vec(NationDocument)],
+        ['query'],
+      ),
+    'listNationExpertise' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ExpertiseEntry)],
         ['query'],
       ),
     'listNationFiles' : IDL.Func(
@@ -5342,6 +14871,11 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(NationMember)],
         ['query'],
       ),
+    'listNationProjects' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ProjectView)],
+        ['query'],
+      ),
     'listNationProposals' : IDL.Func(
         [NationId],
         [IDL.Vec(NationProposal)],
@@ -5350,6 +14884,11 @@ export const idlFactory = ({ IDL }) => {
     'listNationRoles' : IDL.Func(
         [NationId],
         [IDL.Vec(GovernanceRole)],
+        ['query'],
+      ),
+    'listNationShares' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ShareRecord)],
         ['query'],
       ),
     'listNationTreasuryTransactions' : IDL.Func(
@@ -5363,9 +14902,38 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(NetworkNationProfile)],
         ['query'],
       ),
+    'listNextActions' : IDL.Func([], [IDL.Vec(NextAction)], ['query']),
+    'listOnboardingAnswers' : IDL.Func(
+        [OnboardingSessionId],
+        [IDL.Vec(OnboardingAnswer)],
+        ['query'],
+      ),
+    'listOnboardingKinds' : IDL.Func(
+        [],
+        [
+          IDL.Vec(
+            IDL.Record({
+              'labelText' : IDL.Text,
+              'templateKey' : IDL.Text,
+              'kindKey' : IDL.Text,
+            })
+          ),
+        ],
+        ['query'],
+      ),
+    'listOnboardingPaths' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Record({ 'pathKey' : IDL.Text, 'labelText' : IDL.Text }))],
+        ['query'],
+      ),
     'listPendingContributions' : IDL.Func(
         [],
         [IDL.Vec(Contribution)],
+        ['query'],
+      ),
+    'listPermissionContracts' : IDL.Func(
+        [],
+        [IDL.Vec(PermissionContract)],
         ['query'],
       ),
     'listPipelineInteractions' : IDL.Func(
@@ -5378,11 +14946,22 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(PipelineItem)],
         ['query'],
       ),
+    'listProjectHistory' : IDL.Func(
+        [NationId],
+        [IDL.Vec(ProjectHistory)],
+        ['query'],
+      ),
+    'listProjectTasks' : IDL.Func([ProjectId], [IDL.Vec(Task)], ['query']),
     'listProposals' : IDL.Func([], [IDL.Vec(ProposalView)], ['query']),
     'listPublicComments' : IDL.Func([], [IDL.Vec(PublicComment)], ['query']),
     'listPublicSubmissions' : IDL.Func(
         [],
         [IDL.Vec(DiscoverySubmission)],
+        ['query'],
+      ),
+    'listPublishedExpertise' : IDL.Func(
+        [NationId],
+        [IDL.Vec(PublishedExpertise)],
         ['query'],
       ),
     'listRecommendations' : IDL.Func(
@@ -5405,10 +14984,33 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(RoleDelegation)],
         ['query'],
       ),
+    'listSessionTransitions' : IDL.Func(
+        [ExhibitionSessionId],
+        [IDL.Vec(VisitorTransition)],
+        ['query'],
+      ),
+    'listSessionVisitorProfiles' : IDL.Func(
+        [ExhibitionSessionId],
+        [IDL.Vec(VisitorProfile)],
+        ['query'],
+      ),
+    'listSharedWithMe' : IDL.Func([], [IDL.Vec(SharedWithMeItem)], ['query']),
     'listStakePresets' : IDL.Func([], [IDL.Vec(StakePreset)], ['query']),
+    'listSupportedTimeZones' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
     'listTreasuryTransactions' : IDL.Func(
         [],
         [IDL.Vec(TreasuryTransaction)],
+        ['query'],
+      ),
+    'listUndripArticles' : IDL.Func([], [IDL.Vec(UndripArticle)], ['query']),
+    'listUndripInitiatives' : IDL.Func(
+        [],
+        [IDL.Vec(UndripAuthorizationRecord)],
+        ['query'],
+      ),
+    'listVisualComponentContracts' : IDL.Func(
+        [],
+        [IDL.Vec(VisualComponentContract)],
         ['query'],
       ),
     'listWaitlistEntries' : IDL.Func([], [IDL.Vec(WaitlistEntry)], ['query']),
@@ -5417,7 +15019,39 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(WorkspaceApp)],
         ['query'],
       ),
+    'loadUndripFramework' : IDL.Func([], [UndripFrameworkResult], []),
     'lockStake' : IDL.Func([IDL.Nat, IDL.Nat], [StakingRecord], []),
+    'lookupInvitationByToken' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(InvitationPublicView)],
+        ['query'],
+      ),
+    'lookupLanguageForKin' : IDL.Func(
+        [IDL.Opt(LanguageNationId), IDL.Text],
+        [LanguageResult_5],
+        ['query'],
+      ),
+    'lookupReferralCode' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
+    'markConversationRead' : IDL.Func(
+        [ConversationId, MessageId],
+        [SaveConversationResult],
+        [],
+      ),
+    'markExternalData' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [ExternalData],
+        ['query'],
+      ),
+    'markProfileFactReplaced' : IDL.Func(
+        [MemoryEntryId, IDL.Opt(MemoryEntryId)],
+        [MemoryResult],
+        [],
+      ),
+    'matchPeopleToNeed' : IDL.Func(
+        [NeedTarget],
+        [IDL.Vec(MatchResult)],
+        ['query'],
+      ),
     'moderateComment' : IDL.Func(
         [CommentId, CommentModerationStatus],
         [ModerateCommentResult],
@@ -5438,9 +15072,30 @@ export const idlFactory = ({ IDL }) => {
         [SaveDissolutionResult],
         [],
       ),
+    'openExhibitionSession' : IDL.Func([IDL.Text], [ExhibitionResult], []),
+    'openLivingWindow' : IDL.Func(
+        [IDL.Text, IDL.Opt(NationId)],
+        [OpenLivingWindowResult],
+        [],
+      ),
+    'pauseExhibitionSession' : IDL.Func(
+        [ExhibitionSessionId],
+        [ExhibitionResult],
+        [],
+      ),
+    'persistVoiceTurn' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat, SidekickSpeaker, IDL.Text],
+        [VoiceTurnPersistResult],
+        [],
+      ),
     'postDiscussionReply' : IDL.Func(
         [DiscussionThreadId, IDL.Text],
         [SaveDiscussionPostResult],
+        [],
+      ),
+    'previewInvitation' : IDL.Func(
+        [InvitationDraft],
+        [InvitationPreviewResult],
         [],
       ),
     'proposeAmendment' : IDL.Func(
@@ -5451,6 +15106,16 @@ export const idlFactory = ({ IDL }) => {
     'proposeDissolution' : IDL.Func(
         [NationId, IDL.Text, IDL.Text],
         [SaveDissolutionResult],
+        [],
+      ),
+    'proposeRelationship' : IDL.Func(
+        [NationId, IDL.Principal, RelationshipKind, IDL.Text],
+        [SaveRelationshipResult],
+        [],
+      ),
+    'publishExpertise' : IDL.Func(
+        [NationId, IDL.Text, IDL.Text, IDL.Opt(IDL.Principal)],
+        [SavePublishedExpertiseResult],
         [],
       ),
     'raiseAssignmentPriority' : IDL.Func(
@@ -5469,9 +15134,25 @@ export const idlFactory = ({ IDL }) => {
         [RatifySuccessionPlanResult],
         [],
       ),
+    'recordAction' : IDL.Func(
+        [NationId, ActionKind, IDL.Text, IDL.Text],
+        [IDL.Variant({ 'ok' : ActionLogId, 'err' : CollectiveError })],
+        [],
+      ),
     'recordAuthorityDeparture' : IDL.Func(
         [NationId, AuthorityPositionId, AuthorityTermEventKind, IDL.Text],
         [RecordAuthorityTermEventResult],
+        [],
+      ),
+    'recordCapture' : IDL.Func(
+        [
+          CaptureKind,
+          IDL.Text,
+          IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+          IDL.Opt(CaptureLocation),
+          IDL.Bool,
+        ],
+        [IDL.Opt(Capture)],
         [],
       ),
     'recordCensusEntry' : IDL.Func(
@@ -5492,9 +15173,35 @@ export const idlFactory = ({ IDL }) => {
         [RecordImpressionResult],
         [],
       ),
+    'recordConnectionScopes' : IDL.Func(
+        [ExternalConnectionId, IDL.Vec(IDL.Text)],
+        [ConnectionOpResult],
+        [],
+      ),
+    'recordConversationSummary' : IDL.Func([IDL.Text], [MemoryResult], []),
     'recordDataExport' : IDL.Func(
         [NationId, DissolutionId, IDL.Text],
         [SaveDissolutionResult],
+        [],
+      ),
+    'recordDiscoveryObservation' : IDL.Func(
+        [IDL.Text, IDL.Nat],
+        [IntelligenceFrameworkResult],
+        [],
+      ),
+    'recordExhibitionReturnConversation' : IDL.Func(
+        [IDL.Opt(SidekickConversationId)],
+        [ReturnConversationResult],
+        [],
+      ),
+    'recordFinding' : IDL.Func(
+        [CaptureId, IDL.Text, IDL.Vec(LabelSuggestion)],
+        [IDL.Opt(Finding)],
+        [],
+      ),
+    'recordManualDraftEdit' : IDL.Func(
+        [DraftId, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [DraftResult],
         [],
       ),
     'recordMemberDeparture' : IDL.Func(
@@ -5507,12 +15214,88 @@ export const idlFactory = ({ IDL }) => {
         [SaveDissolutionResult],
         [],
       ),
+    'recordProjectCompletion' : IDL.Func(
+        [ProjectId, IDL.Text],
+        [SaveProjectHistoryResult],
+        [],
+      ),
+    'recordReflection' : IDL.Func(
+        [ReflectionKind, IDL.Text],
+        [IntelligenceFrameworkResult],
+        [],
+      ),
     'recordTreasuryTransaction' : IDL.Func(
         [TreasuryCategory, TreasuryDirection, IDL.Nat, IDL.Text],
         [TreasuryTransaction],
         [],
       ),
+    'recordUndripAuthorizationStage' : IDL.Func(
+        [
+          UndripAuthorizationStageId,
+          UndripAuthorizationStage,
+          IDL.Opt(IDL.Text),
+        ],
+        [UndripFrameworkResult],
+        [],
+      ),
+    'recordUndripInitiative' : IDL.Func(
+        [IDL.Text],
+        [UndripFrameworkResult],
+        [],
+      ),
+    'recordVoiceSession' : IDL.Func([IDL.Nat], [VoiceMetering], []),
     'recuseFromAppeal' : IDL.Func([AppealId, IDL.Text], [SaveAppealResult], []),
+    'refreshRollingSummary' : IDL.Func(
+        [SidekickConversationId, IDL.Opt(VisitContext)],
+        [RollingSummaryResult],
+        [],
+      ),
+    'regenerateFutureConcept' : IDL.Func(
+        [IDL.Text],
+        [ImageGenerationResult],
+        [],
+      ),
+    'registerCaller' : IDL.Func([], [RegisterCallerResult], []),
+    'rejectFindingSuggestion' : IDL.Func(
+        [FindingId, IDL.Nat],
+        [IDL.Opt(Finding)],
+        [],
+      ),
+    'rejectInvitationMatch' : IDL.Func(
+        [PersonId, InvitationRef],
+        [PeopleActionResult],
+        [],
+      ),
+    'removeAffiliation' : IDL.Func(
+        [MemberAffiliationId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'removeAvailability' : IDL.Func(
+        [MemberAvailabilityId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'removeExpertise' : IDL.Func(
+        [ExpertiseEntryId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'removeFutureConceptImage' : IDL.Func(
+        [IDL.Text],
+        [FutureConceptResult],
+        [],
+      ),
+    'removeRelationship' : IDL.Func(
+        [RelationshipId],
+        [IDL.Opt(CollectiveError)],
+        [],
+      ),
+    'removeVocabularyItem' : IDL.Func(
+        [SavedVocabularyId],
+        [LanguageResult_4],
+        [],
+      ),
     'renameNationFile' : IDL.Func(
         [NationId, NationFileId, IDL.Text],
         [SaveFileResult],
@@ -5528,9 +15311,19 @@ export const idlFactory = ({ IDL }) => {
         [SaveConstitutionResult],
         [],
       ),
+    'replaceFutureConceptImage' : IDL.Func(
+        [IDL.Text, FutureConceptUpload],
+        [FutureConceptResult],
+        [],
+      ),
     'reportComment' : IDL.Func(
         [VisitorSessionId, CommentId, IDL.Opt(IDL.Text)],
         [ReportCommentResult],
+        [],
+      ),
+    'reportVoiceSessionEnded' : IDL.Func(
+        [IDL.Text],
+        [VoiceSessionReportResult],
         [],
       ),
     'requestAssignment' : IDL.Func(
@@ -5553,6 +15346,28 @@ export const idlFactory = ({ IDL }) => {
         [RequestIntroductionResult],
         [],
       ),
+    'requestVisitorConversation' : IDL.Func(
+        [IDL.Bool],
+        [VisitorConversationResult],
+        [],
+      ),
+    'rescheduleScheduledItem' : IDL.Func(
+        [ScheduledItemId, Timestamp],
+        [Result__1],
+        [],
+      ),
+    'resendInvitation' : IDL.Func([InvitationId], [SendInvitationResult], []),
+    'resolveMyRelativeTime' : IDL.Func([IDL.Text], [Result__1_7], ['query']),
+    'resolveReflection' : IDL.Func(
+        [ReflectionId, ReflectionKind],
+        [IntelligenceFrameworkResult],
+        [],
+      ),
+    'resolveWorkflowPlan' : IDL.Func(
+        [NationId, IDL.Text],
+        [CapabilityResult],
+        [],
+      ),
     'respondToIntroduction' : IDL.Func(
         [IntroductionRequestId, IDL.Bool],
         [RespondIntroductionResult],
@@ -5563,7 +15378,32 @@ export const idlFactory = ({ IDL }) => {
         [RestoreEmergencySuspensionResult],
         [],
       ),
+    'resumeConversation' : IDL.Func(
+        [SidekickConversationId],
+        [ResumeConversationResult],
+        [],
+      ),
+    'resumeExhibitionSession' : IDL.Func(
+        [ExhibitionSessionId],
+        [ExhibitionResult],
+        [],
+      ),
     'resumeLaunch' : IDL.Func([NationId], [ResumeLaunchResult], []),
+    'retainConversationKnowledge' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text, KnowledgeLabel],
+        [KnowledgeExtractResult],
+        [],
+      ),
+    'retainMemory' : IDL.Func(
+        [MemoryScope, IDL.Nat, MemoryKind, MemorySource, IDL.Text],
+        [MemoryResult],
+        [],
+      ),
+    'retrySidekickMessage' : IDL.Func(
+        [IDL.Opt(NationId)],
+        [SidekickResult],
+        [],
+      ),
     'reviewContribution' : IDL.Func(
         [
           ContributionId,
@@ -5583,7 +15423,28 @@ export const idlFactory = ({ IDL }) => {
         [SaveMemberDepartureResult],
         [],
       ),
+    'revokeConnection' : IDL.Func(
+        [ExternalConnectionId],
+        [ConnectionOpResult],
+        [],
+      ),
     'revokeDelegation' : IDL.Func([], [], []),
+    'revokeFoundingInvitationLink' : IDL.Func(
+        [NationId, IDL.Nat],
+        [InvitationLinkResult],
+        [],
+      ),
+    'revokeGeneralInvitationLink' : IDL.Func(
+        [NationId],
+        [InvitationLinkResult],
+        [],
+      ),
+    'revokeInvitation' : IDL.Func([InvitationId], [InvitationResult], []),
+    'revokeProviderCredential' : IDL.Func(
+        [ProviderId],
+        [IntelligenceConfigResult],
+        [],
+      ),
     'revokeRole' : IDL.Func(
         [NationId, RoleAssignmentId],
         [SaveRoleAssignmentResult],
@@ -5592,6 +15453,17 @@ export const idlFactory = ({ IDL }) => {
     'revokeRoleDelegation' : IDL.Func(
         [NationId, RoleDelegationId],
         [SaveRoleDelegationResult],
+        [],
+      ),
+    'revokeShare' : IDL.Func([ShareRecordId], [SaveShareResult], []),
+    'saveAffiliation' : IDL.Func(
+        [NationId, IDL.Text, IDL.Text],
+        [SaveAffiliationResult],
+        [],
+      ),
+    'saveAvailability' : IDL.Func(
+        [NationId, IDL.Text, IDL.Opt(IDL.Nat)],
+        [SaveAvailabilityResult],
         [],
       ),
     'saveCollaborationProfile' : IDL.Func(
@@ -5609,6 +15481,16 @@ export const idlFactory = ({ IDL }) => {
         [SaveConstitutionResult],
         [],
       ),
+    'saveConversationalDocument' : IDL.Func(
+        [ConversationalDocumentInput],
+        [ActionOutcome],
+        [],
+      ),
+    'saveExpertise' : IDL.Func(
+        [NationId, IDL.Text, ExpertiseProvenance, IDL.Opt(IDL.Text)],
+        [SaveExpertiseResult],
+        [],
+      ),
     'saveLeadNote' : IDL.Func(
         [LeadId, IDL.Opt(IDL.Text)],
         [UpdateLeadResult],
@@ -5622,6 +15504,11 @@ export const idlFactory = ({ IDL }) => {
     'saveNationTheme' : IDL.Func(
         [NationId, NationTheme],
         [SaveNationThemeResult],
+        [],
+      ),
+    'saveOnboardingAnswer' : IDL.Func(
+        [OnboardingSessionId, IDL.Text, IDL.Text],
+        [OnboardingResult],
         [],
       ),
     'savePrivacySettings' : IDL.Func(
@@ -5639,15 +15526,110 @@ export const idlFactory = ({ IDL }) => {
         [SaveSuccessionPlanResult],
         [],
       ),
+    'saveVisualToFiles' : IDL.Func(
+        [NationId, IDL.Opt(NationFolderId), IDL.Text, IDL.Text, ExternalBlob],
+        [SaveVisualResult],
+        [],
+      ),
+    'saveVisualToFilesWithCounter' : IDL.Func(
+        [NationId, IDL.Opt(NationFolderId), IDL.Text, IDL.Text, ExternalBlob],
+        [SaveVisualFileResult],
+        [],
+      ),
+    'saveVocabularyItem' : IDL.Func(
+        [SavedVocabularyInput],
+        [LanguageResult_3],
+        [],
+      ),
     'schema' : IDL.Func([], [IDL.Text], ['query']),
+    'searchCapabilities' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(CapabilityDescriptor)],
+        ['query'],
+      ),
     'searchDirectory' : IDL.Func(
         [IDL.Text, IDL.Opt(DirectoryEntryKind)],
         [IDL.Vec(DirectoryEntry)],
         ['query'],
       ),
+    'searchLanguageEntries' : IDL.Func(
+        [LanguageNationId, IDL.Text],
+        [LanguageResult_2],
+        ['query'],
+      ),
+    'searchMatches' : IDL.Func(
+        [MatchCriteria],
+        [IDL.Vec(MatchResult)],
+        ['query'],
+      ),
+    'searchMyTranscripts' : IDL.Func(
+        [IDL.Text],
+        [TranscriptSearchResult],
+        ['query'],
+      ),
+    'searchUndripArticles' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(UndripArticle)],
+        ['query'],
+      ),
+    'seedCapabilityRegistry' : IDL.Func([], [IDL.Nat], []),
+    'sendInvitation' : IDL.Func([InvitationDraft], [SendInvitationResult], []),
+    'sendMessage' : IDL.Func(
+        [ConversationId, IDL.Text],
+        [SendMessageResult],
+        [],
+      ),
+    'sendSidekickMessage' : IDL.Func(
+        [IDL.Text, IDL.Opt(NationId)],
+        [SidekickResult],
+        [],
+      ),
+    'setEmergencyShutdown' : IDL.Func(
+        [IDL.Bool],
+        [IntelligenceConfigResult],
+        [],
+      ),
     'setExecutionPaused' : IDL.Func(
         [NationId, IDL.Bool],
         [SaveExecutionRequestResult],
+        [],
+      ),
+    'setExhibitionMode' : IDL.Func(
+        [ExhibitionModeAction],
+        [ExhibitionResult],
+        [],
+      ),
+    'setImageGenerationSettings' : IDL.Func(
+        [ImageGenerationSettingsInput],
+        [ImageSettingsResult],
+        [],
+      ),
+    'setKinOnboardingStatus' : IDL.Func([KinOnboardingStatus], [KinResult], []),
+    'setKnowledgeConsent' : IDL.Func(
+        [IDL.Bool, IDL.Bool],
+        [KnowledgeConsentResult],
+        [],
+      ),
+    'setKnowledgePacketActive' : IDL.Func(
+        [KnowledgePacketId, IDL.Bool],
+        [KnowledgeResult],
+        [],
+      ),
+    'setKnowledgePacketVisibility' : IDL.Func(
+        [KnowledgePacketId, KnowledgePrivacy],
+        [PrivacyUpdateResult],
+        [],
+      ),
+    'setLanguageLimits' : IDL.Func(
+        [LanguageNationId, LanguageLimits],
+        [LanguageResult_1],
+        [],
+      ),
+    'setMyQuietHours' : IDL.Func([QuietHoursInput], [Result__1_6], []),
+    'setMyTimeZone' : IDL.Func([IDL.Text], [Result__1_5], []),
+    'setMyTimeZoneFromSource' : IDL.Func(
+        [IDL.Text, TimeZoneSource],
+        [Result__1_4],
         [],
       ),
     'setNetworkOptIn' : IDL.Func(
@@ -5655,8 +15637,88 @@ export const idlFactory = ({ IDL }) => {
         [SetNetworkOptInResult],
         [],
       ),
+    'setProfileFactVisibility' : IDL.Func(
+        [MemoryEntryId, KnowledgePrivacy],
+        [PrivacyUpdateResult],
+        [],
+      ),
+    'setProviderCredential' : IDL.Func(
+        [ProviderId, IDL.Text],
+        [IntelligenceConfigResult],
+        [],
+      ),
+    'setRealtimeVoiceSelection' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [IntelligenceConfigResult],
+        [],
+      ),
+    'setRetentionConsent' : IDL.Func(
+        [IDL.Bool, IDL.Bool, IDL.Bool],
+        [RetentionConsentResult],
+        [],
+      ),
+    'setRetentionSwitch' : IDL.Func(
+        [RetentionSwitch, IDL.Bool],
+        [RetentionConsentResult],
+        [],
+      ),
     'setReviewerRole' : IDL.Func([IDL.Principal, IDL.Bool], [], []),
+    'setSurfaceAssignment' : IDL.Func(
+        [IntelligenceSurface, ProviderId, IDL.Text],
+        [IntelligenceConfigResult],
+        [],
+      ),
+    'setVisitorCapabilityBoundary' : IDL.Func(
+        [IDL.Vec(IDL.Text), IDL.Bool],
+        [ExhibitionResult],
+        [],
+      ),
+    'setVisitorConsent' : IDL.Func(
+        [ExhibitionSessionId, VisitorTransitionId, VisitorConsentState],
+        [ExhibitionResult],
+        [],
+      ),
+    'setWorkflowStatus' : IDL.Func(
+        [IDL.Text, WorkflowStatus],
+        [IDL.Opt(WorkflowState)],
+        [],
+      ),
+    'shareResource' : IDL.Func(
+        [NationId, ShareResourceKind, IDL.Nat, ShareRecipientKind],
+        [SaveShareResult],
+        [],
+      ),
+    'snoozeScheduledItem' : IDL.Func(
+        [ScheduledItemId, IDL.Nat],
+        [Result__1],
+        [],
+      ),
     'startChallenge' : IDL.Func([VisitorSessionId], [StartChallengeResult], []),
+    'startConversation' : IDL.Func(
+        [IDL.Opt(IDL.Text)],
+        [ConversationResult],
+        [],
+      ),
+    'startDirectConversation' : IDL.Func(
+        [NationId, IDL.Principal],
+        [SaveConversationResult],
+        [],
+      ),
+    'startOnboarding' : IDL.Func(
+        [OnboardingKind, OnboardingPath],
+        [OnboardingResult],
+        [],
+      ),
+    'startVisitorTransition' : IDL.Func(
+        [ExhibitionSessionId],
+        [ExhibitionResult],
+        [],
+      ),
+    'storeFutureConceptImage' : IDL.Func(
+        [IDL.Text, ExternalBlob],
+        [FutureConceptResult],
+        [],
+      ),
     'submitChallengeResponse' : IDL.Func(
         [VisitorSessionId, IDL.Nat, IDL.Opt(IDL.Text)],
         [SubmitChallengeResponseResult],
@@ -5724,17 +15786,138 @@ export const idlFactory = ({ IDL }) => {
         [WaitlistSubmitResult],
         [],
       ),
+    'suggestVisitorFacts' : IDL.Func(
+        [
+          ExhibitionSessionId,
+          VisitorTransitionId,
+          IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+        ],
+        [ExhibitionResult],
+        [],
+      ),
+    'switchActiveNation' : IDL.Func([NationId], [NationSwitchResult], []),
+    'syncLivingWindow' : IDL.Func(
+        [IDL.Text, IDL.Vec(WindowEdit)],
+        [WindowSyncResult],
+        [],
+      ),
+    'testIntelligenceConnections' : IDL.Func(
+        [],
+        [IntelligenceConnectionTests],
+        [],
+      ),
+    'testProviderConnection' : IDL.Func(
+        [ProviderId],
+        [ConnectionTestResult],
+        [],
+      ),
+    'testRealtimeVoiceConnection' : IDL.Func([], [ConnectionTestOutcome], []),
+    'testTextConnection' : IDL.Func([], [ConnectionTestOutcome], []),
+    'transform' : IDL.Func(
+        [TransformationInput],
+        [TransformationOutput],
+        ['query'],
+      ),
     'unlockStake' : IDL.Func([StakingId], [StakingRecord], []),
+    'unpublishExpertise' : IDL.Func(
+        [NationId, PublishedExpertiseId],
+        [SavePublishedExpertiseResult],
+        [],
+      ),
+    'updateConnectionScopes' : IDL.Func(
+        [ExternalConnectionId, IDL.Vec(IDL.Text)],
+        [ConnectionOpResult],
+        [],
+      ),
+    'updateDraft' : IDL.Func(
+        [DraftId, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [DraftResult],
+        [],
+      ),
     'updateEmissionSchedule' : IDL.Func([IDL.Nat, IDL.Nat], [Result], []),
+    'updateInferenceQuotaSettings' : IDL.Func(
+        [InferenceQuotaSettings],
+        [InferenceQuotaSettings],
+        [],
+      ),
+    'updateLanguageEntry' : IDL.Func(
+        [LanguageEntryId, LanguageEntryUpdate],
+        [LanguageResult],
+        [],
+      ),
     'updateLeadStatus' : IDL.Func([LeadId, LeadStatus], [UpdateLeadResult], []),
+    'updateMyKinSettings' : IDL.Func([KinSettingsUpdate], [KinResult], []),
+    'updateMyPerson' : IDL.Func([PersonId, PersonInput], [PersonResult], []),
+    'updateNote' : IDL.Func([NoteId, NoteUpdate], [Result__1_3], []),
+    'updatePersonalTask' : IDL.Func(
+        [PersonalTaskId, PersonalTaskUpdate],
+        [Result__1_2],
+        [],
+      ),
+    'updateProject' : IDL.Func(
+        [
+          ProjectId,
+          IDL.Text,
+          IDL.Text,
+          IDL.Opt(IDL.Principal),
+          IDL.Vec(IDL.Principal),
+        ],
+        [SaveProjectResult],
+        [],
+      ),
+    'updateProjectContextNote' : IDL.Func(
+        [ProjectId, IDL.Text],
+        [SaveProjectResult],
+        [],
+      ),
+    'updatePublicFormLimitSettings' : IDL.Func(
+        [PublicFormLimitSettings],
+        [],
+        [],
+      ),
+    'updateRecurringObjective' : IDL.Func(
+        [ObjectiveId, RecurringObjectiveUpdate],
+        [Result__1_1],
+        [],
+      ),
     'updateRoleCapabilities' : IDL.Func(
         [NationId, GovernanceRoleId, IDL.Vec(GovernanceCapability)],
         [SaveRoleResult],
         [],
       ),
+    'updateScheduledItem' : IDL.Func(
+        [ScheduledItemId, ScheduledItemUpdate],
+        [Result__1],
+        [],
+      ),
+    'updateTask' : IDL.Func(
+        [TaskId, IDL.Text, IDL.Principal, Timestamp, TaskStatus],
+        [SaveTaskResult],
+        [],
+      ),
     'updateTokenomicsConfig' : IDL.Func(
         [IDL.Vec(TokenAllocation)],
         [Result],
+        [],
+      ),
+    'updateUsageLimits' : IDL.Func(
+        [UsageLimitsUpdate],
+        [UsageLimitsResult],
+        [],
+      ),
+    'updateVisitorConversationSettings' : IDL.Func(
+        [VisitorConversationSettings],
+        [VisitorConversationStatus],
+        [],
+      ),
+    'updateWorkflowState' : IDL.Func(
+        [IDL.Text, IDL.Nat, IDL.Text, IDL.Text],
+        [IDL.Opt(WorkflowState)],
+        [],
+      ),
+    'uploadFutureConceptImage' : IDL.Func(
+        [IDL.Text, FutureConceptUpload],
+        [FutureConceptResult],
         [],
       ),
     'validateGovernanceRuleSet' : IDL.Func(

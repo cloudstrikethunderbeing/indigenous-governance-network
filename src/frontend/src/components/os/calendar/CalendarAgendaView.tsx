@@ -8,6 +8,7 @@ import {
   parseEventDate,
   sortEventsByStart,
 } from "@/components/os/calendar/calendarUtils";
+import { formatInTimeZone, useDisplayTimeZone } from "@/hooks/useProductivity";
 
 /**
  * A vertical agenda of the sample Nation's events, grouped by day. Each row is
@@ -20,6 +21,7 @@ export default function CalendarAgendaView({
   events: SampleEvent[];
   onSelectEvent: (event: SampleEvent) => void;
 }) {
+  const zone = useDisplayTimeZone();
   const sorted = sortEventsByStart(events);
 
   if (sorted.length === 0) {
@@ -53,11 +55,13 @@ export default function CalendarAgendaView({
               <div className="flex w-16 shrink-0 flex-col items-center rounded-md bg-muted px-2 py-1.5">
                 <span className="text-stamp text-muted-foreground">
                   {start
-                    ? start.toLocaleDateString(undefined, { month: "short" })
+                    ? formatInTimeZone(start, { month: "short" }, zone)
                     : "—"}
                 </span>
                 <span className="font-display text-lg font-medium leading-none text-foreground">
-                  {start ? start.getDate() : "?"}
+                  {start
+                    ? formatInTimeZone(start, { day: "numeric" }, zone)
+                    : "?"}
                 </span>
               </div>
               <div className="min-w-0 flex-1 space-y-1">
@@ -65,8 +69,10 @@ export default function CalendarAgendaView({
                   {event.title}
                 </h3>
                 <p className="text-tabular text-xs text-muted-foreground">
-                  {start ? formatShortDate(start) : "Date to be confirmed"} ·{" "}
-                  {formatTimeRange(event)}
+                  {start
+                    ? formatShortDate(start, zone)
+                    : "Date to be confirmed"}{" "}
+                  · {formatTimeRange(event, zone)}
                 </p>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-28T16:40:08.067Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Close Governance\" in \"Governance\"",
+        "target": {
+          "role": "link",
+          "name": "Close Governance",
+          "within": "Governance"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "desktop-and-windows.e2e.ts::desktop-and-windows",
+      "targetId": "web",
+      "instructionDigest": "bea6a63107bf389ebf197d14c47479500bc4667f513f8df06c7f05c465bcbf00",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped \"Close Governance\" in the Governance window; the window closed and the app returned to the desktop (/os) with the Workspace, Apps and Community Pulse widgets. The dock no longer shows an open Governance window.",
+    "startPath": "/os/governance",
+    "endPath": "/os",
+    "endAnchors": [
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      },
+      {
+        "text": "Workspace"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "Governance"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "button",
+        "name": "Notifications"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "Proposals, votes and decisions."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Governance"
+      }
+    ],
+    "endWaitMs": 10931,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

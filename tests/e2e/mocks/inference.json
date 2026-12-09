@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "flowId": "typed-mission-learning",
+      "match": "mission",
+      "reply": "Noted your mission."
+    }
+  ]
+}

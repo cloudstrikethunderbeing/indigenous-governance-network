@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T01:08:27.224Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Expand Community Pulse\" in \"Community Pulse\"",
+        "target": {
+          "role": "button",
+          "name": "Expand Community Pulse",
+          "within": "Community Pulse"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "widget-collapse-hide-restore.e2e.ts::widget-collapse-hide-restore",
+      "targetId": "web",
+      "instructionDigest": "505a97622bbc4df5843d9964d5a19f8ed6e7cfaff3ef08c3c2477b98e3ea8760",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Tapped \"Expand Community Pulse\"; the widget body (description, Current activity, Ways to contribute) is now shown and the button reads \"Collapse Community Pulse\" [expanded].",
+    "startPath": "/os/work",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Collapse Community Pulse",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "text": "What the Nation is working on right now, and how you can take part."
+      },
+      {
+        "text": "Activity"
+      },
+      {
+        "text": "Proposal open"
+      },
+      {
+        "text": "Adopt a community land stewardship policy"
+      },
+      {
+        "text": "12 in favour · 3 against"
+      },
+      {
+        "text": "Fund a youth language programme"
+      },
+      {
+        "text": "18 in favour · 2 against"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Expand Community Pulse"
+      }
+    ],
+    "endWaitMs": 10918,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

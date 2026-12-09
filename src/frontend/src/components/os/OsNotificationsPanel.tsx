@@ -1,4 +1,5 @@
 import { type Bell, CheckCircle2, Info, Vote } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 import { sampleNationNotice } from "@/data/sampleNation";
 
@@ -45,11 +46,62 @@ const toneClass: Record<OsNotification["tone"], string> = {
   done: "text-success",
 };
 
+/** The window event broadcast when the notifications are read. */
+const READ_EVENT = "sovereign:notifications-read";
+
+/** The localStorage key for whether the sample notifications were read. */
+const READ_KEY = "sovereign.os.notificationsRead";
+
+/** Whether the sample notifications have been read this device. */
+export function notificationsRead(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(READ_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The unread count for the sample notifications (0 once read). */
+export function unreadNotificationCount(): number {
+  return notificationsRead() ? 0 : notifications.length;
+}
+
+/** Mark every notification read and notify the shell so the badge clears. */
+export function markNotificationsRead(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(READ_KEY, "1");
+  } catch {
+    // A storage failure never blocks clearing the badge this session.
+  }
+  window.dispatchEvent(new CustomEvent(READ_EVENT));
+}
+
+/** Subscribe to read-state changes so a badge can clear live. */
+export function useNotificationsRead(): boolean {
+  const [read, setRead] = useState<boolean>(() => notificationsRead());
+  useEffect(() => {
+    const sync = () => setRead(notificationsRead());
+    window.addEventListener(READ_EVENT, sync);
+    return () => window.removeEventListener(READ_EVENT, sync);
+  }, []);
+  return read;
+}
+
 /**
  * The workspace notifications panel. Every entry is illustrative sample data,
- * disclosed as such, so a visitor never mistakes it for real activity.
+ * disclosed as such, so a visitor never mistakes it for real activity. Opening
+ * the panel marks the notifications read, which clears the unread badge.
  */
 export default function OsNotificationsPanel() {
+  const markRead = useCallback(() => markNotificationsRead(), []);
+
+  // Opening the panel counts as reading the notifications.
+  useEffect(() => {
+    markRead();
+  }, [markRead]);
+
   return (
     <div data-ocid="os.notifications_panel" className="space-y-3">
       <p

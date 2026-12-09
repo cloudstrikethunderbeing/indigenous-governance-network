@@ -3,6 +3,8 @@ import List "mo:core/List";
 import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
 import Time "mo:core/Time";
+import Debug "mo:core/Debug";
+import Random "mo:core/Random";
 import AccessControl "mo:caffeineai-authorization/access-control";
 import Sovereign "../types/sovereign";
 import RolesLib "../domains/roles";
@@ -29,6 +31,7 @@ import RolesLib "../domains/roles";
 
 mixin (
   accessControlState : AccessControl.AccessControlState,
+  nations : Map.Map<Sovereign.NationId, Sovereign.Nation>,
   governanceRoles : Map.Map<Sovereign.GovernanceRoleId, Sovereign.GovernanceRole>,
   roleAssignments : Map.Map<Sovereign.RoleAssignmentId, Sovereign.RoleAssignment>,
   roleDelegations : Map.Map<Sovereign.RoleDelegationId, Sovereign.RoleDelegation>,
@@ -37,6 +40,7 @@ mixin (
   nationMembers : Map.Map<Sovereign.NationMemberId, Sovereign.NationMember>,
   joinRequests : Map.Map<Sovereign.JoinRequestId, Sovereign.JoinRequest>,
   membershipInvitations : Map.Map<Sovereign.MembershipInvitationId, Sovereign.MembershipInvitation>,
+  generalInvitationLinks : Map.Map<Sovereign.NationId, Sovereign.GeneralInvitationLink>,
   memberAdmissions : Map.Map<Sovereign.MemberAdmissionId, Sovereign.MemberAdmission>,
   governanceHistory : Map.Map<Sovereign.GovernanceHistoryId, Sovereign.GovernanceHistoryEntry>,
   constitutions : Map.Map<Sovereign.ConstitutionId, Sovereign.Constitution>,
@@ -63,11 +67,6 @@ mixin (
   // Authorization helpers
   // ---------------------------------------------------------------------
 
-  // Whether the caller is a platform administrator.
-  func isPlatformAdmin(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
-
   // Whether the caller is the Nation's recorded creator/owner.
   func isNationOwnerRoles(caller : Principal, nation : Sovereign.NationId) : Bool {
     switch (nationOwners.get(nation)) {
@@ -76,11 +75,24 @@ mixin (
     };
   };
 
-  // Whether the caller may administer the given Nation: its recorded owner,
-  // or a platform administrator.
+  // Whether the caller may administer the given Nation: its recorded owner.
+  // Platform administrators hold no Nation authority by virtue of that role.
   func canAdministerNationRoles(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdmin(caller)) { return true };
     isNationOwnerRoles(caller, nation);
+  };
+
+  // Whether the Nation is the public, read-only Sample Nation.
+  func isSampleNationRoles(nation : Sovereign.NationId) : Bool {
+    switch (nations.get(nation)) {
+      case (?n) { n.isSample };
+      case null { false };
+    };
+  };
+
+  // Whether the caller may read a Nation's roles and assignments: a member
+  // of that Nation, or anyone for the Sample Nation.
+  func canReadNationRoles(caller : Principal, nation : Sovereign.NationId) : Bool {
+    isSampleNationRoles(nation) or isNationMemberRoles(caller, nation);
   };
 
   // The roles defined for one Nation.
@@ -144,8 +156,9 @@ mixin (
     acc.toArray();
   };
 
-  // Whether the caller holds a capability in a Nation. A Nation's owner and a
-  // platform administrator hold every capability.
+  // Whether the caller holds a capability in a Nation. The Nation's recorded
+  // owner holds every capability; others only via assigned roles or active
+  // delegations. Platform administration grants no Nation capability.
   func hasCapability(caller : Principal, nation : Sovereign.NationId, capability : Sovereign.GovernanceCapability) : Bool {
     if (canAdministerNationRoles(caller, nation)) { return true };
     callerCapabilities(caller, nation).any(func(c) = c == capability);
@@ -232,10 +245,8 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator.
+  // Nation's own member roster, or its recorded owner.
   func isNationMemberRoles(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdmin(caller)) { return true };
     if (isNationOwnerRoles(caller, nation)) { return true };
     nationMembers.values().any(func(m) = m.nation == nation and Principal.equal(m.member, caller));
   };
@@ -342,7 +353,8 @@ mixin (
 
   // List a Nation's roles with the capabilities each holds. The ten built-in
   // roles are seeded by `ensureNationRoles`.
-  public query func listNationRoles(nation : Sovereign.NationId) : async [Sovereign.GovernanceRole] {
+  public query ({ caller }) func listNationRoles(nation : Sovereign.NationId) : async [Sovereign.GovernanceRole] {
+    if (not canReadNationRoles(caller, nation)) { return [] };
     rolesForNation(nation);
   };
 
@@ -350,23 +362,32 @@ mixin (
   // second call is a no-op once any role exists for the Nation. This is an
   // update function because seeding writes state; the frontend calls it once
   // on first load, then reads `listNationRoles`.
-  public shared func ensureNationRoles(nation : Sovereign.NationId) : async [Sovereign.GovernanceRole] {
-    seedDefaultRoles(nation);
+  // Seeding is limited to the Nation's owner, a caller holding the
+  // `#modify` capability, or the Sample Nation; other members receive the
+  // existing roles unchanged and non-members receive an empty list.
+  public shared ({ caller }) func ensureNationRoles(nation : Sovereign.NationId) : async [Sovereign.GovernanceRole] {
+    if (not canReadNationRoles(caller, nation)) { return [] };
+    if (isSampleNationRoles(nation) or hasCapability(caller, nation, #modify)) {
+      seedDefaultRoles(nation);
+    };
     rolesForNation(nation);
   };
 
   // Read one role, scoped to its Nation.
-  public query func getNationRole(nation : Sovereign.NationId, role : Sovereign.GovernanceRoleId) : async ?Sovereign.GovernanceRole {
+  public query ({ caller }) func getNationRole(nation : Sovereign.NationId, role : Sovereign.GovernanceRoleId) : async ?Sovereign.GovernanceRole {
+    if (not canReadNationRoles(caller, nation)) { return null };
     roleInNation(nation, role);
   };
 
   // List a Nation's role assignments.
-  public query func listRoleAssignments(nation : Sovereign.NationId) : async [Sovereign.RoleAssignment] {
+  public query ({ caller }) func listRoleAssignments(nation : Sovereign.NationId) : async [Sovereign.RoleAssignment] {
+    if (not canReadNationRoles(caller, nation)) { return [] };
     roleAssignments.values().toArray().filter(func(a) = a.nation == nation);
   };
 
   // List a Nation's role delegations.
-  public query func listRoleDelegations(nation : Sovereign.NationId) : async [Sovereign.RoleDelegation] {
+  public query ({ caller }) func listRoleDelegations(nation : Sovereign.NationId) : async [Sovereign.RoleDelegation] {
+    if (not canReadNationRoles(caller, nation)) { return [] };
     roleDelegations.values().toArray().filter(func(d) = d.nation == nation);
   };
 
@@ -388,10 +409,14 @@ mixin (
   // number still required before the member is admitted. The required count
   // is derived from the Nation's own constitution (a configurable percentage
   // of eligible approvers, rounded up, never below three).
-  public query func getMembershipApprovalStatus(
+  // Readable by members of the Nation and by the member being approved.
+  public query ({ caller }) func getMembershipApprovalStatus(
     nation : Sovereign.NationId,
     member : Principal,
   ) : async { approvals : Nat; required : Nat } {
+    if (not Principal.equal(caller, member) and not canReadNationRoles(caller, nation)) {
+      return { approvals = 0; required = requiredApprovalsFor(nation) };
+    };
     { approvals = approvalCount(nation, member); required = requiredApprovalsFor(nation) };
   };
 
@@ -410,6 +435,8 @@ mixin (
     capabilities : [Sovereign.GovernanceCapability],
   ) : async Sovereign.SaveRoleResult {
     if (roleName.size() == 0) { return #err(#missingName) };
+    if (roleName.size() > 100) { return #err(#nameTooLong(100)) };
+    if (description.size() > 1000) { return #err(#textTooLong(1000)) };
     if (not hasCapability(caller, nation, #modify)) { return #err(#notAuthorized) };
     if (not canAdministerNationRoles(caller, nation)) {
       if (not RolesLib.capabilitySubset(capabilities, callerCapabilities(caller, nation))) {
@@ -526,6 +553,7 @@ mixin (
       case null { return #err(#unknownRole) };
     };
     if (expiresAt <= Time.now()) { return #err(#delegationExpired) };
+    if (delegate.isAnonymous() or Principal.equal(delegate, caller)) { return #err(#notAuthorized) };
     if (not canAdministerNationRoles(caller, nation)) {
       if (not RolesLib.capabilitySubset(capabilities, callerCapabilities(caller, nation))) {
         return #err(#notAuthorized);
@@ -617,6 +645,9 @@ mixin (
     message : Text,
   ) : async Sovereign.SubmitJoinRequestResult {
     if (displayName.size() == 0) { return #err(#missingName) };
+    if (displayName.size() > 100) { return #err(#nameTooLong(100)) };
+    if (message.size() > 2000) { return #err(#textTooLong(2000)) };
+    if (caller.isAnonymous() or not nations.containsKey(nation)) { return #err(#notAuthorized) };
     if (isNationMemberRoles(caller, nation)) { return #err(#notAuthorized) };
     if (openJoinRequestFor(nation, caller) != null) { return #err(#notAuthorized) };
     let now = Time.now();
@@ -697,8 +728,8 @@ mixin (
     #ok(#withdrawn);
   };
 
-  // List a Nation's join requests. Only a member of the Nation (or an
-  // authorized administrator) may read them.
+  // List a Nation's join requests. Only a member of that Nation may read
+  // them; platform administration grants no access.
   public query ({ caller }) func listJoinRequests(nation : Sovereign.NationId) : async [Sovereign.JoinRequest] {
     if (not isNationMemberRoles(caller, nation)) { return [] };
     joinRequests.values().toArray().filter(func(r) = r.nation == nation);
@@ -712,10 +743,14 @@ mixin (
     invitedEmail : Text,
   ) : async Sovereign.IssueInvitationResult {
     if (not hasCapability(caller, nation, #approve)) { return #err(#notAuthorized) };
+    if (invitedEmail.size() > 254) { return #err(#notAuthorized) };
+    // Unguessable single-use token from the IC's cryptographic randomness.
+    let r1 = await Random.nat64();
+    let r2 = await Random.nat64();
     let now = Time.now();
     let id = counters.nextMembershipInvitationId;
     counters.nextMembershipInvitationId += 1;
-    let token = "invite-" # id.toText() # "-" # now.toText();
+    let token = "invite-" # id.toText() # "-" # r1.toText() # r2.toText();
     membershipInvitations.add(id, {
       id;
       nation;
@@ -738,6 +773,7 @@ mixin (
     nation : Sovereign.NationId,
     token : Text,
   ) : async Sovereign.AcceptInvitationResult {
+    if (caller.isAnonymous()) { return #err(#notAuthorized) };
     let inv = switch (membershipInvitations.values().find(func(i) = i.nation == nation and i.token == token)) {
       case (?i) { i };
       case null { return #err(#notAuthorized) };
@@ -750,5 +786,184 @@ mixin (
     membershipInvitations.add(inv.id, { inv with active = false; acceptedBy = ?caller });
     let admissionId = admitMember(nation, caller, "");
     #ok(admissionId);
+  };
+
+  // ---------------------------------------------------------------------
+  // General membership invitation link — one reusable, revocable link
+  //
+  // Each Nation has one separate, reusable, shareable general membership
+  // invitation URL that any number of people can use. Opening it starts the
+  // constitution-defined membership approval process, with the default
+  // three-authority approval requirement preserved. The link can be copied,
+  // shared and revoked from the DAO's member management area; a revoked link
+  // stops starting new membership requests.
+  // ---------------------------------------------------------------------
+
+  // The Nation's display name, or a neutral fallback when it is unknown.
+  func generalNationNameOf(nation : Sovereign.NationId) : Text {
+    switch (nations.get(nation)) {
+      case (?n) { n.name };
+      case null { "this Nation" };
+    };
+  };
+
+  // The plain-language outcome a recipient sees for a general membership
+  // link, given the link's status and whether the caller may accept it now.
+  func generalOutcome(
+    nation : Sovereign.NationId,
+    status : Sovereign.InvitationLinkStatus,
+    canAccept : Bool,
+    message : Text,
+  ) : Sovereign.InvitationLinkOutcome {
+    {
+      kind = #general;
+      nation;
+      nationName = generalNationNameOf(nation);
+      status;
+      canAccept;
+      message;
+    };
+  };
+
+  // Create (or return the existing) reusable general membership invitation
+  // link for a Nation. Only a caller holding the `#approve` capability may
+  // create it.
+  public shared ({ caller }) func createGeneralInvitationLink(
+    nation : Sovereign.NationId,
+  ) : async Sovereign.InvitationLinkResult {
+    if (not hasCapability(caller, nation, #approve)) { return #err(#notAuthorized) };
+    if (not nations.containsKey(nation)) { return #err(#unknownNation) };
+    let now = Time.now();
+    // One reusable link per Nation: an existing active link is returned
+    // unchanged so copying or sharing it never rotates the token.
+    switch (generalInvitationLinks.get(nation)) {
+      case (?link) {
+        if (link.status == #active) {
+          return #ok(generalOutcome(nation, #active, true, "This Nation's membership invitation link is ready to share."));
+        };
+      };
+      case null {};
+    };
+    let token = "general-" # nation.toText() # "-" # now.toText();
+    generalInvitationLinks.add(nation, {
+      nation;
+      token;
+      status = #active;
+      createdBy = caller;
+      timestamp = now;
+    });
+    #ok(generalOutcome(nation, #active, true, "This Nation's membership invitation link is ready to share."));
+  };
+
+  // Read a Nation's general membership invitation link. Only a caller holding
+  // the `#approve` capability may read it.
+  public query ({ caller }) func getGeneralInvitationLink(
+    nation : Sovereign.NationId,
+  ) : async ?Sovereign.GeneralInvitationLink {
+    if (not hasCapability(caller, nation, #approve)) { return null };
+    generalInvitationLinks.get(nation);
+  };
+
+  // Revoke a Nation's general membership invitation link. Only a caller
+  // holding the `#approve` capability may revoke it; a revoked link stops
+  // starting new membership requests.
+  public shared ({ caller }) func revokeGeneralInvitationLink(
+    nation : Sovereign.NationId,
+  ) : async Sovereign.InvitationLinkResult {
+    if (not hasCapability(caller, nation, #approve)) { return #err(#notAuthorized) };
+    let link = switch (generalInvitationLinks.get(nation)) {
+      case (?l) { l };
+      case null { return #err(#unknownNation) };
+    };
+    generalInvitationLinks.add(nation, { link with status = #revoked; timestamp = Time.now() });
+    #ok(generalOutcome(nation, #revoked, false, "This invitation link has been revoked and can no longer start new membership requests."));
+  };
+
+  // Read the plain-language outcome of opening a general membership
+  // invitation link, without starting a request. Any signed-in caller may
+  // read it.
+  public query ({ caller }) func getGeneralInvitationOutcome(
+    nation : Sovereign.NationId,
+    token : Text,
+  ) : async Sovereign.InvitationLinkOutcome {
+    let link = switch (generalInvitationLinks.get(nation)) {
+      case (?l) { l };
+      case null {
+        return generalOutcome(nation, #revoked, false, "This invitation link is not valid. Ask the Nation's administrators for a current link.");
+      };
+    };
+    if (link.token != token) {
+      return generalOutcome(nation, #revoked, false, "This invitation link is not valid. Ask the Nation's administrators for a current link.");
+    };
+    switch (link.status) {
+      case (#active) {
+        if (isNationMemberRoles(caller, nation)) {
+          return generalOutcome(nation, #active, false, "You are already a member of this Nation.");
+        };
+        if (openJoinRequestFor(nation, caller) != null) {
+          return generalOutcome(nation, #active, false, "Your membership request is already under review.");
+        };
+        generalOutcome(nation, #active, true, "Accept this invitation to request membership. The Nation's authorities will review your request.");
+      };
+      case (#revoked) {
+        generalOutcome(nation, #revoked, false, "This invitation link has been revoked and can no longer start new membership requests.");
+      };
+      case (#expired) {
+        generalOutcome(nation, #expired, false, "This invitation link has expired. Ask the Nation's administrators for a current link.");
+      };
+      case (#accepted) {
+        generalOutcome(nation, #accepted, false, "This invitation link is no longer available.");
+      };
+    };
+  };
+
+  // Accept a general membership invitation link. This starts the
+  // constitution-defined membership approval process for the caller; the
+  // default three-authority approval requirement is preserved. A revoked or
+  // expired link returns a plain-language outcome.
+  public shared ({ caller }) func acceptGeneralInvitationLink(
+    nation : Sovereign.NationId,
+    token : Text,
+  ) : async Sovereign.AcceptGeneralLinkResult {
+    if (caller.isAnonymous()) { return #err(#notAuthorized) };
+    let link = switch (generalInvitationLinks.get(nation)) {
+      case (?l) { l };
+      case null {
+        return #ok(generalOutcome(nation, #revoked, false, "This invitation link is not valid. Ask the Nation's administrators for a current link."));
+      };
+    };
+    if (link.token != token) {
+      return #ok(generalOutcome(nation, #revoked, false, "This invitation link is not valid. Ask the Nation's administrators for a current link."));
+    };
+    if (link.status != #active) {
+      return #ok(generalOutcome(nation, link.status, false, "This invitation link can no longer start a membership request."));
+    };
+    if (isNationMemberRoles(caller, nation)) {
+      return #ok(generalOutcome(nation, #active, false, "You are already a member of this Nation."));
+    };
+    // A request already open is reported, not duplicated.
+    if (openJoinRequestFor(nation, caller) != null) {
+      return #ok(generalOutcome(nation, #active, false, "Your membership request is already under review."));
+    };
+    // Start the constitution-defined approval process: a join request that
+    // captures the required approvals and constitution version in force now.
+    let now = Time.now();
+    let id = counters.nextJoinRequestId;
+    counters.nextJoinRequestId += 1;
+    joinRequests.add(id, {
+      id;
+      nation;
+      applicant = caller;
+      displayName = "";
+      message = "Requested membership through the Nation's general invitation link.";
+      status = #pendingReview;
+      approvers = [];
+      requiredApprovals = requiredApprovalsFor(nation);
+      constitutionVersion = activeConstitutionVersion(nation);
+      expiresAt = now + (RolesLib.defaultJoinRequestWindowDays() * 24 * 60 * 60 * 1_000_000_000);
+      timestamp = now;
+    });
+    recordHistory(nation, #approval, caller, id, "Membership requested through the general invitation link");
+    #ok(generalOutcome(nation, #active, false, "Your membership request has been submitted. The Nation's authorities will review it."));
   };
 };

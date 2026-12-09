@@ -1,4 +1,5 @@
 import Common "../types/common";
+import Intelligence "../types/intelligence";
 import Int "mo:core/Int";
 import Map "mo:core/Map";
 import Nat "mo:core/Nat";
@@ -12,6 +13,112 @@ import Text "mo:core/Text";
 // administrator analytics. All counts are derived from recorded events
 // only — never simulated.
 module {
+  // ---------------------------------------------------------------------
+  // Unsigned visitor conversation — short-lived, isolated realtime sessions
+  // for anonymous visitors, bounded by global caps. Never personal memory.
+  // ---------------------------------------------------------------------
+
+  // Why a visitor conversation cannot start.
+  public type VisitorUnavailableReason = {
+    #disabled;
+    #capReached;
+    #providerUnavailable;
+    #consentRequired;
+    #regionRestricted;
+  };
+
+  // Operator-controlled global limits.
+  public type VisitorConversationSettings = {
+    enabled : Bool;
+    maxConcurrentSessions : Nat;
+    maxSessionsPerDay : Nat;
+    sessionLifetimeSeconds : Nat;
+  };
+
+  // One minted visitor session (no transcript or identity is stored).
+  public type VisitorConversationRecord = {
+    visitorSessionId : Text;
+    providerSessionId : Text;
+    startedAt : Int;
+    expiresAt : Int;
+  };
+
+  // Stable visitor conversation state.
+  public type VisitorConversationState = {
+    var settings : VisitorConversationSettings;
+    sessions : Map.Map<Text, VisitorConversationRecord>;
+    // UTC day index (nanoseconds / day) that `sessionsToday` counts.
+    var dayIndex : Int;
+    var sessionsToday : Nat;
+    var nextSessionId : Nat;
+  };
+
+  // A granted visitor session: its id, expiry (nanoseconds) and the realtime
+  // client secret data in the authenticated mint's shape.
+  public type VisitorConversationGrant = {
+    visitorSessionId : Text;
+    expiresAt : Int;
+    session : Intelligence.RealtimeSessionGrant;
+  };
+
+  public type VisitorConversationResult = {
+    #granted : VisitorConversationGrant;
+    #unavailable : { reason : VisitorUnavailableReason; message : Text };
+  };
+
+  // Operator/admin view of visitor conversation availability.
+  public type VisitorConversationStatus = {
+    available : Bool;
+    reason : ?VisitorUnavailableReason;
+    activeSessions : Nat;
+    sessionsToday : Nat;
+    settings : VisitorConversationSettings;
+  };
+
+  // The reason a new visitor session cannot start now (caps, enabled flag),
+  // or null when one may start. Provider checks belong to the caller.
+  public func capacityRefusal(state : VisitorConversationState, now : Int) : ?VisitorUnavailableReason {
+    refresh(state, now);
+    if (not state.settings.enabled) { return ?#disabled };
+    if (state.sessions.size() >= state.settings.maxConcurrentSessions) { return ?#capReached };
+    if (state.sessionsToday >= state.settings.maxSessionsPerDay) { return ?#capReached };
+    null;
+  };
+
+  // Record a newly minted visitor session against the caps; returns the
+  // visitor session id.
+  public func recordSession(state : VisitorConversationState, providerSessionId : Text, now : Int, expiresAt : Int) : Text {
+    refresh(state, now);
+    let visitorSessionId = "visitor-" # state.nextSessionId.toText();
+    state.nextSessionId += 1;
+    state.sessionsToday += 1;
+    state.sessions.add(visitorSessionId, { visitorSessionId; providerSessionId; startedAt = now; expiresAt });
+    visitorSessionId;
+  };
+
+  // The availability snapshot (caps and enabled flag only).
+  public func status(state : VisitorConversationState, now : Int) : VisitorConversationStatus {
+    let reason = capacityRefusal(state, now);
+    {
+      available = reason == null;
+      reason;
+      activeSessions = state.sessions.size();
+      sessionsToday = state.sessionsToday;
+      settings = state.settings;
+    };
+  };
+
+  // Drop expired sessions and roll the daily counter at the UTC day boundary.
+  func refresh(state : VisitorConversationState, now : Int) {
+    let today = now / nanosPerDay;
+    if (today != state.dayIndex) {
+      state.dayIndex := today;
+      state.sessionsToday := 0;
+    };
+    for (record in state.sessions.values().toArray().values()) {
+      if (record.expiresAt <= now) { state.sessions.remove(record.visitorSessionId) };
+    };
+  };
   // Maximum accepted comment length, in characters.
   let maxCommentLength : Nat = 2000;
 

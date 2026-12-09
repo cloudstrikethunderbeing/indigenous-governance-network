@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 
+import { useLauncherPrefill } from "@/components/os/launcher/launcherPrefill";
 import {
   type LauncherDraft,
   membershipModelOptions,
@@ -18,6 +19,7 @@ export default function LauncherStepMembership({
   draft: LauncherDraft;
   onChange: (patch: Partial<LauncherDraft>) => void;
 }) {
+  const { wording } = useLauncherPrefill();
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -25,8 +27,9 @@ export default function LauncherStepMembership({
           Configure membership and voting
         </h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Decide who belongs to your Nation and how a proposal is decided. You
-          can refine these rules later in Nation Settings.
+          {wording.isNation
+            ? "Decide who belongs to your Nation and how a proposal is decided. You can refine these rules later in Nation Settings."
+            : `Decide who belongs to your ${wording.noun} and how a proposal is decided. You can refine these rules later in Settings.`}
         </p>
       </div>
 

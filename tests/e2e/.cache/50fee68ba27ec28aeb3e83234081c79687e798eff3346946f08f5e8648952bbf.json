@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-30T22:25:59.605Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Open all apps, 3 unread notifications\"",
+        "target": {
+          "role": "button",
+          "name": "Open all apps, 3 unread notifications"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "connections-and-execution-log.e2e.ts::connections-and-execution-log",
+      "targetId": "web",
+      "instructionDigest": "b7887702a728da39e041d6316455b10ccc2db5290afe6b80162f39844ca91096",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Dismissed the intro dialog (\"Skip Introduction\") and tapped \"Open all apps\" in the mobile navigation. The Apps menu opened showing the \"Apps\" heading, Notifications 3, Settings, Help, Home, signed-in principal, Sign out, and the \"All apps\" list (Dashboard … Usage & Metering, including Execution Log…",
+    "startPath": "/os/connections",
+    "endPath": "/os/connections",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Close apps menu"
+      },
+      {
+        "role": "heading",
+        "name": "Apps"
+      },
+      {
+        "text": "Notifications"
+      },
+      {
+        "text": "Settings"
+      },
+      {
+        "text": "Help"
+      },
+      {
+        "text": "You are signed in"
+      },
+      {
+        "text": "All apps"
+      },
+      {
+        "text": "Discussions"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Skip the introduction"
+      },
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to contribute today?"
+      },
+      {
+        "text": "Pick a path to begin. You can change your mind at any time."
+      },
+      {
+        "text": "Explore"
+      },
+      {
+        "text": "Look around a fully populated example Nation."
+      },
+      {
+        "text": "Participate"
+      },
+      {
+        "text": "Vote on open proposals and answer the community challenge."
+      }
+    ],
+    "endWaitMs": 11035,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -10,6 +10,11 @@ import {
 } from "@/components/os/governance/rules/ruleExplanations";
 import { useActiveRuleSet } from "@/components/os/governance/rules/useRules";
 import { useProposeAmendment } from "@/hooks/useGovernanceLifecycle";
+import {
+  dateToZonedInputValue,
+  displayTimeZone,
+  zonedInputValueToDate,
+} from "@/hooks/useProductivity";
 
 /** One rule the member has chosen to change, with its new value. */
 interface DraftChange {
@@ -30,19 +35,18 @@ function fieldLabel(field: keyof GovernanceRuleSet): string {
   return ruleExplanations[field].label;
 }
 
-/** Convert a date input value to a nanosecond backend timestamp. */
+/** A date input value (end of that day in the saved zone) as nanoseconds. */
 function dateToTimestamp(value: string): bigint | null {
   if (!value) return null;
-  const date = new Date(`${value}T23:59:59`);
-  if (Number.isNaN(date.getTime())) return null;
-  return BigInt(date.getTime()) * 1_000_000n;
+  const date = zonedInputValueToDate(`${value}T23:59`, displayTimeZone());
+  if (!date) return null;
+  return BigInt(date.getTime() + 59_000) * 1_000_000n;
 }
 
-/** A date input value a few days from now, used as the default deadline. */
+/** A date input value a few days from now in the saved zone. */
 function defaultDeadlineValue(): string {
-  const date = new Date();
-  date.setDate(date.getDate() + DEFAULT_VOTING_DAYS);
-  return date.toISOString().slice(0, 10);
+  const date = new Date(Date.now() + DEFAULT_VOTING_DAYS * 86_400_000);
+  return dateToZonedInputValue(date, displayTimeZone()).slice(0, 10);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 
+import { useLauncherPrefill } from "@/components/os/launcher/launcherPrefill";
 import {
   type LauncherDraft,
   selectableApps,
@@ -19,6 +20,8 @@ export default function LauncherStepApps({
   draft: LauncherDraft;
   onChange: (patch: Partial<LauncherDraft>) => void;
 }) {
+  const { wording } = useLauncherPrefill();
+
   function toggleApp(appKey: string) {
     const selected = draft.selectedAppKeys.includes(appKey);
     onChange({
@@ -35,8 +38,9 @@ export default function LauncherStepApps({
           Select your applications and theme
         </h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Choose which apps appear in your Nation workspace, then pick how it
-          looks. You can add or remove apps later.
+          Choose which apps appear in your{" "}
+          {wording.isNation ? "Nation" : wording.noun} workspace, then pick how
+          it looks. You can add or remove apps later.
         </p>
       </div>
 
@@ -128,7 +132,8 @@ export default function LauncherStepApps({
         </legend>
         <p className="text-xs text-muted-foreground">
           Seven curated Canadian regional landscapes plus a neutral default.
-          Choose any wallpaper — a region never implies a Nation's identity.
+          Choose any wallpaper — a region never implies{" "}
+          {wording.isNation ? "a Nation's" : `your ${wording.noun}'s`} identity.
         </p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {wallpapers.map((wallpaper) => {

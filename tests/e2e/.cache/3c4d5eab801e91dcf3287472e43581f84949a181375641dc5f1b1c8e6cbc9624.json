@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T00:45:32.587Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Type a message\"",
+        "target": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "name": "type",
+        "summary": "type \"What can you help with?\" into textbox \"Message the companion\"",
+        "target": {
+          "role": "textbox",
+          "name": "Message the companion",
+          "placeholder": "Type a message…"
+        },
+        "value": "What can you help with?"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Send message\"",
+        "target": {
+          "role": "button",
+          "name": "Send message",
+          "text": "Send"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "companion-fallback-reason.e2e.ts::companion-fallback-reason",
+      "targetId": "web",
+      "instructionDigest": "19f5f1d1b32d27a22a5d2d3cddb954a9eedc3f0002e226d897995dc0affe0e82",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Asked the companion \"What can you help with?\" via the Type a message box and Send. The companion replied (shown as \"Mock AI reply to: What can you help with?\" with a Capabilities panel listing Memory, Messages, Shared with me, DAO Constitution, Discovery, Execution Log, Onboarding, Cost Savings, Na…",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "The companion is resting"
+      },
+      {
+        "text": "Caffeine Inference · router"
+      },
+      {
+        "text": "You have unfinished work from last time."
+      },
+      {
+        "role": "button",
+        "name": "Continue"
+      },
+      {
+        "text": "Mock AI reply to: What can you help with?"
+      },
+      {
+        "role": "button",
+        "name": "Got it"
+      },
+      {
+        "text": "What can you help with?"
+      },
+      {
+        "role": "heading",
+        "name": "Capabilities"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "The companion is here, breathing calmly"
+      },
+      {
+        "text": "Caffeine Inference did not answer the last request."
+      },
+      {
+        "role": "button",
+        "name": "Retry"
+      },
+      {
+        "role": "link",
+        "name": "Diagnostics"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to do?"
+      },
+      {
+        "text": "Speak or type. The companion answers here and only shows what is useful."
+      },
+      {
+        "text": "Explore the Desktop"
+      },
+      {
+        "text": "Launch a Nation"
+      }
+    ],
+    "endWaitMs": 11700,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

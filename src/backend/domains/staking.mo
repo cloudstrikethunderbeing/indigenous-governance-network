@@ -114,6 +114,9 @@ mixin (
     if (amount == 0) {
       Runtime.trap("Staked amount must be greater than zero.");
     };
+    if (amount > 21_000_000) {
+      Runtime.trap("Staked amount cannot exceed the 21,000,000 proposed maximum supply.");
+    };
     let preset = findStakePreset(termSeconds) ?? Runtime.trap("Unsupported lock term. Choose one of the published preset terms.");
     let id = counters.nextStakingId;
     counters.nextStakingId += 1;

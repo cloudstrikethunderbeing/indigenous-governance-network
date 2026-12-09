@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T23:28:39.661Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Switch to Work Mode\" in \"Presentation mode\"",
+        "target": {
+          "role": "button",
+          "name": "Switch to Work Mode",
+          "within": "Presentation mode"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "wallpaper-applies-and-persists.e2e.ts::wallpaper-applies-and-persists",
+      "targetId": "web",
+      "instructionDigest": "286a5ce1043368da4263eca7d0218f78546ab43af17c9e420af4bf4b1ad82477",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed \"Switch to Work Mode\" in the Presentation mode group; the app navigated to /os/work and shows the Work Mode desktop (Desktop heading, widgets, dock). The Pacific Coast wallpaper is applied as the desktop background.",
+    "startPath": "/os/settings",
+    "endPath": "/os/work",
+    "endAnchors": [
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "Desktop"
+      },
+      {
+        "role": "button",
+        "name": "Open all apps"
+      },
+      {
+        "role": "button",
+        "name": "Enter Focus Mode"
+      },
+      {
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "alert",
+        "name": "Your usage and limits could not be loaded right now. Please try again later."
+      },
+      {
+        "text": "Nation workspace"
+      },
+      {
+        "role": "heading",
+        "name": "Nation Settings"
+      },
+      {
+        "role": "button",
+        "name": "Search apps and documents"
+      },
+      {
+        "role": "link",
+        "name": "Nation settings"
+      },
+      {
+        "text": "Governance model, roles and privacy."
+      },
+      {
+        "text": "Working"
+      },
+      {
+        "role": "button",
+        "name": "Minimize Nation Settings"
+      }
+    ],
+    "endWaitMs": 12671,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

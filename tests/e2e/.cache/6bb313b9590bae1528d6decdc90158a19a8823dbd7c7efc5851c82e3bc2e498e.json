@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-02T22:48:14.538Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Start with me\" in \"Get me set up\"",
+        "target": {
+          "role": "button",
+          "name": "Start with me",
+          "within": "Get me set up"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "conversational-setup.e2e.ts::conversational-setup",
+      "targetId": "web",
+      "instructionDigest": "464e64a9fd90b1152d2440175b59ffa28b583fbd12b1afe7e203bf522562c81a",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "The onboarding flow advanced past the intro: the screen now shows \"Getting set up\" with Step 1 of 6, the first question (\"Is this for you personally, or for an organization?\"), an answer textbox, and a \"Resume your setup\" panel. The \"Get me set up\" / \"Start with me\" intro is gone, so the step took …",
+    "startPath": "/os/onboarding",
+    "endPath": "/os/onboarding",
+    "endAnchors": [
+      {
+        "text": "Where were we?"
+      },
+      {
+        "role": "heading",
+        "name": "Individual · Set up a personal workspace"
+      },
+      {
+        "text": "You left off at “Is this for you personally, or for an organization? If an organization, what kind?”"
+      },
+      {
+        "text": "0/6"
+      },
+      {
+        "role": "button",
+        "name": "Pick up where I left off"
+      },
+      {
+        "role": "link",
+        "name": "Leave for now"
+      },
+      {
+        "text": "Step 1 of 6"
+      },
+      {
+        "text": "0 done"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Get me set up"
+      },
+      {
+        "text": "A few simple questions to make this yours — for you personally, or for a Nation, business, school, nonprofit, cooperative, team or community. Nothing is required."
+      },
+      {
+        "role": "button",
+        "name": "Start with me"
+      },
+      {
+        "role": "link",
+        "name": "Not now"
+      },
+      {
+        "text": "Pick the one that fits best. You can change this later."
+      },
+      {
+        "text": "Individual"
+      },
+      {
+        "text": "Indigenous Nation"
+      },
+      {
+        "text": "Business"
+      }
+    ],
+    "endWaitMs": 10216,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

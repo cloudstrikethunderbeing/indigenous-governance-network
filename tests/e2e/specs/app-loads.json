@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "app-loads",
+    "kind": "interactive",
+    "goal": "The signed-out landing loads the SOV welcome with sign-in and stays usable after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 0,
+        "expectText": "Your Kin is waiting"
+      },
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Sign in with Internet Identity"
+        }
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Tap the microphone"
+      }
+    ]
+  }
+}

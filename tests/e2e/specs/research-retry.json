@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "research-retry",
+    "kind": "interactive",
+    "goal": "tests/e2e/specs/research-retry.json:28 - a typed research request gets an answer whether or not the outside AI notice was already accepted, with no raw research_unavailable or Not saved notice",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Send the message Research the latest Internet Computer news, first pressing Skip if the Meet your Kin sheet is shown and pressing I understand and agree if the outside AI notice is shown"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Research the latest Internet Computer news"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Mock AI reply to"
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "research_unavailable"
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Not saved"
+      }
+    ]
+  }
+}

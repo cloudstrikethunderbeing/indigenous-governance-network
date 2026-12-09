@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "concept-image-upload",
+    "kind": "interactive",
+    "goal": "An administrator uploads a Future Concept image and it is kept after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/concepts",
+    "steps": [
+      "Sign in",
+      "Upload fixtures/river.png to the first concept's image upload input and save it",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Future Concepts"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Replace image"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Replace image"
+      }
+    ],
+    "fixtures": [
+      {
+        "kind": "png",
+        "name": "river.png"
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import { Check, Rocket } from "lucide-react";
 
 import type { GovernanceModelOption } from "@/backend";
 import LauncherConstitutionPreview from "@/components/os/launcher/LauncherConstitutionPreview";
+import { useLauncherPrefill } from "@/components/os/launcher/launcherPrefill";
 import {
   type LauncherDraft,
   membershipModelLabel,
@@ -58,6 +59,7 @@ export default function LauncherStepReview({
   onLaunch: () => void;
   onConfirmRules: (confirmed: boolean) => void;
 }) {
+  const { wording } = useLauncherPrefill();
   const governanceLabel =
     governanceOptions.find(
       (option) => option.modelKey === draft.governanceModelKey,
@@ -74,11 +76,14 @@ export default function LauncherStepReview({
     <div className="space-y-6">
       <div className="space-y-1">
         <h3 className="font-display text-xl font-medium tracking-tight text-foreground">
-          Review and launch your Nation OS
+          {wording.isNation
+            ? "Review and launch your Nation OS"
+            : `Review and launch your ${wording.noun}`}
         </h3>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Check every choice below. Launching creates a private Nation workspace
-          that only you and the members you invite can see.
+          Check every choice below. Launching creates a private{" "}
+          {wording.isNation ? "Nation" : wording.noun} workspace that only you
+          and the members you invite can see.
         </p>
       </div>
 
@@ -215,7 +220,11 @@ export default function LauncherStepReview({
         className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-wider text-primary-foreground transition-smooth hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 sm:w-auto"
       >
         <Rocket className="size-4" aria-hidden="true" />
-        {isLaunching ? "Launching…" : "Launch your Nation OS"}
+        {isLaunching
+          ? "Launching…"
+          : wording.isNation
+            ? "Launch your Nation OS"
+            : `Launch your ${wording.noun}`}
       </button>
     </div>
   );

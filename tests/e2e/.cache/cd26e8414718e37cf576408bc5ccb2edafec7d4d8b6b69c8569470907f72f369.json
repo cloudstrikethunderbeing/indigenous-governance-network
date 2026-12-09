@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T10:12:45.393Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"New visitor\"",
+        "target": {
+          "role": "button",
+          "name": "New visitor"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "exhibition-admin.e2e.ts::exhibition-admin",
+      "targetId": "web",
+      "instructionDigest": "9b016ba1c13b5694dec963259cc814e9ff4961600d3df4ff5702486fa777959c",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed New visitor. The app now shows \"Visitor 1 started in exhibition session #0.\" Visitor 1 is listed as Current, and a Visitor 1 profile section has appeared.",
+    "startPath": "/os/exhibition",
+    "endPath": "/os/exhibition",
+    "endAnchors": [
+      {
+        "text": "Visitor 1 started in exhibition session #0."
+      },
+      {
+        "text": "Visitor 1"
+      },
+      {
+        "text": "Current"
+      },
+      {
+        "role": "heading",
+        "name": "Visitor 1 profile"
+      },
+      {
+        "text": "Understanding develops progressively. Suggested facts stay separate from confirmed facts, and the profile is only saved after the visitor grants informed consent."
+      },
+      {
+        "text": "Suggested"
+      },
+      {
+        "text": "Nothing suggested yet."
+      },
+      {
+        "text": "Confirmed"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "No visitors yet. Start a transition when the first visitor arrives."
+      },
+      {
+        "text": "Opportunities appear as visitors confirm what matters to them."
+      }
+    ],
+    "endWaitMs": 12903,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

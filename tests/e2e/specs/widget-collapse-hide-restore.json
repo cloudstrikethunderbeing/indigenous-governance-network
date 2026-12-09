@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "widget-collapse-hide-restore",
+    "kind": "interactive",
+    "goal": "Collapse a desktop widget, expand it, hide it, restore it and confirm the state survives a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/work",
+    "steps": [
+      "Sign in",
+      "Collapse the Community Pulse widget",
+      "Expand the Community Pulse widget",
+      "Hide the Community Pulse widget",
+      "Restore the hidden widgets",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Expand Community Pulse"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectRole": {
+          "role": "button",
+          "name": "Collapse Community Pulse"
+        }
+      },
+      {
+        "afterStep": 3,
+        "expectNoText": "Community Pulse"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Restore hidden widgets"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "Community Pulse"
+      },
+      {
+        "afterStep": 5,
+        "expectText": "Community Pulse"
+      }
+    ]
+  }
+}

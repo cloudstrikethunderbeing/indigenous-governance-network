@@ -95,7 +95,28 @@
       oklch(0.18 0.02 30 / 0.62) 46%,
       oklch(0.18 0.02 30 / 0.94) 100%
     );
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth:
+      color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(
+        0.4,
+        0,
+        0.2,
+        1
+      ), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), fill 0.3s cubic-bezier(
+        0.4,
+        0,
+        0.2,
+        1
+      ), stroke 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(
+        0.4,
+        0,
+        0.2,
+        1
+      ), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(
+        0.4,
+        0,
+        0.2,
+        1
+      ), filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     /* Phase Ledger — roadmap progression rail */
     --phase-rail: 0.82 0.014 55;
@@ -189,6 +210,47 @@
       oklch(0.965 0.009 60 / 0.78)
     );
 
+    /* Immersive Desktop (os2) — additive layer for the interactive virtual
+       desktop: floating windows, icon-only rail, focus mode, collapsible
+       widgets, Community Pulse, welcome + guided tour. Kept separate from the
+       legacy --os-* tokens so existing surfaces are untouched. Light values
+       mirror the paper system; the cinematic dark set lives under .dark. */
+    --os2-ground: 0.955 0.009 62;
+    --os2-ground-deep: 0.925 0.012 60;
+    --os2-grid: 0.9 0.012 58;
+    --os2-surface: 0.99 0.005 60;
+    --os2-surface-raised: 0.995 0.004 60;
+    --os2-chrome: 0.965 0.008 60 / 0.86;
+    --os2-border: 0.85 0.012 55;
+    --os2-border-strong: 0.78 0.014 55;
+    --os2-foreground: 0.2 0.02 32;
+    --os2-muted: 0.46 0.015 50;
+    --os2-faint: 0.62 0.014 52;
+    --os2-cyan: 0.55 0.11 210;
+    --os2-cyan-soft: 0.55 0.11 210 / 0.12;
+    --os2-violet: 0.52 0.14 295;
+    --os2-gold: 0.6 0.12 78;
+    --os2-live: 0.48 0.09 150;
+    --os2-preview: 0.6 0.12 78;
+    --os2-focus: 0.55 0.11 210;
+    --os2-scrim: 0.18 0.02 30 / 0.34;
+    --os2-rail: 0.985 0.006 60 / 0.72;
+    --os2-dock: 0.99 0.005 60 / 0.8;
+    --os2-widget: 0.99 0.005 60 / 0.9;
+    --os2-active-pill: 0.55 0.11 210 / 0.14;
+    --os2-tour-cursor: 0.2 0.02 32;
+    --os2-tour-spot: 0.55 0.11 210 / 0.1;
+    --os2-tour-ring: 0.55 0.11 210;
+    --os2-glow-cyan: 0.55 0.11 210 / 0.16;
+    /* A translucent legibility veil only: the selected wallpaper photograph
+       (a z-0 child) must remain visible, so this never paints an opaque cover. */
+    --os2-sky: radial-gradient(
+      120% 90% at 50% -8%,
+      oklch(0.975 0.008 62 / 0.16) 0%,
+      oklch(0.955 0.009 62 / 0.1) 48%,
+      oklch(0.925 0.012 60 / 0.14) 100%
+    );
+
     /* Wallpaper Personalization — seven photographic regional landscapes.
        Each region exposes a base ground + a legibility scrim used when no
        photograph is loaded or when the user picks the neutral default. */
@@ -200,9 +262,9 @@
     --wallpaper-great-lakes: 0.58 0.06 215;
     --wallpaper-arctic: 0.82 0.03 230;
     --wallpaper-eastern-woodlands: 0.55 0.08 130;
-    --wallpaper-scrim-light: 0.99 0.005 60 / 0.42;
-    --wallpaper-scrim-dark: 0.15 0.018 40 / 0.5;
-    --wallpaper-dim: 0.15 0.018 40 / 0.34;
+    --wallpaper-scrim-light: 0.99 0.005 60 / 0.14;
+    --wallpaper-scrim-dark: 0.15 0.018 40 / 0.2;
+    --wallpaper-dim: 0.15 0.018 40 / 0.22;
     --wallpaper-blur: 6px;
     --wallpaper-label-bg: 0.99 0.005 60 / 0.78;
     --wallpaper-label-fg: 0.2 0.02 32;
@@ -364,6 +426,213 @@
       opacity var(--cosmos-dur-fast) var(--cosmos-ease-glide),
       box-shadow var(--cosmos-dur-fast) var(--cosmos-ease-glide),
       transform var(--cosmos-dur-fast) var(--cosmos-ease-glide);
+
+    /* Living-only mineral paper and river-pine ink; Work Mode keeps --os2-*.
+       Personal profile initialization changes access, not the Living palette.
+       These existing light/dark OKLCH tokens and bundled fonts remain shared
+       across authenticated personal conversation entry points. */
+    --living-ground: 0.975 0.009 175;
+    --living-ground-deep: 0.935 0.018 170;
+    --living-thread: 0.995 0.005 155;
+    --living-surface: 0.995 0.005 155;
+    --living-surface-raised: 0.965 0.012 165;
+    --living-border: 0.865 0.023 165;
+    --living-border-strong: 0.76 0.035 170;
+    --living-foreground: 0.19 0.035 170;
+    --living-muted: 0.42 0.03 170;
+    --living-faint: 0.49 0.025 170;
+    --living-cyan: 0.36 0.075 185;
+    --living-cyan-soft: 0.36 0.075 185 / 0.1;
+    --living-violet: 0.37 0.07 155;
+    --living-violet-soft: 0.37 0.07 155 / 0.1;
+    --living-gold: 0.6 0.12 78;
+    --living-gold-soft: 0.6 0.12 78 / 0.14;
+    --living-live: 0.48 0.09 150;
+    --living-focus: 0.36 0.075 185;
+    --living-scrim: 0.18 0.02 30 / 0.3;
+    --living-orb: radial-gradient(
+      70% 70% at 50% 30%,
+      oklch(0.63 0.075 160 / 0.4),
+      oklch(0.56 0.08 210 / 0.24) 58%,
+      oklch(var(--living-surface)) 100%
+    );
+    --living-sky: radial-gradient(
+      120% 80% at 50% -6%,
+      oklch(0.99 0.006 185) 0%,
+      oklch(0.975 0.009 175) 50%,
+      oklch(0.935 0.018 170) 100%
+    );
+    --living-viewport: 0.995 0.005 155;
+    --living-viewport-border: 0.865 0.023 165;
+    --living-signin: 0.28 0.06 165;
+    --living-signin-foreground: 0.99 0.006 165;
+    --living-fade-duration: 280ms;
+
+    /* SOV — Focus Mode canvas, Kin, captions, dock, overflow sheet, emergent
+       apps, Quiet Work, due notices and capability truth. Additive over
+       --living-*; Work Mode --os2-* is never touched. */
+    --sov-caption-bg: 0.995 0.005 155 / 0.8;
+    --sov-caption-kin: 0.19 0.035 170;
+    --sov-caption-you: 0.33 0.075 200;
+    --sov-caption-label: 0.42 0.03 170;
+    --sov-dock: 0.995 0.005 155 / 0.74;
+    --sov-dock-border: 0.865 0.023 165 / 0.85;
+    --sov-mic: 0.28 0.06 165;
+    --sov-mic-foreground: 0.99 0.006 165;
+    --sov-mic-live: 0.36 0.075 185;
+    --sov-sheet: 0.99 0.006 160;
+    --sov-sheet-scrim: 0.19 0.035 170 / 0.3;
+    --sov-handle: 0.76 0.035 170;
+    --sov-emerge: 0.995 0.005 155;
+    --sov-emerge-bar: 0.975 0.01 165;
+    --sov-emerge-border: 0.865 0.023 165;
+    --sov-quiet: 0.45 0.04 255;
+    --sov-quiet-soft: 0.45 0.04 255 / 0.12;
+    --sov-notice: 0.985 0.018 85;
+    --sov-notice-border: 0.6 0.12 78 / 0.45;
+    --sov-notice-mark: 0.6 0.12 78;
+    --sov-status-scheduled: 0.36 0.075 185;
+    --sov-status-delivered: 0.42 0.1 150;
+    --sov-status-snoozed: 0.45 0.04 255;
+    --sov-status-missed: 0.5 0.12 60;
+    --sov-status-cancelled: 0.49 0.02 170;
+    --sov-status-failed: 0.52 0.19 25;
+    --sov-capability-working: 0.42 0.1 150;
+    --sov-capability-pending: 0.56 0.12 78;
+    --sov-ease-emerge: cubic-bezier(0.16, 1, 0.3, 1);
+    --sov-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+
+    /* SOVEREIGN OS — Living Sidekick (Phase 3). Additive elemental layer that
+       sits on top of Living Mode: one original companion inspired by the four
+       elements. Earth is the grounded centerpiece; Water is its calm listening
+       current, Fire its warm speaking spark, Air its thinking drift. Consumes
+       only --living-element-* tokens; never redefines --living-* or --os2-*. */
+    --living-element-earth: 0.43 0.085 155;
+    --living-element-earth-deep: 0.42 0.08 145;
+    --living-element-water: 0.56 0.1 215;
+    --living-element-water-deep: 0.46 0.09 220;
+    --living-element-fire: 0.66 0.15 52;
+    --living-element-fire-deep: 0.56 0.15 40;
+    --living-element-air: 0.62 0.06 250;
+    --living-element-air-deep: 0.5 0.05 255;
+    --living-element-halo: 0.43 0.085 155 / 0.14;
+    --living-element-core: radial-gradient(
+      72% 72% at 50% 32%,
+      oklch(0.62 0.1 150 / 0.5) 0%,
+      oklch(0.56 0.1 215 / 0.32) 52%,
+      oklch(0.66 0.15 52 / 0.16) 76%,
+      oklch(0.99 0.005 60 / 0) 100%
+    );
+    --living-element-ring: 0.55 0.09 140 / 0.22;
+    --living-element-vein: 0.56 0.1 215 / 0.5;
+    --living-element-ground: radial-gradient(
+      120% 90% at 50% 120%,
+      oklch(0.52 0.07 150 / 0.22) 0%,
+      oklch(0.945 0.012 140 / 0) 62%
+    );
+    --living-nature: linear-gradient(
+      180deg,
+      oklch(0.99 0.007 185) 0%,
+      oklch(0.972 0.012 175) 48%,
+      oklch(0.945 0.02 155) 100%
+    );
+    --living-control: 0.995 0.005 155 / 0.9;
+    --living-control-border: 0.865 0.023 165;
+
+    /* Living Intelligence (Phase 4) — voice states, provider gateway, usage
+       metering and synchronized draft panels. Additive over Living Mode: it
+       consumes only --living-intel-* plus the existing --living-* accents and
+       never redefines --living-*, --living-element-* or --os2-*. A source
+       tells the truth about where an answer came from: cyan = active model,
+       gold = deterministic fallback, red = blocked (quota / shutdown). */
+    --living-intel-panel: 0.99 0.005 60;
+    --living-intel-panel-alt: 0.965 0.008 60;
+    --living-intel-rail: 0.955 0.009 60;
+    --living-intel-row-hover: 0.955 0.01 60;
+    --living-intel-row-selected: 0.55 0.11 210 / 0.1;
+    --living-intel-divider: 0.85 0.012 55;
+    --living-intel-source-active: 0.55 0.11 210;
+    --living-intel-source-active-soft: 0.55 0.11 210 / 0.12;
+    --living-intel-source-fallback: 0.6 0.12 78;
+    --living-intel-source-fallback-soft: 0.6 0.12 78 / 0.14;
+    --living-intel-source-blocked: 0.55 0.2 25;
+    --living-intel-source-blocked-soft: 0.55 0.2 25 / 0.12;
+    --living-intel-health-ok: 0.48 0.09 150;
+    --living-intel-health-warn: 0.64 0.13 85;
+    --living-intel-health-error: 0.55 0.2 25;
+    --living-intel-health-idle: 0.62 0.014 52;
+    --living-intel-meter-track: 0.93 0.012 60;
+    --living-intel-meter-fill: 0.55 0.11 210;
+    --living-intel-meter-warn: 0.64 0.13 85;
+    --living-intel-meter-over: 0.55 0.2 25;
+    --living-intel-draft: 0.6 0.12 78;
+    --living-intel-draft-soft: 0.6 0.12 78 / 0.1;
+    --living-intel-confirmed: 0.48 0.09 150;
+    --living-intel-confirmed-soft: 0.48 0.09 150 / 0.12;
+    --living-intel-executed: 0.55 0.11 210;
+    --living-intel-executed-soft: 0.55 0.11 210 / 0.12;
+    --living-intel-voice-listening: 0.56 0.1 215;
+    --living-intel-voice-thinking: 0.62 0.06 250;
+    --living-intel-voice-speaking: 0.66 0.15 52;
+    --living-intel-voice-working: 0.55 0.09 140;
+    --living-intel-voice-resting: 0.62 0.014 52;
+    --living-intel-voice-muted: 0.55 0.2 25;
+    --living-intel-sync-glow: 0.52 0.14 295 / 0.14;
+    --living-intel-gate: 0.99 0.005 60 / 0.86;
+
+    /* SOV Live Visuals — charts, tables, maps, in-place app panels, camera.
+       Additive over --sov-* / --living-*; riverbank hues only. */
+    --sov-chart-1: 0.42 0.08 185;
+    --sov-chart-2: 0.52 0.1 225;
+    --sov-chart-3: 0.62 0.12 78;
+    --sov-chart-4: 0.5 0.1 145;
+    --sov-chart-5: 0.48 0.11 295;
+    --sov-chart-6: 0.6 0.14 45;
+    --sov-chart-grid: 0.865 0.023 165 / 0.6;
+    --sov-chart-axis: 0.42 0.03 170;
+    --sov-chart-tooltip: 0.995 0.005 155 / 0.96;
+    --sov-map-water: 0.93 0.02 210;
+    --sov-map-land: 0.955 0.012 160;
+    --sov-map-border: 0.76 0.035 170;
+    --sov-map-hover: 0.9 0.03 170;
+    --sov-map-highlight: 0.42 0.08 185;
+    --sov-map-highlight-soft: 0.42 0.08 185 / 0.22;
+    --sov-map-label: 0.19 0.035 170;
+    --sov-table-head: 0.965 0.012 165;
+    --sov-table-row-alt: 0.975 0.009 170;
+    --sov-table-row-hover: 0.95 0.016 170;
+    --sov-table-selected: 0.36 0.075 185 / 0.1;
+    --sov-table-border: 0.865 0.023 165 / 0.7;
+    --sov-panel: 0.995 0.005 155;
+    --sov-panel-bar: 0.975 0.01 165 / 0.92;
+    --sov-panel-border: 0.865 0.023 165;
+    --sov-field: 0.995 0.005 155;
+    --sov-field-border: 0.8 0.03 168;
+    --sov-field-focus: 0.36 0.075 185;
+    --sov-camera-frame: 0.19 0.035 170;
+    --sov-camera-ring: 0.36 0.075 185 / 0.5;
+    --sov-mismatch: 0.985 0.018 85;
+    --sov-mismatch-mark: 0.6 0.12 78;
+
+    /* SOV Glass — additive frosted surfaces (Intelligence Settings, status
+       pills, not-authorised panel, Future Concepts). Text tokens keep AA on
+       the fallback solid, so contrast never depends on what sits behind. */
+    --sov-glass: 0.995 0.005 155 / 0.72;
+    --sov-glass-strong: 0.995 0.005 155 / 0.88;
+    --sov-glass-border: 0.865 0.023 165 / 0.75;
+    --sov-glass-highlight: 1 0 0 / 0.55;
+    --sov-glass-foreground: 0.19 0.035 170;
+    --sov-glass-muted: 0.42 0.03 170;
+    --sov-glass-fallback: 0.985 0.006 160;
+    --sov-glass-blur: 18px;
+
+    /* Living Languages — conversational dictionary verification states.
+       Each pairs a colour with a distinct marker shape and visible text. */
+    --sov-verify-verified: 0.42 0.1 150;
+    --sov-verify-contributed: 0.36 0.075 185;
+    --sov-verify-ai: 0.5 0.12 60;
+    --sov-verify-corrected: 0.46 0.12 295;
+    --sov-lex-fade: 0.995 0.005 155 / 0;
   }
 
   .dark {
@@ -526,10 +795,57 @@
       oklch(0.18 0.02 40 / 0.78)
     );
 
+    /* Immersive Desktop (os2) — cinematic dark institutional set. Near-black
+       warm ink ground with a faint engraved grid; cyan is the primary accent,
+       violet and gold are secondary (gold marks previews). */
+    --os2-ground: 0.145 0.016 265;
+    --os2-ground-deep: 0.11 0.018 266;
+    --os2-grid: 0.26 0.022 264;
+    --os2-surface: 0.185 0.018 264;
+    --os2-surface-raised: 0.215 0.02 264;
+    --os2-chrome: 0.2 0.02 264 / 0.82;
+    --os2-border: 0.3 0.024 264;
+    --os2-border-strong: 0.4 0.028 262;
+    --os2-foreground: 0.95 0.01 255;
+    --os2-muted: 0.68 0.02 256;
+    --os2-faint: 0.5 0.02 258;
+    --os2-cyan: 0.8 0.13 210;
+    --os2-cyan-soft: 0.8 0.13 210 / 0.14;
+    --os2-violet: 0.7 0.16 295;
+    --os2-gold: 0.82 0.13 88;
+    --os2-live: 0.75 0.14 165;
+    --os2-preview: 0.82 0.13 88;
+    --os2-focus: 0.8 0.13 210;
+    --os2-scrim: 0.09 0.018 266 / 0.5;
+    --os2-rail: 0.16 0.018 265 / 0.72;
+    --os2-dock: 0.2 0.02 264 / 0.78;
+    --os2-widget: 0.185 0.018 264 / 0.86;
+    --os2-active-pill: 0.8 0.13 210 / 0.16;
+    --os2-tour-cursor: 0.97 0.01 255;
+    --os2-tour-spot: 0.8 0.13 210 / 0.08;
+    --os2-tour-ring: 0.8 0.13 210;
+    --os2-glow-cyan: 0.8 0.13 210 / 0.22;
+    --os2-sky: radial-gradient(
+        120% 90% at 50% -10%,
+        oklch(0.22 0.03 264 / 0.16) 0%,
+        oklch(0.145 0.016 265 / 0.1) 52%,
+        oklch(0.11 0.018 266 / 0.16) 100%
+      ),
+      radial-gradient(
+        60% 42% at 84% 6%,
+        oklch(0.7 0.16 295 / 0.12) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        55% 40% at 14% 12%,
+        oklch(0.8 0.13 210 / 0.1) 0%,
+        transparent 74%
+      );
+
     /* Wallpaper Personalization — dark legibility scrims */
-    --wallpaper-scrim-light: 0.15 0.018 40 / 0.5;
-    --wallpaper-scrim-dark: 0.1 0.02 40 / 0.6;
-    --wallpaper-dim: 0.1 0.02 40 / 0.42;
+    --wallpaper-scrim-light: 0.15 0.018 40 / 0.2;
+    --wallpaper-scrim-dark: 0.1 0.02 40 / 0.26;
+    --wallpaper-dim: 0.1 0.02 40 / 0.26;
     --wallpaper-label-bg: 0.15 0.018 40 / 0.72;
     --wallpaper-label-fg: 0.96 0.008 55;
     --wallpaper-label-bg-dark: 0.15 0.018 40 / 0.72;
@@ -619,6 +935,206 @@
     --gov-demo-impact: 0.68 0.13 75;
     --gov-cta-surface: 0.62 0.16 25;
     --gov-cta-fg: 0.15 0.02 25;
+
+    /* Living night counterpart: dark evergreen, not inverted desktop cyan. */
+    --living-ground: 0.14 0.021 165;
+    --living-ground-deep: 0.11 0.022 165;
+    --living-thread: 0.195 0.025 160;
+    --living-surface: 0.205 0.025 160;
+    --living-surface-raised: 0.255 0.03 160;
+    --living-border: 0.34 0.035 160;
+    --living-border-strong: 0.43 0.04 165;
+    --living-foreground: 0.95 0.01 155;
+    --living-muted: 0.77 0.018 160;
+    --living-faint: 0.7 0.02 160;
+    --living-cyan: 0.79 0.085 185;
+    --living-cyan-soft: 0.79 0.085 185 / 0.14;
+    --living-violet: 0.78 0.09 155;
+    --living-violet-soft: 0.78 0.09 155 / 0.15;
+    --living-gold: 0.82 0.13 88;
+    --living-gold-soft: 0.82 0.13 88 / 0.16;
+    --living-live: 0.75 0.14 165;
+    --living-focus: 0.79 0.085 185;
+    --living-scrim: 0.09 0.018 266 / 0.5;
+    --living-orb: radial-gradient(
+      70% 70% at 50% 30%,
+      oklch(0.7 0.09 155 / 0.4),
+      oklch(0.72 0.09 210 / 0.24) 58%,
+      oklch(var(--living-surface)) 100%
+    );
+    --living-sky: radial-gradient(
+        120% 80% at 50% -8%,
+        oklch(0.215 0.028 175) 0%,
+        oklch(0.14 0.021 165) 52%,
+        oklch(0.11 0.022 165) 100%
+      ),
+      radial-gradient(
+        55% 40% at 84% 4%,
+        oklch(0.7 0.16 295 / 0.1) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        50% 38% at 14% 8%,
+        oklch(0.8 0.13 210 / 0.08) 0%,
+        transparent 74%
+      );
+
+    /* SOVEREIGN OS — Living Sidekick (Phase 3), cinematic dark set. The
+       elemental companion glows softly over the near-black ink ground: moss
+       Earth centerpiece, deep-sea Water current, ember Fire spark, pale Air
+       drift. Nature wallpaper returns to a quiet night garden. */
+    --living-element-earth: 0.68 0.11 150;
+    --living-element-earth-deep: 0.5 0.09 155;
+    --living-element-water: 0.72 0.11 220;
+    --living-element-water-deep: 0.56 0.1 228;
+    --living-element-fire: 0.78 0.14 58;
+    --living-element-fire-deep: 0.64 0.15 44;
+    --living-element-air: 0.76 0.06 255;
+    --living-element-air-deep: 0.6 0.05 258;
+    --living-element-halo: 0.68 0.11 150 / 0.22;
+    --living-element-core: radial-gradient(
+      72% 72% at 50% 32%,
+      oklch(0.68 0.11 150 / 0.5) 0%,
+      oklch(0.72 0.11 220 / 0.3) 52%,
+      oklch(0.78 0.14 58 / 0.14) 76%,
+      oklch(0.185 0.018 264 / 0) 100%
+    );
+    --living-element-ring: 0.68 0.11 150 / 0.3;
+    --living-element-vein: 0.72 0.11 220 / 0.55;
+    --living-element-ground: radial-gradient(
+      120% 90% at 50% 120%,
+      oklch(0.5 0.09 155 / 0.24) 0%,
+      oklch(0.135 0.016 265 / 0) 62%
+    );
+    --living-nature: linear-gradient(
+      180deg,
+      oklch(0.19 0.027 175) 0%,
+      oklch(0.14 0.021 165) 54%,
+      oklch(0.11 0.022 165) 100%
+    );
+    --living-control: 0.205 0.025 160 / 0.9;
+    --living-control-border: 0.34 0.035 160;
+    --living-viewport: 0.205 0.025 160;
+    --living-viewport-border: 0.34 0.035 160;
+    --living-signin: 0.79 0.085 185;
+    --living-signin-foreground: 0.13 0.025 165;
+    --living-fade-duration: 280ms;
+
+    /* SOV night set — evergreen ink, moonlit captions, ember notices. */
+    --sov-caption-bg: 0.16 0.022 165 / 0.78;
+    --sov-caption-kin: 0.96 0.01 155;
+    --sov-caption-you: 0.82 0.08 195;
+    --sov-caption-label: 0.74 0.02 160;
+    --sov-dock: 0.19 0.024 162 / 0.74;
+    --sov-dock-border: 0.36 0.035 160 / 0.85;
+    --sov-mic: 0.79 0.085 185;
+    --sov-mic-foreground: 0.13 0.025 165;
+    --sov-mic-live: 0.84 0.09 185;
+    --sov-sheet: 0.2 0.025 160;
+    --sov-sheet-scrim: 0.08 0.015 165 / 0.6;
+    --sov-handle: 0.45 0.035 165;
+    --sov-emerge: 0.205 0.025 160;
+    --sov-emerge-bar: 0.235 0.028 160;
+    --sov-emerge-border: 0.34 0.035 160;
+    --sov-quiet: 0.76 0.05 255;
+    --sov-quiet-soft: 0.76 0.05 255 / 0.16;
+    --sov-notice: 0.24 0.03 80;
+    --sov-notice-border: 0.82 0.13 88 / 0.45;
+    --sov-notice-mark: 0.82 0.13 88;
+    --sov-status-scheduled: 0.79 0.085 185;
+    --sov-status-delivered: 0.75 0.14 155;
+    --sov-status-snoozed: 0.76 0.05 255;
+    --sov-status-missed: 0.8 0.12 65;
+    --sov-status-cancelled: 0.7 0.02 160;
+    --sov-status-failed: 0.7 0.18 25;
+    --sov-capability-working: 0.75 0.14 155;
+    --sov-capability-pending: 0.82 0.13 88;
+
+    /* Living Intelligence (Phase 4), cinematic dark set. Near-black ink panels
+       over the Living ground; cyan/gold/red carry the same source meaning as in
+       light, tuned brighter for legibility on ink. */
+    --living-intel-panel: 0.185 0.018 264;
+    --living-intel-panel-alt: 0.215 0.02 264;
+    --living-intel-rail: 0.17 0.018 264;
+    --living-intel-row-hover: 0.215 0.02 264;
+    --living-intel-row-selected: 0.8 0.13 210 / 0.16;
+    --living-intel-divider: 0.3 0.024 264;
+    --living-intel-source-active: 0.8 0.13 210;
+    --living-intel-source-active-soft: 0.8 0.13 210 / 0.16;
+    --living-intel-source-fallback: 0.82 0.13 88;
+    --living-intel-source-fallback-soft: 0.82 0.13 88 / 0.18;
+    --living-intel-source-blocked: 0.68 0.19 22;
+    --living-intel-source-blocked-soft: 0.68 0.19 22 / 0.18;
+    --living-intel-health-ok: 0.75 0.14 165;
+    --living-intel-health-warn: 0.82 0.13 88;
+    --living-intel-health-error: 0.68 0.19 22;
+    --living-intel-health-idle: 0.5 0.02 258;
+    --living-intel-meter-track: 0.28 0.022 264;
+    --living-intel-meter-fill: 0.8 0.13 210;
+    --living-intel-meter-warn: 0.82 0.13 88;
+    --living-intel-meter-over: 0.68 0.19 22;
+    --living-intel-draft: 0.82 0.13 88;
+    --living-intel-draft-soft: 0.82 0.13 88 / 0.14;
+    --living-intel-confirmed: 0.75 0.14 165;
+    --living-intel-confirmed-soft: 0.75 0.14 165 / 0.16;
+    --living-intel-executed: 0.8 0.13 210;
+    --living-intel-executed-soft: 0.8 0.13 210 / 0.16;
+    --living-intel-voice-listening: 0.72 0.11 220;
+    --living-intel-voice-thinking: 0.76 0.06 255;
+    --living-intel-voice-speaking: 0.78 0.14 58;
+    --living-intel-voice-working: 0.68 0.11 150;
+    --living-intel-voice-resting: 0.5 0.02 258;
+    --living-intel-voice-muted: 0.68 0.19 22;
+    --living-intel-sync-glow: 0.7 0.16 295 / 0.2;
+    --living-intel-gate: 0.185 0.018 264 / 0.86;
+
+    /* SOV Live Visuals — night set: cyan, violet and gold over evergreen ink. */
+    --sov-chart-1: 0.79 0.085 185;
+    --sov-chart-2: 0.74 0.11 225;
+    --sov-chart-3: 0.82 0.13 88;
+    --sov-chart-4: 0.74 0.12 150;
+    --sov-chart-5: 0.72 0.14 295;
+    --sov-chart-6: 0.76 0.13 50;
+    --sov-chart-grid: 0.34 0.035 160 / 0.6;
+    --sov-chart-axis: 0.74 0.02 160;
+    --sov-chart-tooltip: 0.205 0.025 160 / 0.96;
+    --sov-map-water: 0.17 0.03 220;
+    --sov-map-land: 0.24 0.028 160;
+    --sov-map-border: 0.43 0.04 165;
+    --sov-map-hover: 0.3 0.035 165;
+    --sov-map-highlight: 0.79 0.085 185;
+    --sov-map-highlight-soft: 0.79 0.085 185 / 0.28;
+    --sov-map-label: 0.95 0.01 155;
+    --sov-table-head: 0.235 0.028 160;
+    --sov-table-row-alt: 0.22 0.026 160;
+    --sov-table-row-hover: 0.27 0.03 160;
+    --sov-table-selected: 0.79 0.085 185 / 0.14;
+    --sov-table-border: 0.34 0.035 160 / 0.7;
+    --sov-panel: 0.205 0.025 160;
+    --sov-panel-bar: 0.235 0.028 160 / 0.92;
+    --sov-panel-border: 0.34 0.035 160;
+    --sov-field: 0.18 0.024 162;
+    --sov-field-border: 0.4 0.035 165;
+    --sov-field-focus: 0.79 0.085 185;
+    --sov-camera-frame: 0.09 0.018 165;
+    --sov-camera-ring: 0.79 0.085 185 / 0.5;
+    --sov-mismatch: 0.24 0.03 80;
+    --sov-mismatch-mark: 0.82 0.13 88;
+
+    /* SOV Glass — night set: smoked evergreen glass, moonlit text. */
+    --sov-glass: 0.19 0.022 190 / 0.62;
+    --sov-glass-strong: 0.17 0.02 190 / 0.84;
+    --sov-glass-border: 0.95 0.01 155 / 0.14;
+    --sov-glass-highlight: 1 0 0 / 0.07;
+    --sov-glass-foreground: 0.95 0.01 155;
+    --sov-glass-muted: 0.77 0.018 160;
+    --sov-glass-fallback: 0.2 0.022 180;
+
+    /* Living Languages — night verification set. */
+    --sov-verify-verified: 0.75 0.14 155;
+    --sov-verify-contributed: 0.79 0.085 185;
+    --sov-verify-ai: 0.82 0.13 88;
+    --sov-verify-corrected: 0.74 0.13 295;
   }
 
   * {
@@ -785,6 +1301,182 @@
   }
   .ledger-row:last-child {
     border-bottom: none;
+  }
+
+  /* SOV Live Visuals — one in-place surface; data swaps without remount */
+  .sov-viz {
+    background: oklch(var(--sov-panel));
+    border: 1px solid oklch(var(--sov-panel-border));
+    border-radius: 16px;
+    padding: 1rem;
+    color: oklch(var(--living-foreground));
+    transition: var(--transition-smooth);
+  }
+  .sov-viz[data-updating="true"] {
+    opacity: 0.72;
+  }
+  .sov-chart-grid {
+    stroke: oklch(var(--sov-chart-grid));
+  }
+  .sov-chart-axis {
+    fill: oklch(var(--sov-chart-axis));
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+  .sov-chart-tooltip {
+    background: oklch(var(--sov-chart-tooltip));
+    border: 1px solid oklch(var(--sov-panel-border));
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+  }
+  .sov-map {
+    background: oklch(var(--sov-map-water));
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .sov-map-region {
+    fill: oklch(var(--sov-map-land));
+    stroke: oklch(var(--sov-map-border));
+    stroke-width: 0.75;
+    transition: var(--transition-smooth);
+  }
+  .sov-map-region:hover {
+    fill: oklch(var(--sov-map-hover));
+  }
+  .sov-map-region[data-highlighted="true"] {
+    fill: oklch(var(--sov-map-highlight));
+    stroke: oklch(var(--sov-map-highlight));
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 6px oklch(var(--sov-map-highlight-soft)));
+  }
+  .sov-map-label {
+    fill: oklch(var(--sov-map-label));
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+  .sov-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid oklch(var(--sov-table-border));
+    border-radius: 12px;
+  }
+  .sov-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .sov-table th {
+    background: oklch(var(--sov-table-head));
+    color: oklch(var(--living-muted));
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+  }
+  .sov-table td {
+    padding: 0.6rem 0.75rem;
+    min-height: 44px;
+    border-top: 1px solid oklch(var(--sov-table-border));
+  }
+  .sov-table tbody tr:nth-child(even) {
+    background: oklch(var(--sov-table-row-alt));
+  }
+  .sov-table tbody tr:hover {
+    background: oklch(var(--sov-table-row-hover));
+  }
+  .sov-table tbody tr[aria-selected="true"] {
+    background: oklch(var(--sov-table-selected));
+  }
+  .sov-panel {
+    background: oklch(var(--sov-panel));
+    border: 1px solid oklch(var(--sov-panel-border));
+    border-radius: 16px;
+    overflow: clip;
+  }
+  .sov-panel-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    background: oklch(var(--sov-panel-bar));
+    border-bottom: 1px solid oklch(var(--sov-panel-border));
+    backdrop-filter: blur(8px);
+  }
+  .sov-field {
+    min-height: 44px;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: oklch(var(--sov-field));
+    border: 1px solid oklch(var(--sov-field-border));
+    color: oklch(var(--living-foreground));
+    transition: var(--transition-smooth);
+  }
+  .sov-field:focus-visible {
+    outline: none;
+    border-color: oklch(var(--sov-field-focus));
+    box-shadow: 0 0 0 3px oklch(var(--sov-field-focus) / 0.18);
+  }
+  .sov-camera {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-height: 60dvh;
+    border-radius: 16px;
+    overflow: hidden;
+    background: oklch(var(--sov-camera-frame));
+    box-shadow: 0 0 0 1px oklch(var(--sov-camera-ring));
+  }
+  .sov-camera video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sov-mismatch {
+    background: oklch(var(--sov-mismatch));
+    border: 1px solid oklch(var(--sov-mismatch-mark) / 0.45);
+    border-left: 3px solid oklch(var(--sov-mismatch-mark));
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+  }
+  .sov-swatch-series-1 {
+    background: oklch(var(--sov-chart-1));
+  }
+  .sov-swatch-series-2 {
+    background: oklch(var(--sov-chart-2));
+  }
+  .sov-swatch-series-3 {
+    background: oklch(var(--sov-chart-3));
+  }
+  .sov-swatch-series-4 {
+    background: oklch(var(--sov-chart-4));
+  }
+  .sov-swatch-series-5 {
+    background: oklch(var(--sov-chart-5));
+  }
+  .sov-swatch-series-6 {
+    background: oklch(var(--sov-chart-6));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sov-viz,
+    .sov-map-region,
+    .sov-field {
+      transition: none;
+    }
+  }
+  .living-low-bandwidth .sov-panel-bar {
+    backdrop-filter: none;
+  }
+  .living-low-bandwidth .sov-map-region[data-highlighted="true"] {
+    filter: none;
   }
 
   /* Dashboard Shell — layered workspace zones */
@@ -1290,6 +1982,33 @@
     max-height: 100vh;
     max-height: 100dvh;
   }
+  /* The floating mobile Apps menu. It is a bottom sheet bounded to the dynamic
+     viewport so the header stays pinned and only the body scrolls — reliably on
+     a real phone, including landscape and large phones where the CSS viewport
+     is wider than 768px. `100dvh` tracks the visible area as browser chrome
+     shows and hides; the `100vh` line is the fallback for older browsers. */
+  .os-apps-menu-panel {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+  .os-apps-menu-scroll {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* The Apps menu is the single mobile menu, so it must open on any touch
+     device — not only when the CSS viewport is narrower than 768px. A landscape
+     phone or a large phone can be wider than that breakpoint while still being
+     a touch device that needs the menu. Scoped to the real menu's marker so the
+     framed landing-page preview is unaffected. */
+  @media (pointer: coarse) and (max-width: 1024px) {
+    [data-ocid="os.drawer"].os-apps-menu {
+      display: flex;
+    }
+  }
   /* The drawer header stays pinned while the app list scrolls beneath it. */
   .os-drawer-header {
     flex-shrink: 0;
@@ -1339,24 +2058,26 @@
   [data-ocid="os.desktop_header"] {
     padding-top: env(safe-area-inset-top, 0px);
   }
-  /* The bottom bar is the only entry point to the Apps drawer. It is hidden at
-     the md breakpoint, but a landscape phone or a large phone can be wider than
-     768px while still being a touch device that needs the bar (and the drawer
-     it opens). Keep the real bar visible on phone-sized touch devices
-     regardless of width. Scoped to the real bar's marker so the framed
-     landing-page preview bar, which also carries `.os-bottom-bar`, keeps its
-     own md:hidden rule. */
-  @media (pointer: coarse) and (max-width: 1024px) {
+  /* The bottom bar is the single entry point to the Apps drawer, so it is
+     present on every surface that offers that menu — the Living surface, the
+     Work desktop and the app routes — not only on narrow viewports. The dock
+     and the bottom bar occupy the same fixed bottom edge, so whenever the real
+     bar is shown the real dock is hidden to keep them from overlapping. Scoped
+     to the real markers so the framed landing-page preview is unaffected. */
+  div:has(> [data-ocid="os.dock"]) {
+    display: none;
+  }
+  /* On a wide, pointer-driven viewport the Work desktop header carries the
+     single Apps control, so the bottom bar is hidden there to avoid a second
+     entry point to the same menu. Touch devices and narrow viewports keep the
+     bar as their one Apps entry point. The dock is restored on that same
+     breakpoint so the desktop keeps its primary launcher. */
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
     [data-ocid="os.mobile_bar"].os-bottom-bar {
-      display: flex;
-    }
-    /* The dock and the bottom bar occupy the same fixed bottom edge and are
-       mutually exclusive at the md breakpoint. When the bottom bar is forced
-       visible on a wide touch device, hide the real dock so the two never
-       overlap. Scoped to the real dock's marker so the preview dock is
-       unaffected. */
-    div:has(> [data-ocid="os.dock"]) {
       display: none;
+    }
+    div:has(> [data-ocid="os.dock"]) {
+      display: flex;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1366,8 +2087,22 @@
     }
   }
 
-  /* Wallpaper Personalization — photographic regional landscape layers */
+  /* Wallpaper Personalization — photographic regional landscape layers.
+     The layer paints the ground colour and engraved grid as a fallback, then
+     the photograph on top, so the selected wallpaper is always the ground. */
   .os-wallpaper-layer {
+    position: absolute;
+    inset: 0;
+    background-color: oklch(var(--os2-ground));
+    background-image: radial-gradient(
+      oklch(var(--os2-grid)) 1px,
+      transparent 1px
+    );
+    background-size: 26px 26px;
+    background-position: center;
+    background-repeat: repeat;
+  }
+  .os-wallpaper-photo {
     position: absolute;
     inset: 0;
     background-size: cover;
@@ -1378,6 +2113,9 @@
     position: absolute;
     inset: 0;
     background: oklch(var(--wallpaper-scrim-light));
+  }
+  .dark .os-wallpaper-scrim {
+    background: oklch(var(--wallpaper-scrim-dark));
   }
   .os-wallpaper-dim {
     position: absolute;
@@ -1403,8 +2141,10 @@
   .wallpaper-tile-preview {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
   .wallpaper-label {
     position: absolute;
@@ -2236,6 +2976,3497 @@
       transform: none;
     }
   }
+
+  /* ============================================================
+     Immersive Desktop (os2) — interactive virtual desktop layer.
+     Additive: consumes only --os2-* tokens, never redefines the
+     legacy --os-* system. Dark cinematic institutional by default,
+     with a light paper counterpart. Mobile-first, ≥44px targets.
+     ============================================================ */
+
+  /* Desktop ground. The ground colour and engraved grid are painted by the
+     wallpaper layer (a z-0 child) so the selected photograph is the ground the
+     visitor sees; the desktop itself stays transparent and only adds a faint
+     legibility veil above the wallpaper. */
+  .os2-desktop {
+    background-color: transparent;
+    background-image: var(--os2-sky);
+    background-size: 100% 100%;
+    color: oklch(var(--os2-foreground));
+  }
+  .os2-scrim {
+    background: oklch(var(--os2-scrim));
+  }
+
+  /* Icon-only rail that expands to labels (state persisted per workspace) */
+  .os2-rail {
+    background: oklch(var(--os2-rail));
+    border-right: 1px solid oklch(var(--os2-border));
+    backdrop-filter: blur(20px) saturate(1.2);
+  }
+  .os2-rail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    border-radius: 12px;
+    color: oklch(var(--os2-muted));
+    transition: var(--transition-smooth);
+  }
+  .os2-rail-item:hover {
+    background: oklch(var(--os2-surface-raised) / 0.7);
+    color: oklch(var(--os2-foreground));
+  }
+  .os2-rail-item-active {
+    background: oklch(var(--os2-active-pill));
+    color: oklch(var(--os2-cyan));
+  }
+  .os2-rail-item-active:hover {
+    background: oklch(var(--os2-active-pill));
+    color: oklch(var(--os2-cyan));
+  }
+  .os2-rail-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Floating window: chrome bar + body, with minimize/maximize/close */
+  .os2-window {
+    background: oklch(var(--os2-surface) / 0.96);
+    border: 1px solid oklch(var(--os2-border));
+    border-radius: 16px;
+    box-shadow: var(--shadow-os2-window, 0 32px 64px -28px rgba(0, 0, 0, 0.55));
+    overflow: hidden;
+    backdrop-filter: blur(24px) saturate(1.15);
+    animation: os2-window-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .os2-window-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    background: oklch(var(--os2-chrome));
+    border-bottom: 1px solid oklch(var(--os2-border));
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .os2-window-chrome:active {
+    cursor: grabbing;
+  }
+  .os2-window-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: oklch(var(--os2-foreground));
+    letter-spacing: -0.01em;
+  }
+  .os2-window-body {
+    overflow-x: clip;
+    color: oklch(var(--os2-foreground));
+  }
+  .os2-window-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: oklch(var(--os2-muted));
+    transition: var(--transition-smooth);
+  }
+  .os2-window-control:hover {
+    background: oklch(var(--os2-surface-raised));
+    color: oklch(var(--os2-foreground));
+  }
+  .os2-window-control-close:hover {
+    background: oklch(var(--destructive) / 0.16);
+    color: oklch(var(--destructive));
+  }
+  .os2-window-dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 9999px;
+    background: oklch(var(--os2-border-strong));
+  }
+  .os2-window-minimized {
+    opacity: 0.92;
+    transform: scale(0.98);
+    box-shadow: var(--shadow-os2-tile, 0 12px 24px -10px rgba(0, 0, 0, 0.5));
+  }
+  .os2-window-minimized .os2-window-chrome {
+    border-bottom: none;
+    cursor: default;
+    touch-action: auto;
+  }
+  .os2-window-control-restore {
+    width: auto;
+    gap: 0.375rem;
+    padding: 0 0.75rem;
+    color: oklch(var(--os2-cyan));
+    background: oklch(var(--os2-cyan-soft));
+  }
+  .os2-window-control-restore:hover {
+    background: oklch(var(--os2-cyan) / 0.22);
+    color: oklch(var(--os2-cyan));
+  }
+  .os2-window-maximized {
+    min-height: calc(100dvh - 8rem);
+    border-radius: 10px;
+    box-shadow: var(--shadow-os2-window, 0 32px 64px -28px rgba(0, 0, 0, 0.55));
+  }
+  .os2-window-maximized .os2-window-body {
+    min-height: calc(100dvh - 8rem - 48px);
+  }
+
+  /* Minimized-window tray: one icon per minimized window, fanned out */
+  .os2-tray-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 14px;
+    background: oklch(var(--os2-dock));
+    border: 1px solid oklch(var(--os2-border));
+    color: oklch(var(--os2-cyan));
+    box-shadow: var(--shadow-os2-tile, 0 12px 24px -10px rgba(0, 0, 0, 0.5));
+    backdrop-filter: blur(22px) saturate(1.25);
+    transition: var(--transition-smooth);
+  }
+  .os2-tray-item:hover {
+    background: oklch(var(--os2-surface-raised));
+    transform: translateY(-4px) rotate(0deg) !important;
+  }
+
+  /* Frosted dock at the desktop edge */
+  .os2-dock {
+    background: oklch(var(--os2-dock));
+    border: 1px solid oklch(var(--os2-border));
+    border-radius: 22px;
+    box-shadow: var(--shadow-os2-dock, 0 20px 44px -20px rgba(0, 0, 0, 0.5));
+    backdrop-filter: blur(22px) saturate(1.25);
+  }
+  .os2-dock-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    background: oklch(var(--os2-surface) / 0.7);
+    border: 1px solid oklch(var(--os2-border));
+    color: oklch(var(--os2-muted));
+    transition: var(--transition-smooth);
+  }
+  .os2-dock-item:hover {
+    background: oklch(var(--os2-surface-raised));
+    color: oklch(var(--os2-cyan));
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-os2-tile, 0 12px 24px -10px rgba(0, 0, 0, 0.5));
+  }
+  .os2-dock-item-active {
+    color: oklch(var(--os2-cyan));
+    border-color: oklch(var(--os2-cyan) / 0.5);
+  }
+  .os2-dock-indicator {
+    position: absolute;
+    bottom: -0.35rem;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: oklch(var(--os2-cyan));
+    transform: translateX(-50%);
+  }
+
+  /* App icon on the desktop grid — status marker says live vs preview */
+  .os2-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 92px;
+    padding: 0.75rem 0.5rem;
+    border-radius: 18px;
+    background: oklch(var(--os2-surface) / 0.55);
+    border: 1px solid oklch(var(--os2-border) / 0.7);
+    color: oklch(var(--os2-foreground));
+    text-align: center;
+    backdrop-filter: blur(10px);
+    transition: var(--transition-smooth);
+  }
+  .os2-icon:hover {
+    background: oklch(var(--os2-surface-raised) / 0.85);
+    border-color: oklch(var(--os2-cyan) / 0.4);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-os2-tile, 0 12px 24px -10px rgba(0, 0, 0, 0.5));
+  }
+  .os2-icon-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    background: oklch(var(--os2-cyan-soft));
+    color: oklch(var(--os2-cyan));
+    border: 1px solid oklch(var(--os2-cyan) / 0.24);
+  }
+  .os2-icon-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .os2-status-live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: oklch(var(--os2-live));
+    box-shadow: 0 0 0 2px oklch(var(--os2-surface));
+  }
+  .os2-status-preview {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: oklch(var(--os2-surface));
+    border: 1.5px dashed oklch(var(--os2-preview));
+  }
+
+  /* Collapsible desktop widget (workspace panel, app grid, Community Pulse) */
+  .os2-widget {
+    background: oklch(var(--os2-widget));
+    border: 1px solid oklch(var(--os2-border));
+    border-radius: 18px;
+    box-shadow: var(--shadow-os2-widget, 0 16px 40px -24px rgba(0, 0, 0, 0.45));
+    backdrop-filter: blur(18px) saturate(1.15);
+    overflow: hidden;
+    transition: var(--transition-smooth);
+  }
+  .os2-widget-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+  .os2-widget-handle {
+    cursor: grab;
+    touch-action: none;
+    color: oklch(var(--os2-faint));
+  }
+  .os2-widget-handle:active {
+    cursor: grabbing;
+  }
+  .os2-widget-collapse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: oklch(var(--os2-muted));
+    transition: var(--transition-smooth);
+  }
+  .os2-widget-collapse:hover {
+    background: oklch(var(--os2-surface-raised));
+    color: oklch(var(--os2-foreground));
+  }
+  .os2-widget-dragging {
+    box-shadow: var(--shadow-os2-window, 0 32px 64px -28px rgba(0, 0, 0, 0.55));
+    transform: scale(1.01);
+  }
+
+  /* Community Pulse rows */
+  .os2-pulse-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    transition: var(--transition-smooth);
+  }
+  .os2-pulse-row:hover {
+    background: oklch(var(--os2-surface-raised) / 0.6);
+  }
+  .os2-pulse-dot {
+    flex-shrink: 0;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.45rem;
+    border-radius: 9999px;
+    background: oklch(var(--os2-cyan));
+  }
+
+  /* Focus Mode: hide chrome, dock and widgets in one action */
+  .os2-focus-hide {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+  }
+
+  /* Welcome + guided tour surfaces */
+  .os2-welcome {
+    background: oklch(var(--os2-surface) / 0.96);
+    border: 1px solid oklch(var(--os2-border));
+    border-radius: 22px;
+    box-shadow: var(--shadow-os2-window, 0 32px 64px -28px rgba(0, 0, 0, 0.55));
+    backdrop-filter: blur(24px) saturate(1.15);
+    animation: os2-welcome-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .os2-path-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 1.125rem;
+    border-radius: 16px;
+    background: oklch(var(--os2-surface-raised) / 0.6);
+    border: 1px solid oklch(var(--os2-border));
+    color: oklch(var(--os2-foreground));
+    text-align: left;
+    transition: var(--transition-smooth);
+  }
+  .os2-path-card:hover {
+    border-color: oklch(var(--os2-cyan) / 0.5);
+    background: oklch(var(--os2-surface-raised));
+    transform: translateY(-2px);
+  }
+  .os2-tour-caption {
+    background: oklch(var(--os2-surface) / 0.94);
+    border: 1px solid oklch(var(--os2-border));
+    border-radius: 16px;
+    box-shadow: var(--shadow-os2-window, 0 32px 64px -28px rgba(0, 0, 0, 0.55));
+    backdrop-filter: blur(20px);
+  }
+  .os2-tour-spotlight {
+    box-shadow: 0 0 0 9999px oklch(var(--os2-scrim)), 0 0 0 2px
+      oklch(var(--os2-tour-ring));
+    border-radius: 14px;
+    animation: os2-tour-pulse 2s ease-in-out infinite;
+  }
+  .os2-tour-cursor {
+    position: fixed;
+    z-index: 60;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: oklch(var(--os2-tour-cursor));
+    pointer-events: none;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  }
+  .os2-tour-cursor-click {
+    animation: os2-tour-click 0.36s ease-out;
+  }
+
+  /* Shared focus ring for every os2 control */
+  .os2-focus:focus-visible {
+    outline: 2px solid oklch(var(--os2-focus));
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .os2-window,
+    .os2-welcome {
+      animation: none;
+    }
+    .os2-icon:hover,
+    .os2-dock-item:hover,
+    .os2-path-card:hover,
+    .os2-widget-dragging {
+      transform: none;
+    }
+    .os2-tour-spotlight,
+    .os2-tour-cursor,
+    .os2-tour-cursor-click {
+      animation: none;
+      transition: none;
+    }
+    .os2-window-minimized {
+      transform: none;
+    }
+    .os2-tray-item {
+      transition: none;
+    }
+    .os2-tray-item:hover {
+      transform: none !important;
+    }
+  }
+
+  /* ============================================================
+     Living Mode (Phase 2) — conversation-first conversational
+     surface that runs alongside Desktop Mode. Additive: consumes
+     only --living-* tokens. One calm column of dialogue; fluid
+     components assemble on demand as cards inside the thread.
+     Mobile-first, ≥44px targets, no horizontal scroll.
+     ============================================================ */
+
+  /* Ground: the room goes quiet — soft sky wash over the ink ground */
+  .living-shell {
+    background-color: oklch(var(--living-ground));
+    background-image: var(--living-sky);
+    color: oklch(var(--living-foreground));
+  }
+  .living-scrim {
+    background: oklch(var(--living-scrim));
+  }
+  /* The top group remains compact; only this single surface shows the active answer. */
+  .living-top-group {
+    width: min(100%, 42rem);
+    margin-inline: auto;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem 0;
+  }
+  .living-context-viewport {
+    width: min(100%, 42rem);
+    min-height: 12rem;
+    margin-inline: auto;
+    border: 1px solid oklch(var(--living-viewport-border));
+    border-radius: 20px;
+    background: oklch(var(--living-viewport));
+    box-shadow: 0 12px 36px -28px oklch(var(--living-foreground) / 0.18);
+    color: oklch(var(--living-foreground));
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .living-answer-enter {
+    animation: living-context-in var(--living-fade-duration) ease-out both;
+  }
+  .living-answer-exit {
+    animation: living-context-out 180ms ease-in both;
+    pointer-events: none;
+  }
+  .living-signin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.75rem 1.25rem;
+    border-radius: 14px;
+    background: oklch(var(--living-signin));
+    color: oklch(var(--living-signin-foreground));
+    font-family: var(--font-body);
+    font-weight: 600;
+    transition: var(--transition-smooth);
+  }
+  .living-signin:hover {
+    filter: brightness(1.08);
+  }
+  .living-signin:focus-visible,
+  .living-context-viewport:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 3px;
+  }
+  .living-history-panel {
+    background: oklch(var(--living-surface));
+    border: 1px solid oklch(var(--living-border));
+    border-radius: 18px;
+    color: oklch(var(--living-foreground));
+  }
+  /* Optional inline feedback for profile retrieval or an actionable error;
+     it never becomes a separate registration gate or persistent card. */
+  .living-personal-status {
+    color: oklch(var(--living-muted));
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .living-personal-status[data-state="error"] {
+    color: oklch(var(--destructive));
+  }
+  .living-low-bandwidth .living-context-viewport {
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .living-answer-enter,
+    .living-answer-exit {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  /* The Sidekick voice orb — a slow breath, never a glow */
+  .living-orb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: var(--living-orb);
+    border: 1px solid oklch(var(--living-cyan) / 0.45);
+    color: oklch(var(--living-foreground));
+    animation: living-breathe 5.2s ease-in-out infinite;
+  }
+  .living-orb-lg {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .living-orb-idle {
+    animation: none;
+  }
+
+  /* Conversation thread — the single readable column */
+  .living-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  .living-turn {
+    display: flex;
+    gap: 0.75rem;
+    animation: living-turn-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .living-turn-user {
+    justify-content: flex-end;
+  }
+  .living-bubble {
+    max-width: 85%;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    background: oklch(var(--living-surface));
+    border: 1px solid oklch(var(--living-border));
+    color: oklch(var(--living-foreground));
+  }
+  .living-bubble-user {
+    border-bottom-right-radius: 6px;
+    background: oklch(var(--living-cyan-soft));
+    border-color: oklch(var(--living-cyan) / 0.4);
+  }
+  .living-bubble-sidekick {
+    border-bottom-left-radius: 6px;
+    background: oklch(var(--living-thread));
+  }
+  .living-bubble-prose {
+    font-family: var(--font-body);
+  }
+
+  /* Fluid component card — assembles inside the thread on demand.
+     Violet edge marks an assembled component; gold marks a preview. */
+  .living-component {
+    width: 100%;
+    border-radius: 18px;
+    background: oklch(var(--living-surface) / 0.96);
+    border: 1px solid oklch(var(--living-border));
+    border-left: 3px solid oklch(var(--living-violet));
+    box-shadow: var(--shadow-living-card, 0 16px 40px -24px rgba(0, 0, 0, 0.45));
+    overflow: hidden;
+    backdrop-filter: blur(18px) saturate(1.1);
+    animation: living-assemble 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .living-component-preview {
+    border-left-color: oklch(var(--living-gold));
+  }
+  .living-component-live {
+    border-left-color: oklch(var(--living-cyan));
+  }
+  .living-component-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    background: oklch(var(--living-surface-raised) / 0.6);
+    border-bottom: 1px solid oklch(var(--living-border));
+  }
+  .living-component-title {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: oklch(var(--living-foreground));
+  }
+  .living-component-body {
+    padding: 0.875rem;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .living-component-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: oklch(var(--living-muted));
+    transition: var(--transition-smooth);
+  }
+  .living-component-control:hover {
+    background: oklch(var(--living-surface-raised));
+    color: oklch(var(--living-foreground));
+  }
+
+  /* Composer — the one persistent input, mobile-first, 44px targets */
+  .living-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 0.5rem;
+    border-radius: 22px;
+    background: oklch(var(--living-surface) / 0.94);
+    border: 1px solid oklch(var(--living-border));
+    box-shadow: var(
+      --shadow-living-composer,
+      0 12px 30px -18px rgba(0, 0, 0, 0.4)
+    );
+    backdrop-filter: blur(20px) saturate(1.2);
+  }
+  .living-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 9rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 16px;
+    background: transparent;
+    color: oklch(var(--living-foreground));
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    resize: none;
+    outline: none;
+  }
+  .living-input::placeholder {
+    color: oklch(var(--living-faint));
+  }
+  .living-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: oklch(var(--living-cyan));
+    color: oklch(var(--living-ground-deep));
+    transition: var(--transition-smooth);
+  }
+  .living-send:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .living-send:disabled {
+    opacity: 0.4;
+    transform: none;
+    filter: none;
+  }
+
+  /* Mode toggle — discreet, always accessible: Living ⇄ Desktop */
+  .living-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-surface) / 0.86);
+    border: 1px solid oklch(var(--living-border));
+    backdrop-filter: blur(16px);
+  }
+  .living-mode-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: oklch(var(--living-muted));
+    transition: var(--transition-smooth);
+  }
+  .living-mode-option-active {
+    background: oklch(var(--living-cyan-soft));
+    color: oklch(var(--living-cyan));
+  }
+
+  /* Confirmation gate — consequential actions pause here for a human */
+  .living-confirm {
+    border-radius: 18px;
+    background: oklch(var(--living-surface-raised));
+    border: 1px solid oklch(var(--living-gold) / 0.5);
+    box-shadow: inset 3px 0 0 oklch(var(--living-gold));
+  }
+  .living-confirm-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: oklch(var(--living-gold));
+  }
+
+  /* Typing indicator — three dots breathing in sequence */
+  .living-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .living-typing-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-muted));
+    animation: living-typing 1.2s ease-in-out infinite;
+  }
+  .living-typing-dot:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .living-typing-dot:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  /* Saved / resumable thread chip */
+  .living-resume {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 32px;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-surface));
+    border: 1px solid oklch(var(--living-border));
+    color: oklch(var(--living-muted));
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: var(--transition-smooth);
+  }
+  .living-resume:hover {
+    border-color: oklch(var(--living-cyan) / 0.5);
+    color: oklch(var(--living-cyan));
+  }
+
+  /* Shared focus ring for every Living control */
+  .living-focus:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .living-orb,
+    .living-turn,
+    .living-component,
+    .living-typing-dot {
+      animation: none;
+    }
+    .living-send:hover {
+      transform: none;
+    }
+  }
+
+  /* Guided tour on the Living surface (public demo) — the same calm
+     caption, highlight and cursor as the desktop tour, drawn with the
+     Living palette so it belongs to the companion's room. */
+  .living-tour-caption {
+    background: oklch(var(--living-surface) / 0.94);
+    border: 1px solid oklch(var(--living-border));
+    border-radius: 16px;
+    box-shadow: 0 24px 48px -24px oklch(var(--living-ground-deep) / 0.45);
+    backdrop-filter: blur(20px);
+  }
+  .living-tour-spotlight {
+    box-shadow: 0 0 0 9999px oklch(var(--living-scrim)), 0 0 0 2px
+      oklch(var(--living-cyan));
+    border-radius: 14px;
+    animation: living-pulse 2.4s ease-in-out infinite;
+  }
+  .living-tour-cursor {
+    position: fixed;
+    z-index: 60;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: oklch(var(--living-foreground));
+    pointer-events: none;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 2px 4px oklch(var(--living-ground-deep) / 0.4));
+  }
+  .living-tour-cursor-click {
+    animation: living-react 0.36s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .living-tour-spotlight,
+    .living-tour-cursor,
+    .living-tour-cursor-click {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  /* ============================================================
+     Living Sidekick (Phase 3) — the elemental companion IS the
+     interface. Additive over Living Mode: consumes only
+     --living-element-* and --living-nature tokens. Earth is the
+     grounded centerpiece; Water/Fire/Air express its states.
+     Mobile-first, ≥44px targets, no horizontal scroll.
+     ============================================================ */
+
+  /* Nature wallpaper — peaceful ground the interface returns to */
+  .living-nature {
+    background-color: oklch(var(--living-ground));
+    background-image: var(--living-nature), var(--living-element-ground);
+    background-size: cover;
+    background-position: center;
+    color: oklch(var(--living-foreground));
+  }
+
+  /* Earth centerpiece — the interconnected companion core. A layered
+     radial that reads as soil, water and light woven into one body. */
+  .living-companion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 9999px;
+    background: var(--living-element-core);
+    border: 1px solid oklch(var(--living-element-ring));
+    box-shadow: 0 0 0 1px oklch(var(--living-element-ring) / 0.6), 0 0 60px
+      -12px oklch(var(--living-element-halo));
+    animation: living-breathe 6.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  /* The circle is a real control: tapping it starts listening. */
+  .living-companion-button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .living-companion-button:hover {
+    transform: scale(1.02);
+  }
+  .living-companion-button:active {
+    transform: scale(0.98);
+  }
+  .living-companion-button:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 6px;
+  }
+  .living-companion-sm {
+    width: 3rem;
+    height: 3rem;
+  }
+  .living-companion-md {
+    width: 6rem;
+    height: 6rem;
+  }
+  .living-companion-xl {
+    width: 12rem;
+    height: 12rem;
+  }
+
+  /* Interconnected element veins — thin orbiting currents that link the
+     four elements around the Earth core. Purely decorative, aria-hidden. */
+  .living-companion-vein {
+    position: absolute;
+    inset: -12%;
+    border-radius: 9999px;
+    border: 1px dashed oklch(var(--living-element-vein));
+    animation: living-orbit 40s linear infinite;
+    pointer-events: none;
+  }
+  .living-companion-vein-inner {
+    inset: 8%;
+    border-style: solid;
+    border-color: oklch(var(--living-element-ring) / 0.5);
+    animation-duration: 26s;
+    animation-direction: reverse;
+  }
+
+  /* Companion states — each element expresses a conversational mood.
+     idle/resting breathe; listening = Water; thinking = Air; speaking = Fire;
+     exploring = Earth. Motion is subtle and fully reduced-motion aware. */
+  .living-companion[data-state="listening"] {
+    border-color: oklch(var(--living-element-water) / 0.6);
+    box-shadow: 0 0 0 1px oklch(var(--living-element-water) / 0.4), 0 0 70px
+      -10px oklch(var(--living-element-water) / 0.35);
+    animation-duration: 3.6s;
+  }
+  /* Listening is unmistakable even with motion off: a static Water ring and a
+     brighter core, so a tap always shows the companion is listening. */
+  .living-companion-listening {
+    border-color: oklch(var(--living-element-water) / 0.9);
+    box-shadow: 0 0 0 3px oklch(var(--living-element-water) / 0.55), 0 0 0 9px
+      oklch(var(--living-element-water) / 0.16), 0 0 80px -8px
+      oklch(var(--living-element-water) / 0.5);
+  }
+  .living-companion-listening .living-companion-glyph {
+    color: oklch(var(--living-element-water));
+    filter: drop-shadow(0 1px 8px oklch(var(--living-element-water) / 0.5));
+  }
+  .living-companion[data-state="thinking"] {
+    border-color: oklch(var(--living-element-air) / 0.55);
+    animation: living-drift 4.8s ease-in-out infinite;
+  }
+  .living-companion[data-state="speaking"] {
+    border-color: oklch(var(--living-element-fire) / 0.6);
+    box-shadow: 0 0 0 1px oklch(var(--living-element-fire) / 0.4), 0 0 80px -8px
+      oklch(var(--living-element-fire) / 0.34);
+    animation: living-pulse 2.4s ease-in-out infinite;
+  }
+  .living-companion[data-state="exploring"] {
+    border-color: oklch(var(--living-element-earth) / 0.6);
+    animation-duration: 7.6s;
+  }
+  .living-companion[data-state="resting"] {
+    animation-duration: 9s;
+    opacity: 0.92;
+  }
+  .living-companion[data-state="reacting"] {
+    animation: living-react 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Working — Earth in motion: a steady, grounded pulse distinct from the
+     airy drift of thinking and the bright pulse of speaking. */
+  .living-companion[data-state="working"] {
+    border-color: oklch(var(--living-element-earth) / 0.7);
+    box-shadow: 0 0 0 1px oklch(var(--living-element-earth) / 0.45), 0 0 70px
+      -10px oklch(var(--living-element-earth) / 0.4);
+    animation: living-work 2.8s ease-in-out infinite;
+  }
+
+  /* The visible state caption beneath the companion — plain, quiet, legible */
+  .living-companion-caption {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: oklch(var(--living-muted));
+  }
+
+  /* The visible label under the companion that says what a tap will do */
+  .living-companion-activate {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: oklch(var(--living-cyan));
+  }
+
+  /* The element glyph sits inside the core, tinted to the active state */
+  .living-companion-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: oklch(var(--living-element-earth));
+    filter: drop-shadow(0 1px 6px oklch(var(--living-element-earth) / 0.35));
+  }
+
+  /* Minimal control cluster — microphone, typing, camera, Work Mode only.
+     Frosted, floating over the nature ground, ≥44px targets. */
+  .living-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-control));
+    border: 1px solid oklch(var(--living-control-border));
+    box-shadow: var(
+      --shadow-living-composer,
+      0 12px 30px -18px rgba(0, 0, 0, 0.4)
+    );
+    backdrop-filter: blur(20px) saturate(1.2);
+  }
+  .living-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    color: oklch(var(--living-muted));
+    transition: var(--transition-smooth);
+  }
+  .living-control:hover {
+    background: oklch(var(--living-surface-raised) / 0.7);
+    color: oklch(var(--living-foreground));
+  }
+  .living-control:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+  }
+  .living-control-active {
+    background: oklch(var(--living-element-water) / 0.16);
+    color: oklch(var(--living-element-water));
+  }
+  .living-control-record {
+    background: oklch(var(--living-element-fire) / 0.16);
+    color: oklch(var(--living-element-fire));
+    animation: living-pulse 1.8s ease-in-out infinite;
+  }
+  .living-control-work {
+    width: auto;
+    padding-inline: 0.875rem;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* Peaceful-return hint — the quiet line that says the room is resting */
+  .living-rest-hint {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: oklch(var(--living-faint));
+  }
+
+  /* Silent / low-bandwidth: drop the halo and glass when motion or data
+     is scarce, keeping the companion legible without any animation. */
+  .living-low-bandwidth .living-companion,
+  .living-low-bandwidth .living-companion-vein {
+    animation: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .living-companion,
+    .living-companion[data-state],
+    .living-companion-vein,
+    .living-control-record {
+      animation: none;
+    }
+    .living-control:hover {
+      transform: none;
+    }
+    .living-companion-button:hover,
+    .living-companion-button:active {
+      transform: none;
+    }
+  }
+
+  /* ============================================================
+     Living Intelligence (Phase 4) — voice states, provider gateway,
+     usage metering and synchronized draft panels. Additive over
+     Living Mode: consumes only --living-intel-* plus the existing
+     --living-* accents. Source truth is always visible: cyan =
+     active model, gold = deterministic fallback, red = blocked.
+     Mobile-first, ≥44px targets, no horizontal scroll.
+     ============================================================ */
+
+  /* Voice state ring — a single legible label + a steady ring, distinct per
+     state and fully readable with motion off. */
+  .living-voice-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-intel-panel) / 0.9);
+    border: 1px solid oklch(var(--living-intel-divider));
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: oklch(var(--living-muted));
+    backdrop-filter: blur(14px);
+  }
+  .living-voice-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-intel-voice-resting));
+  }
+  .living-voice-state[data-state="listening"] {
+    color: oklch(var(--living-intel-voice-listening));
+    border-color: oklch(var(--living-intel-voice-listening) / 0.5);
+  }
+  .living-voice-state[data-state="listening"] .living-voice-dot {
+    background: oklch(var(--living-intel-voice-listening));
+    animation: living-pulse 1.6s ease-in-out infinite;
+  }
+  .living-voice-state[data-state="thinking"] {
+    color: oklch(var(--living-intel-voice-thinking));
+    border-color: oklch(var(--living-intel-voice-thinking) / 0.45);
+  }
+  .living-voice-state[data-state="thinking"] .living-voice-dot {
+    background: oklch(var(--living-intel-voice-thinking));
+    animation: living-drift 2.4s ease-in-out infinite;
+  }
+  .living-voice-state[data-state="speaking"] {
+    color: oklch(var(--living-intel-voice-speaking));
+    border-color: oklch(var(--living-intel-voice-speaking) / 0.5);
+  }
+  .living-voice-state[data-state="speaking"] .living-voice-dot {
+    background: oklch(var(--living-intel-voice-speaking));
+    animation: living-pulse 1.2s ease-in-out infinite;
+  }
+  .living-voice-state[data-state="working"] {
+    color: oklch(var(--living-intel-voice-working));
+    border-color: oklch(var(--living-intel-voice-working) / 0.5);
+  }
+  .living-voice-state[data-state="working"] .living-voice-dot {
+    background: oklch(var(--living-intel-voice-working));
+    animation: living-work 2.8s ease-in-out infinite;
+  }
+  .living-voice-state[data-state="muted"] {
+    color: oklch(var(--living-intel-voice-muted));
+    border-color: oklch(var(--living-intel-voice-muted) / 0.5);
+  }
+  .living-voice-state[data-state="muted"] .living-voice-dot {
+    background: oklch(var(--living-intel-voice-muted));
+  }
+
+  /* Source-of-answer chip — always states plainly where an answer came from */
+  .living-source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 26px;
+    padding: 0.15rem 0.55rem;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.6rem;
+    font-weight: 600;
+  }
+  .living-source-active {
+    color: oklch(var(--living-intel-source-active));
+    background: oklch(var(--living-intel-source-active-soft));
+  }
+  .living-source-fallback {
+    color: oklch(var(--living-intel-source-fallback));
+    background: oklch(var(--living-intel-source-fallback-soft));
+    border-style: dashed;
+  }
+  .living-source-blocked {
+    color: oklch(var(--living-intel-source-blocked));
+    background: oklch(var(--living-intel-source-blocked-soft));
+  }
+
+  /* Provider gateway — settings panel + provider rows */
+  .living-intel-panel {
+    background: oklch(var(--living-intel-panel));
+    border: 1px solid oklch(var(--living-intel-divider));
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .living-intel-panel-alt {
+    background: oklch(var(--living-intel-panel-alt));
+  }
+  .living-intel-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid oklch(var(--living-intel-divider) / 0.7);
+    color: oklch(var(--living-foreground));
+    text-align: left;
+    transition: var(--transition-smooth);
+  }
+  .living-intel-row:last-child {
+    border-bottom: none;
+  }
+  .living-intel-row:hover {
+    background: oklch(var(--living-intel-row-hover));
+  }
+  .living-intel-row-selected {
+    background: oklch(var(--living-intel-row-selected));
+    box-shadow: inset 3px 0 0 oklch(var(--living-intel-source-active));
+  }
+  .living-intel-health {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    background: oklch(var(--living-intel-health-idle));
+  }
+  .living-intel-health-ok {
+    background: oklch(var(--living-intel-health-ok));
+  }
+  .living-intel-health-warn {
+    background: oklch(var(--living-intel-health-warn));
+  }
+  .living-intel-health-error {
+    background: oklch(var(--living-intel-health-error));
+  }
+
+  /* Usage meter — requests, tokens, estimated cost and remaining quota */
+  .living-intel-meter {
+    height: 6px;
+    border-radius: 9999px;
+    background: oklch(var(--living-intel-meter-track));
+    overflow: hidden;
+  }
+  .living-intel-meter-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: oklch(var(--living-intel-meter-fill));
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .living-intel-meter-warn {
+    background: oklch(var(--living-intel-meter-warn));
+  }
+  .living-intel-meter-over {
+    background: oklch(var(--living-intel-meter-over));
+  }
+  .living-intel-figure {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: oklch(var(--living-foreground));
+  }
+  .living-intel-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: oklch(var(--living-muted));
+  }
+
+  /* Synchronized draft panel — drafts, confirmed and executed are distinct */
+  .living-draft-panel {
+    border-radius: 18px;
+    background: oklch(var(--living-surface) / 0.97);
+    border: 1px solid oklch(var(--living-border));
+    border-left: 3px solid oklch(var(--living-intel-draft));
+    box-shadow: var(--shadow-living-card, 0 16px 40px -24px rgba(0, 0, 0, 0.45));
+    overflow: hidden;
+    animation: living-assemble 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .living-draft-panel-confirmed {
+    border-left-color: oklch(var(--living-intel-confirmed));
+  }
+  .living-draft-panel-executed {
+    border-left-color: oklch(var(--living-intel-executed));
+  }
+  .living-draft-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.58rem;
+    font-weight: 600;
+  }
+  .living-draft-badge-draft {
+    color: oklch(var(--living-intel-draft));
+    background: oklch(var(--living-intel-draft-soft));
+    border: 1px dashed oklch(var(--living-intel-draft));
+  }
+  .living-draft-badge-confirmed {
+    color: oklch(var(--living-intel-confirmed));
+    background: oklch(var(--living-intel-confirmed-soft));
+    border: 1px solid oklch(var(--living-intel-confirmed));
+  }
+  .living-draft-badge-executed {
+    color: oklch(var(--living-intel-executed));
+    background: oklch(var(--living-intel-executed-soft));
+    border: 1px solid oklch(var(--living-intel-executed));
+  }
+  /* The synchronized field — a draft value the person can edit in place while
+     conversing; the Sidekick continues from the updated state. */
+  .living-sync-field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: oklch(var(--living-intel-panel-alt));
+    border: 1px solid oklch(var(--living-intel-divider));
+    color: oklch(var(--living-foreground));
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    transition: var(--transition-smooth);
+  }
+  .living-sync-field:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 1px;
+    border-color: oklch(var(--living-intel-source-active) / 0.6);
+    box-shadow: 0 0 0 4px oklch(var(--living-intel-sync-glow));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .living-voice-state .living-voice-dot,
+    .living-draft-panel {
+      animation: none;
+    }
+    .living-intel-meter-fill {
+      transition: none;
+    }
+  }
+  .living-low-bandwidth .living-voice-state,
+  .living-low-bandwidth .living-intel-panel,
+  .living-low-bandwidth .living-draft-panel {
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  @media (min-width: 768px) {
+    .living-intel-row {
+      min-height: 52px;
+    }
+  }
+}
+
+/* ============================================================
+   SOV — Focus Mode living canvas. Conversation is the interface:
+   Kin + captions + one dock. Apps emerge in place and leave.
+   Mobile-first, 44px targets, safe-area aware, no overlap:
+   .sov-shell is a 3-row grid so header, stage and dock never stack.
+   ============================================================ */
+@layer utilities {
+  .sov-shell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    color: oklch(var(--living-foreground));
+    font-family: var(--font-body);
+  }
+
+  /* Environment scenes — set data-scene on .sov-canvas */
+  .sov-canvas {
+    --sov-scene-a: 0.99 0.007 185;
+    --sov-scene-b: 0.972 0.012 175;
+    --sov-scene-c: 0.945 0.02 155;
+    --sov-scene-glint: 0.79 0.085 185 / 0.18;
+    --sov-scene-land: 0.52 0.07 150 / 0.16;
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(
+        80% 50% at 50% 0%,
+        oklch(var(--sov-scene-glint)) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        oklch(var(--sov-scene-a)) 0%,
+        oklch(var(--sov-scene-b)) 52%,
+        oklch(var(--sov-scene-c)) 100%
+      );
+    transition: background 0.8s ease;
+  }
+  .sov-canvas::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 38%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        70% 60% at 22% 100%,
+        oklch(var(--sov-scene-land)) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        80% 50% at 82% 100%,
+        oklch(var(--sov-scene-land)) 0%,
+        transparent 72%
+      );
+  }
+  .sov-canvas[data-scene="cedar"] {
+    --sov-scene-a: 0.975 0.012 140;
+    --sov-scene-b: 0.95 0.022 145;
+    --sov-scene-c: 0.9 0.035 150;
+    --sov-scene-glint: 0.85 0.08 120 / 0.2;
+    --sov-scene-land: 0.42 0.08 150 / 0.2;
+  }
+  .sov-canvas[data-scene="meadow"] {
+    --sov-scene-a: 0.985 0.018 100;
+    --sov-scene-b: 0.965 0.03 115;
+    --sov-scene-c: 0.93 0.045 125;
+    --sov-scene-glint: 0.9 0.1 90 / 0.24;
+    --sov-scene-land: 0.6 0.1 125 / 0.18;
+  }
+  .sov-canvas[data-scene="shoreline"] {
+    --sov-scene-a: 0.985 0.012 220;
+    --sov-scene-b: 0.965 0.02 210;
+    --sov-scene-c: 0.94 0.025 80;
+    --sov-scene-glint: 0.82 0.07 220 / 0.2;
+    --sov-scene-land: 0.75 0.06 80 / 0.22;
+  }
+  .sov-canvas[data-scene="aurora"] {
+    --sov-scene-a: 0.96 0.02 280;
+    --sov-scene-b: 0.955 0.022 200;
+    --sov-scene-c: 0.93 0.03 165;
+    --sov-scene-glint: 0.8 0.09 165 / 0.22;
+    --sov-scene-land: 0.5 0.05 240 / 0.16;
+  }
+  .dark .sov-canvas {
+    --sov-scene-a: 0.19 0.027 175;
+    --sov-scene-b: 0.14 0.021 165;
+    --sov-scene-c: 0.11 0.022 165;
+    --sov-scene-glint: 0.79 0.085 185 / 0.1;
+    --sov-scene-land: 0.5 0.09 155 / 0.16;
+  }
+  .dark .sov-canvas[data-scene="cedar"] {
+    --sov-scene-a: 0.18 0.03 145;
+    --sov-scene-b: 0.13 0.025 150;
+    --sov-scene-c: 0.1 0.02 150;
+    --sov-scene-glint: 0.7 0.1 140 / 0.1;
+    --sov-scene-land: 0.42 0.08 150 / 0.22;
+  }
+  .dark .sov-canvas[data-scene="meadow"] {
+    --sov-scene-a: 0.2 0.03 115;
+    --sov-scene-b: 0.15 0.025 125;
+    --sov-scene-c: 0.11 0.02 130;
+    --sov-scene-glint: 0.85 0.1 90 / 0.08;
+    --sov-scene-land: 0.5 0.09 125 / 0.18;
+  }
+  .dark .sov-canvas[data-scene="shoreline"] {
+    --sov-scene-a: 0.2 0.03 225;
+    --sov-scene-b: 0.15 0.025 220;
+    --sov-scene-c: 0.12 0.02 230;
+    --sov-scene-glint: 0.8 0.08 220 / 0.1;
+    --sov-scene-land: 0.55 0.05 80 / 0.14;
+  }
+  .dark .sov-canvas[data-scene="aurora"] {
+    --sov-scene-a: 0.17 0.04 285;
+    --sov-scene-b: 0.14 0.035 195;
+    --sov-scene-c: 0.1 0.02 170;
+    --sov-scene-glint: 0.78 0.13 165 / 0.14;
+    --sov-scene-land: 0.6 0.14 300 / 0.1;
+  }
+
+  /* Header — tiny wordmark, transparent, safe-area top */
+  .sov-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 56px;
+    padding: max(0.5rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-right)) 0.5rem
+      max(1rem, env(safe-area-inset-left));
+    /* No z-index: the header must not form a stacking context, so the menu
+       sheet (z-50) and scrim (z-40) it renders paint above the dock (z-20). */
+    position: relative;
+  }
+  .sov-wordmark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: oklch(var(--living-foreground));
+  }
+
+  /* Stage — one viewport, never scrolls itself: the orb block stays put and
+     the single focus slot below it is the only internal scroller. */
+  .sov-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 0.25rem max(1rem, env(safe-area-inset-right)) 0.25rem
+      max(1rem, env(safe-area-inset-left));
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sov-stage > * {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .sov-orb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    width: 100%;
+    padding-top: 0.25rem;
+  }
+  .sov-stage > .sov-focus {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .sov-focus {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    padding-bottom: 0.75rem;
+  }
+  .sov-focus > * {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  /* A visual, app, panel or camera is active: Kin shrinks, words step aside */
+  .sov-stage[data-compact="true"] .sov-kin {
+    width: 3rem;
+    height: 3rem;
+    box-shadow: 0 0 0 5px oklch(var(--kin-a) / 0.08);
+  }
+  .sov-stage[data-compact="true"] .sov-kin-name {
+    font-size: 0.875rem;
+  }
+  /* With an app open, cinematic phrases and the greeting step aside; a
+     dictionary moment stays as a slim strip in the flow above the focus
+     slot, so it never covers the app window's content or controls. */
+  .sov-stage[data-compact="true"] .sov-word-stage {
+    min-height: 0;
+    max-width: 34rem;
+  }
+  .sov-stage[data-compact="true"]
+    .sov-word-stage:not([data-content="dictionary"]) {
+    display: none;
+  }
+  /* The latest Kin line above an active focus item stays short */
+  .sov-latest-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    width: 100%;
+    max-width: 34rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: oklch(var(--sov-caption-kin));
+  }
+  .sov-footer {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0
+      max(1rem, env(safe-area-inset-left));
+  }
+  /* Signed-out welcome: wordmark, orb, one line, one button */
+  .sov-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    min-height: 0;
+    overflow: hidden;
+    padding: 1rem max(1.5rem, env(safe-area-inset-right))
+      max(1.5rem, env(safe-area-inset-bottom))
+      max(1.5rem, env(safe-area-inset-left));
+  }
+  .sov-welcome .sov-kin {
+    width: 7rem;
+    height: 7rem;
+  }
+  @media (max-height: 640px) {
+    .sov-kin {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+    .sov-word-stage {
+      min-height: clamp(2.5rem, 10vh, 5rem);
+    }
+    .sov-welcome {
+      gap: 1.25rem;
+    }
+  }
+
+  /* Kin avatar — data-avatar: pebble | droplet | ember | breeze | sprout */
+  .sov-kin {
+    --kin-a: var(--living-element-earth);
+    --kin-b: var(--living-element-water);
+    --kin-shape: 48% 52% 46% 54% / 55% 48% 52% 45%;
+    position: relative;
+    width: 6rem;
+    height: 6rem;
+    flex-shrink: 0;
+    border-radius: var(--kin-shape);
+    background: radial-gradient(
+        60% 55% at 38% 30%,
+        oklch(0.99 0.01 120 / 0.55) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 90% at 50% 60%,
+        oklch(var(--kin-a)) 0%,
+        oklch(var(--kin-b)) 100%
+      );
+    box-shadow: 0 0 0 10px oklch(var(--kin-a) / 0.08), 0 18px 40px -18px
+      oklch(var(--kin-b) / 0.6);
+    transition: opacity 0.5s ease, filter 0.5s ease, border-radius 0.8s ease,
+      box-shadow 0.4s ease;
+    animation: living-breathe 6s ease-in-out infinite;
+  }
+  .sov-kin[data-avatar="droplet"] {
+    --kin-a: var(--living-element-water);
+    --kin-b: var(--living-element-water-deep);
+    --kin-shape: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  }
+  .sov-kin[data-avatar="ember"] {
+    --kin-a: var(--living-element-fire);
+    --kin-b: var(--living-element-fire-deep);
+    --kin-shape: 50% 50% 48% 48% / 64% 64% 36% 36%;
+  }
+  .sov-kin[data-avatar="breeze"] {
+    --kin-a: var(--living-element-air);
+    --kin-b: var(--living-element-water);
+    --kin-shape: 50%;
+  }
+  .sov-kin[data-avatar="sprout"] {
+    --kin-a: var(--living-element-earth);
+    --kin-b: var(--living-element-earth-deep);
+    --kin-shape: 58% 12% 58% 12%;
+  }
+  .sov-kin[data-state="listening"] {
+    box-shadow: 0 0 0 6px oklch(var(--living-element-water) / 0.22), 0 0 0 16px
+      oklch(var(--living-element-water) / 0.08), 0 18px 40px -18px
+      oklch(var(--kin-b) / 0.6);
+    animation: living-pulse 1.8s ease-in-out infinite;
+  }
+  .sov-kin[data-state="thinking"] {
+    animation: living-drift 2.6s ease-in-out infinite;
+  }
+  .sov-kin[data-state="speaking"] {
+    box-shadow: 0 0 0 6px oklch(var(--living-element-fire) / 0.2), 0 18px 40px
+      -18px oklch(var(--kin-b) / 0.6);
+    animation: living-pulse 1.2s ease-in-out infinite;
+  }
+  .sov-kin[data-state="resting"] {
+    opacity: 0.82;
+    animation-duration: 9s;
+  }
+  .sov-kin[data-state="quiet"],
+  .sov-canvas[data-quiet="true"] .sov-kin {
+    opacity: 0.5;
+    filter: saturate(0.4);
+    animation: none;
+    box-shadow: 0 0 0 1px oklch(var(--sov-quiet) / 0.35);
+  }
+  .sov-kin-name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    color: oklch(var(--living-foreground));
+  }
+
+  /* Live captions — one line per speaker, readable over any scene */
+  .sov-captions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 34rem;
+  }
+  .sov-caption {
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+    background: oklch(var(--sov-caption-bg));
+    backdrop-filter: blur(12px);
+    font-size: 1rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+    color: oklch(var(--sov-caption-kin));
+    animation: sov-caption-in 0.24s ease-out both;
+  }
+  .sov-caption[data-speaker="you"] {
+    color: oklch(var(--sov-caption-you));
+    font-size: 0.9375rem;
+  }
+  .sov-caption-speaker {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: oklch(var(--sov-caption-label));
+  }
+
+  /* Dock — mic is the only primary; type + camera + overflow are quiet */
+  .sov-dock {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin: 0 auto max(0.75rem, env(safe-area-inset-bottom));
+    padding: 0.5rem 0.75rem;
+    border-radius: 9999px;
+    background: oklch(var(--sov-dock));
+    border: 1px solid oklch(var(--sov-dock-border));
+    backdrop-filter: blur(16px);
+  }
+  .sov-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    color: oklch(var(--living-muted));
+    transition: var(--transition-smooth);
+  }
+  .sov-control:hover {
+    color: oklch(var(--living-foreground));
+    background: oklch(var(--living-foreground) / 0.06);
+  }
+  .sov-control:focus-visible,
+  .sov-mic:focus-visible,
+  .sov-overflow:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+  }
+  .sov-mic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: oklch(var(--sov-mic));
+    color: oklch(var(--sov-mic-foreground));
+    transition: var(--transition-smooth);
+  }
+  .sov-mic[data-live="true"] {
+    background: oklch(var(--sov-mic-live));
+    box-shadow: 0 0 0 6px oklch(var(--sov-mic-live) / 0.18);
+  }
+
+  /* Overflow — discreet, dims when idle, never invisible to focus */
+  .sov-overflow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    color: oklch(var(--living-muted));
+    transition: opacity 0.6s ease, color 0.3s ease, background-color 0.3s ease;
+  }
+  .sov-overflow[data-dimmed="true"] {
+    opacity: 0.3;
+  }
+  .sov-overflow:hover,
+  .sov-overflow:focus-visible {
+    opacity: 1;
+    background: oklch(var(--living-foreground) / 0.06);
+  }
+
+  /* Temporary sheet — bottom on mobile, floating card on md+ */
+  .sov-sheet-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: oklch(var(--sov-sheet-scrim));
+    animation: scrim-in 0.24s ease-out both;
+  }
+  .sov-sheet {
+    position: fixed;
+    z-index: 50;
+    inset: auto 0 0 0;
+    max-height: 82dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    background: oklch(var(--sov-sheet));
+    border-top: 1px solid oklch(var(--living-border));
+    box-shadow: 0 -20px 50px -24px rgba(0, 0, 0, 0.35);
+    animation: sov-sheet-up 0.32s var(--sov-ease-emerge) both;
+  }
+  .sov-sheet-handle {
+    width: 2.5rem;
+    height: 4px;
+    margin: 0.25rem auto 0.75rem;
+    border-radius: 9999px;
+    background: oklch(var(--sov-handle));
+  }
+  .sov-sheet-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    text-align: left;
+    color: oklch(var(--living-foreground));
+    transition: var(--transition-smooth);
+  }
+  .sov-sheet-row:hover {
+    background: oklch(var(--living-foreground) / 0.05);
+  }
+
+  /* Emergent app / visual — one at a time, replaces in place */
+  .sov-emerge {
+    width: 100%;
+    max-width: 42rem;
+    border-radius: 22px;
+    background: oklch(var(--sov-emerge));
+    border: 1px solid oklch(var(--sov-emerge-border));
+    box-shadow: 0 24px 56px -30px rgba(10, 30, 25, 0.38);
+    overflow-x: clip;
+    overflow-y: visible;
+    animation: sov-emerge-in 0.38s var(--sov-ease-emerge) both;
+  }
+  .sov-emerge[data-leaving="true"] {
+    animation: sov-emerge-out 0.22s var(--sov-ease-leave) both;
+  }
+  .sov-emerge-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    background: oklch(var(--sov-emerge-bar));
+    border-bottom: 1px solid oklch(var(--sov-emerge-border));
+  }
+  .sov-emerge-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  /* Quiet Work — Kin silenced, app stays */
+  .sov-quiet-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding: 0.25rem 0.875rem;
+    border-radius: 9999px;
+    background: oklch(var(--sov-quiet-soft));
+    border: 1px solid oklch(var(--sov-quiet) / 0.4);
+    color: oklch(var(--sov-quiet));
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  /* Calm due notice — warm paper, gold mark, wrapped 44px actions */
+  .sov-notice {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.875rem 1rem;
+    border-radius: 18px;
+    background: oklch(var(--sov-notice));
+    border: 1px solid oklch(var(--sov-notice-border));
+    box-shadow: inset 3px 0 0 oklch(var(--sov-notice-mark));
+    color: oklch(var(--living-foreground));
+    animation: sov-caption-in 0.3s ease-out both;
+  }
+  .sov-notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .sov-notice-action {
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid oklch(var(--living-border));
+    background: oklch(var(--living-surface) / 0.7);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: oklch(var(--living-foreground));
+    transition: var(--transition-smooth);
+  }
+  .sov-notice-action:hover {
+    border-color: oklch(var(--living-border-strong));
+  }
+
+  /* Delivery status chips */
+  .sov-chip {
+    --sov-chip: var(--sov-status-scheduled);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 24px;
+    padding: 0.1rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid oklch(var(--sov-chip) / 0.45);
+    background: oklch(var(--sov-chip) / 0.1);
+    color: oklch(var(--sov-chip));
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sov-chip[data-status="delivered"] {
+    --sov-chip: var(--sov-status-delivered);
+  }
+  .sov-chip[data-status="snoozed"] {
+    --sov-chip: var(--sov-status-snoozed);
+  }
+  .sov-chip[data-status="missed"] {
+    --sov-chip: var(--sov-status-missed);
+  }
+  .sov-chip[data-status="cancelled"] {
+    --sov-chip: var(--sov-status-cancelled);
+  }
+  .sov-chip[data-status="failed"] {
+    --sov-chip: var(--sov-status-failed);
+  }
+  .sov-chip[data-status="pending"] {
+    --sov-chip: var(--sov-capability-pending);
+    border-style: dashed;
+  }
+
+  /* Honest capability status — working solid, pending dashed */
+  .sov-capability {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid oklch(var(--living-border));
+    color: oklch(var(--living-foreground));
+  }
+  .sov-capability[data-status="pending"] {
+    border-style: dashed;
+    color: oklch(var(--living-muted));
+  }
+  .sov-capability-mark {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: oklch(var(--sov-capability-working));
+  }
+  .sov-capability[data-status="pending"] .sov-capability-mark {
+    background: transparent;
+    border: 2px solid oklch(var(--sov-capability-pending));
+  }
+
+  /* Personalization swatches (scene / avatar pickers) */
+  .sov-swatch {
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    transition: var(--transition-smooth);
+  }
+  .sov-swatch[aria-pressed="true"],
+  .sov-swatch[data-selected="true"] {
+    border-color: oklch(var(--living-focus));
+  }
+
+  @media (min-width: 768px) {
+    .sov-shell {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .sov-stage {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .sov-kin {
+      width: 7.5rem;
+      height: 7.5rem;
+    }
+    .sov-sheet {
+      inset: auto auto 1.5rem 50%;
+      width: min(28rem, calc(100% - 3rem));
+      transform: translateX(-50%);
+      border-radius: 24px;
+      border: 1px solid oklch(var(--living-border));
+      animation: sov-caption-in 0.24s ease-out both;
+    }
+    .sov-caption {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .living-low-bandwidth .sov-canvas::before {
+    display: none;
+  }
+  .living-low-bandwidth .sov-caption,
+  .living-low-bandwidth .sov-dock {
+    backdrop-filter: none;
+  }
+  .living-low-bandwidth .sov-kin {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sov-kin,
+    .sov-kin[data-state] {
+      animation: none;
+    }
+    .sov-emerge,
+    .sov-emerge[data-leaving="true"],
+    .sov-sheet,
+    .sov-caption,
+    .sov-notice {
+      animation: living-context-in 0.01ms both;
+    }
+    .sov-canvas,
+    .sov-overflow {
+      transition: none;
+    }
+  }
+
+  /* ── Cinematic words — greetings, words, phrases, key ideas ───────────
+     Additive layer on the Living canvas. Moods pair with scenes by default
+     and can be overridden per word via data-mood. */
+  :root {
+    --sov-word-ink: 0.2 0.04 200;
+    --sov-word-soft: 0.4 0.04 200;
+    --sov-word-note: 0.45 0.08 75;
+    --sov-word-halo: 0 0 0 / 0;
+    --sov-mood-calm: 0.42 0.08 185;
+    --sov-mood-warm: 0.5 0.11 72;
+    --sov-mood-energetic: 0.52 0.15 40;
+    --sov-mood-reflective: 0.45 0.12 295;
+    --sov-mood-ceremonial: 0.44 0.08 85;
+    --sov-prov-illustration: 0.45 0.12 295;
+    --sov-prov-draft: 0.5 0.11 72;
+    --sov-prov-record: 0.42 0.08 185;
+    --sov-mask: 0.88 0.012 200;
+    --sov-mask-hatch: 0.8 0.015 200;
+    --sov-word-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Discovery tour, Exhibition and Future Concepts — additive only.
+       Tour plate/ring reuse --sov-caption-bg and --living-focus. */
+    --sov-tour-scrim: 0.19 0.035 170 / 0.22;
+    --sov-tour-track: 0.865 0.023 165 / 0.7;
+    --sov-tour-fill: 0.36 0.075 185;
+    --sov-spotlight: 0.36 0.075 185;
+    --sov-spotlight-halo: 0.36 0.075 185 / 0.16;
+    /* Future Concept = solid ink fill (provenance pills are tinted) */
+    --sov-concept: 0.26 0.04 265;
+    --sov-concept-foreground: 0.97 0.012 85;
+    --sov-concept-mark: 0.82 0.13 88;
+    /* AI-generated = square neutral outline, never a provenance hue */
+    --sov-ai-mark: 0.42 0.03 200;
+    /* Exhibition is always the cinematic night set, in either theme */
+    --sov-exhibit-ground: 0.1 0.02 165;
+    --sov-exhibit-foreground: 0.97 0.01 155;
+    --sov-exhibit-muted: 0.8 0.02 160;
+    --sov-exhibit-control: 0.16 0.022 165 / 0.72;
+    --sov-exhibit-border: 0.97 0.01 155 / 0.16;
+    --sov-exhibit-veil: linear-gradient(
+      180deg,
+      oklch(0.1 0.02 165 / 0) 40%,
+      oklch(0.1 0.02 165 / 0.6) 72%,
+      oklch(0.1 0.02 165 / 0.92) 100%
+    );
+  }
+  .dark {
+    --sov-word-ink: 0.97 0.012 190;
+    --sov-word-soft: 0.8 0.04 195;
+    --sov-word-note: 0.8 0.09 85;
+    --sov-word-halo: 0.79 0.085 185 / 0.16;
+    --sov-mood-calm: 0.79 0.085 185;
+    --sov-mood-warm: 0.84 0.12 80;
+    --sov-mood-energetic: 0.78 0.14 45;
+    --sov-mood-reflective: 0.78 0.1 295;
+    --sov-mood-ceremonial: 0.86 0.1 90;
+    --sov-prov-illustration: 0.78 0.1 295;
+    --sov-prov-draft: 0.84 0.12 80;
+    --sov-prov-record: 0.79 0.085 185;
+    --sov-mask: 0.26 0.02 200;
+    --sov-mask-hatch: 0.32 0.025 200;
+
+    --sov-tour-scrim: 0.08 0.015 165 / 0.42;
+    --sov-tour-track: 0.34 0.035 160 / 0.7;
+    --sov-tour-fill: 0.79 0.085 185;
+    --sov-spotlight: 0.79 0.085 185;
+    --sov-spotlight-halo: 0.79 0.085 185 / 0.2;
+    --sov-concept: 0.92 0.03 85;
+    --sov-concept-foreground: 0.16 0.022 165;
+    --sov-concept-mark: 0.6 0.12 78;
+    --sov-ai-mark: 0.76 0.02 160;
+  }
+
+  /* Scene → default mood pairing */
+  .sov-canvas {
+    --sov-word-accent: var(--sov-mood-calm);
+  }
+  .sov-canvas[data-scene="cedar"] {
+    --sov-word-accent: var(--sov-mood-reflective);
+  }
+  .sov-canvas[data-scene="meadow"] {
+    --sov-word-accent: var(--sov-mood-warm);
+  }
+  .sov-canvas[data-scene="shoreline"] {
+    --sov-word-accent: var(--sov-mood-energetic);
+  }
+  .sov-canvas[data-scene="aurora"] {
+    --sov-word-accent: var(--sov-mood-ceremonial);
+  }
+
+  /* Stage reserves height so words never shift Kin, captions or dock */
+  .sov-word-stage {
+    --sov-word-weight: 380;
+    --sov-word-tracking: -0.018em;
+    --sov-word-style: normal;
+    --sov-word-case: none;
+    --sov-word-scale: 1;
+    --sov-word-dur: 1.3s;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 40rem;
+    min-height: clamp(6rem, 22vh, 14rem);
+    padding-inline: 0.25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+  .sov-word-stage > * {
+    grid-area: 1 / 1;
+  }
+  .sov-word-stage[data-mood="calm"],
+  .sov-word[data-mood="calm"] {
+    --sov-word-accent: var(--sov-mood-calm);
+    --sov-word-weight: 360;
+    --sov-word-dur: 1.5s;
+  }
+  .sov-word-stage[data-mood="warm"],
+  .sov-word[data-mood="warm"] {
+    --sov-word-accent: var(--sov-mood-warm);
+    --sov-word-weight: 460;
+    --sov-word-tracking: -0.012em;
+    --sov-word-dur: 1.1s;
+  }
+  .sov-word-stage[data-mood="energetic"],
+  .sov-word[data-mood="energetic"] {
+    --sov-word-accent: var(--sov-mood-energetic);
+    --sov-word-weight: 620;
+    --sov-word-tracking: -0.032em;
+    --sov-word-dur: 0.7s;
+  }
+  .sov-word-stage[data-mood="reflective"],
+  .sov-word[data-mood="reflective"] {
+    --sov-word-accent: var(--sov-mood-reflective);
+    --sov-word-weight: 300;
+    --sov-word-style: italic;
+    --sov-word-tracking: -0.005em;
+    --sov-word-dur: 1.9s;
+  }
+  .sov-word-stage[data-mood="ceremonial"],
+  .sov-word[data-mood="ceremonial"] {
+    --sov-word-accent: var(--sov-mood-ceremonial);
+    --sov-word-weight: 420;
+    --sov-word-case: uppercase;
+    --sov-word-tracking: 0.14em;
+    --sov-word-scale: 0.72;
+    --sov-word-dur: 2.2s;
+  }
+
+  /* The word — data-kind: greeting | word | phrase | idea;
+     data-phase: emerge | evolve | hold | fade */
+  .sov-word {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    animation: sov-word-emerge var(--sov-word-dur) var(--sov-word-ease) both;
+  }
+  .sov-word-text {
+    font-family: var(--font-display);
+    font-size: calc(clamp(2.5rem, 11vw, 6.25rem) * var(--sov-word-scale));
+    font-weight: var(--sov-word-weight);
+    font-style: var(--sov-word-style);
+    letter-spacing: var(--sov-word-tracking);
+    text-transform: var(--sov-word-case);
+    line-height: 1.04;
+    text-wrap: balance;
+    hyphens: auto;
+    color: oklch(var(--sov-word-ink));
+    text-shadow: 0 0 0.7em oklch(var(--sov-word-halo));
+  }
+  .sov-word[data-kind="greeting"] .sov-word-text {
+    font-size: calc(clamp(2.75rem, 13vw, 7.5rem) * var(--sov-word-scale));
+  }
+  .sov-word[data-kind="phrase"] .sov-word-text {
+    font-size: calc(clamp(1.75rem, 7vw, 4rem) * var(--sov-word-scale));
+    line-height: 1.12;
+  }
+  .sov-word[data-kind="idea"] .sov-word-text {
+    font-size: calc(clamp(2rem, 8.5vw, 5rem) * var(--sov-word-scale));
+  }
+  .sov-word[data-kind="idea"]::after {
+    content: "";
+    width: 2.5rem;
+    height: 2px;
+    border-radius: 9999px;
+    background: oklch(var(--sov-word-accent));
+  }
+  .sov-word-em {
+    color: oklch(var(--sov-word-accent));
+  }
+  .sov-word-eyebrow,
+  .sov-word-lang {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: oklch(var(--sov-word-accent));
+  }
+  .sov-word-translation {
+    max-width: 30rem;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 3.6vw, 1.25rem);
+    line-height: 1.45;
+    text-wrap: balance;
+    color: oklch(var(--sov-word-soft));
+  }
+  .sov-word[data-uncertain="true"] .sov-word-text {
+    text-decoration: underline dotted oklch(var(--sov-word-note) / 0.6);
+    text-decoration-thickness: 0.035em;
+    text-underline-offset: 0.18em;
+  }
+  .sov-word-uncertain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: oklch(var(--sov-word-note));
+  }
+  .sov-word-uncertain::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    border: 1.5px dashed oklch(var(--sov-word-note));
+  }
+  .sov-word[data-phase="evolve"] {
+    animation: sov-word-evolve calc(var(--sov-word-dur) * 0.7)
+      var(--sov-word-ease) both;
+  }
+  .sov-word[data-phase="hold"] {
+    animation: none;
+  }
+  .sov-word[data-phase="fade"] {
+    animation: sov-word-fade calc(var(--sov-word-dur) * 0.8)
+      cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  /* Provenance — shape and colour both encode the kind */
+  .sov-provenance {
+    --sov-prov: var(--sov-prov-record);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 22px;
+    padding: 0.05rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid oklch(var(--sov-prov) / 0.5);
+    background: oklch(var(--sov-prov) / 0.1);
+    color: oklch(var(--sov-prov));
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sov-provenance::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: oklch(var(--sov-prov));
+  }
+  .sov-provenance[data-kind="illustration"] {
+    --sov-prov: var(--sov-prov-illustration);
+    border-style: dotted;
+  }
+  .sov-provenance[data-kind="illustration"]::before {
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  .sov-provenance[data-kind="draft"] {
+    --sov-prov: var(--sov-prov-draft);
+    border-style: dashed;
+  }
+  .sov-provenance[data-kind="draft"]::before {
+    background: transparent;
+    border: 1.5px solid oklch(var(--sov-prov));
+  }
+
+  /* Exhibition masking — frontend must replace the text itself; this is
+     the visual treatment only, never a blur over readable data */
+  .sov-masked {
+    display: inline-block;
+    min-width: 5ch;
+    padding: 0 0.4em;
+    border-radius: 6px;
+    background: repeating-linear-gradient(
+        135deg,
+        oklch(var(--sov-mask-hatch)) 0 2px,
+        transparent 2px 7px
+      ), oklch(var(--sov-mask));
+    color: oklch(var(--living-muted));
+    font-family: var(--font-mono);
+    letter-spacing: 0.2em;
+    user-select: none;
+    vertical-align: baseline;
+  }
+  .sov-masked-note {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: oklch(var(--living-muted));
+  }
+  .sov-reveal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid oklch(var(--living-border));
+    color: oklch(var(--living-foreground));
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+  }
+  .sov-reveal:hover {
+    border-color: oklch(var(--living-border-strong));
+  }
+  .sov-reveal:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+  }
+
+  /* Dynamic visuals off (Kin settings) — words appear still, no motion */
+  .sov-canvas[data-visuals="off"] .sov-word,
+  .sov-canvas[data-visuals="off"] .sov-word[data-phase] {
+    animation: none;
+  }
+  .sov-canvas[data-visuals="off"] .sov-word[data-phase="fade"] {
+    opacity: 0;
+  }
+
+  .living-low-bandwidth .sov-word-text {
+    text-shadow: none;
+  }
+  .living-low-bandwidth .sov-word,
+  .living-low-bandwidth .sov-word[data-phase] {
+    animation-name: living-context-in;
+  }
+  .living-low-bandwidth .sov-word[data-phase="fade"] {
+    animation-name: living-context-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sov-word,
+    .sov-word[data-phase="emerge"],
+    .sov-word[data-phase="evolve"] {
+      animation: living-context-in 0.2s linear both;
+    }
+    .sov-word[data-phase="fade"] {
+      animation: living-context-out 0.2s linear forwards;
+    }
+  }
+
+  /* ── Discovery tour — one quiet caption + control strip, shared by
+     Living, desktop, public demo and projection. Sits above the dock. */
+  .sov-tour-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: oklch(var(--sov-tour-scrim));
+    pointer-events: none;
+    animation: scrim-in 0.24s ease-out both;
+  }
+  .sov-tour-strip {
+    position: fixed;
+    z-index: 45;
+    left: 50%;
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(34rem, calc(100% - 2rem));
+    padding: 0.75rem 0.75rem 0.5rem 1rem;
+    border-radius: 18px;
+    background: oklch(var(--sov-caption-bg));
+    border: 1px solid oklch(var(--sov-dock-border));
+    backdrop-filter: blur(14px);
+    color: oklch(var(--sov-caption-kin));
+    overflow-wrap: anywhere;
+    animation: sov-caption-in 0.24s ease-out both;
+  }
+  .sov-tour-step {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: oklch(var(--sov-caption-label));
+  }
+  .sov-tour-caption {
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .sov-tour-progress {
+    height: 2px;
+    border-radius: 9999px;
+    background: oklch(var(--sov-tour-track));
+    overflow: hidden;
+  }
+  .sov-tour-progress-fill {
+    height: 100%;
+    background: oklch(var(--sov-tour-fill));
+    transition: width 0.4s var(--sov-ease-emerge);
+  }
+  .sov-tour-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .sov-tour-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.625rem;
+    border-radius: 9999px;
+    color: oklch(var(--living-muted));
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+  }
+  .sov-tour-btn:hover {
+    color: oklch(var(--living-foreground));
+    background: oklch(var(--living-foreground) / 0.06);
+  }
+  .sov-tour-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .sov-tour-btn[data-primary="true"] {
+    background: oklch(var(--sov-mic));
+    color: oklch(var(--sov-mic-foreground));
+    padding: 0 1rem;
+  }
+  .sov-tour-btn:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+  }
+  /* Spotlight — applied to the REAL control via data-sov-spotlight;
+     outline only, never resizes or covers the control. */
+  .sov-spotlight,
+  [data-sov-spotlight="true"] {
+    position: relative;
+    z-index: 35;
+    outline: 2px solid oklch(var(--sov-spotlight));
+    outline-offset: 4px;
+    box-shadow: 0 0 0 10px oklch(var(--sov-spotlight-halo));
+    border-radius: 14px;
+    animation: sov-spotlight-breathe 2.4s ease-in-out infinite;
+  }
+
+  /* ── Exhibition Mode — genuine full-screen presentation ─────────── */
+  .sov-exhibit {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: oklch(var(--sov-exhibit-ground));
+    color: oklch(var(--sov-exhibit-foreground));
+    font-family: var(--font-body);
+    animation: living-context-in 0.6s ease-out both;
+  }
+  .sov-exhibit:fullscreen {
+    width: 100%;
+    height: 100%;
+  }
+  .sov-exhibit-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: sov-exhibit-drift 24s ease-in-out infinite alternate;
+  }
+  .sov-exhibit-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--sov-exhibit-veil);
+    pointer-events: none;
+  }
+  .sov-exhibit-copy {
+    position: relative;
+    z-index: 2;
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 44rem;
+    padding: 0 max(1.5rem, env(safe-area-inset-left))
+      max(2rem, env(safe-area-inset-bottom));
+  }
+  .sov-exhibit-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .sov-exhibit-desc {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.5;
+    color: oklch(var(--sov-exhibit-muted));
+    text-wrap: pretty;
+  }
+  /* Operator strip — admin-only pause/resume/exit; fades when idle but
+     returns on pointer, key or focus. */
+  .sov-exhibit-operator {
+    position: relative;
+    z-index: 3;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    gap: 0.25rem;
+    margin: max(0.75rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right)) 0 0;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: oklch(var(--sov-exhibit-control));
+    border: 1px solid oklch(var(--sov-exhibit-border));
+    backdrop-filter: blur(12px);
+    transition: opacity 0.6s ease;
+  }
+  .sov-exhibit-operator[data-idle="true"]:not(:focus-within) {
+    opacity: 0.12;
+  }
+  .sov-exhibit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: 9999px;
+    color: oklch(var(--sov-exhibit-foreground));
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+  }
+  .sov-exhibit-btn:hover {
+    background: oklch(var(--sov-exhibit-foreground) / 0.1);
+  }
+  .sov-exhibit-btn:focus-visible {
+    outline: 2px solid oklch(var(--sov-exhibit-foreground));
+    outline-offset: 2px;
+  }
+  .sov-exhibit-status {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: oklch(var(--sov-exhibit-muted));
+  }
+  .sov-exhibit .sov-captions {
+    position: relative;
+    z-index: 2;
+    margin-inline: auto;
+  }
+  /* One frosted card for Kin's current response or spoken caption. */
+  .sov-exhibit-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: min(40rem, calc(100vw - 2rem));
+    max-height: 32dvh;
+    margin-inline: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    contain: layout paint;
+    padding: 1rem 1.25rem;
+    border-radius: 1.25rem;
+    background: oklch(0.12 0.02 165 / 0.58);
+    border: 1px solid oklch(var(--sov-exhibit-border));
+    box-shadow: 0 12px 40px oklch(0.05 0.01 165 / 0.35);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    color: oklch(var(--sov-exhibit-foreground));
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 768px) {
+    .sov-exhibit-card {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+  .sov-exhibit-card-question {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: oklch(var(--sov-exhibit-muted));
+  }
+  .sov-exhibit-card-label {
+    margin-bottom: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: oklch(var(--sov-exhibit-muted));
+  }
+  .sov-exhibit-card-text {
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+  .sov-exhibit-position {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: oklch(var(--sov-exhibit-muted));
+  }
+  .living-low-bandwidth .sov-exhibit-card {
+    background: oklch(var(--sov-exhibit-ground));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @supports not (
+      (backdrop-filter: blur(1px)) or
+      (-webkit-backdrop-filter: blur(1px))
+    ) {
+    .sov-exhibit-card {
+      background: oklch(var(--sov-exhibit-ground));
+    }
+  }
+  @media (prefers-contrast: more) {
+    .sov-exhibit-card {
+      background: oklch(var(--sov-exhibit-ground));
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+  /* While Exhibition is presented over Living, only the scene app windows
+     stay beneath it: no personal controls, history or Reveal buttons. */
+  .sov-shell[data-exhibition="true"] > .sov-header,
+  .sov-shell[data-exhibition="true"] > .sov-footer,
+  .sov-shell[data-exhibition="true"] .sov-orb,
+  .sov-shell[data-exhibition="true"] .sov-word,
+  .sov-shell[data-exhibition="true"] .sov-latest-line,
+  .sov-shell[data-exhibition="true"] .sov-focus > :not([data-exhibition-keep]) {
+    display: none !important;
+  }
+
+  /* ── Future Concept label + AI-generated marker ───────────────────
+     Concept = solid fill + half-sun glyph; AI = square neutral outline.
+     Both differ in shape from round tinted .sov-provenance pills. */
+  .sov-concept-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 24px;
+    padding: 0.1rem 0.6rem 0.1rem 0.5rem;
+    border-radius: 4px;
+    background: oklch(var(--sov-concept));
+    color: oklch(var(--sov-concept-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sov-concept-chip::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.3rem;
+    flex-shrink: 0;
+    border-radius: 0.6rem 0.6rem 0 0;
+    background: oklch(var(--sov-concept-mark));
+  }
+  .sov-ai-mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0.05rem 0.45rem;
+    border-radius: 2px;
+    border: 1px solid oklch(var(--sov-ai-mark) / 0.7);
+    color: oklch(var(--sov-ai-mark));
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sov-exhibit .sov-ai-mark {
+    --sov-ai-mark: var(--sov-exhibit-muted);
+  }
+  .sov-concept-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* ── Widescreen concept gallery ─────────────────────────────────── */
+  .sov-concept-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    .sov-concept-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1280px) {
+    .sov-concept-gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .sov-concept-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    text-align: left;
+    color: oklch(var(--living-foreground));
+    border-radius: 16px;
+    transition: var(--transition-smooth);
+  }
+  .sov-concept-card:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 4px;
+  }
+  .sov-concept-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: oklch(var(--living-surface-raised));
+    border: 1px solid oklch(var(--living-border));
+  }
+  .sov-concept-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--sov-ease-emerge);
+  }
+  .sov-concept-card:hover .sov-concept-frame img {
+    transform: scale(1.02);
+  }
+  .sov-concept-frame .sov-concept-labels {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  .sov-concept-frame .sov-ai-mark {
+    background: oklch(var(--living-surface) / 0.85);
+  }
+  .sov-concept-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.25;
+  }
+  .sov-concept-desc {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: oklch(var(--living-muted));
+  }
+  .sov-concept-card[aria-current="true"] .sov-concept-frame {
+    border-color: oklch(var(--living-focus));
+    box-shadow: 0 0 0 1px oklch(var(--living-focus));
+  }
+
+  .living-low-bandwidth .sov-tour-strip,
+  .living-low-bandwidth .sov-exhibit-operator {
+    backdrop-filter: none;
+  }
+  .living-low-bandwidth .sov-spotlight,
+  .living-low-bandwidth [data-sov-spotlight="true"],
+  .living-low-bandwidth .sov-exhibit-media {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sov-spotlight,
+    [data-sov-spotlight="true"],
+    .sov-exhibit-media {
+      animation: none;
+    }
+    .sov-tour-strip,
+    .sov-tour-scrim,
+    .sov-exhibit {
+      animation: living-context-in 0.01ms both;
+    }
+    /* Exhibition concept and response-card transitions settle at once. */
+    .sov-exhibit-media,
+    .sov-exhibit-media.animate-sov-emerge-in,
+    .sov-exhibit-card,
+    .sov-exhibit [data-ocid="os.projection.attract_media"] img {
+      animation: none !important;
+      transition: none !important;
+      transform: none;
+    }
+    .sov-exhibit-operator,
+    .sov-exhibit-btn {
+      transition: none;
+    }
+    .sov-tour-progress-fill,
+    .sov-concept-frame img {
+      transition: none;
+    }
+    .sov-concept-card:hover .sov-concept-frame img {
+      transform: none;
+    }
+  }
+
+  /* ── SOV Glass — reusable frosted, contrast-safe surfaces ───────── */
+  .sov-glass,
+  .sov-glass-panel,
+  .sov-glass-pill {
+    background: oklch(var(--sov-glass));
+    border: 1px solid oklch(var(--sov-glass-border));
+    color: oklch(var(--sov-glass-foreground));
+    box-shadow: inset 0 1px 0 oklch(var(--sov-glass-highlight));
+    backdrop-filter: blur(var(--sov-glass-blur)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--sov-glass-blur)) saturate(1.2);
+  }
+  .sov-glass {
+    border-radius: 1rem;
+  }
+  .sov-glass-panel {
+    background: oklch(var(--sov-glass-strong));
+    border-radius: 1.25rem;
+    padding: 1rem 1.125rem;
+    box-shadow: inset 0 1px 0 oklch(var(--sov-glass-highlight)), 0 18px 44px
+      -28px oklch(0.1 0.02 170 / 0.45);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 768px) {
+    .sov-glass-panel {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+  .sov-glass-muted {
+    color: oklch(var(--sov-glass-muted));
+  }
+  .sov-glass-divider {
+    border-color: oklch(var(--sov-glass-border));
+  }
+  /* Status pill: dot + text, never colour alone. Tone via data-tone. */
+  .sov-glass-pill {
+    --sov-pill-tone: var(--sov-glass-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 26px;
+    padding: 0.15rem 0.65rem 0.15rem 0.55rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sov-glass-pill::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: oklch(var(--sov-pill-tone));
+  }
+  .sov-glass-pill[data-tone="ok"] {
+    --sov-pill-tone: var(--living-intel-health-ok);
+  }
+  .sov-glass-pill[data-tone="active"] {
+    --sov-pill-tone: var(--living-intel-source-active);
+  }
+  .sov-glass-pill[data-tone="warn"] {
+    --sov-pill-tone: var(--living-intel-health-warn);
+  }
+  .sov-glass-pill[data-tone="blocked"] {
+    --sov-pill-tone: var(--living-intel-health-error);
+  }
+  .sov-glass-pill[data-tone="idle"]::before {
+    background: transparent;
+    border: 1.5px solid oklch(var(--sov-glass-muted));
+  }
+  .living-low-bandwidth .sov-glass,
+  .living-low-bandwidth .sov-glass-panel,
+  .living-low-bandwidth .sov-glass-pill {
+    background: oklch(var(--sov-glass-fallback));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @supports not (
+      (backdrop-filter: blur(1px)) or
+      (-webkit-backdrop-filter: blur(1px))
+    ) {
+    .sov-glass,
+    .sov-glass-panel,
+    .sov-glass-pill {
+      background: oklch(var(--sov-glass-fallback));
+    }
+  }
+  @media (prefers-contrast: more) {
+    .sov-glass,
+    .sov-glass-panel,
+    .sov-glass-pill {
+      background: oklch(var(--sov-glass-fallback));
+      border-color: oklch(var(--sov-glass-muted));
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  /* ── Exhibition card more-text indicator ──────────────────────────
+     Rendered as the last child of .sov-exhibit-card when text overflows;
+     sticky soft fade plus a 44px chevron that scrolls the card. */
+  .sov-exhibit-more {
+    position: sticky;
+    bottom: -1rem;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 3rem;
+    margin: -3rem -1.25rem -1rem;
+    padding-bottom: 0.125rem;
+    background: linear-gradient(
+      180deg,
+      oklch(0.12 0.02 165 / 0) 0%,
+      oklch(0.12 0.02 165 / 0.88) 78%
+    );
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  @media (min-width: 768px) {
+    .sov-exhibit-more {
+      bottom: -1.25rem;
+      margin: -3rem -1.5rem -1.25rem;
+    }
+  }
+  .sov-exhibit-more[data-hidden="true"] {
+    opacity: 0;
+  }
+  .sov-exhibit-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    color: oklch(var(--sov-exhibit-muted));
+    pointer-events: auto;
+    transition: var(--transition-smooth);
+  }
+  .sov-exhibit-more-btn:hover {
+    color: oklch(var(--sov-exhibit-foreground));
+  }
+  .sov-exhibit-more-btn:focus-visible {
+    outline: 2px solid oklch(var(--sov-exhibit-foreground));
+    outline-offset: -4px;
+  }
+  .sov-exhibit-more-btn svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    animation: sov-more-nudge 2.4s ease-in-out infinite;
+  }
+
+  /* ── Living Languages — conversational dictionary (Living Mode) ────
+     Extends the Welcome WordStage: one oversized translated word, a quiet
+     meaning line, discreet chips and icon buttons. No cards. */
+  .sov-lex {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    text-align: center;
+    color: oklch(var(--living-foreground));
+  }
+  .sov-lex-source {
+    font-size: 0.9375rem;
+    color: oklch(var(--living-muted));
+    overflow-wrap: anywhere;
+  }
+  .sov-lex-word {
+    --sov-word-tracking: -0.03em;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 14vw, 7.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: var(--sov-word-tracking);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: manual;
+    animation: sov-word-emerge 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sov-lex-pron {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: oklch(var(--living-muted));
+  }
+  .sov-lex-meaning {
+    max-width: 34ch;
+    font-size: clamp(1rem, 2.4vw, 1.125rem);
+    line-height: 1.5;
+    color: oklch(var(--living-muted));
+    text-wrap: pretty;
+  }
+  .sov-lex-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+  .sov-lex-chip {
+    --sov-lex-tone: var(--living-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 24px;
+    padding: 0.1rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid oklch(var(--living-border) / 0.8);
+    background: oklch(var(--living-surface) / 0.55);
+    color: oklch(var(--living-muted));
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  /* Verification chip — colour + marker shape + text label. */
+  .sov-lex-chip[data-verify]::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+  }
+  .sov-lex-chip[data-verify] {
+    color: oklch(var(--sov-lex-tone));
+    border-color: oklch(var(--sov-lex-tone) / 0.45);
+  }
+  .sov-lex-chip[data-verify="verified"] {
+    --sov-lex-tone: var(--sov-verify-verified);
+  }
+  .sov-lex-chip[data-verify="verified"]::before {
+    border-radius: 9999px;
+    background: oklch(var(--sov-lex-tone));
+  }
+  .sov-lex-chip[data-verify="contributed"] {
+    --sov-lex-tone: var(--sov-verify-contributed);
+  }
+  .sov-lex-chip[data-verify="contributed"]::before {
+    border-radius: 9999px;
+    border: 1.5px solid oklch(var(--sov-lex-tone));
+  }
+  .sov-lex-chip[data-verify="ai"] {
+    --sov-lex-tone: var(--sov-verify-ai);
+    border-style: dashed;
+  }
+  .sov-lex-chip[data-verify="ai"]::before {
+    border: 1.5px solid oklch(var(--sov-lex-tone));
+    transform: rotate(45deg) scale(0.85);
+  }
+  .sov-lex-chip[data-verify="corrected"] {
+    --sov-lex-tone: var(--sov-verify-corrected);
+  }
+  .sov-lex-chip[data-verify="corrected"]::before {
+    border-radius: 1px;
+    background: oklch(var(--sov-lex-tone));
+  }
+  .sov-lex-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .sov-lex-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    color: oklch(var(--living-muted));
+    background: transparent;
+    transition: var(--transition-smooth);
+  }
+  .sov-lex-action svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .sov-lex-action:hover {
+    color: oklch(var(--living-foreground));
+    background: oklch(var(--living-foreground) / 0.06);
+  }
+  .sov-lex-action:focus-visible {
+    outline: 2px solid oklch(var(--living-focus));
+    outline-offset: 2px;
+  }
+  .sov-lex-action[aria-pressed="true"],
+  .sov-lex-action[data-active="true"] {
+    color: oklch(var(--living-cyan));
+    background: oklch(var(--living-cyan-soft));
+  }
+  .sov-lex-action:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  /* Labelled dictionary controls: icon over a quiet one-word label */
+  .sov-lex-action[data-labelled="true"] {
+    flex-direction: column;
+    gap: 0.125rem;
+    width: auto;
+    min-width: 3.25rem;
+    height: auto;
+    min-height: 44px;
+    padding: 0.375rem 0.375rem 0.3rem;
+    border-radius: 1rem;
+  }
+  .sov-lex-action-label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .sov-lex-actions:has(.sov-lex-action[data-labelled="true"]) {
+    flex-wrap: wrap;
+    gap: 0.125rem;
+  }
+  .sov-lex-body {
+    display: contents;
+  }
+  .sov-lex-pron-label {
+    color: oklch(var(--living-muted) / 0.75);
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+  }
+  .sov-lex-approx {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: oklch(var(--sov-verify-ai));
+  }
+  .sov-lex-chip[data-verify="reviewed"] {
+    --sov-lex-tone: var(--sov-verify-contributed);
+  }
+  .sov-lex-chip[data-verify="reviewed"]::before {
+    border-radius: 9999px;
+    border: 1.5px solid oklch(var(--sov-lex-tone));
+  }
+  .sov-lex-chip[data-verify="unverified"] {
+    --sov-lex-tone: var(--sov-verify-ai);
+    border-style: dashed;
+  }
+  .sov-lex-chip[data-verify="unverified"]::before {
+    border: 1.5px solid oklch(var(--sov-lex-tone));
+    transform: rotate(45deg) scale(0.85);
+  }
+
+  /* Compact dictionary strip while an app is open: one slim frosted row */
+  .sov-stage[data-compact="true"] .sov-lex-card {
+    max-width: 100%;
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+    border-radius: 1.25rem;
+  }
+  .sov-stage[data-compact="true"] .sov-lex {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    padding-inline: 0;
+    text-align: left;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-body {
+    display: flex;
+    flex: 1 1 9rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-word {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-translation {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-source,
+  .sov-stage[data-compact="true"] .sov-lex-detail,
+  .sov-stage[data-compact="true"] .sov-lex-chip-extra,
+  .sov-stage[data-compact="true"] .sov-lex-action-label {
+    display: none;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-pron {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-chips {
+    justify-content: flex-start;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-action[data-labelled="true"] {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 9999px;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-actions {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-left: auto;
+  }
+  .sov-stage[data-compact="true"] .sov-lex-approx {
+    flex-basis: 100%;
+    font-size: 0.625rem;
+  }
+  .living-low-bandwidth .sov-lex-chip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: oklch(var(--living-surface));
+  }
+  .living-low-bandwidth .sov-lex-word {
+    animation: living-context-in 0.28s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sov-lex-word {
+      animation: living-context-in 0.01ms both;
+    }
+    .sov-exhibit-more-btn svg {
+      animation: none;
+    }
+    .sov-exhibit-more,
+    .sov-exhibit-more-btn,
+    .sov-lex-action {
+      transition: none;
+    }
+  }
+}
+
+@keyframes sov-more-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+@keyframes sov-spotlight-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 10px oklch(var(--sov-spotlight-halo));
+  }
+  50% {
+    box-shadow: 0 0 0 4px oklch(var(--sov-spotlight-halo));
+  }
+}
+
+@keyframes sov-exhibit-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes sov-word-emerge {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    letter-spacing: calc(var(--sov-word-tracking) + 0.06em);
+    transform: translateY(0.12em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: var(--sov-word-tracking);
+    transform: translateY(0);
+  }
+}
+
+@keyframes sov-word-evolve {
+  0% {
+    opacity: 0.35;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes sov-word-fade {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-0.08em);
+  }
+}
+
+@keyframes sov-emerge-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sov-emerge-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes sov-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sov-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes link-flow {
@@ -2363,5 +6594,177 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Immersive Desktop (os2) — native, lightweight motion */
+@keyframes os2-window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes os2-welcome-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes os2-tour-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 9999px oklch(var(--os2-scrim)), 0 0 0 2px
+      oklch(var(--os2-tour-ring));
+  }
+  50% {
+    box-shadow: 0 0 0 9999px oklch(var(--os2-scrim)), 0 0 0 3px
+      oklch(var(--os2-tour-ring) / 0.6);
+  }
+}
+
+@keyframes os2-tour-click {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Living Mode (Phase 2) — calm, lightweight conversational motion */
+@keyframes living-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes living-turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes living-assemble {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes living-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* Living Sidekick (Phase 3) — elemental companion motion. Subtle, native,
+   and disabled under prefers-reduced-motion and low-bandwidth. */
+@keyframes living-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes living-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.02);
+    opacity: 1;
+  }
+}
+
+@keyframes living-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+}
+
+@keyframes living-react {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes living-work {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.025);
+    opacity: 1;
+  }
+}
+
+/* Context swaps use opacity only; unlike old turn entrances they never shift layout. */
+@keyframes living-context-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes living-context-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }

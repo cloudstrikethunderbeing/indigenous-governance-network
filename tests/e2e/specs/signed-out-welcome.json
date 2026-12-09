@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "signed-out-welcome",
+    "kind": "interactive",
+    "goal": "A signed-out visitor sees only the minimal SOV welcome with one Internet Identity sign-in and no conversation controls",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Sign in with Internet Identity"
+        }
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Quiet Work"
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Tap the microphone"
+      }
+    ]
+  }
+}

@@ -1,8 +1,14 @@
+import {
+  hasSeenOnce,
+  markSeenOnce,
+  useIntroPrincipal,
+} from "@/components/os/introState";
 import { useRecordChallengeImpression } from "@/hooks/useQueries";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SESSION_KEY = "sovereign.visitor.welcome.seen";
+/** The once-per-person popup name for the visitor welcome. */
+const WELCOME_POPUP = "visitor.welcome";
 
 /** A per-browser-session identifier for anonymous visitor analytics. */
 function getSessionId(): string {
@@ -17,7 +23,7 @@ function getSessionId(): string {
 }
 
 /**
- * The optional once-per-session visitor welcome popup.
+ * The optional once-per-person visitor welcome popup.
  *
  * It never blocks an existing workflow, never requires sign-in and can be
  * dismissed at any time. Each display is recorded as a real impression through
@@ -30,12 +36,14 @@ export default function VisitorWelcomePopup() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const impression = useRecordChallengeImpression();
 
-  // Show at most once per browser session.
+  // Show once per person per device, across browser sessions: the flag is in
+  // localStorage keyed per principal, checked after a stored session restores.
+  const { principal, ready } = useIntroPrincipal();
   useEffect(() => {
-    if (window.sessionStorage.getItem(SESSION_KEY) === "1") return;
-    window.sessionStorage.setItem(SESSION_KEY, "1");
+    if (!ready || hasSeenOnce(WELCOME_POPUP, principal)) return;
+    markSeenOnce(WELCOME_POPUP, principal);
     setOpen(true);
-  }, []);
+  }, [ready, principal]);
 
   // Record the impression exactly once, when the popup first opens.
   useEffect(() => {

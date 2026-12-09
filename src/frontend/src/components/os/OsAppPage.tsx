@@ -22,7 +22,7 @@ export default function OsAppPage({
       <p
         data-ocid={`os.sample_notice.${appKey}`}
         role="note"
-        className="mb-4 rounded-md border border-dashed border-accent bg-accent/10 px-3 py-2 text-xs font-medium text-accent-foreground"
+        className="mb-4 rounded-md border border-dashed border-[oklch(var(--os2-preview))] bg-[oklch(var(--os2-preview)/0.1)] px-3 py-2 text-xs font-medium text-[oklch(var(--os2-preview))]"
       >
         {sampleNationNotice}
       </p>

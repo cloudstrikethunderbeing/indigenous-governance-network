@@ -6,9 +6,48 @@ import {
 } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { rememberSignInReturn } from "@/lib/signInReturn";
+
+/**
+ * The real Internet Identity login error as plain, safe text: known codes get
+ * a clear explanation, other messages are shown trimmed of long tokens and
+ * links so no identifier or credential is ever displayed.
+ */
+export function signInErrorText(error: unknown): string {
+  const raw =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  const message = raw.trim();
+  const lower = message.toLowerCase();
+  if (lower.includes("userinterrupt") || lower.includes("closed")) {
+    return "The sign-in window was closed before sign-in finished. Please try again.";
+  }
+  if (lower.includes("popup") || lower.includes("blocked")) {
+    return "The sign-in window was blocked. Allow pop-ups for this site, or open SOV in its own browser tab, then try again.";
+  }
+  const cleaned = message
+    .replace(/https?:\/\/\S+/g, "[link]")
+    .replace(/[A-Za-z0-9+/=_-]{32,}/g, "[hidden]")
+    .replace(/\s+/g, " ")
+    .slice(0, 200);
+  return cleaned.length > 0
+    ? `Sign-in did not finish: ${cleaned}`
+    : "Sign-in did not finish. Please try again.";
+}
+
 export function SignInButton({ className }: { className?: string }) {
-  const { identity, login, clear, isInitializing, isLoggingIn, isLoginError } =
-    useInternetIdentity();
+  const {
+    identity,
+    login,
+    clear,
+    isInitializing,
+    isLoggingIn,
+    isLoginError,
+    loginError,
+  } = useInternetIdentity();
   const queryClient = useQueryClient();
   const authenticated = !!identity && !identity.getPrincipal().isAnonymous();
   let label = authenticated ? "Sign out" : "Sign in with Internet Identity";
@@ -31,6 +70,8 @@ export function SignInButton({ className }: { className?: string }) {
             clear();
           } else {
             // Keep the popup inside the user's activation frame: no await before login.
+            // Remember an invitation destination so the visitor returns to it.
+            rememberSignInReturn();
             login();
           }
         }}
@@ -39,7 +80,7 @@ export function SignInButton({ className }: { className?: string }) {
       </button>
       {isLoginError && (
         <p role="alert" data-ocid="auth.error_state">
-          Sign-in did not complete. Please try again.
+          {signInErrorText(loginError)}
         </p>
       )}
     </div>

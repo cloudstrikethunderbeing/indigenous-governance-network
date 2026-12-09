@@ -1,8 +1,13 @@
 import { Check } from "lucide-react";
+import { useEffect } from "react";
 
 import type { GovernanceModelOption } from "@/backend";
 import LauncherAdvancedGovernance from "@/components/os/launcher/LauncherAdvancedGovernance";
 import LauncherConstitutionPreview from "@/components/os/launcher/LauncherConstitutionPreview";
+import {
+  matchGovernance,
+  useLauncherPrefill,
+} from "@/components/os/launcher/launcherPrefill";
 import {
   type LauncherDraft,
   type LauncherTemplate,
@@ -34,6 +39,16 @@ export default function LauncherStepGovernance({
    * when no governance structure has been chosen yet, pre-selects the first
    * model the canister offers so a first-time user can continue immediately.
    */
+  const { prefill, applied } = useLauncherPrefill();
+
+  // A provided governance detail is matched once, if step one could not yet.
+  useEffect(() => {
+    if (applied.governance || options.length === 0) return;
+    applied.governance = true;
+    const modelKey = matchGovernance(prefill.governance, options);
+    if (modelKey) onChange({ governanceModelKey: modelKey });
+  }, [applied, prefill.governance, options, onChange]);
+
   function chooseTemplate(template: LauncherTemplate) {
     const patch: Partial<LauncherDraft> = { templateKey: template.key };
     if (draft.governanceModelKey.length === 0 && options.length > 0) {

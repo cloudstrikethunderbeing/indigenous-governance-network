@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T05:58:26.259Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Open all apps, 3 unread notifications\"",
+        "target": {
+          "role": "button",
+          "name": "Open all apps, 3 unread notifications"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Help\"",
+        "target": {
+          "role": "button",
+          "name": "Help"
+        }
+      },
+      {
+        "name": "navigate",
+        "summary": "navigate to \"/os/settings\"",
+        "url": "/os/settings"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Explore Look around a fully populated e…\" in \"Explore\"",
+        "target": {
+          "role": "button",
+          "name": "Explore Look around a fully populated example Nation.",
+          "within": "Explore"
+        }
+      },
+      {
+        "name": "navigate",
+        "summary": "navigate to \"/os\"",
+        "url": "/os"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Get me set up\"",
+        "target": {
+          "role": "button",
+          "name": "Get me set up"
+        }
+      },
+      {
+        "name": "navigate",
+        "summary": "navigate to \"/os/onboarding\"",
+        "url": "/os/onboarding"
+      },
+      {
+        "name": "navigate",
+        "summary": "navigate to \"/os/settings\"",
+        "url": "/os/settings"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Help\"",
+        "target": {
+          "role": "button",
+          "name": "Help"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Replay the guided tour\" in \"Help\"",
+        "target": {
+          "role": "button",
+          "name": "Replay the guided tour",
+          "within": "Help"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "explore-tour.e2e.ts::explore-tour",
+      "targetId": "web",
+      "instructionDigest": "f882e07e78580728d040a2d23dbebb229219fac46e9893edbcdf9c26d9b64f94",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Opened Help and pressed \"Replay the guided tour\". The guided tour overlay opened showing \"Welcome\" step with Back/Pause/Next, Replay, and \"Skip the tour\" controls. Left it open for the next step.",
+    "startPath": "/os",
+    "endPath": "/os/settings",
+    "endAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN OS — desktop"
+      },
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "link",
+        "name": "Home — the desktop"
+      },
+      {
+        "role": "link",
+        "name": "Dashboard — Working"
+      },
+      {
+        "role": "link",
+        "name": "Files — Working"
+      },
+      {
+        "role": "link",
+        "name": "Governance — Working"
+      },
+      {
+        "role": "link",
+        "name": "Discussions — Working"
+      },
+      {
+        "role": "link",
+        "name": "Members — Working"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "text": "The companion is here, breathing calmly"
+      },
+      {
+        "text": "Tap to speak"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to do?"
+      },
+      {
+        "text": "Speak or type. The companion answers here and only shows what is useful."
+      },
+      {
+        "role": "button",
+        "name": "Launch a Nation"
+      },
+      {
+        "role": "button",
+        "name": "Get me set up"
+      },
+      {
+        "role": "button",
+        "name": "Show our proposals"
+      }
+    ],
+    "endWaitMs": 12665,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -40,6 +40,213 @@
 - Governance rules must be enforced by the backend, not only the interface
 - LESS IS MORE: a 12-year-old or an 80-year-old can confidently create and manage a DAO without understanding governance terminology
 - Sensitive governance actions require an explicit confirmation step describing the constitutional authorization needed
+- Less UI, more UX: open space, calmness and visual simplicity
+- Modern desktop operating system feel, not an enterprise dashboard
+- Mobile-first, responsive and intuitive
+- Lightweight native animations rather than prerecorded video
+- Accessible, with reduced-motion and low-bandwidth support
+- No excessive gamification, unnecessary notifications, decorative statistics or visual clutter
+- Simple enough for someone's first day on the internet; progressive discovery
+- Optimised for low-bandwidth connections and older devices
+- Demonstration activities completely isolated from live data, voting and treasury
+- Less UI, more UX: open space, calm and modern operating-system feel rather than an enterprise dashboard
+- Mobile-first with 44px minimum touch targets and no horizontal scrolling
+- Lightweight CSS animation only, with reduced-motion and low-bandwidth friendly behaviour
+- No gamification or clutter; demonstration content is always clearly labelled as a demonstration
+- Wallpaper and desktop preferences stay separate from governance and identity settings
+- Jargon-free copy that a blockchain newcomer can follow
+- AI is advisory only: it suggests and explains, and never grants permissions, infers authority or writes governance state
+- The long-term Living Operating System vision is the permanent guide for future architectural decisions: one persistent elemental avatar across devices, conversation as navigation, contextual visuals only when useful, authorized cross-device memory, and existing apps as conversational capabilities
+- ARCHITECTURE.md at the app root is the single architectural reference: it holds the full vision, the current phase boundary, the preserved foundation and the shipped collaboration layer. Point future architectural work there instead of restating it here
+- 100% Sidekick, 100% Fluid UX, 100% Human Sovereignty: conversation first, visuals on demand
+- More capabilities, less UI: never sacrifice functionality to simplify the interface
+- No forced onboarding, no unnecessary questions, no dead ends, no loss of progress
+- AI facilitates governance; humans govern. AI never grants permissions, infers authority, casts votes, moves funds or writes governance state
+- Preserve existing applications, canisters, data, governance and permissions; this is an architectural evolution, not a rebuild
+- Report genuine blockers immediately rather than silently reducing the vision
+- Do not redesign the desktop or build the avatar during Phase 2
+- Conversation first, visuals on demand: more capabilities, less UI.
+- AI facilitates governance; humans govern. The AI never grants permissions, infers authority, casts votes, moves funds or writes governance state.
+- Consequential actions always require explicit human confirmation.
+- No forced onboarding and no dead ends: a person can leave at any point and still use every capability their permissions allow.
+- Memory is inspectable, correctable, exportable, clearable and disableable, with verified, user-provided and suggested facts kept visibly distinct.
+- Never present simulated functionality as real.
+- The avatar is the interface; conversation is the navigation; visuals are the utility; applications are the capabilities
+- Less UI, more UX: open space, calmness and visual simplicity; return to peaceful nature when finished
+- Lightweight native animation, reduced-motion and low-bandwidth friendly
+- No paid external services without approval
+- Preserve existing applications, canisters, data, governance and permissions
+- AI is advisory only: it never grants permissions, infers authority, casts votes or writes governance state
+- Ordinary onboarding never asks a person to type or paste a principal ID
+- Consequential actions always require explicit human confirmation; read-only questions answer immediately
+- The capability report lives in Settings, not in ordinary conversation
+- Conversation is the interface, visuals are the utility, applications are the capabilities
+- Less UI, more UX: open space, calmness and visual simplicity; mobile-first with 44px minimum touch targets and no horizontal scrolling.
+- AI is advisory only: it never grants permissions, infers authority, casts votes, moves funds or writes governance state
+- Memory is inspectable, correctable, exportable, clearable and disableable
+- 100% Sidekick, 100% Fluid UX, 100% Human Sovereignty
+- Work Mode stays independent and fully usable on its own
+- Keep SOVEREIGN OS frontend, applications, identity, governance, permissions and persistent memory on ICP; no migration, external hosting or Cloud Engine purchase
+- Native WebRTC audio runs directly between the browser and OpenAI; no continuous audio through ICP HTTPS outcalls
+- The permanent administrator API key never reaches the browser
+- Authorization and spending limits are enforced independently of the model
+- Disclose external AI processing and transmit only authorized context
+- No infrastructure purchase or provisioning without owner approval
+- One persistent contextual surface: a new response replaces the active visual instead of stacking
+- No automatic page scrolling or scroll-into-view in the conversation surface
+- No automatic available-actions, next-action, Switch Topic or Restore prompts
+- The model is the only conversational responder: no browser speech or local scripted answers
+- Keep SOVEREIGN OS frontend, applications, identity, governance, permissions and persistent memory on ICP
+- One persistent contextual surface: a new response replaces the active visual instead of stacking; no automatic page scrolling
+- The permanent administrator API key never reaches the browser; authorization and spending limits are enforced independently of the model
+- Mobile-first responsive design with 44px minimum touch targets and no horizontal scrolling
+- Report genuine blockers immediately rather than simulating functionality
+- One persistent contextual surface: a new answer replaces the active visual instead of stacking.
+- The model is the only conversational responder; no browser speech or local scripted answers.
+- AI is advisory only and never grants permissions, votes, moves funds or writes governance state.
+- Retained knowledge must be inspectable, correctable, exportable, clearable and disableable.
+- Private personal intelligence stays separate from shared organizational knowledge.
+- Preserve every existing application, data, credential, governance rule, permission and Work Mode surface.
+- Prioritize working native OpenAI Realtime voice and typed intelligence before expanding other functionality.
+- Resolve provider activation and session connectivity at the source rather than masking failures.
+- No scripted responses, browser speech synthesis or deterministic conversational fallbacks.
+- General intelligence supports the operating system rather than content creation.
+- Reuse existing functional applications within Living Mode.
+- Preserve continuous conversation and bidirectional manual interaction.
+- Save approved visuals to the existing Files application.
+- Apply the same architecture across authenticated Living Mode, the public demo and the legacy Sidekick route without duplicating engines.
+- Report exact technical blockers and distinguish implemented functionality from verified functionality.
+- Conversation first with a mobile-first, ultra-minimal and nature-inspired Living experience.
+- Preserve human authority over consequential actions and existing governance safeguards.
+- Keep existing principals, data and independent Work Mode intact; publish only a recoverable draft.
+- Owner performs authenticated interaction, microphone and multi-account acceptance testing manually.
+- Keep this repair limited to personal profile initialization across authenticated Living Mode entry points.
+- Preserve existing permissions, consent, personal records, Nation governance and independent Work Mode.
+- The owner will manually test authenticated voice and interaction.
+- Preserve the existing architecture, completed changes, persistent records, Nation governance and independent Work Mode.
+- Report exact observed build blockers and distinguish source evidence from compiler diagnostics.
+- Publish the repair as a recoverable draft for owner review.
+- Keep the repair limited to the identified registration and authorization defects; no unrelated redesign
+- No automated authenticated interaction testing; the owner performs manual acceptance testing
+- No infrastructure purchases or production deployment; publish only a recoverable draft
+- Completion report is mandatory and must not be a generic deployment summary
+- Correct only the confirmed realtime defect; no unrelated rebuilding
+- The owner performs all manual acceptance testing; no automated browser interaction testing requested
+- Publish only a draft; do not change production
+- Report exactly what changed
+- Never expose credentials in diagnostics
+- Conversation is the interface; visuals are the utility; minimum interface, maximum capability
+- Beautiful, personalized, nature-inspired blank canvas; Focus Mode by default
+- No scripted intelligence, simulated capabilities or browser speech synthesis
+- Explicit authorization for external communications and consequential actions
+- External integrations remain optional capabilities, not core dependencies
+- Never simulate unavailable functionality; clearly distinguish working capabilities from pending integrations
+- No automated authenticated interaction testing; owner performs manual acceptance
+- No infrastructure purchases or production deployment without approval; publish a recoverable draft
+- The platform is called SOV and each personal companion is called Kin
+- Opening apps, changing visuals and editing drafts stay fluid without unnecessary confirmations; consequential actions require approval
+- Visual rendering supports arbitrary compatible data, not hardcoded test examples
+- Minimize development credit consumption by reusing existing architecture and components
+- No automated authenticated interaction testing; the owner performs manual acceptance
+- Publish a recoverable draft, not production
+- No additional scope
+- No redesign of the approved ultra-minimalist interface; no new apps or new infrastructure
+- Conversation is the primary interface; maximum contextual visual richness, minimum permanent interface
+- Never simulate functionality that does not exist
+- Publish a recoverable draft only; no production deployment or infrastructure purchases
+- Preserve working native realtime voice and minimize development credit consumption
+- Kin never assumes ethnicity, Indigenous identity, Nation membership, profession, affiliation or intentions
+- Living Mode is primary, mobile first, less UI and more UX
+- Consequential actions require explicit human approval; AI never votes, moves funds, grants permissions or changes authority
+- No fictional records in personal workspaces; demonstrations stay isolated
+- Minimize credit consumption; publish a recoverable draft only; the founder performs manual acceptance testing
+- No redesign, no new apps, no new features beyond the listed repairs
+- Publish a recoverable draft only; minimize credit consumption
+- Report repaired paths, blockers and deferred items exactly
+- ULTRA-MINIMAL. MOBILE-FIRST. LESS UI. MORE UX.
+- Everything reasonably detectable or configurable happens automatically; users experience intelligence, not troubleshooting
+- Repair underlying causes rather than hiding errors or adding explanatory UI
+- No automated authenticated interaction testing; founder performs manual acceptance; publish a recoverable draft only; minimize credit consumption
+- No redesign, no new apps, no new infrastructure; reuse existing renderers and components
+- Publish a recoverable draft only; the owner performs signed-in manual acceptance testing
+- Preserve any work already done and minimize credit consumption
+- No further architectural investigation, unnecessary redesign or scope reduction
+- Preserve v62 as a recoverable checkpoint, all existing data, Fluid UX, Quiet Work, Work Mode, applications and governance
+- Leave production unchanged until explicit publication approval
+- Distinguish blocked Internet Identity automation from implementation failure and provide manual acceptance tests
+- Implement each capability end-to-end across backend, frontend and bindings; never leave backend changes disconnected from the frontend
+- Preserve unified voice/text memory, Quiet Work, Living Profile, People, the minimalist UI and all existing functionality
+- Deploy one updated draft only; production (live v20) unchanged
+- No new controls: tap and hold both use the existing mic button
+- Reuse existing architecture, the visual registry and the orb components; no redesign, parallel systems, unnecessary dependencies or permanent interface clutter
+- Never fabricate information or imagery; always use authentic sources
+- All indicators reflect real events, not simulated progress
+- One intelligence, one conversation, one continuous living experience across voice, text, camera, research, Living Mode, Quiet Work, Work Mode and governance
+- Deploy one updated draft with data preserved; production unchanged; report runtime-tested versus code-reviewed (manual testing) items separately
+- No redesign, no new features beyond the listed outstanding scope; preserve the approved minimalist interface
+- Do not ask for approval again for already approved functionality
+- Concept narration uses the existing live voice service; no prerecorded audio or browser speech
+- High quality for the ten saved widescreen concepts; medium quality for visitor images
+- No provider switch, new infrastructure, unnecessary migration or external dependency expansion
+- Deploy a draft before extended testing; keep feature code if tests fail; production (live v20) unchanged without approval
+- Test actual behaviour, not text presence; never replace feature work with rewritten tests
+- Follow the authored storyboard, narration, visual direction and Exhibition choreography exactly as agreed
+- Reuse existing working components; prioritize functional integration, synchronization and reliability
+- Compile, save and deploy recoverable checkpoints before extended testing; never discard implementation or substitute rewritten tests for functionality
+- Completion report separating implemented/deployed, runtime-verified, outstanding manual tests and remaining failures
+- Owner authorizes image generation manually after deployment
+- No scope expansion or unrelated changes; draft only
+- Treat the current build as the approved baseline; targeted additions and corrections only, no regeneration, simplification or removal
+- No redesign, no new applications, no infrastructure migration
+- Reuse existing infrastructure and minimize credit consumption
+- Never discard completed implementation because testing stalls
+- Report runtime verification separately from code review and outstanding manual tests
+- Keep scope strictly to the diagnosed defects and lightweight system awareness
+- No redesign, new applications, new providers, architecture migration or external image generation
+- Preserve the current recoverable checkpoint, Guided Discovery, spoken narration, Exhibition visuals and choreography, and all ten saved concept images
+- Test actual runtime behaviour, not text presence
+- Compile, save and deploy the draft before extended testing; never discard completed implementation if automated testing fails
+- Draft only; do not publish automatically (production live v20 unchanged)
+- Targeted presentation-state correction only: no redesign, no new applications, no new providers, no architecture migration, no external image generation
+- Preserve all ten saved concept images, Guided Discovery, unified intelligence, privacy corrections, voice and text functionality and the Exhibition design
+- Readability polish is a small refinement, not a UI redesign; preserve the cinematic full-screen imagery, existing typography, ambient transitions and minimalist SOV design
+- Deploy to draft only; do not publish automatically
+- Smallest implementation that reuses existing invitation records and permission infrastructure
+- No unrelated changes, redesigns or additional features; keep implementation costs to an absolute minimum
+- Exhibition is open to administrators and to holders of an accepted, unrevoked exclusive Exhibition invitation; checked on the server
+- The four Exhibition repairs do not complete the comprehensive security audit; preserve the outstanding polish requirements and broader security remediation list
+- Ultra-minimal, mobile-first, less UI and more UX; preserve the approved interface designs
+- Reuse existing infrastructure wherever possible
+- Prioritize credit efficiency and implementation continuity
+- Essential compile, deploy and security checks during implementation; comprehensive functional testing once at the end
+- One consolidated completion report with outstanding issues and a prioritized manual testing checklist
+- Draft only; production unchanged
+- Indigenous language knowledge is community-controlled; withdrawal and restrictions are always honoured
+- No new features, no unnecessary redesigns
+- No repetitive comprehensive automated testing; keep essential compilation and security checks
+- Preserve all existing data, functionality, images and approved designs
+- Platform administration remains separate from Nation sovereignty
+- Exhibition scripts applied word for word
+- One consolidated completion report with a manual verification checklist
+- Essential security repairs only; no legacy removal, new features or redesigns
+- Platform administration stays entirely separate from Nation sovereignty
+- Do not publish automatically; draft only
+- Add no new stored data (backend memory at 88.1%)
+- Platform administration governs platform infrastructure; Nation administration governs Nation affairs
+- No new features or redesigns; preserve all functionality, data, saved images and approved interfaces
+- Draft only; do not publish without explicit approval
+- Final development cycle before manual acceptance, publication and development freeze
+- Essential repairs only
+- Add no new stored data (backend memory at 88.1%); reuse existing components
+- One build; essential compilation and draft deployment checks only; no repeated repair cycles, additional features or redesigns
+- Preserve existing user data, designs, functionality and all ten cinematic images
+- Draft only; do not publish without explicit approval; publish and freeze after successful manual acceptance
+- No comprehensive; only essential compilation and targeted authorization checks
+- Essential compilation and deployment checks only; no comprehensive; no repeated automated repair cycles
+- Reuse the existing narration engine, shared conversation controller, registry, More menu and components; no new presentation architecture
+- No unnecessary refactoring or repeated repair cycles; essential compile and deploy checks only
+- Defer any optional item that materially increases cost
+- Draft only; final planned build before early-access onboarding and development freeze; await owner manual acceptance
 
 ## Accepted Requirements
 
@@ -67,7 +274,6 @@
 - Restyle the entire existing SOVEREIGN dapp so every page presents the reference DAO dashboard look
 - Left nav rail, top header with search and account, quick-action cards, treasury line chart, latest activity feed, proposals with Yes/No vote bars, workspace tasks, and a right sidebar with new members, applications and online members
 - Fully responsive and mobile-first across both mobile and desktop
-- A once-per-session DAO visitor welcome popup with 'Explore a DAO Challenge' and 'Maybe Later' actions
 - An interactive Community Governance Challenge with the $100,000 scenario, five options, optional reasoning and a Submit Participation button
 - A post-participation public discussion invitation for 'What does digital sovereignty mean to you?' with comment field, optional display name, optional Internet Identity sign-in, submit and moderation/reporting safeguards
 - A rotating, administrator-configurable DAO Challenge of the Week
@@ -76,7 +282,6 @@
 - The existing application preserved exactly, with the visitor experience added as isolated components
 - Move the complete existing $500,000 fundraising landing page from / to /500k, preserving all content and functionality
 - Make / the new Deploy Your Own DAO product landing page and update internal links to /500k
-- A once-per-session optional visitor popup with 'Explore a DAO Challenge' and 'Maybe Later'
 - An interactive $100,000 Community Governance Challenge with five options, optional explanation, submission and confirmation, clearly labelled a demonstration
 - A 'What does digital sovereignty mean to you?' public discussion with optional display name, comment, optional Internet Identity, moderation and reporting
 - An administrator-configurable DAO Challenge of the Week
@@ -97,7 +302,6 @@
 - Search, notifications, settings and Help in the workspace
 - Governance, Discussions, Members, Documents, Calendar and Treasury applications
 - Projects and Conservation as clearly labelled previews until operational
-- Contextual AI Copilot where functional and available
 - Persistent Home and Back navigation; Nation switching only for authorized members
 - Settings → Appearance → Wallpapers with seven photographic Canadian regional landscape wallpapers
 - Wallpaper thumbnails, full-screen previews, instant apply and persistent selection
@@ -181,37 +385,620 @@
 - Secure invitations and independent authority acceptance, with constitutional ratification before activation
 - Preserve existing Nations, records, permissions, onboarding, landing page, videos, demos and the live DAO demo through safe migrations
 - No tokens, financial transactions or AI-controlled governance
+- Icon-only sidebar by default with expandable labels
+- Desktop widgets individually collapsible, movable and hideable
+- Minimalist application dock
+- Floating application windows with minimize, maximize and close
+- Focus Mode hiding navigation and desktop widgets
+- Customizable landscape wallpapers
+- Individual workspace preferences remembered
+- Cinematic 60–90 second guided tour inside the existing OS
+- 'Explore SOVEREIGN OS' button on the welcome screen
+- Simulated cursor, clicks and window transitions with contextual explanations
+- Optional voice narration and captions
+- Pause, resume, replay, skip and exit at any time
+- Visitor interaction invited at key moments
+- Isolated demonstration data that never affects live records
+- No authentication required for the tour
+- Simulated $500,000 Guardian Program journey from idea to environmental impact
+- Participation rewards shown as proposed only, with no real transactions
+- Collapsible Community Pulse widget
+- Lightweight native animations instead of prerecorded video
+- Reduced-motion, mobile and low-bandwidth optimisation
+- Existing backend, security architecture and functionality preserved
+- Jargon-free tour understandable to visitors with no blockchain, DAO or governance knowledge
+- Exhibition Mode that automatically replays the walkthrough after inactivity
+- Optimisation for low-bandwidth connections and older devices
+- Regression testing of existing functionality after implementation
+- A permission-aware relationship and expertise network with verified, self-reported and AI-inferred expertise kept distinct
+- Intelligent search and discovery of relevant members, teams and organizations with an explanation of why collaborators are relevant
+- Instant messaging, group chats, project teams, task assignments and secure document sharing
+- Verify recipient identity, membership, authority and resource-specific permissions before sharing, and revalidate before sensitive actions
+- Persistent, editable relationship and project context that learns from confirmed relationships, corrections and completed collaborations
+- Never infer authority or grant permissions through AI learning
+- Opt-in Nation-to-Nation discovery and collaboration with explicit authorization for cross-Nation sharing
+- Preserve each Nation's independent governance, membership, information and sovereignty
+- Transparent action logs
+- A structured capability registry for future conversational AI orchestration
+- Preserve existing applications, canisters, data, governance and permissions
+- Persist the long-term Living Operating System product vision in the project's architectural documentation to guide future development
+- Living Mode is the default conversational Sidekick; Work Mode is the existing manual desktop
+- Discreet toggle and verbal mode switching with progress preserved
+- Work Mode functions independently of AI
+- An original elemental companion inspired by Earth, Water, Fire and Air that is the interface, not a chatbot window
+- Animation synchronized with conversational activity, with reduced-motion and silent options
+- Living Desktop keeps the two-tone theme, nature wallpaper and Earth centerpiece with no permanent navigation or widgets
+- Minimal microphone, typing, camera and Work Mode controls; UI only when requested or useful
+- Spoken and typed conversation with shared context, captions, interruption, mute, stop and text fallback
+- Explicit microphone and camera consent with no silent recording
+- Capture photos, documents and field observations with originals and metadata preserved
+- AI suggestions distinguished from verified findings
+- Fluid UI connected to the Phase 2 capability registry and real backend functions
+- Inline maps, documents, messages, calendars, proposals, ballots, budgets, forms and tasks that expand, minimize, dismiss, save and resume
+- Trusted components only, no arbitrary AI-generated code
+- Conversational onboarding, Constitution Builder and launcher with skippable steps and preserved progress
+- Never autonomously vote, change authority or transfer funds
+- Answer What's pending, What am I working on, Who can help and Where were we
+- Inspect, correct, export, clear or disable memory with personal, organizational and Nation isolation
+- No-login public demo with isolated, clearly labelled demo data
+- Guardian Program tour adapted to the companion with pause, skip, replay and exit
+- Full-screen projection mode with visitor-initiated conversation, captions, operator controls and inactivity reset
+- No visitor recording retention without consent
+- Clearly distinguish simulated and operational functionality
+- Preserve apps, canisters, data, governance and permissions
+- Natural, contextual, proactive-when-useful conversational intelligence that never feels robotic
+- Automatic transitions between listening, responding, visualizing, collaborating, confirming, executing and resting
+- Read aloud, show, open, reply, dictate, manually edit, close, save and continue across all supported capabilities
+- Every visual control has an equivalent conversational action where practical
+- Voice, typing, touch and manual edits synchronized through one shared workflow state
+- Trusted interactive components for exploration, direction and confirmation, including interactive maps with layers and boundaries, documents, messages and charts
+- Relevant next actions offered without forcing predetermined workflows
+- Interruption, topic switching and independent workflow restoration
+- No unnecessary confirmations for read-only actions; explicit approval for consequential actions
+- One contextual workspace by default, expanding or combining components only when useful
+- Standardized capability, permission, data and visual-component contracts for Open SaaS compatibility
+- Never require users to know which application or service is performing the work
+- Never fabricate external integrations, data or completed actions
+- Fix the sign-in to launcher to founding council flow so a person can sign in, complete the launcher, and land on the founding council with the creator's seat held and the Nation shown as Pending Activation
+- Preserve existing authentication, founding authority, governance requirements and all Phase 3 Living Sidekick functionality
+- Interrupted or repeated launch attempts cannot create duplicate Nations or founding seats
+- The complete workflow works through both Living Mode and Work Mode using the same backend and persistent state
+- Do not bypass authorization or founding requirements to pass testing
+- A plain-language report of real, fallback and simulated functionality, reachable through Settings
+- Working Living/Work toggle that switches surface and preserves conversation, memory and unfinished workflows
+- Working window minimize, maximize, restore and close
+- One floating mobile Apps menu with apps, notifications, settings, account and DAO switching
+- Conversation-first Sidekick that reads real data and executes authorized actions after confirmation, with read-only queries needing none
+- Living Aura with real resting, listening, thinking, speaking and working states
+- Permission-aware backend execution and strict DAO isolation
+- Report the AI model, inference costs, limitations and incomplete functionality
+- Publish for live authenticated testing
+- Preserve all existing functionality, data, governance, invitations, permissions and DAO isolation
+- A shared, provider-independent intelligence architecture for Sidekick and Discovery
+- Administrator-only provider configuration, model selection, connection testing, credential rotation and revocation
+- Confidential credential storage verified before activating external providers, with no long-lived API keys exposed to the frontend, queries, logs or user sessions
+- Caffeine Inference preserved as a native alternative alongside administrator-configured OpenAI and Anthropic
+- Per-user and per-organization quotas, token and voice metering, global spending enforcement and emergency shutdown
+- Genuine multi-turn conversation with authorized history, memory and contextual retrieval
+- Open-ended dialogue with follow-up questions, corrections, interruptions and topic changes
+- Progressive discovery of profession, interests, goals, challenges, expertise and preferences
+- Returning-user recognition and context restoration without repetitive onboarding
+- Capability, collaborator, project and opportunity recommendations with explanations
+- Speech-to-speech conversation with automatic turn-taking, interruption and continuous dialogue
+- Listening, thinking, speaking, working and resting states
+- Duplicate submission and unnecessary inference cost prevention
+- Conversation populates functional interfaces and authorized draft records
+- Users can see, verbally correct or manually edit information while conversing, and the Sidekick continues from the updated state
+- Living Mode and Work Mode share identical records, drafts, permissions and workflow progress
+- Drafts, confirmed information and executed actions distinguished
+- Only relevant components presented, not entire applications
+- 'Get me set up' initiates personalized discovery rather than mandatory Nation creation
+- Support for individuals, Nations, businesses, schools, nonprofits, cooperatives, teams and communities
+- Reuse of existing onboarding, launcher and Constitution Builder components
+- Skip, next, back, save, resume and decide-later support
+- Optional steps skippable; required security and governance safeguards not bypassable
+- Removal of persistent Work Mode navigation from Living Mode
+- Living Aura and two-tone theme preserved
+- Work Mode fully functional without AI
+- Informed consent before transmitting authorized information to external AI providers
+- Strict user and organization isolation
+- Backend permissions and human confirmations enforced independently of the model
+- No autonomous voting, treasury transfers or authority changes
+- Preservation of existing ICP identity, data, governance, permissions, memory, founding authority and applications
+- Fix minimize, maximize and restore so the header stays clickable and every app can be restored
+- Make Intelligence Settings discoverable for administrators
+- Minimized-window icons fan out when multiple windows are minimized
+- Genuine native full-duplex speech-to-speech conversation with secure server-minted sessions
+- LLM-led conversation with system awareness, personal discovery and authorized function calling
+- A shared capability registry mapping every app, backend function, workflow and functional UI
+- Provider function calling and authorized contextual retrieval
+- A persistent Living Profile per Internet Identity with user-controlled inspection, correction, export, deletion and disabling
+- Conversation resume across sessions and devices
+- A fluid conversation-first interface with an animated Sidekick, floating controls and a mode toggle anchored at the top of the viewport, latest response and contextual visuals beneath, conversation history, one answer per turn, and no automatic capability lists or internal metadata
+- Secure credential handling with server-enforced quotas and spending limits
+- Preserve independent manual Work Mode and all existing functionality
+- Never expose administrator API keys
+- Report genuine blockers rather than simulating intelligence
+- Stage 2 deferred until owner approval
+- No and no
+- No
+- Fix the desktop widget collapse, hide and restore behaviour on the Work Mode desktop
+- Fix the wallpaper change so a selected wallpaper appears on the Work Mode desktop
+- Mint ephemeral credentials via POST /v1/realtime/client_secrets and parse the top-level value field as the client secret
+- Connect browser audio over WebRTC through /v1/realtime/calls
+- One tap starts continuous two-way conversation with native audio, interruptions, typing and topic changes
+- OS-wide awareness through authorized function calling over every application, feature, record, workflow and permission
+- Persistent personalized memory and conversation continuity on ICP
+- Conversation operates applications and displays relevant functional visuals
+- One fluid interface with no stacked cards, unnecessary menus or automatic scrolling
+- Remove duplicate microphone controls, scripted answers, deterministic fallbacks and false unfinished-work notifications
+- Never require Nation membership for personal conversation
+- Preserve all existing applications, data, governance, security and Work Mode
+- Keep API credentials secure and enforce spending limits
+- No simulated functionality; report genuine API errors instead of generic messages
+- Correct the outdated council-state-in-work-mode test and specification to the accepted behaviour, with valid preconditions
+- Verify real founding council persistence independently through the launcher
+- Do not modify Work Mode Nation resolution or the functioning governance architecture
+- One persistent full-screen mobile-first Living Canvas with one Companion and one microphone
+- One tap starts continuous native speech-to-speech with turn detection, interruption and resumed listening
+- Optional typing and live transcription; conversation history hidden by default
+- AI composes functional interfaces from existing trusted components; visuals transform in place
+- No stacked UI, repetitive cards, automatic scrolling or permanent navigation clutter
+- Entire operating system reachable through natural conversation and authorized function calling
+- Work Mode remains optional for manual operation, verification and administration
+- Resolve native Realtime connectivity using documented endpoints and an API model verified available to the configured account
+- No scripted intelligence, browser narration or deterministic conversational fallbacks; typed intelligence independently operational
+- Six foundational principles for every authenticated user: Serve, Protect, Discover, Connect, Empower, Evolve
+- Progressively build a personal Living Profile through genuine conversation and reflect understanding back for confirmation
+- Independent, consent-based memory per authenticated identity
+- Individuals, Nations, organizations and DAOs can establish their own principles, constitutions and knowledge frameworks
+- No compulsory onboarding, predetermined questions or scripted conversations
+- Always recognize actual authentication status and never identify an authenticated user as signed out
+- Naturally resume the experience after authentication
+- Continuously discover who is present and what they want; take natural conversational initiative
+- Identify complementary interests and opportunities and facilitate introductions with mutual consent
+- Transform objectives into actionable plans using existing system capabilities
+- Integrate all 46 UNDRIP articles into a persistent indexed framework bound to the specific administrator identity
+- Activate the UNDRIP framework when the administrator selects Exhibition Mode while signed in
+- Require three distinct stages of collective authorization before any formal legislative initiative
+- Never impose the UNDRIP framework or initiative on other users, Nations, organizations or DAOs
+- Exhibition Mode is a contextual state of the existing Living Intelligence, not a separate application
+- Visitors converse temporarily without accounts; confirmed visitor profiles saved only with informed consent, separate from the personal profile
+- Recognize transitions between visitors without mixing identities or information
+- Protect private records, memory and administrator permissions throughout public interactions
+- Enforce restricted visitor capabilities at the backend, not merely through model instructions
+- Preserve all existing applications, data, credentials, governance, permissions and independent Work Mode
+- No duplicated applications or new infrastructure purchases; no simulated functionality
+- Establish working continuous native conversation before adding further intelligence layers
+- Correct outdated tests without weakening legitimate security or persistence checks
+- Compile and publish a recoverable draft for immediate owner testing; keep production unchanged until owner approval
+- Do not claim successful voice interaction without actual verification
+- Remove the invalid realtime model identifier and the hardcoded model-selection loop
+- Use the documented gpt-realtime model subject to actual API project access
+- Honor administrator realtime model selection
+- Follow the current official OpenAI WebRTC request schema
+- Separate text and Realtime connection tests
+- One continuous, interruptible, native speech-to-speech conversation
+- Preserve independent typed interaction
+- No simulated or browser speech fallback
+- Keep the Companion microphone permanently accessible at a stable size
+- Retire the legacy Sidekick conversation renderer and redirect its route to Living Canvas
+- One continuous conversation and one adaptive visual canvas
+- No stacked responses, duplicate greetings, unsolicited capability cards or automatic scrolling
+- Preserve underlying application capabilities and manual Work Mode
+- Connect the existing indexed UNDRIP framework to conversational intelligence
+- Retrieve relevant UNDRIP articles dynamically
+- Activate UNDRIP exclusively for the existing administrator identity in Exhibition Mode
+- Preserve universal intelligence for all other users
+- Preserve credentials, user records, permissions and governance
+- Verify actual frontend/backend version consistency
+- Publish the repaired draft for manual testing without overwriting production
+- Report actual test results and unresolved blockers
+- Fix the native OpenAI Realtime voice refusal so one tap starts continuous conversation
+- Verify saved OpenAI credentials, realtime model assignment, session endpoint and client-secret parsing
+- Preserve provider configuration across upgrades
+- Remove stale errors after successful connections
+- Keep credentials secure and enforce spending limits
+- Make Sidekick a general-purpose companion supporting unrestricted topics
+- Never restrict ordinary questions to Nation records
+- Naturally discover the user's interests, profession, ambitions, expertise and needs
+- Maintain authorized persistent Living Profiles and conversation continuity on ICP
+- Support functional maps, charts, diagrams, tables, images and interactive visualizations
+- Full system awareness through authorized backend function calling
+- Distinguish empty records from denied access
+- All displayed capabilities clickable and functional
+- Ask 'Would you like me to show you?' and open the relevant application within Living Mode
+- Reuse existing Work Mode windows and components inside Living Mode
+- Real-time bidirectional synchronization between AI actions and manual UI changes
+- Confirm completed drafts before consequential submission or execution
+- Preserve unfinished work when changing topics
+- One persistent contextual viewport, not a stacked conversation feed
+- Remove duplicate responses and unnecessary yellow acknowledgment cards
+- One answer per conversational turn
+- No automatic page scrolling
+- Earlier Turns opens conversation history separately
+- Remove false unfinished-work notifications
+- Fix the welcome experience with Explore the Desktop, Launch a Nation, Guided Tour and start talking
+- Hide welcome options once conversation begins
+- Never require Nation membership for personal intelligence
+- Implement KIP as the provider-independent knowledge extraction and organization layer
+- Persist complete conversational transcripts by default after informed consent with timestamps and session identifiers
+- Make transcripts searchable, downloadable and exportable
+- Distinguish user-confirmed facts, verified information and AI-inferred knowledge
+- Maintain source references linking knowledge packets to original conversations
+- Allow users to inspect, correct, export, delete or disable retained knowledge and transcripts
+- Keep private personal intelligence separate from shared organizational intelligence
+- Save approved visual outputs within the existing Files application under Conversational Files
+- Compile and publish a recoverable draft for immediate owner testing with production unchanged
+- Wire the KIP write path so consented conversation persists transcripts and extracts knowledge packets
+- Wire saving approved visuals into the existing Files application under a Conversational Files folder
+- Enforce the external-AI disclosure acknowledgement on the chatWithVisuals path
+- Keep native Realtime voice and typed intelligence as the priority
+- Reuse the existing engine across Living Mode, the public demo and the legacy sidekick route
+- Preserve every existing application, permission and Work Mode surface
+- Visible frontend and backend build identifiers in Diagnostics
+- OpenAI explicitly assigned as the native Realtime provider with no silent Caffeine Inference substitution
+- Administrator configuration path when OpenAI credentials are missing
+- External AI consent enforced before creating any external session
+- One shared conversation controller across Living Mode, Public Demo and Projection
+- System awareness and authorized function calling mounted and connected
+- Existing functional applications reused inside Living Mode without navigating away
+- Bidirectional synchronization between conversational and manual interaction
+- Real Nation and organization switching with backend authorization
+- Personal conversations never default to the sample Nation
+- One contextual viewport with one response per turn and separate Earlier Turns
+- Typed responses displayed immediately regardless of transcript retention
+- Transcripts persisted only with authorized retention enabled
+- Duplicate voice transcript persistence eliminated
+- Clearing memory never silently re-enables retention
+- Approved visuals saved through the existing Files architecture using the shared file counter
+- All existing applications, governance, records, credentials, Internet Identity, permissions and independent Work Mode preserved
+- Recoverable draft deployed from corrected source with production unchanged
+- Expose actionable runtime errors through Diagnostics
+- Preserve all existing functionality, credentials, data and permissions
+- Repair the Internet Identity sign-in versus 'User is not registered' disconnect first.
+- Restore native OpenAI Realtime voice and visible typed answers with shared conversation state.
+- Connect authorized applications to a conversation-first, mobile-first Living UX.
+- Provide consented KIP persistence and saving approved outputs to Files.
+- Expose actionable errors and frontend/backend build identifiers in Diagnostics.
+- Preserve existing governance, data and independent Work Mode.
+- Publish only a recoverable draft without infrastructure purchase.
+- Leave automated authenticated interaction and all manual acceptance testing to the owner.
+- Unify personal user initialization across all authenticated entry points, including the platform administrator.
+- Every authenticated principal automatically receives or retrieves a persistent personal user profile before accessing Living Mode.
+- Administrator privileges and Nation membership are not prerequisites for personal registration.
+- Resolve the registration dependency across text, native voice, memory and system awareness.
+- Preserve existing permissions, consent requirements and records without bypassing checks, suppressing errors or requiring manual registration.
+- Compile and publish the draft for owner-led manual testing, with no unrelated changes.
+- Resume the incomplete personal registration repair from the existing workspace.
+- Identify and report the exact reason the previous build stopped where evidence establishes it.
+- Preserve all completed changes and resolve the remaining blocker without rebuilding unrelated functionality.
+- Compile and publish the recoverable draft.
+- If completion is impossible, report the exact technical blocker rather than attempting another speculative repair.
+- One authoritative authenticated-user initialization pathway that sets up platform user access and the persistent personal profile using the authentication library's supported mechanism, for administrators and ordinary users
+- Personal registration independent of Nation membership; idempotent with no duplicate profiles
+- Initialization completes before typed conversation, native voice, memory and system awareness run, and all of them use the same identity with no circular registration dependencies
+- Preserve administrator privileges and authorization boundaries; never bypass security or grant unauthorized organizational access
+- Display typed responses immediately, independently of persistence consent
+- Replace generic registration failures with precise, actionable errors in Diagnostics
+- Investigate the authentication-library trap and transaction rollback, and report an exact blocker if the supported mechanism cannot be established
+- Preserve existing data, governance, Nations, Files, KIP, credentials and Work Mode
+- Compile and publish a recoverable draft with a completion report covering root cause, files and methods corrected, completed/incomplete requirements, compilation outcome, draft version and remaining blockers
+- Parse top-level value, expires_at and session from POST /v1/realtime/client_secrets without expecting legacy client_secret.value
+- Successful HTTP responses with valid credentials are never classified as rejected
+- Support gpt-realtime-2.1 subject to API availability
+- Complete the WebRTC connection using /v1/realtime/calls
+- Continuous native audio, interruption, live user transcription and visible assistant responses
+- Report the exact failing stage and sanitized error when connection fails, never exposing credentials
+- Preserve registration, authorization, consent, KIP, existing records and Work Mode
+- Compile and publish the corrected draft without changing production, reporting exactly what changed
+- SOV-branded Living surface with Focus Mode as the default and no permanent dashboards, sidebars or floating menus
+- Quiet Work silences the Companion while retaining the current application
+- Advanced desktop optional and hidden by default
+- Companion accessible everywhere without restarting conversations
+- Users personalize their Kin's name, voice, personality, avatar and environment
+- Natural conversational introductions and optional personalized onboarding
+- Conversational notes, tasks, reminders, alarms, appointments and recurring objectives
+- Persistent scheduling through canister timers independent of browser sessions
+- Browser notifications where supported and optional email delivery
+- Quiet hours, snooze, dismiss, reschedule, cancel and delivery status
+- Duplicate prevention and transparent activity records
+- Clearly distinguish working capabilities from pending integrations
+- Perfect mobile responsiveness with no overlapping controls or headers
+- Voice and typing share one capability registry
+- Kin confirms actions only from real saved results
+- Live charts, tables, forms and maps (e.g. Canada highlighting British Columbia) that update in place and render arbitrary compatible data
+- Calendar, Files, Governance, Treasury and Projects open inside Focus Mode with editing
+- Camera with real permission, preview and switching; image understanding only with a capable provider
+- Conversational documents saved to Files with Download, Print and CSV export
+- Reminders in the user's IANA time zone including BC's year-round Pacific time
+- Sending limits on public-form emails
+- One consistent build identity in Diagnostics
+- Admin and user usage views with enforced spending limits
+- Every new Internet Identity receives its own personalized Kin with administrator-configured intelligence access, no user API key or model configuration
+- Preserve consent-based persistent personal knowledge and cross-device continuity
+- Opening apps, changing visuals and editing drafts need no confirmation; consequential actions require approval
+- Preserve working native realtime voice, existing records, permissions and the approved minimalist interface
+- Publish a recoverable draft, not production
+- Fix runtime errors in the latest deployed but unverified changes
+- Kin never assumes ethnicity, Indigenous identity, Nation membership, profession, organizational affiliation or intentions
+- Kin discovers the individual through natural, consent-based conversation rather than mandatory questionnaires
+- Kin proactively suggests opportunities, connections, capabilities and next steps and respects silence and changing priorities
+- Notes, reminders, documents and scheduling remain supporting utilities
+- Users can inspect, correct, delete and restrict retained knowledge
+- Private personal knowledge kept separate from voluntarily discoverable knowledge
+- Conversational organization creation for businesses, nonprofits, cooperatives, teams, communities, Nations and custom structures reusing existing infrastructure
+- Never require personal users to create or join an organization
+- UNDRIP workspace remains permission-controlled and not a prerequisite
+- Report implemented, tested, untested and future capabilities and exact blockers
+- Resume the interrupted V59 core reliability repair from the existing workspace, preserving completed changes
+- Kin remembers the signed-in user's name, preferences, expertise, ambitions, objectives, Kin name and personality across sessions and devices, with consent, visibility levels and identity isolation preserved, and the exact failure reported
+- Explicit echo cancellation, noise suppression and auto gain control on the microphone
+- Natural, Reduced Sensitivity and Exhibition microphone presets and optional push-to-talk, keeping hands-free interruption
+- No app-side cancel on speech start; one response after all tool results; dedupe by turn ID; captions update in place; each completed exchange persisted once
+- No competing conversation controllers or duplicate audio between the public demo and projection
+- Exhibition turns never enter operator history; no-retention respected on every path
+- Microphone requested before minting the session; mic and playback started in the user gesture; Safari play() and permission errors surfaced
+- Embedded preview detection with a standalone option; real Internet Identity login errors shown
+- 403 unsupported_country_region_territory classified as a geographic provider restriction with compliant supported-region options, no relay or purchases
+- Auto-detect and persist the device IANA time zone after sign-in unless manually overridden, and detect changes
+- Use saved zone rules, inject local date/weekday/time/zone into voice and text, resolve relative times deterministically in the backend and confirm ambiguous times
+- UTC plus zone storage, aligned zone lists, calendar-month recurrence, and fixed quiet hours, reminders, notices and governance deadline display
+- Personal and organizational time zones kept distinct; America/Vancouver permanent UTC-7
+- Compile, verify source and publish a recoverable draft only, reporting repaired paths, blockers and deferred items
+- Unsigned visitors see an ultra-minimal SOV welcome screen with one Internet Identity sign-in action
+- Remove public conversation availability messages; hide mic, camera, keyboard, chat and Quiet Work until sign-in
+- Preserve a separately activated Exhibition Mode with isolated visitor sessions
+- Automatically initialize personalized Kin and capabilities after login with no user configuration
+- Auto-detect, sync and persist device time zone on login and return; Kin knows current local date, weekday and time; Vancouver permanently UTC−7
+- Fix time zone selection failing to save and the settings window resetting; manual override only under advanced settings
+- Synchronize Calendar, reminders, notifications, appointments and governance deadline displays to the user's zone
+- Request browser permissions only when genuinely required
+- Single-screen Living canvas with visible orb, one three-dot menu, compact bottom controls, one active visual replaced in place, separate history and no overflow
+- Dock never overlays the open three-dot menu; every menu option reachable
+- Remove permanent provider, model, allowance, connection and diagnostics labels from the Living canvas; diagnostics under advanced settings
+- Embedded-browser restrictions shown only as a discreet contextual action
+- Repair Kin interrupting its own speech on mobile with automatic mobile audio defaults; one controller, one playback stream, one response per turn
+- Fix discovery flashing and disappearing; revisit discovery through conversation or the menu without resetting identity or knowledge
+- Personal, Collective and Global knowledge environments with public web research via existing supported infrastructure, attributed and never fabricated, reporting a blocker if unsupported
+- Show retrieved images and maps in the Living canvas with attribution, distinguished from AI-generated imagery
+- Conversational control of windows, visuals, components, canvas, modes and Quiet Work without confirmation for reversible actions; consequential actions keep authorization
+- One stable conversation ID across voice, text, Quiet Work and reconnects, with more than one conversation per identity allowed
+- Quiet Work pauses the Companion, keeps the conversation and closes idle voice connections; typing never starts voice or leaves Quiet Work
+- Separate connecting and listening states, an optional chime, turn detection set from session start, no greet-by-name instruction, one automatic reconnect
+- Orb activity states driven only by real events
+- Conversational organization creation through shared field schemas and the action registry, covering all launcher fields
+- Constitution review labelled Confirmed, Recommended, Default or Undecided, with explicit authorization before launch
+- Backend-enforced matching constitution versions for three-authority activation
+- Conversational camera open, capture and close, with the captured photo's analysis reaching the current conversation
+- Check maps, charts, research and citations, with essential fixes using existing renderers
+- Publish a recoverable draft only, with a report sorting items as implemented, runtime verified, code verified, manually testable or blocked, plus a prioritized signed-in acceptance checklist
+- Unified voice and text conversational memory
+- Shared temporary context and intelligent rolling summaries
+- Independent transcript, personal memory, knowledge and relationship retention controls
+- Persistent, evolving Living Profile
+- Authorized learning from voice and text without requiring permanent transcripts
+- Private People records and relationship intelligence
+- Authenticated invitation-to-principal associations
+- Existing governance, identity isolation and permission enforcement preserved
+- Implement each capability end-to-end across backend, frontend, interface bindings and runtime integration
+- Deliver a compiled, integrated, deployed draft preview with a concise verification report; production unchanged
+- OpenAI Realtime noise reduction and VAD settings matched to device mic, wired earbuds or Bluetooth, with echo cancellation on and semantic vs threshold VAD evaluated, so fans, wind and chatter don't trigger interruptions
+- Automatic response interruption controlled independently of speech detection, so Nova finishes speaking unless clearly interrupted
+- Existing mic button: tap = hands-free, press-and-hold = push-to-talk with turn detection and interruptions off, audio captured only while held and sent on release
+- Intentional interruption via the mic control kept, reliable tap/long-press on mobile and desktop, and conversation and memory kept across mode switches
+- With Transcripts off and Knowledge on, knowledge is still learned from typed and voice conversation
+- The four Memory switches stay set after reload
+- A replaced Living Profile Mission fact moves to Earlier
+- People records add/edit/delete with an empty state
+- A second user sees none of the first user's memory or People
+- Deploy one updated draft only; production unchanged
+- Research shown as native interactive cards with sourced imagery, metadata, compact citations and actionable links, separating sourced facts from personalized relevance
+- Orb states driven by real events: initializing, connecting, ready with green indicator and optional chime, listening, thinking, searching, reading website, preparing results, speaking, reconnecting, offline/error and Quiet Work
+- Voice readiness shown only when the session, audio transport and microphone are operational, with no premature speech capture
+- Clean conversation rendering with no raw Markdown, escaped Unicode, HTML entities, stray quotes, serialized payloads, duplicates or premature responses
+- Context preserved through asynchronous research, including 'go to the website'
+- Routine 'Not saved: transcripts are off' notice moved out of the conversation into Memory or Diagnostics
+- Kin name, first-person preference, conversational style, personality and relationship context saved per user and evolving through authorized interactions
+- Shared authoritative SOV foundational knowledge for every Kin, separate from private user knowledge
+- Founder-only private Kin context for SOV commercialization, funding and partnerships, never imposed on other users
+- Intelligence supports governance and never supersedes constitutional authority
+- One updated draft deployed with data preserved and production unchanged
+- One shared Discovery controller across Living and desktop
+- Fix all Discovery closing mechanisms, restore controls and allow immediate restart
+- Genuine live Kin narration of Discovery, not caption-only
+- Voice, text and manual controls for starting, pausing, resuming, navigating and exiting Discovery
+- Quiet Work silences narration without interrupting Discovery or resetting conversational memory
+- Discovery opens actual applications and highlights actual interface controls
+- Visitors can interrupt, explore, ask questions and resume Discovery
+- Genuine full-screen exhibition experience with automatic replay during inactivity
+- Privacy-safe reset between exhibition visitors and interactive conversational demonstrations
+- Preserve all existing authorization and privacy protections
+- Genuine OpenAI image generation using the existing API key
+- Configurable image model in Intelligence Settings
+- Ten high-quality saved visual concepts illustrating SOV's future vision, labelled Future Concepts
+- Reuse saved images without regeneration charges
+- Enforce visitor image generation limits
+- Kin can display, narrate and discuss each concept conversationally
+- Report genuine provider errors rather than simulate successful generation
+- Persistent first-person Kin identity with knowledge of SOV's origins, mission, architecture, capabilities and future ambitions
+- Kin personality: intelligence, warmth, charisma, curiosity, entrepreneurial thinking and natural humour
+- Kin distinguishes current functionality from future ambitions
+- Preserve individual personalization, memory, privacy and collective intelligence boundaries
+- Architecture documentation covering interchangeable intelligence providers, MCP interoperability, future AI principals, source portability, deployment authority and sovereign infrastructure
+- Compile and deploy a draft before extended automated testing; never discard completed implementation because tests stall
+- Report implemented, deployed, verified and unverified functionality accurately, with manual verification identified separately
+- Do not publish to production without approval
+- One authoritative Guided Discovery player shared by Living, Work Mode desktop, Public Demo and Exhibition, with one narration engine, scene state and idle controller
+- Scenes advance on visual-ready and speech-completion events, not fixed timers
+- Authored narration that model replies cannot use to close visuals or control scenes; stale narration and queued actions cancelled
+- Ask the companion pauses at the exact scene and Continue resumes without restarting
+- Real app windows populated with isolated Guardian Program demo records, never empty and never modifying real records
+- Unique highlight targets for individual controls; captions separate from narration; independent Full Screen
+- Controls restored on exit with immediate restart; Quiet Work silences speech only
+- Idempotent exhibition exit and server-validated stored conversation IDs
+- Camera analysis delivered to active voice context independently of attachment success, respecting privacy, never made up
+- Improved noise rejection and interruption detection, preserving lapel mic and push-to-talk
+- Fixed ten-scene Kin storyboard with the quoted lines verbatim and the specified Guardian Program budget
+- Ten-concept Future Concept Library with genuine OpenAI generation, configurable image model, admin-authorized generation, caching, admin-only regeneration and capped visitor generation
+- Completed Open Architecture Readiness section in ARCHITECTURE.md
+- Recoverable draft checkpoints deployed before extended testing; production unchanged
+- Concise completion report separating deployed, runtime-verified, manual-test and failure items
+- Save a recoverable checkpoint before changes and preserve the approved baseline
+- Left navigation can collapse, hide and restore, with persisted layout preferences
+- Recurring legacy introduction popups removed; optional onboarding retained
+- One shared conversation across Living, Work, Guided Discovery, Exhibition and Quiet Work preserving Kin identity, memory, context and active voice
+- Quiet Work mutes speech without resetting context
+- Voice, text, camera descriptions and app interactions share authorized context
+- Conversation identifiers validated before reuse
+- Successful camera descriptions reach voice even if transcript attachment fails; never fabricate visual observations
+- Improved incidental noise filtering preserving intentional interruptions and lapel mic support
+- Exhibition visitor sessions isolated from private data; administrator conversation restored and Reveal/Hide controls cleared on exit
+- Administrator-only drag-and-drop and mobile uploads for all ten Future Concepts (JPEG/PNG/WebP, client compression to 1920x1080 and ~300KB) with preview, save, replace, remove and persistence confirmation
+- Saved concept images reused in Guided Discovery, Exhibition attract mode and Kin conversations; conservation imagery for Guardian scenes 2 and 8
+- No external HTTP outcalls for uploaded images; external image generation disabled by default
+- Fix raw Markdown, HTML encoding and inconsistent model availability messages
+- Three independent invitation pathways (personal referral, workspace collaborator, founding authority) without mandatory DAO creation
+- Kin step-by-step guidance for invitations, participation, collaboration and permissions outside Guided Discovery
+- Referral links, individual invitations, email delivery where configured, otherwise shareable links; confirm recipients, purpose and permissions before sending
+- Track referral conversions and pending/accepted/expired/revoked invitations, collaborators and founding authorities
+- Accepted invitations bound to verified Internet Identity principals; invitation management inside existing People/Members
+- Never automatically share private data or grant authority
+- Document the application registry, open architecture readiness, source portability, dependencies and deployment requirements
+- Compile, save and deploy a draft before extended testing; no production publishing
+- One authoritative conversation controller across Living, Work and Exhibition, with isolated personal, organizational and visitor contexts
+- Cancel pending connections, stale responses, queued audio and unauthorized automatic reconnects during mode transitions
+- Quiet Work enforced at the microphone and audio-transmission level, including connections still starting; camera never overrides Quiet Work
+- Backend-enforced Exhibition visitor isolation excluding personal memory, People, private conversations, founder context and private organizational information; visitor conversations never update personal memory
+- Independent Exhibition text and voice with the existing orb activity indicators from real states; immediate Tap to Speak feedback
+- Conversational camera controls with accurate hardware awareness; observations and capture failures delivered into the shared conversation
+- Camera recognition via the existing realtime multimodal path where available, including typed conversation and Quiet Work without the microphone; never fabricated, honest when unavailable
+- Discreet mobile-first local clock and date with automatic time zone, locale, UTC offset and authorized location refresh; no recurring AI requests
+- Visible AI Copilot and Nation Sidekick labels renamed to Kin without backend restructuring
+- Preserve all ten saved images, Guided Discovery, narration and presentation choreography
+- Compile, save and deploy before extended testing; draft only
+- Exhibition keeps its cinematic rotating imagery throughout orb, voice and text interaction, with Kin's controls and conversation overlaid
+- Guided Discovery and Explore the Future stay distinct and never start or overlap without explicit selection or request
+- After the final concept, invite questions, further exploration or Guided Discovery
+- Exact behaviour for Tap to Speak, Text Input, Pause, Resume, Next, Previous, Restart, Close Concept, Guided Discovery, Next Visitor and Exit Exhibition
+- Kin always knows the active presentation, scene, playback state and visual being asked about; concept changes update context immediately with no stale narration
+- Questions pause progression, retain the current visual, and allow resuming the same scene
+- One active presentation surface with no leaked personal Living Mode controls, history, duplicate orbs, Reveal buttons or competing overlays
+- Exiting Guided Discovery in Exhibition returns to the Exhibition welcome; exiting Exhibition restores the personal workspace
+- Frosted-glass, contrast-safe, single current-response card for Kin's responses and captions over concept imagery
+- Deploy to draft only without automatic publishing
+- Admin-only, default-unchecked "Include exclusive Exhibition access" checkbox when issuing an Introduction invitation
+- Accepted Exhibition-access invitation grants the recipient's Internet Identity Exhibition access through menus and conversational commands
+- Exhibition access individually revocable and enforced on frontend and backend
+- Exhibition access grants no administrative authority, Nation membership, governance permissions or private information
+- Reuse existing invitation records and permission infrastructure
+- Preserve all existing functionality and saved imagery
+- Exhibition-access invitations are single-use and bound to the accepting Internet Identity
+- Revoking terminates any active Exhibition session and prevents re-entry
+- Unauthorized Exhibition access blocked through direct URLs, projection routes and conversational commands
+- Preserve the existing interface, all ten saved images, narration, presentation choreography and personal intelligence
+- Complete the outstanding security remediation
+- Complete the previously approved polish and experience refinements
+- Implement Living Languages secure foundation
+- Implement the Living Languages Work Mode application
+- Implement the immersive Living Mode conversational dictionary
+- Preserve all existing functionality, user data, concept images and approved interface designs
+- Reuse existing infrastructure wherever possible
+- Defer comprehensive functional testing until the entire approved scope is implemented, keeping essential compilation, deployment and security checks
+- Do not rewrite existing tests, regenerate working features or introduce unrequested functionality
+- One consolidated completion report with outstanding issues and a prioritized manual testing checklist
+- Do not automatically initiate additional repair cycles without approval
+- Remove unauthorized platform administrator access through Kin, Nation switching and Projects; platform administration stays separate from Nation sovereignty
+- High-risk approval warnings aligned with the backend's fixed action classifications
+- Correct misleading input-length error messages
+- Living Mode dictionary with oversized typography, translation, meaning, dialect, verification status and discreet Listen, Repeat, Save and Explore controls
+- Pronunciation guidance where reliable, with authentic speaker recordings prioritized
+- Conversational language moments while applications are open, without disrupting the workspace
+- Preserve contributor self-withdrawal and custodian restrict/withdraw authority
+- Final Exhibition scripts applied word for word, including Opening, all ten concepts and Closing
+- Narration, captions, images and scrolling synchronized
+- Preserve all existing data, functionality, images and approved designs
+- One consolidated completion report and manual verification checklist
+- Remove platform administrator membership overrides from the Dissolution, Census, Drafts, Intelligence Framework, Capability Engine, Action Log and Living APIs
+- Prevent administrators from accessing other users' private captures, observations, findings and connection records
+- Apply existing voting eligibility (8-day waiting period and participation census) to dissolution votes
+- Verify and enforce Nation membership, authorized roles and governance permissions when capability workflows run, not only when planned
+- Enforce these restrictions for direct canister calls, Kin actions and app interactions
+- Preserve legitimate platform administration, personal intelligence, Sample Nation demos, existing data and approved functionality
+- Essential compilation and targeted authorization checks with a short completion report of remaining security blockers
+- Do not publish automatically
+- Remove automatic platform administrator membership, permissions and founding authority privileges from departure governance; enforce real Nation membership and authorized roles
+- Require legitimate Nation membership for expertise Nation records
+- Restrict Nation collaboration settings to constitutionally authorized Nation members
+- Capability engine never reports a blocked governance action as successful
+- Dissolution enforces the constitutional voting period, eligible voters and authorized proposal withdrawal
+- Founding authorities have valid admission records and consistent participation eligibility without bypassing safeguards
+- Proposal approval warnings use the authoritative backend classification instead of keyword matching
+- Correct outdated authorization comments
+- Platform administrator status alone never grants access to private Nation records, membership management, governance, treasury, cultural archives or constitutional authority, verified across all remaining exposed backend endpoints
+- Read-only FINAL PLATFORM AUDIT with one consolidated report of remaining blockers, manual acceptance requirements and production readiness
+- Deploy to draft only; no publishing without explicit approval
+- Fix the remaining security blockers: departed founders re-admitted by founder admission and departed founders authorizing dissolution archive or withdrawal
+- Fix the remaining functional defects, including Work Mode showing as active when opened from the menu
+- Integrate DAO Preview into Living Mode navigation and conversation
+- DAO Preview narration, captions and pacing synchronized through the existing presentation engine
+- Kin's platform knowledge covers DAO Preview, Guided Discovery, Exclusive Exhibition, Work Mode and Living Languages and how to reach each
+- Work Mode automated test not repeated; marked for manual verification
+- Confirmed defects distinguished from unverified functionality in the final report
+- Complete all eight confirmed repairs in one final build
+- Preserve DAO Preview's six-step presentation and interactive functionality
+- DAO Preview reuses the Guided Discovery engine for narration, synchronized captions, pacing, pause, resume, next, previous, restart and exit
+- Silent DAO Preview viewing when voice is unavailable
+- Kin understands and can navigate Guided Discovery, Exclusive Exhibition, DAO Preview, Work Mode and Living Languages while respecting existing access permissions
+- Prevent departed founders from being automatically readmitted or exercising former governance authority
+- Avoid unnecessary storage growth and report remaining server capacity after deployment
+- Concise completion report and final manual acceptance checklist
+- Do not publish without approval
+- Scripted demonstrations run in presentation mode with the microphone inactive and background speech unable to interrupt
+- Ask Kin pauses and preserves the scene; voice or typed questions, with typing never needing the microphone; resume releases the microphone and continues from the saved position
+- Presentation mode applies to Guided Discovery, Exclusive Exhibition and DAO Preview using the existing narration engine
+- Start Presentation control where browser playback needs a gesture
+- No automatic listening or voice reconnection between scenes; one continuous presentation session
+- One authoritative microphone lifecycle and one audio player that respect consent, Quiet Work, navigation, session end and visitor isolation
+- Shared mode-setting and navigation function that accurately reflects the active experience
+- Universal personal Living Languages access, separate from archive membership, with archive protections preserved
+- Consistent Kin platform knowledge across voice and typed conversations with permission filtering and accurate invitation guidance pointing to existing screens
+- Short static app descriptions with no audio or AI call
+- Default desktop limited to the eleven prioritized apps, with others in the More menu and nothing deleted
+- Legacy Sidekick and AI Copilot labels replaced with Kin
+- Manual camera capture and analysis preserved
+- Return the consolidated scope, essential vs optional split, resource impact and credit estimate before building
 
 ## Verified Commands
 
 - **typecheck**: `pnpm typecheck`
 - **fix**: `pnpm fix`
-- **build**: `pnpm build`
+- **build**: `mops check --fix && mops build && pnpm bindgen`
 
 ## Learnings
 
-- The PocketIC lane test/pocketic/constitution.test.ts covers the Constitution Builder read/validate API; the frontend suite is fully mocked and cannot prove canister-backed persistence.
-- Recorded pre-existing baseline failures that are not regressions: 22 tests in src/frontend/src/__tests__/DeployLandingAndEngagement.test.tsx and src/frontend/src/__tests__/Home.test.tsx.
-- The guided constitution walkthrough at /os/constitution and the launch-nation wizard at /os/launcher keep their step rails contained with .gov-step-rail (overflow-x:auto) plus min-w-0 on the grid/flex tracks, and the OS window body uses .os-window-body (overflow-x:clip) so a full-bleed rail cannot shift the page.
-- The launcher's launch sequence in src/frontend/src/pages/os/LaunchNationPage.tsx must create the Nation, call beginFoundingSetup, appoint and accept the creator as founding authority, then saveConstitution, then activateFounding; saveConstitution only succeeds while a Nation is in Founding Setup.
-- The Deploy landing page at /deploy is a top-level route not wrapped in OsShell, so it renders its own footer and does not inherit the shell's caffeine.ai attribution.
-- The landing page safety section lives at src/frontend/src/components/visitor/SafetySecuritySection.tsx (data-ocid deploy.safety_section) and is placed immediately after the hero in src/frontend/src/pages/DeployLandingPage.tsx.
-- A missing src/backend/dist/backend.wasm is a stale build artifact, not a source defect; mops check --fix then mops build regenerates it and the local deploy prerequisite passes.
-- The launcher wizard at /os/launcher requires Internet Identity sign-in before the six-step wizard renders; a signed-out visit shows only a 'Sign in to launch your Nation OS' prompt.
-- The launcher wizard steps are: 1 Name your Nation or organization, 2 Choose governance, 3 Membership & voting, 4 Apps & theme, 5 Your rules, 6 review/launch; the launch button reads 'Launch your Nation OS' and stays disabled until the rules step is saved.
-- The public landing page is /deploy; its visual demo entry link reads 'Launch Your DAO — Visual Demo' and opens /dao-preview.
-- /dao-preview module tiles are buttons labelled '<Module> — implemented today' or '<Module> — future phase'; the guided sequence advances with a 'Next' button and ends with 'Reveal Your Nation' at Step 06 / 06.
-- FoundingAppointmentStatus, FoundingSetupStatus and JoinRequestStatus are generated value enums; switch on their members rather than string literals.
-- Biome rejects role="status" and role="dialog" on div elements; use semantic elements or aria-live attributes instead.
-- Import Principal from the SDK principal module, not from @/backend, in frontend code.
-- The launcher's launch sequence in src/frontend/src/pages/os/LaunchNationPage.tsx must create the Nation, call beginFoundingSetup, appoint and accept the creator as founding authority, then saveConstitution; activateFounding needs three accepted authorities so calling it at 1/3 always returns a false failure.
-- The Governance area's four top-level sections come from src/frontend/src/components/os/governance/governanceSections.ts; the governance views are nested inside them, never top-level.
-- NationLifecycleState, AmendmentProposalStatus, DepartureKind, DepartureStatus, DissolutionStatus and VoteChoice are generated value enums; compare with members such as NationLifecycleState.pendingActivation, never string literals.
-- A pending migration's OldActor must match the deployed .most baseline, not the new actor body; use a separate Old type when a record gained a field.
-- The Governance Control Center reuses MembersSection, DeparturePanel, RemovalReviewPanel and GovernanceHistoryPanel so its content set matches the Governance area.
-- getActivationRequirements returns outstanding[], constitutionRatifiedByAll, hasConfirmedConstitution and planRatified for plain-language activation status.
-- createNationFromLauncher records the creator's pending Founding Authority #1 appointment; the launcher confirms it in place via confirmFoundingSeat and never appoints the creator twice.
-- getLaunchStatus derives callerSeats and awaitingOtherSeats from foundingAppointments; the founding council marks heldByCaller seats as You and the rest as awaiting other people.
-- resumeLaunch belongs only in constitution-api.mo; a duplicate stub in sovereign-api.mo caused an M0051 duplicate definition.
-- The Governance Control Center is reached from Governance by selecting the Control Center section and then pressing Open the Control Center, which opens /os/governance/control-center.
-- The founding council and Governance founding panel show already-seated principals with plain wording instead of offering an appointment that the backend would refuse.
+- Language contributor withdraw exists in the backend (custodianWithdrawEntry), but the UI withdraw control lives only in the custodian-only ReviewControls inside LanguageEntryCard.
+- LivingDictionary Listen: when hasRecording is true but fetchLanguageEntry yields no url, Listen stays loading with no approximation fallback.
+- Mixin private functions share main.mo scope; prefix helper names per mixin to avoid M0051. AccessControl.isAdmin and hasPermission trap for unregistered principals; use accessControlState.userRoles.get.
+- Kin join-request review (kinReviewMembershipRequest in sidekick-api.mo) now requires isSidekickNationMember plus the #approve capability from owner, role or delegation; isSidekickAdmin was removed from orgHasCapability.
+- ProjectsAppPage, ProjectTaskBoard, ChatThread and MembersSection now check __kind__ 'err', show too-long messages and keep typed text; MembersSection role description too-long reuses joinRefusalMessage and reads 'That message is too long' (minor wording).
+- LanguageEntryCard shows a contributor-only 'Withdraw my entry' control (usePrincipalScope vs entry.contributor) calling useCustodianWithdrawEntry; custodian ReviewControls unchanged.
+- Speaker recording fallback: useConversationController applyLanguageDirective sets hasRecording false on missing/rejected/8s fetch; LivingDictionary recordingFailed (audio error or 10s) falls back to labelled Kin approximation.
+- Platform-admin Nation bypasses removed from dissolution, census, drafts, intelligence-framework, capability-engine, action-log and living mixins; living getCapture/listFindingsForCapture/getFinding and connections getConnection are owner-only (isLivingAdmin, isConnectionsAdmin removed).
+- DissolutionApiMixin params: nations, nationOwners, nationMembers, nationLifecycles, foundingSetups, foundingAppointments, constitutions, dissolutions, governanceHistory, memberAdmissions, censusEntries, counters; castDissolutionVote uses dissolutionEligibilityFor (EligibilityLib) and records a census #vote; ineligible voters get bare #notAuthorized.
+- CapabilityEngine mixin receives governanceRoles, roleAssignments, roleDelegations, nationLifecycles, foundingSetups after nationOwners; executeWorkflowPlan rechecks membership, lifecycle and capability for every step's Nation (messaging steps need membership, other consequential writes #modify).
+- Open minor gap: capability-engine-api.mo engineStepRefusal (~163) hand-lists lifecycle states instead of LifecycleLib.actionAllowed, so vote/propose steps in a Pending Activation Nation are reported as succeeded (no write occurs).
+- Founder admission backfill (constitutionBackfillFounderAdmissions) runs from main.mo system postupgrade; constitutionAdmitFounder, orgAdmitFounder and sovereignAdmitCreator re-add roster entries and should skip principals with an effective departure (known defect, constitution-api.mo:237).
+- Dissolution isAuthority uses isFoundingAuthorityOf, and departure never changes foundingAppointments, so a departed founder can still withdraw or archive a dissolution (known defect, dissolution-api.mo:576 and 528).
+- GovernanceProposalCard takes high risk from actor.isHighRiskClassification; execution.mo lists exactly six low-risk codes and treats anything else as high risk.
+- The signed-in Kin home shows Welcome, a More options button and Quiet Work; Work Mode is inside the More options menu. The AI disclosure 'I understand and agree' shows only once per user.
+- Stale '(or an authorized administrator)' comments remain in departure-api.mo and roles-api.mo:731.
+- DAO Preview controls are labelled Pause Discovery and Continue (not Pause/Resume); e2e checks should use those labels.
+- After sign-in the Living home may show an AI disclosure and Meet your Kin overlay only for first-time principals; e2e checks after Sign in should target the More options button rather than Welcome or I understand and agree.
+- voice.start({presentation:true}) skips getUserMedia, uses a recvonly transceiver and turn_detection null; usePresentationRegistration keeps presentation voice output-only.
+- Only one <audio ref={voice.remoteAudioRef}> exists, in ConversationProvider (useSharedConversation.tsx); pages must not mount their own.
+- useModeNavigation(workspaceId?).goToMode in useLivingMode.ts is the single mode-setting navigation; OsWindow and OsDock Home are buttons calling goToMode('desktop').
+- appRegistry.ts has OsApp.onDesktop, desktopAppsFor and moreAppsFor; the grid, widget and sidebar show desktopAppsFor plus a More apps toggle; OsDrawer All apps lists every app.
+- Living Languages shows My words to every signed-in user; archive tabs render only with an active archive.
+- Backend awarenessRoute matches appRegistry.ts routes; frontend open_app handles only the four experience keys, so adding more openable apps needs frontend work.
+- Visible 'Sidekick' text still remains in the ExecutionLog, Connections and UsageMetering pages.

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T10:12:05.905Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap tab \"Collaborator\" in \"Invite\"",
+        "target": {
+          "role": "tab",
+          "name": "Collaborator",
+          "within": "Invite"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "members-invite-pathways.e2e.ts::members-invite-pathways",
+      "targetId": "web",
+      "instructionDigest": "ca35ad7d4bce6011385e43932685db5f32f36fedca75742f6ae5892ba441c77e",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed the Collaborator tab in Invite people, and it is now selected. Its panel, \"Invite a workspace collaborator\", shows the \"Who is this for?\", Email, Workspace, \"Link stays open for\" and Message fields. The Review invitation button is disabled.",
+    "startPath": "/os/members",
+    "endPath": "/os/members",
+    "endAnchors": [
+      {
+        "role": "heading",
+        "name": "Invite a workspace collaborator"
+      },
+      {
+        "text": "Bring someone into one workspace and, if you choose, specific items. You'll review everything before anything is sent."
+      },
+      {
+        "text": "Who is this for?"
+      },
+      {
+        "role": "textbox",
+        "name": "Who is this for?",
+        "placeholder": "Their name"
+      },
+      {
+        "text": "Email (optional)"
+      },
+      {
+        "role": "textbox",
+        "name": "Email (optional)",
+        "placeholder": "name@example.com"
+      },
+      {
+        "text": "Workspace"
+      },
+      {
+        "role": "option",
+        "name": "Choose a workspace",
+        "states": [
+          "selected"
+        ]
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "Introduce someone to SOV"
+      },
+      {
+        "text": "Share your personal link. People who join through it get their own private space — they see nothing of yours, and receive no role or authority."
+      },
+      {
+        "text": "Your personal link"
+      },
+      {
+        "text": "Copy"
+      },
+      {
+        "text": "Your code"
+      },
+      {
+        "text": "0 people have joined through your link."
+      },
+      {
+        "role": "tab",
+        "name": "Introduce",
+        "states": [
+          "selected"
+        ]
+      },
+      {
+        "role": "tab",
+        "name": "Collaborator"
+      }
+    ],
+    "endWaitMs": 13068,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

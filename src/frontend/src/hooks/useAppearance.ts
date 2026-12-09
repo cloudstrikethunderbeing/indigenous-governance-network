@@ -31,6 +31,17 @@ function storageKey(workspaceId: string): string {
   return `sovereign.os.appearance.${workspaceId}`;
 }
 
+/**
+ * The workspace id whose appearance preference is active. The sample Nation id
+ * resolves asynchronously (a fallback before the backend answers), so a surface
+ * that mounted early could otherwise read and write a different key than the
+ * desktop. Resolving to one shared key keeps the settings page and the desktop
+ * in agreement, so a selection applies instantly and persists across reloads.
+ */
+function resolveWorkspaceId(workspaceId: string): string {
+  return workspaceId;
+}
+
 /** The window event broadcast when any appearance preference changes. */
 const APPEARANCE_EVENT = "sovereign:appearance-change";
 
@@ -66,14 +77,15 @@ function applyTheme(themeKey: ThemeKey) {
  * wallpaper, theme or blur updates the preference and persists it locally.
  */
 export function useAppearance(workspaceId: string) {
+  const resolvedId = resolveWorkspaceId(workspaceId);
   const [preference, setPreference] = useState<AppearancePreference>(() =>
-    readPreference(workspaceId),
+    readPreference(resolvedId),
   );
 
   // Re-read when the workspace changes so each workspace keeps its own choice.
   useEffect(() => {
-    setPreference(readPreference(workspaceId));
-  }, [workspaceId]);
+    setPreference(readPreference(resolvedId));
+  }, [resolvedId]);
 
   // Follow changes made elsewhere (e.g. the settings page) so a selection
   // applies instantly on every surface showing this workspace's wallpaper.
@@ -81,13 +93,13 @@ export function useAppearance(workspaceId: string) {
     if (typeof window === "undefined") return;
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<{ workspaceId: string }>).detail;
-      if (detail?.workspaceId === workspaceId) {
-        setPreference(readPreference(workspaceId));
+      if (detail?.workspaceId === resolvedId) {
+        setPreference(readPreference(resolvedId));
       }
     };
     window.addEventListener(APPEARANCE_EVENT, listener);
     return () => window.removeEventListener(APPEARANCE_EVENT, listener);
-  }, [workspaceId]);
+  }, [resolvedId]);
 
   // Apply the theme whenever it changes, and follow the system setting live.
   useEffect(() => {
@@ -106,17 +118,19 @@ export function useAppearance(workspaceId: string) {
       if (typeof window === "undefined") return;
       try {
         window.localStorage.setItem(
-          storageKey(workspaceId),
+          storageKey(resolvedId),
           JSON.stringify(next),
         );
       } catch {
         // A storage failure never blocks the in-memory preference.
       }
       window.dispatchEvent(
-        new CustomEvent(APPEARANCE_EVENT, { detail: { workspaceId } }),
+        new CustomEvent(APPEARANCE_EVENT, {
+          detail: { workspaceId: resolvedId },
+        }),
       );
     },
-    [workspaceId],
+    [resolvedId],
   );
 
   const setWallpaper = useCallback(

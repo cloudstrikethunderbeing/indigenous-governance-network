@@ -1,25 +1,52 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-24T04:08:23.452Z",
+  "createdAt": "2026-11-29T02:07:52.626Z",
   "payload": {
     "actions": [
       {
         "name": "tap",
-        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "summary": "tap node \"Cedar River Nation\"",
         "target": {
-          "role": "button",
-          "name": "Skip Introduction",
-          "within": "SOVEREIGN OS"
+          "text": "Cedar River Nation"
+        }
+      },
+      {
+        "name": "tapAt",
+        "summary": "tap the point (1000, 34) on button \"Switch to Work Mode\"",
+        "point": {
+          "x": 1000,
+          "y": 34
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "within": {
+          "target": {
+            "role": "button",
+            "name": "Switch to Work Mode"
+          },
+          "fx": 0.8596,
+          "fy": 0.4722
         }
       },
       {
         "name": "tap",
-        "summary": "tap link \"Deploy a Nation — Working. Launch a new…\" in \"Apps — solid dot working, dashed ring p…\"",
+        "summary": "tap link \"Deploy a Nation — Working\"",
         "target": {
           "role": "link",
-          "name": "Deploy a Nation — Working. Launch a new Nation in five guided steps.",
-          "within": "Apps — solid dot working, dashed ring preview"
+          "name": "Deploy a Nation — Working"
         }
+      },
+      {
+        "name": "pressKey",
+        "summary": "press \"Escape\" on the focused field",
+        "key": "Escape"
+      },
+      {
+        "name": "scroll",
+        "summary": "scroll down",
+        "direction": "down"
       },
       {
         "name": "tap",
@@ -47,9 +74,8 @@
       "provider": "caffeine-inference.chat",
       "model": "deepseek-v4.1-flash"
     },
-    "summary": "Sign-in completed via Internet Identity; the launcher now shows the signed-in deployer as Founding Authority #1 (paedg-xzwty-...) and the \"Name your Nation\" step 1 of 6 form with name, description and region fields. No name was entered.",
+    "summary": "Signed in with Internet Identity; the launcher now shows \"You are signed in. This account is your Nation's deployer and Founding Authority #1\" with the principal ghxur…-eae and a Sign out button. A non-blocking notice says the account registration could not reach the network, with a Try again butto…",
     "startPath": "/",
-    "endPath": "/os/launcher",
     "endAnchors": [
       {
         "text": "Nation workspace"
@@ -64,15 +90,15 @@
       },
       {
         "role": "button",
-        "name": "Notifications"
+        "name": "Notifications, 3 unread"
       },
       {
-        "role": "button",
-        "name": "Help"
-      },
-      {
-        "role": "button",
+        "role": "link",
         "name": "Nation settings"
+      },
+      {
+        "role": "button",
+        "name": "Sign out"
       },
       {
         "text": "Launch a new Nation in five guided steps."
@@ -83,37 +109,41 @@
     ],
     "goneAnchors": [
       {
+        "text": "SOVEREIGN OS"
+      },
+      {
         "role": "heading",
         "name": "Desktop"
       },
       {
         "role": "button",
-        "name": "Help — replay the introduction"
-      },
-      {
-        "role": "heading",
-        "name": "Open the Cedar River Nation workspace"
-      },
-      {
-        "text": "A Nation workspace is a private, community-controlled home for a Nation's governance, discussions, documents, calendar and treasury. Each Nation decides what stays private and what it shares."
-      },
-      {
-        "role": "link",
-        "name": "Open workspace"
-      },
-      {
-        "text": "Apps — solid dot working, dashed ring preview"
+        "name": "Sign in"
       },
       {
         "role": "button",
-        "name": "Skip the introduction"
+        "name": "Enter Focus Mode"
       },
       {
-        "role": "heading",
-        "name": "Welcome to Your Nation's Digital Future"
+        "role": "button",
+        "name": "Dock shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      },
+      {
+        "role": "button",
+        "name": "Guided tour"
+      },
+      {
+        "role": "button",
+        "name": "Exhibition Mode"
       }
     ],
-    "endWaitMs": 10193,
+    "endWaitMs": 30000,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",
@@ -124,5 +154,6 @@
       "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
       "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
-  }
+  },
+  "recordedEndPath": "/os/launcher"
 }

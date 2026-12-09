@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-05T21:52:56.301Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Add person\" in \"People\"",
+        "target": {
+          "role": "button",
+          "name": "Add person",
+          "within": "People"
+        }
+      },
+      {
+        "name": "type",
+        "summary": "type \"Maria Lopez\" into textbox \"Name\" in \"People\"",
+        "target": {
+          "role": "textbox",
+          "name": "Name",
+          "placeholder": "e.g. Maya Thompson",
+          "within": "People"
+        },
+        "value": "Maria Lopez"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Add person\" in \"People\"",
+        "target": {
+          "role": "button",
+          "name": "Add person",
+          "within": "People"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "memory-people-switches.e2e.ts::memory-people-switches",
+      "targetId": "web",
+      "instructionDigest": "cc256203902d8d08a0b92e076ea234d8d5c10503b011914e9d67e847d7f8991f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I added Maria Lopez. The form's save button was labelled \"Add person\" rather than Save, so I pressed that. The People list now shows \"Maria Lopez · Mentioned\" with Edit, Link invitation and Delete buttons, and the message \"Maria Lopez added to your People.\"",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "Maria Lopez"
+      },
+      {
+        "text": "Mentioned"
+      },
+      {
+        "role": "button",
+        "name": "Edit"
+      },
+      {
+        "role": "button",
+        "name": "Link invitation"
+      },
+      {
+        "role": "button",
+        "name": "Delete Maria Lopez",
+        "text": "Delete"
+      },
+      {
+        "text": "Maria Lopez added to your People."
+      },
+      {
+        "role": "listitem",
+        "name": "Maria Lopez Mentioned Edit Link invitation Delete Maria Lopez"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "No people yet"
+      },
+      {
+        "text": "Add someone yourself, or save one of Kin's suggestions."
+      }
+    ],
+    "endWaitMs": 14446,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

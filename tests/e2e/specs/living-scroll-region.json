@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-scroll-region",
+    "kind": "interactive",
+    "goal": "The Living surface on / loads with the SOV header and microphone controls visible and the content between them scrollable, including the sign-in controls",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Reload the page",
+      "Scroll down the Living surface content to the bottom"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 0,
+        "assert": "The SOV header is at the top and the microphone control is visible at the bottom of the viewport"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "assert": "After scrolling, the SOV header and microphone control remain visible and the page has no horizontal scrolling"
+      }
+    ]
+  }
+}

@@ -11,7 +11,21 @@ type _ImmutableObjectStorageCreateCertificateResult =
    blob_hash: text;
    method: text;
  };
+type WorkspacePermission = 
+ record {
+   resourceId: nat;
+   resourceKind: ShareResourceKind;
+ };
 type WorkspaceId = nat;
+type WorkspaceCollaborator = 
+ record {
+   acceptedAt: Timestamp;
+   activeShareIds: vec ShareRecordId;
+   collaborator: principal;
+   grants: vec WorkspacePermission;
+   invitationId: InvitationId;
+   workspace: NationId;
+ };
 type WorkspaceAppStatus = 
  variant {
    preview;
@@ -36,6 +50,97 @@ type Workspace =
    name: text;
    nation: NationId;
    timestamp: Timestamp;
+ };
+type WorkflowStepStatus = 
+ variant {
+   completed;
+   failed;
+   pending;
+   running;
+   skipped;
+ };
+type WorkflowStep = 
+ record {
+   arguments: vec record {
+                    text;
+                    text;
+                  };
+   capabilityKey: text;
+   status: WorkflowStepStatus;
+   stepIndex: nat;
+ };
+type WorkflowStatus = 
+ variant {
+   active;
+   completed;
+   dismissed;
+   paused;
+   saved;
+ };
+type WorkflowStateId = nat;
+type WorkflowState = 
+ record {
+   capabilityKey: text;
+   currentStep: nat;
+   currentStepKey: text;
+   fields: vec record {
+                 text;
+                 text;
+               };
+   id: WorkflowStateId;
+   kind: WorkflowKind;
+   lifecycle: WorkflowLifecycle;
+   owner: principal;
+   status: WorkflowStatus;
+   stepCount: nat;
+   updatedAt: Timestamp;
+   workflowKey: text;
+ };
+type WorkflowPlanId = nat;
+type WorkflowPlan = 
+ record {
+   caller: principal;
+   id: WorkflowPlanId;
+   requiresConfirmation: bool;
+   steps: vec WorkflowStep;
+   timestamp: Timestamp;
+   title: text;
+ };
+type WorkflowLifecycle = 
+ variant {
+   active;
+   complete;
+   deferred;
+   saved;
+ };
+type WorkflowKind = 
+ variant {
+   capture;
+   custom;
+   message;
+   onboarding;
+   proposal;
+   share;
+   vote;
+ };
+type WindowSyncResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: LivingWindow;
+ };
+type WindowField = 
+ record {
+   dirty: bool;
+   fieldKey: text;
+   labelText: text;
+   value: text;
+ };
+type WindowEdit = 
+ record {
+   fieldKey: text;
+   value: text;
  };
 type WeeklyChallenge = 
  record {
@@ -64,6 +169,7 @@ type WaitlistError =
    invalidEmail;
    missingEmail;
    missingName;
+   rateLimited: RateLimitRefusal;
  };
 type WaitlistEntryId = nat;
 type WaitlistEntry = 
@@ -94,7 +200,130 @@ type VoteChoice =
    against;
    inFavor;
  };
+type VoiceTurnPersistResult = 
+ variant {
+   duplicate:
+    record {
+      messageId: TranscriptMessageId;
+      transcriptId: TranscriptId;
+    };
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   persisted:
+    record {
+      messageId: TranscriptMessageId;
+      transcriptId: TranscriptId;
+    };
+ };
+type VoiceTerminationReason = 
+ variant {
+   allowanceExhausted;
+   emergencyShutdown;
+   providerRevoked;
+ };
+type VoiceSessionStatus = 
+ record {
+   mustTerminate: bool;
+   sessionId: text;
+   state: VoiceSessionState;
+   terminationReason: opt VoiceTerminationReason;
+ };
+type VoiceSessionState = 
+ variant {
+   active;
+   ended;
+   terminated;
+ };
+type VoiceSessionReportResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type VoiceMetering = 
+ record {
+   voiceMinutes: nat;
+   voiceSessions: nat;
+ };
+type VisualProvenance = 
+ variant {
+   aiGenerated;
+   draft;
+   futureConcept;
+   illustration;
+   "record";
+   sourced;
+ };
+type VisualKind = 
+ variant {
+   chart;
+   diagram;
+   image;
+   map;
+   table;
+ };
+type VisualDescriptor = 
+ record {
+   dataJson: text;
+   kind: VisualKind;
+   title: text;
+ };
+type VisualContent = 
+ variant {
+   chart: ChartVisual;
+   diagram: DiagramVisual;
+   document: DocumentVisual;
+   form: FormVisual;
+   image: ImageVisual;
+   map: MapVisual;
+   researchCards: ResearchCardsVisual;
+   table: TableVisual;
+ };
+type VisualComponentContract = 
+ record {
+   allowedActions: vec ComponentAction;
+   componentKind: text;
+   payloadFields: vec text;
+ };
+type VisitorUnavailableReason = 
+ variant {
+   capReached;
+   consentRequired;
+   disabled;
+   providerUnavailable;
+   regionRestricted;
+ };
+type VisitorTransitionId = nat;
+type VisitorTransition = 
+ record {
+   endedAt: opt Timestamp;
+   id: VisitorTransitionId;
+   sequence: nat;
+   sessionId: ExhibitionSessionId;
+   startedAt: Timestamp;
+ };
 type VisitorSessionId = text;
+type VisitorProfileId = nat;
+type VisitorProfile = 
+ record {
+   confirmedFacts: vec record {
+                         text;
+                         text;
+                       };
+   consent: VisitorConsentState;
+   createdAt: Timestamp;
+   displayName: opt text;
+   id: VisitorProfileId;
+   owner: principal;
+   sessionId: ExhibitionSessionId;
+   suggestedFacts: vec record {
+                         text;
+                         text;
+                       };
+   transitionId: VisitorTransitionId;
+   updatedAt: Timestamp;
+ };
 type VisitorError = 
  variant {
    alreadyReported;
@@ -107,6 +336,53 @@ type VisitorError =
    unknownComment;
    unknownOption;
  };
+type VisitorConversationStatus = 
+ record {
+   activeSessions: nat;
+   available: bool;
+   reason: opt VisitorUnavailableReason;
+   sessionsToday: nat;
+   settings: VisitorConversationSettings;
+ };
+type VisitorConversationSettings = 
+ record {
+   enabled: bool;
+   maxConcurrentSessions: nat;
+   maxSessionsPerDay: nat;
+   sessionLifetimeSeconds: nat;
+ };
+type VisitorConversationResult = 
+ variant {
+   granted: VisitorConversationGrant;
+   unavailable: record {
+                  message: text;
+                  reason: VisitorUnavailableReason;
+                };
+ };
+type VisitorConversationGrant = 
+ record {
+   expiresAt: int;
+   session: RealtimeSessionGrant;
+   visitorSessionId: text;
+ };
+type VisitorConsentState = 
+ variant {
+   declined;
+   granted;
+   notAsked;
+ };
+type VisitorCapabilityDecision = 
+ record {
+   allowed: bool;
+   reason: text;
+ };
+type VisitorCapabilityBoundary = 
+ record {
+   allowedKeys: vec text;
+   enforced: bool;
+   owner: principal;
+   updatedAt: Timestamp;
+ };
 type VisitorAnalytics = 
  record {
    answerDistribution: AnswerDistribution;
@@ -116,6 +392,11 @@ type VisitorAnalytics =
    returningVisitors: ReturningVisitorActivity;
    totals: EngagementTotals;
    weeklyTrend: vec ParticipationTrendPoint;
+ };
+type VisitContext = 
+ record {
+   recentExchanges: text;
+   visitSummary: text;
  };
 type Value = 
  variant {
@@ -132,10 +413,138 @@ type UserRole =
    guest;
    user;
  };
+type UsageWindowKind = 
+ variant {
+   daily;
+   hours: nat;
+   monthly;
+ };
+type UsageOverview = 
+ record {
+   globalCapMicros: nat;
+   globalCapReached: bool;
+   globalRequests: nat;
+   globalSpentMicros: nat;
+   globalTokens: nat;
+   people: vec PersonUsageSummary;
+   settings: InferenceQuotaSettings;
+   window: UsageWindowKind;
+   windowEnd: Timestamp;
+   windowStart: Timestamp;
+ };
+type UsageLimitsUpdate = 
+ record {
+   settings: InferenceQuotaSettings;
+   window: UsageWindowKind;
+ };
+type UsageLimitsResult = 
+ variant {
+   err: variant {
+          invalidWindow: text;
+          notAuthorized;
+        };
+   ok: UsageOverview;
+ };
+type UsageAllowance = 
+ record {
+   estimatedSpendMicros: nat;
+   globalCapReached: bool;
+   requestLimit: nat;
+   requestsRemaining: nat;
+   requestsUsed: nat;
+   resetsAt: Timestamp;
+   tokenBudget: nat;
+   tokensRemaining: nat;
+   tokensUsed: nat;
+   window: UsageWindowKind;
+   windowStart: Timestamp;
+ };
 type UpdateLeadResult = 
  variant {
    err: LeadError;
    ok;
+ };
+type UndripTheme = 
+ variant {
+   economicSovereignty;
+   other;
+   selfDetermination;
+   sevenGenerationStewardship;
+   traditionalGovernance;
+ };
+type UndripFrameworkStatus = 
+ variant {
+   active;
+   loaded;
+   notLoaded;
+ };
+type UndripFrameworkResult = 
+ variant {
+   invalid: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type UndripFramework = 
+ record {
+   articles: vec UndripArticle;
+   authorizations: vec UndripAuthorizationRecord;
+   loadedAt: opt Timestamp;
+   owner: principal;
+   status: UndripFrameworkStatus;
+   updatedAt: Timestamp;
+ };
+type UndripConversationalContext = 
+ record {
+   active: bool;
+   articles: vec UndripArticle;
+ };
+type UndripAuthorizationStageState = 
+ variant {
+   complete;
+   inProgress;
+   pending;
+ };
+type UndripAuthorizationStageRecord = 
+ record {
+   note: opt text;
+   recordedAt: opt Timestamp;
+   recordedBy: opt principal;
+   stage: UndripAuthorizationStage;
+   state: UndripAuthorizationStageState;
+ };
+type UndripAuthorizationStageId = nat;
+type UndripAuthorizationStage = 
+ variant {
+   collectiveGovernanceAuthorization;
+   communityAuthorization;
+   formalCollectiveConsent;
+ };
+type UndripAuthorizationRecord = 
+ record {
+   activation: LegislativeInitiativeActivation;
+   createdAt: Timestamp;
+   id: UndripAuthorizationStageId;
+   initiativeTitle: text;
+   owner: principal;
+   stages: vec UndripAuthorizationStageRecord;
+   updatedAt: Timestamp;
+ };
+type UndripArticleNumber = nat;
+type UndripArticle = 
+ record {
+   articleNumber: UndripArticleNumber;
+   fullText: text;
+   themes: vec UndripTheme;
+   title: text;
+ };
+type TypographyMood = 
+ variant {
+   calm;
+   ceremonial;
+   energetic;
+   reflective;
+   warm;
  };
 type TreasuryTransactionId = nat;
 type TreasuryTransaction = 
@@ -180,6 +589,74 @@ type TreasuryCategory =
    otherOperatingCost;
    serviceRevenue;
  };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: HttpRequestResult;
+ };
+type TranscriptSurface = 
+ variant {
+   realtime;
+   sidekick;
+ };
+type TranscriptSummary = 
+ record {
+   createdAt: Timestamp;
+   id: TranscriptId;
+   messageCount: nat;
+   nation: nat;
+   sessionId: text;
+   surface: TranscriptSurface;
+   updatedAt: Timestamp;
+ };
+type TranscriptSearchResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {hits: vec TranscriptSearchHit;};
+ };
+type TranscriptSearchHit = 
+ record {
+   matches: vec TranscriptMessage;
+   transcript: TranscriptSummary;
+ };
+type TranscriptMessageId = nat;
+type TranscriptMessage = 
+ record {
+   id: TranscriptMessageId;
+   speaker: SidekickSpeaker;
+   "text": text;
+   timestamp: Timestamp;
+ };
+type TranscriptId = nat;
+type TranscriptAppendResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success:
+    record {
+      messageId: TranscriptMessageId;
+      transcriptId: TranscriptId;
+    };
+ };
+type Transcript = 
+ record {
+   createdAt: Timestamp;
+   id: TranscriptId;
+   messages: vec TranscriptMessage;
+   nation: nat;
+   owner: principal;
+   sessionId: text;
+   surface: TranscriptSurface;
+   updatedAt: Timestamp;
+ };
 type TokenomicsConfig = 
  record {
    allocations: vec TokenAllocation;
@@ -196,6 +673,78 @@ type TokenAllocation =
    vestingSchedule: text;
  };
 type Timestamp = int;
+type TimeZoneUpdate = 
+ record {
+   applied: bool;
+   setting: TimeZoneSetting;
+ };
+type TimeZoneSource = 
+ variant {
+   deviceDetected;
+   manual;
+ };
+type TimeZoneSetting = 
+ record {
+   ianaName: text;
+   manualOverride: bool;
+   updatedAt: Timestamp;
+ };
+type TaskStatus = 
+ variant {
+   done;
+   inProgress;
+   open;
+ };
+type TaskId = nat;
+type Task = 
+ record {
+   assignee: principal;
+   dueDate: Timestamp;
+   id: TaskId;
+   nation: NationId;
+   project: ProjectId;
+   status: TaskStatus;
+   timestamp: Timestamp;
+   title: text;
+ };
+type TableVisual = 
+ record {
+   headers: vec text;
+   rows: vec vec text;
+   title: text;
+ };
+type SystemAwarenessReport = 
+ record {
+   capabilities: vec AwareCapability;
+   generatedAt: Timestamp;
+ };
+type SurfaceAssignment = 
+ record {
+   model: text;
+   provider: ProviderId;
+   surface: IntelligenceSurface;
+ };
+type SuggestionSurface = 
+ variant {
+   typed;
+   voice;
+ };
+type SuggestionStatus = 
+ variant {
+   accepted;
+   corrected;
+   rejected;
+   suggested;
+ };
+type SuggestedDefaults = 
+ record {
+   governanceModelKey: text;
+   membershipVoting: MembershipVotingConfig;
+   rules: GovernanceRuleSet;
+   selectedApps: vec SelectedApp;
+   templateKey: text;
+   theme: NationTheme;
+ };
 type SuccessionRecoveryPlan = 
  record {
    alternateAuthorities: vec AlternateAuthority;
@@ -250,6 +799,14 @@ type SubmissionClassification =
    need;
    opportunity;
    potentialProposal;
+ };
+type StructuredVisual = 
+ record {
+   content: VisualContent;
+   provenance: opt VisualProvenance;
+   revision: nat;
+   updatedAt: Timestamp;
+   visualId: text;
  };
 type StartChallengeResult = 
  variant {
@@ -327,9 +884,11 @@ type SovereignError =
    missingGovernanceModel;
    missingName;
    missingTitle;
+   nameTooLong;
    notAuthorized;
    notNationMember;
    notNationOwner;
+   titleTooLong;
    unknownDocument;
    unknownEvent;
    unknownMember;
@@ -338,10 +897,121 @@ type SovereignError =
    unknownThread;
    unknownWorkspace;
  };
+type SovKnowledgeSection = 
+ record {
+   body: text;
+   sectionId: text;
+   title: text;
+ };
+type SidekickTurnId = nat;
+type SidekickSpeaker = 
+ variant {
+   sidekick;
+   user;
+ };
+type SidekickResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   needsConfirmation: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type SidekickConversationId = nat;
+type SidekickConversation = 
+ record {
+   createdAt: Timestamp;
+   id: SidekickConversationId;
+   owner: principal;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type SidekickConnectionStatus = 
+ record {
+   generatedAt: Timestamp;
+   lastAnswerSource: AnswerSource;
+   lastError: text;
+   lastFallbackReason: FallbackReason;
+   model: text;
+   provider: text;
+   requestsRemaining: nat;
+   requestsUsed: nat;
+   sessionId: text;
+   state: SidekickConnectionState;
+   statusLabel: text;
+   tokensRemaining: nat;
+   tokensUsed: nat;
+ };
+type SidekickConnectionState = 
+ variant {
+   connected;
+   error;
+   notConfigured;
+   quotaReached;
+   shutdown;
+ };
+type SharedWithMeItem = 
+ record {
+   grantedBy: principal;
+   nation: NationId;
+   reason: text;
+   resourceId: nat;
+   resourceKind: ShareResourceKind;
+   shareId: ShareRecordId;
+   timestamp: Timestamp;
+ };
+type ShareResourceKind = 
+ variant {
+   conversation;
+   document;
+   file;
+   project;
+   task;
+ };
+type ShareRecordId = nat;
+type ShareRecord = 
+ record {
+   grantedBy: principal;
+   id: ShareRecordId;
+   nation: NationId;
+   outcome: PermissionCheckOutcome;
+   reason: text;
+   recipient: ShareRecipientKind;
+   resourceId: nat;
+   resourceKind: ShareResourceKind;
+   revoked: bool;
+   timestamp: Timestamp;
+ };
+type ShareRecipientKind = 
+ variant {
+   member: principal;
+   nation: NationId;
+   team: ProjectId;
+ };
 type SetNetworkOptInResult = 
  variant {
    err: SovereignError;
    ok;
+ };
+type SendMessageResult = 
+ variant {
+   err: CollectiveError;
+   ok: MessageId;
+ };
+type SendInvitationResult = 
+ variant {
+   err: InvitationError;
+   ok: record {
+         delivery: DeliveryOutcome;
+         invitation: Invitation;
+       };
+ };
+type SemanticVadEagerness = 
+ variant {
+   auto;
+   high;
+   low;
+   medium;
  };
 type SelectedApp = 
  record {
@@ -351,10 +1021,96 @@ type SelectedApp =
    oneLineDescription: text;
    status: WorkspaceAppStatus;
  };
+type ScheduledKind = 
+ variant {
+   alarm;
+   appointment;
+   reminder;
+ };
+type ScheduledItemUpdate = 
+ record {
+   details: opt text;
+   emailOptIn: opt bool;
+   endAt: opt Timestamp;
+   title: opt text;
+ };
+type ScheduledItemInput = 
+ record {
+   details: text;
+   emailOptIn: bool;
+   endAt: opt Timestamp;
+   fireAt: Timestamp;
+   kind: ScheduledKind;
+   timeZone: opt text;
+   title: text;
+ };
+type ScheduledItemId = nat;
+type ScheduledItem = 
+ record {
+   clientRequestId: text;
+   createdAt: Timestamp;
+   deliveredAt: opt Timestamp;
+   details: text;
+   emailOptIn: bool;
+   endAt: opt Timestamp;
+   fireAt: Timestamp;
+   firedAt: opt Timestamp;
+   id: ScheduledItemId;
+   kind: ScheduledKind;
+   owner: principal;
+   snoozeCount: nat;
+   status: DeliveryStatus;
+   timeZone: text;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type SavedVocabularyItem = 
+ record {
+   entryId: opt LanguageEntryId;
+   id: SavedVocabularyId;
+   language: text;
+   savedAt: Timestamp;
+   term: text;
+   translation: text;
+ };
+type SavedVocabularyInput = 
+ record {
+   entryId: opt LanguageEntryId;
+   language: text;
+   term: text;
+   translation: text;
+ };
+type SavedVocabularyId = nat;
+type SaveVisualResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              fileId: nat;
+              folderId: opt nat;
+              message: text;
+            };
+ };
+type SaveVisualFileResult = 
+ variant {
+   err: FileError;
+   ok: NationFileId;
+ };
+type SaveTaskResult = 
+ variant {
+   err: CollectiveError;
+   ok: TaskId;
+ };
 type SaveSuccessionPlanResult = 
  variant {
    err: LifecycleError;
    ok;
+ };
+type SaveShareResult = 
+ variant {
+   err: CollectiveError;
+   ok: ShareRecordId;
  };
 type SaveRoleResult = 
  variant {
@@ -370,6 +1126,26 @@ type SaveRoleAssignmentResult =
  variant {
    err: GovernanceError;
    ok: RoleAssignmentId;
+ };
+type SaveRelationshipResult = 
+ variant {
+   err: CollectiveError;
+   ok: RelationshipId;
+ };
+type SavePublishedExpertiseResult = 
+ variant {
+   err: CollectiveError;
+   ok: PublishedExpertiseId;
+ };
+type SaveProjectResult = 
+ variant {
+   err: CollectiveError;
+   ok: ProjectId;
+ };
+type SaveProjectHistoryResult = 
+ variant {
+   err: CollectiveError;
+   ok: ProjectHistoryId;
  };
 type SavePrivacySettingsResult = 
  variant {
@@ -411,6 +1187,11 @@ type SaveFileResult =
    err: FileError;
    ok: NationFileId;
  };
+type SaveExpertiseResult = 
+ variant {
+   err: CollectiveError;
+   ok: ExpertiseEntryId;
+ };
 type SaveExecutionRequestResult = 
  variant {
    err: GovernanceError;
@@ -431,6 +1212,16 @@ type SaveDiscussionPostResult =
    err: SovereignError;
    ok: DiscussionPostId;
  };
+type SaveCorrectionResult = 
+ variant {
+   err: CollectiveError;
+   ok: ExpertiseCorrectionId;
+ };
+type SaveConversationResult = 
+ variant {
+   err: CollectiveError;
+   ok: ConversationId;
+ };
 type SaveConstitutionResult = 
  variant {
    err: GovernanceError;
@@ -441,10 +1232,20 @@ type SaveCommunityProfileResult =
    err: DiscoveryError;
    ok: CommunityId;
  };
+type SaveCollaborationRequestResult = 
+ variant {
+   err: CollectiveError;
+   ok: CollaborationRequestId;
+ };
 type SaveCollaborationProfileResult = 
  variant {
    err: DiscoveryError;
    ok: CollaborationProfileId;
+ };
+type SaveAvailabilityResult = 
+ variant {
+   err: CollectiveError;
+   ok: MemberAvailabilityId;
  };
 type SaveAuthorityPositionResult = 
  variant {
@@ -471,11 +1272,25 @@ type SaveAmendmentProposalResult =
    err: LifecycleError;
    ok: AmendmentProposalId;
  };
+type SaveAffiliationResult = 
+ variant {
+   err: CollectiveError;
+   ok: MemberAffiliationId;
+ };
 type RuleChange = 
  record {
    afterValue: text;
    beforeValue: text;
    fieldName: text;
+ };
+type RollingSummaryResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              saved: bool;
+              summary: opt ConversationSummary;
+            };
  };
 type RolePermissionEntry = 
  record {
@@ -517,15 +1332,166 @@ type ReturningVisitorActivity =
    newSessions: nat;
    returningSessions: nat;
  };
+type ReturnConversationResult = 
+ variant {
+   notFound;
+   notOwned;
+   permissionDenied: record {message: text;};
+   recorded: opt nat;
+ };
+type RetentionSwitch = 
+ variant {
+   knowledgeExtraction;
+   personalMemory;
+   relationshipMemory;
+   transcripts;
+ };
+type RetentionDecisionResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: RetentionDecision;
+ };
+type RetentionDecision = 
+ record {
+   buildSummary: bool;
+   extractKnowledge: bool;
+   knowledgeExtraction: bool;
+   learnPeople: bool;
+   learnProfile: bool;
+   memoryRetention: bool;
+   relationshipMemory: bool;
+   saveTurns: bool;
+   transcriptRetention: bool;
+ };
+type RetentionConsentResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: RetentionConsent;
+ };
+type RetentionConsent = 
+ record {
+   knowledgeExtraction: bool;
+   memoryRetention: bool;
+   relationshipMemory: bool;
+   transcriptRetention: bool;
+   updatedAt: Timestamp;
+ };
 type ResumeLaunchResult = 
  variant {
    err: GovernanceError;
    ok: LaunchStatus;
  };
-type Result__1 = 
+type ResumeConversationResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success:
+    record {
+      conversation: SidekickConversation;
+      recentTurns: vec ConversationTurn;
+      summary: opt ConversationSummary;
+    };
+ };
+type Result__2 = 
  record {
    hasMore: bool;
    rows: vec vec Cell;
+ };
+type Result__1_9 = 
+ variant {
+   err: ProductivityError;
+   ok: vec RecurringObjective;
+ };
+type Result__1_8 = 
+ variant {
+   err: ProductivityError;
+   ok: vec ScheduledItem;
+ };
+type Result__1_7 = 
+ variant {
+   err: ProductivityError;
+   ok: RelativeTimeResolution;
+ };
+type Result__1_6 = 
+ variant {
+   err: ProductivityError;
+   ok: QuietHours;
+ };
+type Result__1_5 = 
+ variant {
+   err: ProductivityError;
+   ok: TimeZoneSetting;
+ };
+type Result__1_4 = 
+ variant {
+   err: ProductivityError;
+   ok: TimeZoneUpdate;
+ };
+type Result__1_3 = 
+ variant {
+   err: ProductivityError;
+   ok: Note;
+ };
+type Result__1_2 = 
+ variant {
+   err: ProductivityError;
+   ok: PersonalTask;
+ };
+type Result__1_18 = 
+ variant {
+   err: ProductivityError;
+   ok: DueNotice;
+ };
+type Result__1_17 = 
+ variant {
+   err: ProductivityError;
+   ok: ObjectiveCheckIn;
+ };
+type Result__1_16 = 
+ variant {
+   err: ProductivityError;
+   ok;
+ };
+type Result__1_15 = 
+ variant {
+   err: ProductivityError;
+   ok: opt TimeZoneSetting;
+ };
+type Result__1_14 = 
+ variant {
+   err: ProductivityError;
+   ok: vec ActivityEntry;
+ };
+type Result__1_13 = 
+ variant {
+   err: ProductivityError;
+   ok: vec DueNotice;
+ };
+type Result__1_12 = 
+ variant {
+   err: ProductivityError;
+   ok: vec Note;
+ };
+type Result__1_11 = 
+ variant {
+   err: ProductivityError;
+   ok: vec ObjectiveCheckIn;
+ };
+type Result__1_10 = 
+ variant {
+   err: ProductivityError;
+   ok: vec PersonalTask;
+ };
+type Result__1_1 = 
+ variant {
+   err: ProductivityError;
+   ok: RecurringObjective;
+ };
+type Result__1 = 
+ variant {
+   err: ProductivityError;
+   ok: ScheduledItem;
  };
 type Result_1 = 
  variant {
@@ -547,6 +1513,67 @@ type RespondIntroductionResult =
    err: DiscoveryError;
    ok: IntroductionStatus;
  };
+type ResolvedTime = 
+ record {
+   interpretation: text;
+   localDisplay: text;
+   timeZone: text;
+   utcNanos: Timestamp;
+ };
+type ResearchCitation = 
+ record {
+   index: nat;
+   title: text;
+   url: text;
+ };
+type ResearchCardsVisual = 
+ record {
+   cards: vec ResearchCard;
+   title: text;
+   topic: text;
+ };
+type ResearchCardLink = 
+ record {
+   linkLabel: text;
+   url: text;
+ };
+type ResearchCardKind = 
+ variant {
+   chart;
+   event;
+   location;
+   map;
+   news;
+   opportunity;
+   organization;
+   person;
+   product;
+   statistic;
+   website;
+ };
+type ResearchCardImage = 
+ record {
+   attribution: text;
+   sourceUrl: text;
+   url: text;
+ };
+type ResearchCardDetail = 
+ record {
+   detailLabel: text;
+   value: text;
+ };
+type ResearchCard = 
+ record {
+   cardId: text;
+   citations: vec ResearchCitation;
+   details: vec ResearchCardDetail;
+   image: opt ResearchCardImage;
+   kind: ResearchCardKind;
+   links: vec ResearchCardLink;
+   relevance: opt KinRelevance;
+   summary: text;
+   title: text;
+ };
 type RequestIntroductionResult = 
  variant {
    err: DiscoveryError;
@@ -561,6 +1588,116 @@ type RenameFolderResult =
  variant {
    err: FileError;
    ok;
+ };
+type RelativeTimeResolution = 
+ variant {
+   ambiguous:
+    record {
+      candidates: vec ResolvedTime;
+      expression: text;
+      prompt: text;
+    };
+   resolved: ResolvedTime;
+   unrecognized: record {
+                   expression: text;
+                   message: text;
+                 };
+ };
+type RelationshipKind = 
+ variant {
+   collaborator;
+   colleague;
+   mentor;
+ };
+type RelationshipId = nat;
+type Relationship = 
+ record {
+   confirmedByA: bool;
+   confirmedByB: bool;
+   contextNote: text;
+   id: RelationshipId;
+   kind: RelationshipKind;
+   memberA: principal;
+   memberB: principal;
+   nation: NationId;
+   timestamp: Timestamp;
+ };
+type RegisterCallerResult = 
+ variant {
+   err: GovernanceError;
+   ok: record {alreadyRegistered: bool;};
+ };
+type RegionEmphasis = 
+ variant {
+   primary;
+   secondary;
+ };
+type ReflectionKind = 
+ variant {
+   clarification;
+   confirmation;
+   correction;
+ };
+type ReflectionId = nat;
+type Reflection = 
+ record {
+   createdAt: Timestamp;
+   id: ReflectionId;
+   kind: ReflectionKind;
+   resolved: bool;
+   resolvedAt: opt Timestamp;
+   subject: principal;
+   "text": text;
+ };
+type ReferralConversions = 
+ record {
+   acceptedRecipients: vec ReferralConversion;
+   count: nat;
+ };
+type ReferralConversion = 
+ record {
+   acceptedAt: Timestamp;
+   invitationId: opt InvitationId;
+   recipient: principal;
+ };
+type ReferralCodeResult = 
+ variant {
+   err: InvitationError;
+   ok: record {code: text;};
+ };
+type RecurringObjectiveUpdate = 
+ record {
+   cadence: opt Cadence;
+   details: opt text;
+   emailOptIn: opt bool;
+   nextCheckInAt: opt Timestamp;
+   title: opt text;
+ };
+type RecurringObjectiveInput = 
+ record {
+   cadence: Cadence;
+   details: text;
+   emailOptIn: bool;
+   firstCheckInAt: Timestamp;
+   title: text;
+ };
+type RecurringObjective = 
+ record {
+   cadence: Cadence;
+   checkInPending: bool;
+   clientRequestId: text;
+   createdAt: Timestamp;
+   deliveredAt: opt Timestamp;
+   details: text;
+   emailOptIn: bool;
+   id: ObjectiveId;
+   lastFiredAt: opt Timestamp;
+   nextCheckInAt: Timestamp;
+   owner: principal;
+   state: ObjectiveState;
+   status: DeliveryStatus;
+   title: text;
+   updatedAt: Timestamp;
  };
 type RecoveryTrustee = 
  record {
@@ -578,6 +1715,13 @@ type RecordedVote =
    timestamp: Timestamp;
    voter: principal;
  };
+type RecordQueryOutcome = 
+ variant {
+   denied;
+   "empty";
+   notQueried;
+   returned;
+ };
 type RecordImpressionResult = 
  variant {
    err: VisitorError;
@@ -592,6 +1736,12 @@ type RecordAuthorityTermEventResult =
  variant {
    err: LifecycleError;
    ok: AuthorityTermEventId;
+ };
+type Recommendation__1 = 
+ record {
+   capabilityKey: text;
+   reason: text;
+   title: text;
  };
 type RecommendationKind = 
  variant {
@@ -609,6 +1759,231 @@ type Recommendation =
    referenceId: nat;
    title: text;
  };
+type RealtimeVoiceTuning = 
+ record {
+   audioRoute: AudioRoute;
+   createResponse: bool;
+   interruptResponse: bool;
+   noiseReduction: opt RealtimeNoiseReduction;
+   pushToTalk: bool;
+   turnDetection: RealtimeTurnDetection;
+ };
+type RealtimeVoiceStatus = 
+ record {
+   checkedAt: Timestamp;
+   lastError: opt text;
+   lastSessionId: opt text;
+   lastSessionState: opt VoiceSessionState;
+   minutesRemaining: nat;
+   model: text;
+   provider: ProviderId;
+   providerLabel: text;
+   sessionsRemaining: nat;
+   spendRemainingMicros: nat;
+   state: RealtimeVoiceConnectionState;
+   statusLabel: text;
+   voice: text;
+ };
+type RealtimeVoiceSession = 
+ record {
+   ephemeralToken: text;
+   expiresAt: Timestamp;
+   model: text;
+   provider: ProviderId;
+   remainingMinutes: nat;
+   remainingSessions: nat;
+   remainingSpendMicros: nat;
+   sessionId: text;
+   voice: text;
+ };
+type RealtimeVoiceSelection = 
+ record {
+   model: text;
+   voice: text;
+ };
+type RealtimeVoiceResult = 
+ variant {
+   granted: RealtimeVoiceSession;
+   refused: record {
+              message: text;
+              reason: RealtimeVoiceRefusal;
+            };
+ };
+type RealtimeVoiceRefusal = 
+ variant {
+   allowanceExhausted;
+   emergencyShutdown;
+   externalAiConsentRequired;
+   providerNotConfigured;
+ };
+type RealtimeVoiceModelOption = 
+ record {
+   labelText: text;
+   model: text;
+ };
+type RealtimeVoiceConnectionState = 
+ variant {
+   allowanceExhausted;
+   connected;
+   error;
+   notConfigured;
+   shutdown;
+ };
+type RealtimeTurnDetection = 
+ variant {
+   disabled;
+   semanticVad: record {eagerness: SemanticVadEagerness;};
+   serverVad:
+    record {
+      prefixPaddingMs: nat;
+      silenceDurationMs: nat;
+      threshold: float64;
+    };
+ };
+type RealtimeToolResult = 
+ record {
+   ambience: opt Ambience;
+   executed: bool;
+   name: text;
+   openApp: opt AppOpenDirective;
+   outcome: opt ActionOutcome;
+   proposedAction: opt ProposedAction;
+   refusal: opt RealtimeToolRefusal;
+   resultText: text;
+   visual: opt StructuredVisual;
+ };
+type RealtimeToolRefusal = 
+ variant {
+   notSignedIn;
+   permissionDenied;
+   unknownCapability;
+ };
+type RealtimeSessionResult = 
+ variant {
+   failed: RealtimeFailure;
+   granted: RealtimeSessionGrant;
+   refused: record {
+              message: text;
+              reason: RealtimeVoiceRefusal;
+            };
+ };
+type RealtimeSessionRefusal = 
+ variant {
+   allowanceExhausted;
+   emergencyShutdown;
+   externalAiConsentRequired;
+   providerNotConfigured;
+ };
+type RealtimeSessionGrant = 
+ record {
+   callsUrl: text;
+   clientSecret: text;
+   expiresAt: Timestamp;
+   handsFreeTuning: RealtimeVoiceTuning;
+   model: text;
+   provider: ProviderId;
+   pushToTalkTuning: RealtimeVoiceTuning;
+   remainingMinutes: nat;
+   remainingSessions: nat;
+   remainingSpendMicros: nat;
+   sessionId: text;
+   startsInPushToTalk: bool;
+   voice: text;
+ };
+type RealtimeSessionConsentResult = 
+ variant {
+   failed: RealtimeFailure;
+   granted: RealtimeSessionGrant;
+   refused: record {
+              message: text;
+              reason: RealtimeSessionRefusal;
+            };
+ };
+type RealtimeProviderResolution = 
+ record {
+   activated: bool;
+   assignedProvider: ProviderId;
+   credentialStored: bool;
+   reason: opt text;
+   resolvedProvider: ProviderId;
+   usable: bool;
+ };
+type RealtimeProviderAssignmentResult = 
+ variant {
+   invalid: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              assignment: SurfaceAssignment;
+              message: text;
+            };
+ };
+type RealtimeNoiseReduction = 
+ variant {
+   farField;
+   nearField;
+ };
+type RealtimeImageSupport = 
+ record {
+   imageInput: bool;
+   model: text;
+ };
+type RealtimeFailureKind = 
+ variant {
+   applicationError;
+   authenticationFailed;
+   billingExhausted;
+   credentialRejected;
+   geographicRestriction;
+   missingClientSecret;
+   networkFailure;
+   notFound;
+   providerError;
+   rateLimited;
+   rejected;
+   unreachable;
+ };
+type RealtimeFailure = 
+ record {
+   httpStatus: nat;
+   providerErrorCode: text;
+   providerErrorMessage: text;
+   summary: text;
+ };
+type RealtimeExchangeResult = 
+ variant {
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type RealtimeExchange = 
+ record {
+   assistantText: text;
+   model: text;
+   userText: text;
+ };
+type RealtimeErrorClearResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type RealtimeContinuity = 
+ record {
+   conversationId: opt nat;
+   historyAvailable: bool;
+   memoryEntries: vec MemoryEntry;
+   memoryFacts: vec ProfileFact;
+   recentTurns: vec ConversationTurn;
+   rollingSummary: opt text;
+   summaries: vec text;
+   visitContext: opt VisitContext;
+ };
+type ReadMarker = 
+ record {
+   lastReadMessageId: MessageId;
+   participant: principal;
+   timestamp: Timestamp;
+ };
 type RatifySuccessionPlanResult = 
  variant {
    err: LifecycleError;
@@ -618,6 +1993,49 @@ type RatifyAmendmentResult =
  variant {
    err: LifecycleError;
    ok: ConstitutionVersionId;
+ };
+type RateLimitScope = 
+ variant {
+   overall;
+   sender;
+ };
+type RateLimitRefusal = 
+ record {
+   message: text;
+   retryAfterNanos: int;
+   scope: RateLimitScope;
+ };
+type QuietHoursInput = 
+ record {
+   enabled: bool;
+   endMinute: nat;
+   startMinute: nat;
+   timezoneOffsetMinutes: int;
+ };
+type QuietHours = 
+ record {
+   enabled: bool;
+   endMinute: nat;
+   startMinute: nat;
+   timezoneOffsetMinutes: int;
+   updatedAt: opt Timestamp;
+ };
+type PublishedExpertiseId = nat;
+type PublishedExpertise = 
+ record {
+   description: text;
+   id: PublishedExpertiseId;
+   labelText: text;
+   member: opt principal;
+   nation: NationId;
+   published: bool;
+   timestamp: Timestamp;
+ };
+type PublicFormLimitSettings = 
+ record {
+   overallLimit: nat;
+   perSenderLimit: nat;
+   windowNanos: int;
  };
 type PublicComment = 
  record {
@@ -629,6 +2047,39 @@ type PublicComment =
    reported: bool;
    sessionId: VisitorSessionId;
    timestamp: Timestamp;
+ };
+type ProviderId = 
+ variant {
+   anthropic;
+   caffeineInference;
+   openAI;
+ };
+type ProviderConfigView = 
+ record {
+   activation: ProviderActivationState;
+   credential: CredentialView;
+   lastTest: opt ConnectionTestResult;
+   model: text;
+   provider: ProviderId;
+   statusLabel: text;
+ };
+type ProviderActivationState = 
+ variant {
+   active;
+   inactive;
+   unconfigured;
+ };
+type ProposedAction = 
+ record {
+   arguments: vec record {
+                    text;
+                    text;
+                  };
+   capabilityKey: text;
+   confirmationState: ActionConfirmationState;
+   description: text;
+   readOnly: bool;
+   result: ActionExecutionResult;
  };
 type ProposalView = 
  record {
@@ -671,6 +2122,94 @@ type ProposalCategory =
    researchPriority;
    technicalUpgrade;
    treasuryExpenditure;
+ };
+type ProjectView = 
+ record {
+   project: Project;
+   tasks: vec Task;
+ };
+type ProjectId = nat;
+type ProjectHistoryId = nat;
+type ProjectHistory = 
+ record {
+   completedAt: Timestamp;
+   id: ProjectHistoryId;
+   nation: NationId;
+   participants: vec principal;
+   project: ProjectId;
+   summary: text;
+   timestamp: Timestamp;
+   title: text;
+ };
+type Project = 
+ record {
+   contextNote: text;
+   description: text;
+   id: ProjectId;
+   members: vec principal;
+   nation: NationId;
+   owner: principal;
+   timestamp: Timestamp;
+   title: text;
+ };
+type ProfileFactStatus = 
+ variant {
+   active;
+   replaced: record {
+               replacedAt: Timestamp;
+               replacedBy: opt nat;
+             };
+ };
+type ProfileFactSource = 
+ variant {
+   confirmed;
+   suggested;
+   userProvided;
+ };
+type ProfileFactKind = 
+ variant {
+   challenge;
+   decision;
+   expertise;
+   goal;
+   identity;
+   interest;
+   mission;
+   objective;
+   organization;
+   preference;
+   profession;
+   values;
+ };
+type ProfileFactId = nat;
+type ProfileFact = 
+ record {
+   consent: bool;
+   createdAt: Timestamp;
+   id: ProfileFactId;
+   kind: ProfileFactKind;
+   owner: principal;
+   source: ProfileFactSource;
+   status: ProfileFactStatus;
+   updatedAt: Timestamp;
+   value: text;
+ };
+type ProductivityError = 
+ variant {
+   anonymous;
+   invalidInput: text;
+   notAllowed: text;
+   notFound;
+ };
+type PrivacyUpdateResult = 
+ variant {
+   err: PrivacyUpdateError;
+   ok: KnowledgePrivacy;
+ };
+type PrivacyUpdateError = 
+ variant {
+   notFound;
+   notOwner;
  };
 type PrivacySettings = 
  record {
@@ -729,6 +2268,33 @@ type PipelineInteraction =
    pipelineItemId: PipelineItemId;
    timestamp: Timestamp;
  };
+type PersonalTaskUpdate = 
+ record {
+   clearDueAt: bool;
+   dueAt: opt Timestamp;
+   notes: opt text;
+   title: opt text;
+ };
+type PersonalTaskInput = 
+ record {
+   dueAt: opt Timestamp;
+   notes: text;
+   title: text;
+ };
+type PersonalTaskId = nat;
+type PersonalTask = 
+ record {
+   clientRequestId: text;
+   completedAt: opt Timestamp;
+   createdAt: Timestamp;
+   done: bool;
+   dueAt: opt Timestamp;
+   id: PersonalTaskId;
+   notes: text;
+   owner: principal;
+   title: text;
+   updatedAt: Timestamp;
+ };
 type PersonalRecordExport = 
  record {
    admission: opt MemberAdmission;
@@ -738,6 +2304,109 @@ type PersonalRecordExport =
    member: principal;
    nation: NationId;
    recordedVotes: vec RecordedVote;
+ };
+type PersonalProfile = 
+ record {
+   createdAt: Timestamp;
+   "principal": principal;
+ };
+type PersonalContextResult = 
+ variant {
+   anonymous;
+   ready: PersonalContext;
+   registrationRequired: record {reason: text;};
+ };
+type PersonalContext = 
+ record {
+   activeNation: opt NationId;
+   "principal": principal;
+   profile: PersonalProfile;
+ };
+type PersonUsageSummary = 
+ record {
+   estimatedSpendMicros: nat;
+   person: principal;
+   requestLimit: nat;
+   requests: nat;
+   tokenBudget: nat;
+   tokens: nat;
+ };
+type PersonStatus = 
+ variant {
+   confirmedConnection;
+   invited;
+   mentioned;
+   organizationMember;
+   selfIdentifiedUser;
+ };
+type PersonResult = 
+ variant {
+   needsClarification: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: PersonRecord;
+ };
+type PersonRecord = 
+ record {
+   context: text;
+   createdAt: Timestamp;
+   id: PersonId;
+   linkedInvitation: opt InvitationRef;
+   linkedObjectives: vec text;
+   linkedPrincipal: opt principal;
+   name: text;
+   notes: text;
+   status: PersonStatus;
+   updatedAt: Timestamp;
+ };
+type PersonInput = 
+ record {
+   context: text;
+   linkedObjectives: vec text;
+   name: text;
+   notes: text;
+   status: opt PersonStatus;
+ };
+type PersonId = nat;
+type PermissionContract = 
+ record {
+   permissionKey: text;
+   requiresConfirmation: bool;
+   scope: text;
+ };
+type PermissionCheckOutcome = 
+ variant {
+   allowed;
+   denied;
+ };
+type PeopleSuggestionListResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: vec PeopleSuggestion;
+ };
+type PeopleSuggestionId = nat;
+type PeopleSuggestion = 
+ record {
+   context: text;
+   conversationId: opt nat;
+   createdAt: Timestamp;
+   existingPersonId: opt PersonId;
+   id: PeopleSuggestionId;
+   name: text;
+   reason: text;
+   surface: SuggestionSurface;
+ };
+type PeopleListResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: vec PersonRecord;
+ };
+type PeopleActionResult = 
+ variant {
+   needsClarification: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
  };
 type ParticipationTrendPoint = 
  record {
@@ -766,12 +2435,178 @@ type OrganizationType =
    other;
    smallBusiness;
  };
+type OrganizationPrefill = 
+ record {
+   governance: opt text;
+   membership: opt text;
+   mission: opt text;
+   name: opt text;
+   orgType: OrgType;
+   voting: opt text;
+ };
+type OrganizationFrameworkId = nat;
+type OrganizationFramework = 
+ record {
+   createdAt: Timestamp;
+   id: OrganizationFrameworkId;
+   knowledgeTopics: vec text;
+   name: text;
+   owner: principal;
+   principles: vec text;
+   scopeId: nat;
+   updatedAt: Timestamp;
+ };
+type OrgType = 
+ variant {
+   business;
+   community;
+   cooperative;
+   custom: text;
+   nation;
+   nonprofit;
+   team;
+ };
+type OrgFieldKey = 
+ variant {
+   applications;
+   governanceModelKey;
+   membership;
+   mission;
+   name;
+   orgType;
+   region;
+   theme;
+   voting;
+ };
+type OrgFieldDefinition = 
+ record {
+   argName: text;
+   description: text;
+   key: OrgFieldKey;
+   requiredForLaunch: bool;
+   title: text;
+ };
+type OpenLivingWindowResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: LivingWindow;
+ };
+type OnboardingStepStatus = 
+ variant {
+   completed;
+   deferred;
+   pending;
+   skipped;
+ };
+type OnboardingStepRequirement = 
+ record {
+   mandatory: bool;
+   optional: bool;
+   stepKey: text;
+   title: text;
+ };
+type OnboardingStep = 
+ record {
+   status: OnboardingStepStatus;
+   stepKey: text;
+   title: text;
+ };
+type OnboardingSessionId = nat;
+type OnboardingSession = 
+ record {
+   currentStep: nat;
+   id: OnboardingSessionId;
+   kind: OnboardingKind;
+   owner: principal;
+   path: OnboardingPath;
+   resumeToken: text;
+   steps: vec OnboardingStep;
+   timestamp: Timestamp;
+ };
+type OnboardingResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type OnboardingPath = 
+ variant {
+   establishOwn;
+   joinOrganization;
+   personalWorkspace;
+ };
+type OnboardingKind = 
+ variant {
+   business;
+   community;
+   cooperative;
+   individual;
+   nation;
+   nonprofit;
+   team;
+ };
+type OnboardingAnswerId = nat;
+type OnboardingAnswer = 
+ record {
+   answerValue: text;
+   id: OnboardingAnswerId;
+   session: OnboardingSessionId;
+   stepKey: text;
+   timestamp: Timestamp;
+ };
 type ObligationsReview = 
  record {
    note: text;
    outstandingObligations: vec text;
    reviewedAt: Timestamp;
    reviewedBy: principal;
+ };
+type ObjectiveState = 
+ variant {
+   active;
+   cancelled;
+ };
+type ObjectiveId = nat;
+type ObjectiveCheckIn = 
+ record {
+   at: Timestamp;
+   clientRequestId: text;
+   id: CheckInId;
+   note: text;
+   objectiveId: ObjectiveId;
+   owner: principal;
+   progress: opt nat;
+ };
+type NoteUpdate = 
+ record {
+   body: opt text;
+   title: opt text;
+ };
+type NoteInput = 
+ record {
+   body: text;
+   title: text;
+ };
+type NoteId = nat;
+type Note = 
+ record {
+   body: text;
+   clientRequestId: text;
+   createdAt: Timestamp;
+   id: NoteId;
+   owner: principal;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type NextAction = 
+ record {
+   capabilityKey: text;
+   labelText: text;
+   readOnly: bool;
+   reason: text;
  };
 type NetworkNationProfile = 
  record {
@@ -790,6 +2625,12 @@ type NetworkActivityEntry =
    kind: ActivityKind;
    summary: text;
    timestamp: Timestamp;
+ };
+type NeedTarget = 
+ variant {
+   project: ProjectId;
+   research: text;
+   task: TaskId;
  };
 type NationWorkspaceView = 
  record {
@@ -830,6 +2671,23 @@ type NationTheme =
    blurEnabled: bool;
    themeKey: text;
    wallpaperKey: text;
+ };
+type NationSwitchResult = 
+ variant {
+   refused: record {
+              message: text;
+              reason: NationSwitchRefusal;
+            };
+   success: record {
+              message: text;
+              nation: Nation;
+            };
+ };
+type NationSwitchRefusal = 
+ variant {
+   notAuthorized;
+   notSignedIn;
+   unknownNation;
  };
 type NationProposalStatus = 
  variant {
@@ -882,6 +2740,14 @@ type NationLauncherConfig =
    selectedApps: vec SelectedApp;
    shortDescription: text;
    theme: NationTheme;
+ };
+type NationLanguageSummary = 
+ record {
+   canReview: bool;
+   entryCount: nat;
+   languages: vec text;
+   nationId: LanguageNationId;
+   nationName: text;
  };
 type NationId = nat;
 type NationFolderId = nat;
@@ -946,6 +2812,83 @@ type ModerateCommentResult =
    err: VisitorError;
    ok;
  };
+type MeteringSummary = 
+ record {
+   emergencyShutdown: bool;
+   globalCapMicros: nat;
+   globalCapReached: bool;
+   globalSpentMicros: nat;
+   organizationEstimatedCostMicros: nat;
+   organizationRequests: nat;
+   organizationRequestsRemaining: nat;
+   organizationTokens: nat;
+   organizationTokensRemaining: nat;
+   personEstimatedCostMicros: nat;
+   personRequests: nat;
+   personRequestsRemaining: nat;
+   personTokens: nat;
+   personTokensRemaining: nat;
+   voice: VoiceMetering;
+ };
+type MessageId = nat;
+type Message = 
+ record {
+   body: text;
+   conversation: ConversationId;
+   id: MessageId;
+   nation: NationId;
+   sender: principal;
+   timestamp: Timestamp;
+ };
+type MemorySource = 
+ variant {
+   suggested;
+   userProvided;
+   verified;
+ };
+type MemoryScope = 
+ variant {
+   nation;
+   organization;
+   personal;
+ };
+type MemoryResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type MemoryKind = 
+ variant {
+   correction;
+   expertise;
+   preference;
+   project;
+   relationship;
+   unfinishedWork;
+   workflow;
+ };
+type MemoryExport = 
+ record {
+   entries: vec MemoryEntry;
+   exportedAt: Timestamp;
+   owner: principal;
+ };
+type MemoryEntryId = nat;
+type MemoryEntry = 
+ record {
+   active: bool;
+   content: text;
+   createdAt: Timestamp;
+   id: MemoryEntryId;
+   kind: MemoryKind;
+   owner: principal;
+   scope: MemoryScope;
+   scopeId: nat;
+   source: MemorySource;
+   updatedAt: Timestamp;
+ };
 type MembershipVotingConfig = 
  record {
    approvalThresholdPercent: nat;
@@ -978,6 +2921,26 @@ type MemberDeparture =
    status: DepartureStatus;
    timestamp: Timestamp;
  };
+type MemberAvailabilityId = nat;
+type MemberAvailability = 
+ record {
+   availabilityLabel: text;
+   hoursPerWeek: opt nat;
+   id: MemberAvailabilityId;
+   member: principal;
+   nation: NationId;
+   timestamp: Timestamp;
+ };
+type MemberAffiliationId = nat;
+type MemberAffiliation = 
+ record {
+   id: MemberAffiliationId;
+   member: principal;
+   nation: NationId;
+   organizationName: text;
+   roleLabel: text;
+   timestamp: Timestamp;
+ };
 type MemberAdmissionId = nat;
 type MemberAdmission = 
  record {
@@ -987,6 +2950,118 @@ type MemberAdmission =
    member: principal;
    nation: NationId;
    timestamp: Timestamp;
+ };
+type MatchResult = 
+ record {
+   aiSuggested: bool;
+   explanation: text;
+   kind: MatchKind;
+   member: opt principal;
+   referenceId: nat;
+   score: nat;
+   sharedTags: vec text;
+   title: text;
+ };
+type MatchKind = 
+ variant {
+   member;
+   organization;
+   team;
+ };
+type MatchCriteria = 
+ record {
+   availability: opt text;
+   interest: opt text;
+   region: opt text;
+   role: opt text;
+   skill: opt text;
+   term: opt text;
+ };
+type MapVisual = 
+ record {
+   focus: MapFocus;
+   points: vec MapPoint;
+   regions: vec MapRegion;
+   title: text;
+ };
+type MapRegion = 
+ record {
+   code: opt text;
+   emphasis: RegionEmphasis;
+   name: text;
+   parent: opt text;
+ };
+type MapPoint = 
+ record {
+   detail: opt text;
+   lat: float64;
+   lng: float64;
+   pointLabel: text;
+ };
+type MapFocus = 
+ variant {
+   center: record {
+             lat: float64;
+             lng: float64;
+             zoom: nat;
+           };
+   fitPoints;
+   region: text;
+ };
+type LivingWindow = 
+ record {
+   capabilityKey: text;
+   displayName: text;
+   fields: vec WindowField;
+   hasUnsavedChanges: bool;
+   nation: nat;
+   route: text;
+   updatedAt: Timestamp;
+ };
+type LivingProfileSnapshot = 
+ record {
+   generatedAt: Timestamp;
+   memoryEntries: vec MemoryEntry;
+   owner: principal;
+   principles: IdentityPrinciples;
+ };
+type LivingProfileFactView = 
+ record {
+   active: bool;
+   category: LivingProfileCategory;
+   consent: bool;
+   corrections: vec LivingProfileCorrection;
+   createdAt: Timestamp;
+   id: nat;
+   privacy: KnowledgePrivacy;
+   source: MemorySource;
+   status: ProfileFactStatus;
+   updatedAt: Timestamp;
+   value: text;
+ };
+type LivingProfileCorrection = 
+ record {
+   id: MemoryEntryId;
+   newValue: text;
+   previousValue: text;
+   timestamp: Timestamp;
+ };
+type LivingProfileCategory = 
+ variant {
+   ambition;
+   challenge;
+   decision;
+   expertise;
+   identity;
+   interest;
+   mission;
+   objective;
+   organization;
+   preference;
+   profession;
+   project;
+   relationship;
+   values;
  };
 type LifecycleError = 
  variant {
@@ -1016,6 +3091,11 @@ type LifecycleError =
    unknownNation;
    unknownPosition;
    unknownSuspension;
+ };
+type LegislativeInitiativeActivation = 
+ variant {
+   activated;
+   notActivated;
  };
 type LeadStatus = 
  variant {
@@ -1048,6 +3128,7 @@ type LeadError =
    missingName;
    missingOrganization;
    notAuthorized;
+   rateLimited: RateLimitRefusal;
    unknownLead;
  };
 type LeadAnalytics = 
@@ -1085,6 +3166,16 @@ type Lead =
    status: LeadStatus;
    timestamp: Timestamp;
  };
+type LaunchStep = 
+ variant {
+   active;
+   constitutionSaved;
+   foundingSeatRecorded;
+   nationCreated;
+   pendingActivation;
+   registered;
+   seatConfirmed;
+ };
 type LaunchStatus = 
  record {
    acceptedAuthorities: nat;
@@ -1097,6 +3188,440 @@ type LaunchStatus =
    nation: NationId;
    requiredAuthorities: nat;
    setupStatus: FoundingSetupStatus;
+ };
+type LaunchProgressResult = 
+ variant {
+   err: GovernanceError;
+   ok: LaunchProgress;
+ };
+type LaunchProgress = 
+ record {
+   acceptedAuthorities: nat;
+   blockedReason: text;
+   callerSeat: opt FoundingSeatSummary;
+   canResume: bool;
+   currentStep: LaunchStep;
+   lifecycleState: NationLifecycleState;
+   nation: NationId;
+   nextStep: opt LaunchStep;
+   pendingActivation: bool;
+   requiredAuthorities: nat;
+ };
+type LanguageResult_8 = 
+ variant {
+   err: LanguageError;
+   ok: vec CorrectionEvent;
+ };
+type LanguageResult_7 = 
+ variant {
+   err: LanguageError;
+   ok: vec NationLanguageSummary;
+ };
+type LanguageResult_6 = 
+ variant {
+   err: LanguageError;
+   ok: vec SavedVocabularyItem;
+ };
+type LanguageResult_5 = 
+ variant {
+   err: LanguageError;
+   ok: vec KinLanguageMatch;
+ };
+type LanguageResult_4 = 
+ variant {
+   err: LanguageError;
+   ok: bool;
+ };
+type LanguageResult_3 = 
+ variant {
+   err: LanguageError;
+   ok: SavedVocabularyItem;
+ };
+type LanguageResult_2 = 
+ variant {
+   err: LanguageError;
+   ok: vec LanguageEntry;
+ };
+type LanguageResult_1 = 
+ variant {
+   err: LanguageError;
+   ok: LanguageLimits;
+ };
+type LanguageResult = 
+ variant {
+   err: LanguageError;
+   ok: LanguageEntry;
+ };
+type LanguageNationId = nat;
+type LanguageLimits = 
+ record {
+   maxRecordingBytes: nat;
+   maxRecordingSeconds: nat;
+   maxStorageBytes: nat;
+ };
+type LanguageError = 
+ variant {
+   consentRequired;
+   invalidInput: text;
+   invalidState: text;
+   limitExceeded: text;
+   notAuthorized: text;
+   notFound;
+   notMember;
+   notSignedIn;
+ };
+type LanguageEntryUpdate = 
+ record {
+   accessLevel: LanguageAccessLevel;
+   consent: LanguageConsentInput;
+   dialect: text;
+   durationSeconds: nat;
+   language: text;
+   meaning: text;
+   notes: text;
+   pronunciation: opt text;
+   recording: opt ExternalBlob;
+   sizeBytes: nat;
+   term: text;
+   translation: text;
+ };
+type LanguageEntryStatus = 
+ variant {
+   approved;
+   pendingReview;
+   restricted;
+   withdrawn;
+ };
+type LanguageEntryInput = 
+ record {
+   accessLevel: LanguageAccessLevel;
+   classification: LanguageClassification;
+   consent: LanguageConsentInput;
+   dialect: text;
+   durationSeconds: nat;
+   language: text;
+   meaning: text;
+   nationId: LanguageNationId;
+   notes: text;
+   pronunciation: opt text;
+   recording: opt ExternalBlob;
+   sizeBytes: nat;
+   term: text;
+   translation: text;
+ };
+type LanguageEntryId = nat;
+type LanguageEntryFilter = 
+ record {
+   classification: opt LanguageClassification;
+   dialect: opt text;
+   language: opt text;
+ };
+type LanguageEntry = 
+ record {
+   accessLevel: LanguageAccessLevel;
+   classification: LanguageClassification;
+   consent: ConsentRecord;
+   contributor: principal;
+   correctionHistory: vec CorrectionEvent;
+   createdAt: Timestamp;
+   dialect: text;
+   durationSeconds: nat;
+   id: LanguageEntryId;
+   language: text;
+   meaning: text;
+   nationId: LanguageNationId;
+   notes: text;
+   pronunciation: opt text;
+   recording: opt ExternalBlob;
+   sizeBytes: nat;
+   status: LanguageEntryStatus;
+   term: text;
+   translation: text;
+   updatedAt: Timestamp;
+ };
+type LanguageCorrectionInput = 
+ record {
+   meaning: text;
+   note: text;
+   term: text;
+   translation: text;
+ };
+type LanguageConsentInput = 
+ record {
+   aiUseAllowed: bool;
+   consentGiven: bool;
+   scope: text;
+   speakerName: opt text;
+ };
+type LanguageClassification = 
+ variant {
+   aiGenerated;
+   contributed;
+   corrected;
+   verified;
+ };
+type LanguageAccessLevel = 
+ variant {
+   communityOnly;
+   private;
+   public;
+   restricted: vec principal;
+ };
+type LabelSuggestion = 
+ record {
+   correctedLabel: opt text;
+   status: SuggestionStatus;
+   suggestedLabel: text;
+ };
+type KnowledgeVisibility = 
+ variant {
+   nation: nat;
+   personal;
+ };
+type KnowledgeSource = 
+ record {
+   extractedAt: Timestamp;
+   messageId: opt TranscriptMessageId;
+   sessionId: text;
+   transcriptId: opt TranscriptId;
+ };
+type KnowledgeResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type KnowledgePrivacy = 
+ variant {
+   discoverable;
+   private;
+   restricted;
+ };
+type KnowledgePacketId = nat;
+type KnowledgePacket = 
+ record {
+   active: bool;
+   content: text;
+   createdAt: Timestamp;
+   id: KnowledgePacketId;
+   labelText: KnowledgeLabel;
+   owner: principal;
+   privacy: KnowledgePrivacy;
+   source: KnowledgeSource;
+   topic: text;
+   updatedAt: Timestamp;
+   visibility: KnowledgeVisibility;
+ };
+type KnowledgeLabel = 
+ variant {
+   aiInferred;
+   userConfirmed;
+   verified;
+ };
+type KnowledgeExtractResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {packetId: KnowledgePacketId;};
+ };
+type KnowledgeExportResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: KnowledgeExportDocument;
+ };
+type KnowledgeExportFormat = 
+ variant {
+   humanReadable;
+   structured;
+ };
+type KnowledgeExportDocument = 
+ record {
+   body: text;
+   format: KnowledgeExportFormat;
+   renderedAt: Timestamp;
+ };
+type KnowledgeExport = 
+ record {
+   exportedAt: Timestamp;
+   owner: principal;
+   packets: vec KnowledgePacket;
+   transcripts: vec Transcript;
+ };
+type KnowledgeConsentResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: KnowledgeConsent;
+ };
+type KnowledgeConsent = 
+ record {
+   knowledgeExtraction: bool;
+   transcriptRetention: bool;
+   updatedAt: Timestamp;
+ };
+type KinVoiceOption = 
+ record {
+   description: text;
+   displayName: text;
+   id: text;
+   voice: KinVoice;
+ };
+type KinVoice = 
+ variant {
+   alloy;
+   ash;
+   ballad;
+   cedar;
+   coral;
+   echo;
+   marin;
+   sage;
+   shimmer;
+   verse;
+ };
+type KinSettingsUpdate = 
+ record {
+   avatar: opt KinAvatarStyle;
+   conversationalStyle: opt KinConversationalStyle;
+   environment: opt KinEnvironment;
+   firstPerson: opt bool;
+   micSensitivity: opt KinMicSensitivity;
+   name: opt text;
+   personality: opt KinPersonality;
+   pushToTalk: opt bool;
+   relationshipContext: opt text;
+   voice: opt KinVoice;
+ };
+type KinSettings = 
+ record {
+   avatar: KinAvatarStyle;
+   conversationalStyle: KinConversationalStyle;
+   environment: KinEnvironment;
+   firstPerson: bool;
+   micSensitivity: KinMicSensitivity;
+   name: text;
+   onboarding: KinOnboardingStatus;
+   personality: KinPersonality;
+   pushToTalk: bool;
+   relationshipContext: text;
+   updatedAt: opt Timestamp;
+   voice: KinVoice;
+ };
+type KinResult = 
+ variant {
+   err: KinError;
+   ok: KinSettings;
+ };
+type KinRelevance = 
+ record {
+   nextSteps: vec text;
+   whyItMatters: text;
+ };
+type KinPersonality = 
+ variant {
+   calm;
+   curious;
+   direct;
+   playful;
+   warm;
+ };
+type KinPendingDecision = 
+ variant {
+   approved: record {
+               message: text;
+               recordId: opt nat;
+             };
+   declined;
+   expired;
+   failed: text;
+   notFound;
+ };
+type KinPendingActionId = nat;
+type KinPendingAction = 
+ record {
+   createdAt: Timestamp;
+   expiresAt: Timestamp;
+   id: KinPendingActionId;
+   summary: text;
+   toolName: text;
+ };
+type KinOnboardingStatus = 
+ variant {
+   completed;
+   notStarted;
+   skipped;
+ };
+type KinMicSensitivity = 
+ variant {
+   exhibition;
+   natural;
+   reducedSensitivity;
+ };
+type KinLanguageMatch = 
+ record {
+   classification: LanguageClassification;
+   dialect: text;
+   durationSeconds: nat;
+   entryId: LanguageEntryId;
+   language: text;
+   meaning: text;
+   nationId: LanguageNationId;
+   pronunciation: opt text;
+   recording: opt ExternalBlob;
+   term: text;
+   translation: text;
+ };
+type KinError = 
+ variant {
+   anonymous;
+   invalidName: text;
+   invalidRelationshipContext: text;
+ };
+type KinEnvironment = 
+ variant {
+   desert;
+   forest;
+   meadow;
+   mountain;
+   night;
+   ocean;
+   riverbank;
+ };
+type KinConversationalStyle = 
+ variant {
+   balanced;
+   concise;
+   conversational;
+   detailed;
+   reflective;
+ };
+type KinChatResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success:
+    record {
+      ambience: opt Ambience;
+      model: text;
+      openApp: opt AppOpenDirective;
+      provider: ProviderId;
+      recordQuery: RecordQueryOutcome;
+      "text": text;
+      toolResults: vec CapabilityToolResult;
+      visual: opt StructuredVisual;
+      visuals: vec VisualDescriptor;
+    };
+ };
+type KinAvatarStyle = 
+ variant {
+   air;
+   earth;
+   fire;
+   water;
  };
 type JoinRequestStatus = 
  variant {
@@ -1128,6 +3653,168 @@ type IssueInvitationResult =
    err: GovernanceError;
    ok: MembershipInvitationId;
  };
+type InvitationStatus = 
+ variant {
+   accepted;
+   expired;
+   pending;
+   revoked;
+ };
+type InvitationResult = 
+ variant {
+   err: InvitationError;
+   ok: Invitation;
+ };
+type InvitationRef = 
+ record {
+   id: nat;
+   kind: InvitationKind;
+ };
+type InvitationPurpose = 
+ variant {
+   introduction;
+   workspaceCollaborator;
+ };
+type InvitationPublicView = 
+ record {
+   exhibitionAccess: bool;
+   expiresAt: Timestamp;
+   message: opt text;
+   permissions: vec WorkspacePermission;
+   purpose: InvitationPurpose;
+   recipientLabel: text;
+   status: InvitationStatus;
+   workspaceName: opt text;
+ };
+type InvitationPreviewResult = 
+ variant {
+   err: InvitationError;
+   ok: InvitationPreview;
+ };
+type InvitationPreview = 
+ record {
+   deliveryChannel: DeliveryChannel;
+   emailAvailable: bool;
+   emailBody: text;
+   emailSubject: text;
+   exhibitionAccess: bool;
+   expiresAt: Timestamp;
+   grantsAuthority: bool;
+   permissions: vec WorkspacePermission;
+   purpose: InvitationPurpose;
+   recipientEmail: opt text;
+   recipientLabel: text;
+   sharesPrivateData: bool;
+   summary: text;
+   workspace: opt NationId;
+   workspaceName: opt text;
+ };
+type InvitationMatchListResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: vec InvitationMatch;
+ };
+type InvitationMatchKind = 
+ variant {
+   acceptedInvitation;
+   possibleNameMatch;
+ };
+type InvitationMatch = 
+ record {
+   acceptedBy: opt principal;
+   detectedAt: Timestamp;
+   invitation: InvitationRef;
+   matchKind: InvitationMatchKind;
+   personId: PersonId;
+   personName: text;
+ };
+type InvitationLinkStatus = 
+ variant {
+   accepted;
+   active;
+   expired;
+   revoked;
+ };
+type InvitationLinkResult = 
+ variant {
+   err: GovernanceError;
+   ok: InvitationLinkOutcome;
+ };
+type InvitationLinkOutcome = 
+ record {
+   canAccept: bool;
+   kind: variant {
+           founding;
+           general;
+         };
+   message: text;
+   nation: NationId;
+   nationName: text;
+   status: InvitationLinkStatus;
+ };
+type InvitationKind = 
+ variant {
+   founding;
+   general;
+   membership;
+ };
+type InvitationId = nat;
+type InvitationErrorKind = 
+ variant {
+   alreadyAccepted;
+   exhibitionAccessNotAllowed;
+   expired;
+   invalidCode;
+   invalidEmail;
+   invalidRecipient;
+   notAuthorized;
+   notFound;
+   notSignedIn;
+   resourceNotAvailable;
+   revoked;
+   selfInvitation;
+   workspaceNotFound;
+ };
+type InvitationError = 
+ record {
+   kind: InvitationErrorKind;
+   message: text;
+ };
+type InvitationDraft = 
+ record {
+   deliverByEmail: bool;
+   exhibitionAccess: opt bool;
+   expiresInDays: opt nat;
+   message: opt text;
+   permissions: vec WorkspacePermission;
+   purpose: InvitationPurpose;
+   recipientEmail: opt text;
+   recipientLabel: text;
+   workspace: opt NationId;
+ };
+type Invitation = 
+ record {
+   acceptedAt: opt Timestamp;
+   acceptedBy: opt principal;
+   appliedShareIds: vec ShareRecordId;
+   createdAt: Timestamp;
+   exhibitionAccess: bool;
+   expiresAt: Timestamp;
+   id: InvitationId;
+   inviter: principal;
+   lastDelivery: opt DeliveryChannel;
+   lastSentAt: opt Timestamp;
+   message: opt text;
+   purpose: InvitationPurpose;
+   recipientEmail: opt text;
+   recipientLabel: text;
+   requestedPermissions: vec WorkspacePermission;
+   revokedAt: opt Timestamp;
+   sendCount: nat;
+   status: InvitationStatus;
+   token: text;
+   workspace: opt NationId;
+ };
 type IntroductionStatus = 
  variant {
    approved;
@@ -1145,6 +3832,245 @@ type IntroductionRequest =
    target: CollaborationParty;
    targetApproved: bool;
    timestamp: Timestamp;
+ };
+type IntelligenceSurface = 
+ variant {
+   discovery;
+   sidekick;
+ };
+type IntelligenceFrameworkResult = 
+ variant {
+   invalid: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type IntelligenceDiagnostics = 
+ record {
+   activation: ProviderActivationState;
+   buildTimestamp: Timestamp;
+   deployedVersion: text;
+   emergencyShutdown: bool;
+   generatedAt: Timestamp;
+   globalCapMicros: nat;
+   globalCapReached: bool;
+   globalSpentMicros: nat;
+   lastFailureReason: opt text;
+   lastSessionId: opt text;
+   lastSessionState: opt VoiceSessionState;
+   lastTest: opt ConnectionTestResult;
+   lastTestAt: opt Timestamp;
+   lastVoiceError: opt text;
+   model: text;
+   perPersonRequestLimit: nat;
+   perPersonTokenBudget: nat;
+   provider: ProviderId;
+   providerLabel: text;
+   realtimeActivated: bool;
+   realtimeCredentialStored: bool;
+   realtimeModel: text;
+   realtimeProvider: ProviderId;
+   realtimeProviderLabel: text;
+   textConnectivity: ProviderActivationState;
+   voiceConnectivity: ProviderActivationState;
+   voiceMinutesRemaining: nat;
+   voiceSessionsRemaining: nat;
+ };
+type IntelligenceConnectionTests = 
+ record {
+   realtime: ConnectionTestOutcome;
+   "text": ConnectionTestOutcome;
+ };
+type IntelligenceConnectionStatus = 
+ record {
+   activation: ProviderActivationState;
+   checkedAt: Timestamp;
+   connected: bool;
+   message: text;
+   model: text;
+   provider: ProviderId;
+   providerLabel: text;
+   reason: opt text;
+ };
+type IntelligenceConfigView = 
+ record {
+   assignments: vec SurfaceAssignment;
+   emergencyShutdown: bool;
+   providers: vec ProviderConfigView;
+   updatedAt: Timestamp;
+ };
+type IntelligenceConfigResult = 
+ variant {
+   failure: record {message: text;};
+   invalid: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type InferenceUsageRecord = 
+ record {
+   capabilityKey: text;
+   id: InferenceUsageId;
+   metering: InferenceMetering;
+   nation: nat;
+   owner: principal;
+   timestamp: Timestamp;
+ };
+type InferenceUsageId = nat;
+type InferenceQuotaStatus = 
+ record {
+   globalCapMicros: nat;
+   globalCapReached: bool;
+   globalSpentMicros: nat;
+   nationRequestsUsed: nat;
+   nationTokensUsed: nat;
+   personRequestsRemaining: nat;
+   personRequestsUsed: nat;
+   personTokensRemaining: nat;
+   personTokensUsed: nat;
+   settings: InferenceQuotaSettings;
+ };
+type InferenceQuotaSettings = 
+ record {
+   estimatedCostPerThousandTokensMicros: nat;
+   globalSpendingCapMicros: nat;
+   perNationRequestLimit: nat;
+   perNationTokenBudget: nat;
+   perPersonRequestLimit: nat;
+   perPersonTokenBudget: nat;
+ };
+type InferenceMetering = 
+ record {
+   completionTokens: nat;
+   estimatedCostMicros: nat;
+   latencyMs: nat;
+   model: text;
+   promptTokens: nat;
+   source: AnswerSource;
+ };
+type ImageVisual = 
+ record {
+   altText: text;
+   attribution: text;
+   caption: text;
+   conceptId: opt text;
+   contentType: opt text;
+   futureConcept: bool;
+   image: opt ExternalBlob;
+   model: opt text;
+   title: text;
+ };
+type ImageUsageStatus = 
+ record {
+   dailyCap: nat;
+   dailyRemaining: nat;
+   dailyUsed: nat;
+   enabled: bool;
+   sessionCap: nat;
+   sessionRemaining: nat;
+   sessionUsed: nat;
+   visitorImagesEnabled: bool;
+ };
+type ImageUnderstandingResult = 
+ variant {
+   denied: record {reason: text;};
+   described: record {
+                model: text;
+                provider: ProviderId;
+                "text": text;
+              };
+   failed: record {reason: text;};
+   unavailable: record {reason: text;};
+ };
+type ImageUnderstandingRequest = 
+ record {
+   image: CapturedImage;
+   prompt: text;
+ };
+type ImageUnderstandingAvailability = 
+ record {
+   available: bool;
+   model: opt text;
+   provider: opt ProviderId;
+   reason: opt text;
+ };
+type ImageSettingsResult = 
+ variant {
+   err: ImageGenerationError;
+   ok: ImageGenerationSettings;
+ };
+type ImageQuality = 
+ variant {
+   high;
+   low;
+   medium;
+ };
+type ImageGenerationSettingsInput = 
+ record {
+   dailyCap: nat;
+   enabled: bool;
+   model: text;
+   perSessionCap: nat;
+   visitorImagesEnabled: bool;
+ };
+type ImageGenerationSettings = 
+ record {
+   checkedModel: opt text;
+   dailyCap: nat;
+   enabled: bool;
+   lastCheck: opt ConnectionTestResult;
+   lastCheckAt: opt Timestamp;
+   lastFailureReason: opt text;
+   model: text;
+   perSessionCap: nat;
+   updatedAt: opt Timestamp;
+   visitorImagesEnabled: bool;
+ };
+type ImageGenerationResult = 
+ variant {
+   err: ImageGenerationError;
+   ok: GeneratedImage;
+ };
+type ImageGenerationErrorKind = 
+ variant {
+   contentRefused;
+   disabled;
+   invalidKey;
+   limitReached;
+   modelUnavailable;
+   notAuthorized;
+   other;
+   quotaExceeded;
+   regionRestricted;
+ };
+type ImageGenerationError = 
+ record {
+   httpStatus: opt nat;
+   kind: ImageGenerationErrorKind;
+   message: text;
+ };
+type IdentityPrinciples = 
+ record {
+   additional: vec text;
+   foundational: vec FoundationalPrinciple;
+   owner: principal;
+   updatedAt: Timestamp;
+ };
+type HttpRequestResult = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type GroundingTurn = 
+ record {
+   intent: text;
+   speaker: SidekickSpeaker;
+   "text": text;
  };
 type GovernanceRuleSet = 
  record {
@@ -1287,6 +4213,7 @@ type GovernanceError =
    missingName;
    missingSummary;
    missingTitle;
+   nameTooLong: nat;
    notAuthorized;
    notFoundingAuthority;
    notInFoundingSetup;
@@ -1295,6 +4222,8 @@ type GovernanceError =
    setupCancelledRecoverable;
    setupExpired;
    setupExpiredRecoverable;
+   textTooLong: nat;
+   titleTooLong: nat;
    unknownAppeal;
    unknownConstitution;
    unknownExecutionRequest;
@@ -1310,6 +4239,73 @@ type GovernanceCapability =
    propose;
    view;
    vote;
+ };
+type GeneratedImage = 
+ record {
+   bytes: blob;
+   contentType: text;
+   generatedAt: Timestamp;
+   image: opt ExternalBlob;
+   imageId: text;
+   model: text;
+   quality: ImageQuality;
+   size: text;
+ };
+type GeneralInvitationLink = 
+ record {
+   createdBy: principal;
+   nation: NationId;
+   status: InvitationLinkStatus;
+   timestamp: Timestamp;
+   token: text;
+ };
+type GatewayResponse = 
+ record {
+   answerSource: AnswerSource__1;
+   fallbackReason: FallbackReason;
+   metering: InferenceMetering;
+   model: text;
+   provider: ProviderId;
+   quota: InferenceQuotaStatus;
+   "text": text;
+ };
+type FutureConceptUpload = 
+ record {
+   byteSize: nat;
+   contentType: text;
+   height: nat;
+   image: ExternalBlob;
+   width: nat;
+ };
+type FutureConceptResult = 
+ variant {
+   err: ImageGenerationError;
+   ok: FutureConcept;
+ };
+type FutureConceptImageSource = 
+ variant {
+   generated;
+   uploaded;
+ };
+type FutureConcept = 
+ record {
+   byteSize: opt nat;
+   contentType: opt text;
+   currentFunctionality: text;
+   description: text;
+   futureConcept: bool;
+   generatedAt: opt Timestamp;
+   generatedBy: opt principal;
+   height: opt nat;
+   id: text;
+   image: opt ExternalBlob;
+   imageSource: opt FutureConceptImageSource;
+   model: opt text;
+   quality: ImageQuality;
+   size: text;
+   themeKey: text;
+   title: text;
+   width: opt nat;
  };
 type FundingSupportType = 
  variant {
@@ -1344,6 +4340,35 @@ type FoundingSeatSummary =
    heldByCaller: bool;
    status: FoundingAppointmentStatus;
  };
+type FoundingInvitationSummaryResult = 
+ variant {
+   err: InvitationError;
+   ok: FoundingInvitationSummary;
+ };
+type FoundingInvitationSummary = 
+ record {
+   acceptedAppointments: nat;
+   acceptedLinks: nat;
+   activeLinks: nat;
+   expiredLinks: nat;
+   nation: NationId;
+   pendingAppointments: nat;
+   revokedLinks: nat;
+   totalAppointments: nat;
+ };
+type FoundingInvitationLink = 
+ record {
+   acceptedBy: opt principal;
+   appointmentId: nat;
+   appointmentLabel: text;
+   createdBy: principal;
+   expiresAt: Timestamp;
+   id: nat;
+   nation: NationId;
+   status: InvitationLinkStatus;
+   timestamp: Timestamp;
+   token: text;
+ };
 type FoundingAppointmentStatus = 
  variant {
    accepted;
@@ -1364,6 +4389,52 @@ type FoundingAppointment =
    nation: NationId;
    status: FoundingAppointmentStatus;
    timestamp: Timestamp;
+ };
+type FoundationalPrinciple = 
+ variant {
+   connect;
+   discover;
+   empower;
+   evolve;
+   protect;
+   serve;
+ };
+type FormVisual = 
+ record {
+   fields: vec FormField;
+   recordId: opt nat;
+   recordKind: text;
+   title: text;
+ };
+type FormFieldType = 
+ variant {
+   checkbox;
+   date;
+   dateTime;
+   email;
+   longText;
+   number;
+   select: vec text;
+   "text";
+ };
+type FormField = 
+ record {
+   fieldLabel: text;
+   fieldType: FormFieldType;
+   name: text;
+   required: bool;
+   value: text;
+ };
+type FindingId = nat;
+type Finding = 
+ record {
+   capture: CaptureId;
+   id: FindingId;
+   owner: principal;
+   suggestions: vec LabelSuggestion;
+   timestamp: Timestamp;
+   title: text;
+   verifiedLabels: vec text;
  };
 type FileError = 
  variant {
@@ -1400,7 +4471,111 @@ type FileAttachment =
    target: FileAttachmentTarget;
    timestamp: Timestamp;
  };
+type FallbackReason = 
+ variant {
+   emergencyShutdown;
+   noCredential;
+   none;
+   providerError;
+   quotaReached;
+ };
+type ExternalData = 
+ record {
+   content: text;
+   dataOnly: bool;
+   providerKey: text;
+ };
+type ExternalConnectionId = nat;
+type ExternalConnection = 
+ record {
+   connectedAt: Timestamp;
+   displayName: text;
+   grantedScopes: vec text;
+   id: ExternalConnectionId;
+   owner: principal;
+   providerKey: text;
+   status: ConnectionStatus;
+   updatedAt: Timestamp;
+ };
 type ExternalBlob = blob;
+type ExternalAiDisclosure = 
+ record {
+   acknowledged: bool;
+   acknowledgedAt: opt Timestamp;
+   disclosureText: text;
+ };
+type Explanation = 
+ record {
+   body: text;
+   title: text;
+   topicKey: text;
+ };
+type ExpertiseProvenance = 
+ variant {
+   aiSuggested;
+   selfReported;
+   verified;
+ };
+type ExpertiseEntryId = nat;
+type ExpertiseEntry = 
+ record {
+   credentialReference: opt text;
+   id: ExpertiseEntryId;
+   labelText: text;
+   member: principal;
+   nation: NationId;
+   provenance: ExpertiseProvenance;
+   timestamp: Timestamp;
+ };
+type ExpertiseCorrectionKind = 
+ variant {
+   corrected;
+   removed;
+ };
+type ExpertiseCorrectionId = nat;
+type ExpertiseCorrection = 
+ record {
+   correctedBy: principal;
+   id: ExpertiseCorrectionId;
+   kind: ExpertiseCorrectionKind;
+   labelText: text;
+   member: principal;
+   nation: NationId;
+   note: opt text;
+   timestamp: Timestamp;
+ };
+type ExhibitionTurnContext = record {recentExchanges: text;};
+type ExhibitionSessionState = 
+ variant {
+   closed;
+   open;
+   paused;
+ };
+type ExhibitionSessionId = nat;
+type ExhibitionSession = 
+ record {
+   activeVisitor: opt VisitorTransitionId;
+   context: text;
+   endedAt: opt Timestamp;
+   id: ExhibitionSessionId;
+   owner: principal;
+   startedAt: Timestamp;
+   state: ExhibitionSessionState;
+ };
+type ExhibitionResult = 
+ variant {
+   invalid: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type ExhibitionModeAction = 
+ variant {
+   pause;
+   resume;
+   start: text;
+   stop;
+ };
 type ExecutionStatus = 
  variant {
    cancelled;
@@ -1521,6 +4696,52 @@ type EligibilityRestriction =
    notAdmitted;
    waitingPeriod;
  };
+type DueNoticeRef = 
+ variant {
+   objectiveCheckIn: ObjectiveId;
+   scheduledItem: ScheduledItemId;
+ };
+type DueNotice = 
+ variant {
+   objectiveCheckIn: RecurringObjective;
+   scheduledItem: ScheduledItem;
+ };
+type DraftResult = 
+ variant {
+   invalid: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              draft: Draft;
+              message: text;
+            };
+ };
+type DraftLifecycle = 
+ variant {
+   confirmed;
+   draft;
+   executed;
+ };
+type DraftId = nat;
+type Draft = 
+ record {
+   capabilityKey: text;
+   fields: vec record {
+                 text;
+                 text;
+               };
+   id: DraftId;
+   lifecycle: DraftLifecycle;
+   nation: nat;
+   owner: principal;
+   revision: nat;
+   updatedAt: Timestamp;
+ };
+type DocumentVisual = 
+ record {
+   body: text;
+   title: text;
+ };
 type DissolutionTally = 
  record {
    approvalThresholdPercent: nat;
@@ -1575,6 +4796,11 @@ type DiscussionPost =
    thread: DiscussionThreadId;
    timestamp: Timestamp;
  };
+type DiscoveryView = 
+ record {
+   expertise: vec PublishedExpertise;
+   profile: NetworkNationProfile;
+ };
 type DiscoverySubmission = 
  record {
    author: principal;
@@ -1586,6 +4812,17 @@ type DiscoverySubmission =
    interestTags: vec text;
    timestamp: Timestamp;
    visibility: SubmissionVisibility;
+ };
+type DiscoveryObservationId = nat;
+type DiscoveryObservation = 
+ record {
+   confidence: nat;
+   createdAt: Timestamp;
+   id: DiscoveryObservationId;
+   observation: text;
+   recordedBy: principal;
+   sessionId: opt ExhibitionSessionId;
+   subject: principal;
  };
 type DiscoveryError = 
  variant {
@@ -1603,6 +4840,11 @@ type DiscoveryError =
    unknownProfile;
    unknownSubmission;
  };
+type DisclosureResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
 type DirectoryEntryKind = 
  variant {
    community;
@@ -1615,6 +4857,23 @@ type DirectoryEntry =
    referenceId: nat;
    tags: vec text;
    title: text;
+ };
+type DiagramVisual = 
+ record {
+   edges: vec DiagramEdge;
+   nodes: vec DiagramNode;
+   title: text;
+ };
+type DiagramNode = 
+ record {
+   nodeId: text;
+   nodeLabel: text;
+ };
+type DiagramEdge = 
+ record {
+   edgeLabel: opt text;
+   fromNode: text;
+   toNode: text;
  };
 type DesignatedSuccessor = 
  record {
@@ -1637,6 +4896,29 @@ type DepartureKind =
    suspension;
    voluntaryDeparture;
  };
+type DeliveryStatus = 
+ variant {
+   cancelled;
+   deliveredInApp;
+   dismissed;
+   emailed;
+   failed: text;
+   heldForQuietHours;
+   scheduled;
+   snoozed;
+ };
+type DeliveryOutcome = 
+ record {
+   channel: DeliveryChannel;
+   emailError: opt text;
+   emailSent: bool;
+   shareToken: text;
+ };
+type DeliveryChannel = 
+ variant {
+   email;
+   link;
+ };
 type DeleteFolderResult = 
  variant {
    err: FileError;
@@ -1651,6 +4933,13 @@ type DecisionKind =
  variant {
    governanceProposal: GovernanceProposalId;
    nationProposal: NationProposalId;
+ };
+type CredentialView = 
+ record {
+   maskedHint: text;
+   rotatedAt: opt Timestamp;
+   setAt: opt Timestamp;
+   stored: bool;
  };
 type CreateProposalFromItemResult = 
  variant {
@@ -1672,6 +4961,17 @@ type CouncilMember =
    councilMember: principal;
    councilMemberDisplayLabel: text;
  };
+type CorrectionEvent = 
+ record {
+   at: Timestamp;
+   by: principal;
+   note: text;
+   previousClassification: LanguageClassification;
+   previousMeaning: text;
+   previousStatus: LanguageEntryStatus;
+   previousTerm: text;
+   previousTranslation: text;
+ };
 type CopilotSource = 
  record {
    referenceId: nat;
@@ -1686,6 +4986,137 @@ type CopilotAnswer =
    question: text;
    sources: vec CopilotSource;
    timestamp: Timestamp;
+ };
+type ConversationalOnboardingPlan = 
+ record {
+   kind: OnboardingKind;
+   path: OnboardingPath;
+   prompt: text;
+   steps: vec OnboardingStepRequirement;
+ };
+type ConversationalDocumentInput = 
+ record {
+   body: text;
+   content: ExternalBlob;
+   contentType: text;
+   nation: opt nat;
+   rows: opt vec vec text;
+   title: text;
+ };
+type ConversationTurnsResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: vec ConversationTurn;
+ };
+type ConversationTurn = 
+ record {
+   answerSource: AnswerSource;
+   components: vec ComponentDescriptor;
+   conversationId: nat;
+   fallbackReason: FallbackReason;
+   id: SidekickTurnId;
+   intent: text;
+   owner: principal;
+   proposedActions: vec ProposedAction;
+   speaker: SidekickSpeaker;
+   "text": text;
+   timestamp: Timestamp;
+ };
+type ConversationSummary__2 = 
+ record {
+   createdAt: Timestamp;
+   id: MemoryEntryId;
+   summary: text;
+   updatedAt: Timestamp;
+ };
+type ConversationSummary__1 = 
+ record {
+   conversation: Conversation;
+   lastMessageId: opt MessageId;
+   unreadCount: nat;
+ };
+type ConversationSummaryResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: opt ConversationSummary;
+ };
+type ConversationSummary = 
+ record {
+   conversationId: SidekickConversationId;
+   lastTurnId: opt SidekickTurnId;
+   owner: principal;
+   summary: text;
+   turnCount: nat;
+   updatedAt: Timestamp;
+ };
+type ConversationResume = 
+ record {
+   hasResume: bool;
+   interruptedWorkflowCapability: opt text;
+   interruptedWorkflowPrompt: opt text;
+   recentTurns: vec ConversationTurn;
+   summaries: vec text;
+ };
+type ConversationResult = 
+ variant {
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: SidekickConversation;
+ };
+type ConversationOwnership = 
+ variant {
+   notFound;
+   notOwned;
+   owned;
+ };
+type ConversationListResult = 
+ variant {
+   permissionDenied: record {message: text;};
+   success: vec SidekickConversation;
+ };
+type ConversationKind = 
+ variant {
+   direct;
+   group;
+ };
+type ConversationId = nat;
+type ConversationGrounding = 
+ record {
+   contextSummary: text;
+   recentTurns: vec GroundingTurn;
+   relevantMemory: vec MemoryEntry;
+ };
+type ConversationContext = 
+ variant {
+   exhibition;
+   personal;
+   projection;
+   visitor;
+ };
+type Conversation = 
+ record {
+   id: ConversationId;
+   kind: ConversationKind;
+   nation: NationId;
+   participants: vec principal;
+   project: opt ProjectId;
+   readMarkers: vec ReadMarker;
+   timestamp: Timestamp;
+   title: text;
+ };
+type ControlWord = 
+ variant {
+   decideLater;
+   goBack;
+   letsDoSomethingElse;
+   next;
+   notNow;
+   saveForLater;
+   skip;
+   stop;
+   whereWereWe;
  };
 type ContributionType = 
  variant {
@@ -1729,6 +5160,12 @@ type ConstitutionVersion =
    timestamp: Timestamp;
    version: nat;
  };
+type ConstitutionRatification = 
+ record {
+   authority: principal;
+   constitutionVersion: nat;
+   ratifiedAt: Timestamp;
+ };
 type ConstitutionId = nat;
 type Constitution = 
  record {
@@ -1736,11 +5173,50 @@ type Constitution =
    confirmedBy: principal;
    id: ConstitutionId;
    nation: NationId;
-   ratifications: opt vec PlanRatification;
+   ratifications: opt vec ConstitutionRatification;
    rules: GovernanceRuleSet;
    templateKey: text;
    timestamp: Timestamp;
    version: nat;
+ };
+type ConsentRecord = 
+ record {
+   aiUseAllowed: bool;
+   consentGiven: bool;
+   recordedAt: Timestamp;
+   recordedBy: principal;
+   scope: text;
+   speakerName: opt text;
+ };
+type ConnectionTestResult = 
+ variant {
+   failed: record {message: text;};
+   succeeded: record {message: text;};
+ };
+type ConnectionTestOutcome = 
+ record {
+   code: text;
+   message: text;
+   status: nat;
+   succeeded: bool;
+   summary: text;
+ };
+type ConnectionStatus = 
+ variant {
+   connected;
+   pending;
+   revoked;
+ };
+type ConnectionResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type ConnectionOpResult = 
+ variant {
+   err: ConnectionResult;
+   ok: ExternalConnectionId;
  };
 type ConfirmFoundingSeatResult = 
  variant {
@@ -1751,6 +5227,51 @@ type ConfigureWeeklyChallengeResult =
  variant {
    err: VisitorError;
    ok;
+ };
+type ComponentDescriptor = 
+ record {
+   componentKind: text;
+   confirmation: opt vec record {
+                           text;
+                           text;
+                         };
+   dataPayload: vec record {
+                      text;
+                      text;
+                    };
+   direction: opt vec record {
+                        text;
+                        text;
+                      };
+   exploration: opt vec record {
+                          text;
+                          text;
+                        };
+ };
+type ComponentAction = 
+ variant {
+   dismiss;
+   expand;
+   minimize;
+   resume;
+   save;
+ };
+type CompanionState = 
+ variant {
+   exploring;
+   idle;
+   listening;
+   reacting;
+   resting;
+   speaking;
+   thinking;
+ };
+type CompanionExpression = 
+ record {
+   caption: opt text;
+   reducedMotion: bool;
+   silent: bool;
+   state: CompanionState;
  };
 type CommunityVisibility = 
  variant {
@@ -1791,12 +5312,82 @@ type CollectiveIntelligenceMetrics =
    ideasSubmitted: nat;
    successfulPartnerships: nat;
  };
+type CollectiveError = 
+ variant {
+   alreadyConfirmed;
+   alreadyRevoked;
+   bodyTooLong: nat;
+   descriptionTooLong: nat;
+   duplicateEntry;
+   invalidRecipient;
+   invalidStatus;
+   labelTooLong: nat;
+   missingBody;
+   missingLabel;
+   missingTitle;
+   notAuthorized;
+   notConfirmedByBoth;
+   notNationMember;
+   notParticipant;
+   notProjectMember;
+   noteTooLong: nat;
+   permissionDenied;
+   titleTooLong: nat;
+   unknownCapability;
+   unknownCollaborationRequest;
+   unknownConversation;
+   unknownMessage;
+   unknownNation;
+   unknownProject;
+   unknownRelationship;
+   unknownShare;
+   unknownTask;
+ };
+type CollaboratorMatchSource = 
+ variant {
+   collaborationProfile;
+   livingProfileFact;
+ };
+type CollaboratorMatch = 
+ record {
+   discoverableFact: opt text;
+   discoveryOptIn: bool;
+   displayName: text;
+   id: CollaborationProfileId;
+   interests: vec text;
+   matchReason: opt text;
+   matchSource: opt CollaboratorMatchSource;
+   needs: vec text;
+   partnershipOpportunities: vec text;
+   party: CollaborationParty;
+   skills: vec text;
+   timestamp: Timestamp;
+ };
 type CollaborationState = 
  record {
    displayLabel: text;
    isSample: bool;
    nation: NationId;
    optedIn: bool;
+ };
+type CollaborationRequestStatus = 
+ variant {
+   approved;
+   declined;
+   pending;
+ };
+type CollaborationRequestId = nat;
+type CollaborationRequest = 
+ record {
+   id: CollaborationRequestId;
+   requestingApprover: opt principal;
+   requestingNation: NationId;
+   requestingPrincipal: principal;
+   sharedScope: text;
+   status: CollaborationRequestStatus;
+   targetApprover: opt principal;
+   targetNation: NationId;
+   timestamp: Timestamp;
  };
 type CollaborationProfileId = nat;
 type CollaborationProfile = 
@@ -1815,6 +5406,69 @@ type CollaborationParty =
  variant {
    community: CommunityId;
    member: principal;
+ };
+type ClearMemoryResult = 
+ variant {
+   failure: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              message: text;
+              removed: nat;
+              retention: RetentionConsent;
+            };
+ };
+type CinematicPhrase = 
+ record {
+   language: opt text;
+   "text": text;
+   translation: opt text;
+   uncertain: bool;
+ };
+type CheckInInput = 
+ record {
+   note: text;
+   progress: opt nat;
+ };
+type CheckInId = nat;
+type ChatAnswerResult = 
+ variant {
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   permissionDenied: record {message: text;};
+   success:
+    record {
+      model: text;
+      provider: ProviderId;
+      recordQuery: RecordQueryOutcome;
+      "text": text;
+      visuals: vec VisualDescriptor;
+    };
+ };
+type ChartVisual = 
+ record {
+   chartType: ChartType;
+   series: vec ChartSeries;
+   title: text;
+   xAxisLabel: opt text;
+   yAxisLabel: opt text;
+ };
+type ChartType = 
+ variant {
+   area;
+   bar;
+   line;
+   pie;
+   scatter;
+ };
+type ChartSeries = 
+ record {
+   points: vec ChartPoint;
+   seriesLabel: text;
+ };
+type ChartPoint = 
+ record {
+   x: text;
+   y: float64;
  };
 type ChallengeStartId = nat;
 type ChallengeResponseId = nat;
@@ -1864,6 +5518,222 @@ type Cell =
    name: text;
    value: Value;
  };
+type CapturedImageMetadata = 
+ record {
+   byteSize: opt nat;
+   capturedAt: opt Timestamp;
+   height: opt nat;
+   mimeType: text;
+   width: opt nat;
+ };
+type CapturedImage = 
+ variant {
+   bytes: record {
+            data: blob;
+            mimeType: text;
+          };
+   dataUrl: text;
+ };
+type CaptureLocation = 
+ record {
+   labelText: opt text;
+   latitude: text;
+   longitude: text;
+ };
+type CaptureKind = 
+ variant {
+   document;
+   fieldObservation;
+   photo;
+ };
+type CaptureId = nat;
+type Capture = 
+ record {
+   consent: bool;
+   fileHash: text;
+   id: CaptureId;
+   kind: CaptureKind;
+   location: opt CaptureLocation;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   owner: principal;
+   timestamp: Timestamp;
+ };
+type CapabilityToolSpec = 
+ record {
+   description: text;
+   kind: CapabilityToolKind;
+   name: text;
+   parametersJson: text;
+   requiresConfirmation: bool;
+ };
+type CapabilityToolResult = 
+ record {
+   ambience: opt Ambience;
+   executed: bool;
+   name: text;
+   openApp: opt AppOpenDirective;
+   outcome: opt ActionOutcome;
+   proposedAction: opt ProposedAction;
+   refusal: opt RealtimeToolRefusal;
+   resultText: text;
+   visual: opt StructuredVisual;
+ };
+type CapabilityToolKind = 
+ variant {
+   consequential;
+   draft;
+   openApp;
+   readOnly;
+   visual;
+ };
+type CapabilityStatusReport = 
+ record {
+   generatedAt: Timestamp;
+   pending: vec CapabilityStatusItem;
+   working: vec CapabilityStatusItem;
+ };
+type CapabilityStatusItem = 
+ record {
+   capabilityKey: text;
+   description: text;
+   displayName: text;
+   state: CapabilityState;
+ };
+type CapabilityStatus = 
+ variant {
+   deterministicFallback;
+   modelAssisted;
+   real;
+   simulated;
+ };
+type CapabilityState = 
+ variant {
+   pending;
+   working;
+ };
+type CapabilityResult = 
+ variant {
+   duplicateSuppressed: record {message: text;};
+   failure: record {message: text;};
+   needsClarification: record {message: text;};
+   needsConfirmation: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {message: text;};
+ };
+type CapabilityReportEntry = 
+ record {
+   backendIntegrationDescription: text;
+   capabilityKey: text;
+   costDescription: text;
+   displayName: text;
+   limitations: text;
+   memoryDescription: text;
+   modelName: text;
+   status: CapabilityStatus;
+   toolExecutionDescription: text;
+ };
+type CapabilityReport = 
+ record {
+   completionTokens: nat;
+   entries: vec CapabilityReportEntry;
+   estimatedCostMicros: nat;
+   generatedAt: Timestamp;
+   inferenceModel: text;
+   inferenceSource: AnswerSource;
+   latencyMs: nat;
+   limitations: text;
+   promptTokens: nat;
+   quota: InferenceQuotaStatus;
+ };
+type CapabilityRegistryId = nat;
+type CapabilityRegistryEntry = 
+ record {
+   availability: CapabilityAvailability;
+   capabilityKey: text;
+   description: text;
+   displayName: text;
+   id: CapabilityRegistryId;
+   requiredPermission: text;
+   route: text;
+   timestamp: Timestamp;
+ };
+type CapabilityOutput = 
+ record {
+   description: text;
+   outputKey: text;
+   outputType: text;
+ };
+type CapabilityOutcome = 
+ variant {
+   duplicateSuppressed;
+   failed;
+   needsClarification;
+   needsConfirmation;
+   permissionDenied;
+   succeeded;
+ };
+type CapabilityInvocationId = nat;
+type CapabilityInvocation = 
+ record {
+   arguments: vec record {
+                    text;
+                    text;
+                  };
+   caller: principal;
+   capabilityKey: text;
+   deduplicationKey: text;
+   explanation: text;
+   id: CapabilityInvocationId;
+   outcome: CapabilityOutcome;
+   timestamp: Timestamp;
+ };
+type CapabilityInput = 
+ record {
+   description: text;
+   inputKey: text;
+   inputType: text;
+   required: bool;
+ };
+type CapabilityDescriptor = 
+ record {
+   availability: CapabilityAvailability;
+   capabilityKey: text;
+   category: text;
+   dependencies: vec text;
+   description: text;
+   displayName: text;
+   inputs: vec CapabilityInput;
+   outputs: vec CapabilityOutput;
+   renderableComponents: vec text;
+   requiredPermission: text;
+   requiresConfirmation: bool;
+ };
+type CapabilityContract = 
+ record {
+   capabilityKey: text;
+   inputs: vec CapabilityInput;
+   outputs: vec CapabilityOutput;
+   renderableComponents: vec text;
+   requiredPermission: text;
+ };
+type CapabilityAvailability = 
+ variant {
+   available;
+   preview;
+   unavailable;
+ };
+type CanvasContext = 
+ record {
+   appKey: opt text;
+   edited: bool;
+   snapshot: opt text;
+   title: opt text;
+   visualId: opt text;
+   visualKind: opt text;
+ };
 type CalendarEventId = nat;
 type CalendarEvent = 
  record {
@@ -1875,6 +5745,36 @@ type CalendarEvent =
    startTime: Timestamp;
    timestamp: Timestamp;
    title: text;
+ };
+type Cadence = 
+ variant {
+   daily;
+   monthly;
+   weekly;
+ };
+type BackendBuildIdentity = 
+ record {
+   buildId: text;
+   buildTimestamp: Timestamp;
+   deployedVersion: text;
+ };
+type AwarenessToolResult = 
+ record {
+   name: text;
+   outcome: RecordQueryOutcome;
+   refusal: opt RealtimeToolRefusal;
+   resultText: text;
+ };
+type AwareCapability = 
+ record {
+   available: bool;
+   capabilityKey: text;
+   category: text;
+   description: text;
+   displayName: text;
+   requiredPermission: text;
+   requiresConfirmation: bool;
+   route: text;
  };
 type AuthorityTermEventKind = 
  variant {
@@ -1918,6 +5818,23 @@ type AuthorityPosition =
    termEnd: Timestamp;
    termStart: Timestamp;
    timestamp: Timestamp;
+ };
+type AudioRoute = 
+ variant {
+   bluetooth;
+   builtIn;
+   unknown;
+   wired;
+ };
+type AttachImageAnalysisResult = 
+ variant {
+   needsClarification: record {message: text;};
+   notFound: record {message: text;};
+   permissionDenied: record {message: text;};
+   success: record {
+              message: text;
+              turn: opt ConversationTurn;
+            };
  };
 type AssignmentStatus = 
  variant {
@@ -1998,6 +5915,47 @@ type Appeal =
    summary: text;
    timestamp: Timestamp;
  };
+type AppTarget = 
+ variant {
+   calendar;
+   camera;
+   census;
+   constitution;
+   files;
+   foundingCouncil;
+   governance;
+   launcher;
+   members;
+   projects;
+   treasury;
+   undrip;
+ };
+type AppOpenMode = 
+ variant {
+   edit;
+   view;
+ };
+type AppOpenDirective = 
+ record {
+   app: AppTarget;
+   mode: AppOpenMode;
+   nation: opt nat;
+   prefill: opt OrganizationPrefill;
+   recordId: opt nat;
+   route: text;
+ };
+type AnswerSource__1 = 
+ variant {
+   activeModel;
+   blockedByQuota;
+   blockedByShutdown;
+   deterministicFallback;
+ };
+type AnswerSource = 
+ variant {
+   deterministicFallback;
+   inference;
+ };
 type AnswerDistributionEntry = 
  record {
    count: nat;
@@ -2052,6 +6010,20 @@ type Amendment =
    summary: text;
    timestamp: Timestamp;
  };
+type AmbienceScene = 
+ variant {
+   aurora;
+   cedar;
+   meadow;
+   riverbank;
+   shoreline;
+ };
+type Ambience = 
+ record {
+   mood: opt TypographyMood;
+   phrases: vec CinematicPhrase;
+   scene: opt AmbienceScene;
+ };
 type AlternateAuthority = 
  record {
    alternate: principal;
@@ -2077,6 +6049,14 @@ type AddInteractionResult =
    err: DiscoveryError;
    ok: nat;
  };
+type ActivitySubject = 
+ variant {
+   note: NoteId;
+   objective: ObjectiveId;
+   quietHours;
+   scheduledItem: ScheduledItemId;
+   task: PersonalTaskId;
+ };
 type ActivityKind = 
  variant {
    communityMilestone;
@@ -2084,16 +6064,111 @@ type ActivityKind =
    proposal;
    publicIdea;
  };
+type ActivityId = nat;
 type ActivityEntryId = nat;
+type ActivityEntry = 
+ record {
+   action: ActivityAction;
+   at: Timestamp;
+   detail: text;
+   id: ActivityId;
+   owner: principal;
+   subject: ActivitySubject;
+ };
+type ActivityAction = 
+ variant {
+   cancelled;
+   checkedIn;
+   completed;
+   created;
+   deleted;
+   delivered;
+   dismissed;
+   edited;
+   emailed;
+   fired;
+   rescheduled;
+   snoozed;
+ };
 type ActivateFoundingResult = 
  variant {
    err: GovernanceError;
    ok;
  };
+type ActionOutcome = 
+ variant {
+   denied: record {reason: text;};
+   "empty": record {message: text;};
+   failed: record {reason: text;};
+   saved: record {
+            message: text;
+            recordId: nat;
+            recordKind: text;
+          };
+ };
+type ActionLogId = nat;
+type ActionLogEntry = 
+ record {
+   actorPrincipal: principal;
+   id: ActionLogId;
+   kind: ActionKind;
+   nation: NationId;
+   outcome: text;
+   targetDescription: text;
+   timestamp: Timestamp;
+ };
+type ActionKind = 
+ variant {
+   aiSuggestedAction;
+   crossNationApproval;
+   permissionCheck;
+   roleChange;
+   share;
+ };
+type ActionExecutionResult = 
+ variant {
+   failed: record {message: text;};
+   notRun;
+   permissionDenied: record {message: text;};
+   succeeded: record {message: text;};
+ };
+type ActionConfirmationState = 
+ variant {
+   awaitingConfirmation;
+   confirmed;
+   declined;
+   notRequired;
+ };
+type AcceptReferralResult = 
+ variant {
+   err: InvitationError;
+   ok;
+ };
+type AcceptInvitationResult__1 = 
+ variant {
+   err: InvitationError;
+   ok:
+    record {
+      appliedShareIds: vec ShareRecordId;
+      invitationId: InvitationId;
+      purpose: InvitationPurpose;
+      workspace: opt NationId;
+    };
+ };
 type AcceptInvitationResult = 
  variant {
    err: GovernanceError;
    ok: MemberAdmissionId;
+ };
+type AcceptGeneralLinkResult = 
+ variant {
+   err: GovernanceError;
+   ok: InvitationLinkOutcome;
+ };
+type AcceptFoundingLinkResult = 
+ variant {
+   err: GovernanceError;
+   ok: InvitationLinkOutcome;
  };
 type AbstentionHandling = 
  variant {
@@ -2115,51 +6190,92 @@ service : {
   _internet_identity_sign_in_start: () -> (blob);
   acceptAuthorityAppointment: (nation: NationId, position:
    AuthorityPositionId) -> (RecordAuthorityTermEventResult);
+  acceptFindingSuggestion: (findingId: FindingId, index: nat) ->
+   (opt Finding);
   acceptFoundingAppointment: (nation: NationId, appointment: nat) ->
    (ActivateFoundingResult);
   acceptFoundingInvitation: (nation: NationId, token: text) ->
    (ActivateFoundingResult);
+  acceptFoundingInvitationLink: (nation: NationId, token: text) ->
+   (AcceptFoundingLinkResult);
+  acceptGeneralInvitationLink: (nation: NationId, token: text) ->
+   (AcceptGeneralLinkResult);
+  acceptInvitation: (token: text) -> (AcceptInvitationResult__1);
   acceptMembershipInvitation: (nation: NationId, token: text) ->
    (AcceptInvitationResult);
+  acceptReferral: (code: text) -> (AcceptReferralResult);
+  acknowledgeExternalAiProcessing: () -> (DisclosureResult);
+  acknowledgeInAppDelivery: (notice: DueNoticeRef) -> (Result__1_18);
   activateFounding: (nation: NationId) -> (ActivateFoundingResult);
+  activateUndripFramework: () -> (UndripFrameworkResult);
   addAppealEvidence: (appeal: AppealId, evidenceLabel: text, detail: 
    text) -> (SaveAppealResult);
+  addLanguageEntry: (input: LanguageEntryInput) -> (LanguageResult);
+  addMyPerson: (input: PersonInput) -> (PersonResult);
+  addMyPrinciple: (principle: text) -> (IntelligenceFrameworkResult);
   addPipelineInteraction: (itemId: PipelineItemId, kind:
    PipelineInteractionKind, body: text) -> (AddInteractionResult);
+  addProfileFact: (category: LivingProfileCategory, value: text, source:
+   MemorySource) -> (MemoryResult);
+  addTask: (project: ProjectId, title: text, assignee: principal, dueDate:
+   Timestamp, status: TaskStatus) -> (SaveTaskResult);
   advanceAssignmentStatus: (assignmentId: AssignmentId, newStatus:
    AssignmentStatus) -> ();
   advancePipelineItem: (itemId: PipelineItemId, to: PipelineStage) ->
    (AdvancePipelineResult);
   amendConstitution: (nation: NationId, summary: text, newRules:
    GovernanceRuleSet) -> (SaveAmendmentResult);
+  answerOnboardingStep: (sessionId: OnboardingSessionId, stepKey: text,
+   answerValue: text) -> (OnboardingResult);
   appealMemberDeparture: (nation: NationId, departure: MemberDepartureId,
    summary: text) -> (SaveMemberDepartureResult);
+  appendRealtimeExchange: (exchange: RealtimeExchange, turnId: opt text,
+   context: opt ConversationContext, conversationId:
+   opt SidekickConversationId) -> (RealtimeExchangeResult);
+  appendTranscriptMessage: (sessionId: text, surface: TranscriptSurface,
+   nation: nat, speaker: SidekickSpeaker, "text": text) ->
+   (TranscriptAppendResult);
+  applyOnboardingControl: (sessionId: OnboardingSessionId, control:
+   ControlWord) -> (OnboardingResult);
   appointAuthoritySuccessor: (nation: NationId, position:
    AuthorityPositionId, successor: principal, successorDisplayLabel: 
    text, reason: text) -> (RecordAuthorityTermEventResult);
   appointFoundingAuthority: (nation: NationId, authority: principal,
    appointmentLabel: text) -> (SaveConstitutionResult);
+  approveCollaborationRequest: (request: CollaborationRequestId, nation:
+   NationId) -> (SaveCollaborationRequestResult);
   approveEmergencySuspension: (nation: NationId, suspension:
    EmergencySuspensionId) -> (SaveEmergencySuspensionResult);
+  approveKinAction: (id: KinPendingActionId) -> (KinPendingDecision);
   approveMembership: (nation: NationId, member: principal) ->
    (MembershipApprovalResult);
   archiveDissolution: (nation: NationId, dissolution: DissolutionId) ->
    (ArchiveDissolutionResult);
   askCopilot: (nation: NationId, question: text) -> (AskCopilotResult);
   assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignOpenAiRealtimeProvider: () -> (RealtimeProviderAssignmentResult);
   assignRole: (nation: NationId, member: principal, role:
    GovernanceRoleId) -> (SaveRoleAssignmentResult);
+  attachCapturedImageAnalysis: (conversationId: opt SidekickConversationId,
+   analysis: text, metadata: CapturedImageMetadata) ->
+   (AttachImageAnalysisResult);
   attachFileToTarget: (nation: NationId, file: NationFileId, target:
    FileAttachmentTarget) -> (SaveAttachmentResult);
   authorizeExecution: (request: ExecutionRequestId) ->
    (SaveExecutionRequestResult);
+  beginConnection: (providerKey: text, displayName: text) ->
+   (ConnectionOpResult);
   beginFoundingSetup: (nation: NationId) -> (ActivateFoundingResult);
+  beginWorkflow: (workflowKey: text, kind: WorkflowKind, capabilityKey:
+   text) -> (opt WorkflowState);
   callerHasCapability: (nation: NationId, capability:
    GovernanceCapability) -> (bool) query;
   cancelDraftNation: (nation: NationId) -> (ArchiveDissolutionResult);
   cancelExecution: (request: ExecutionRequestId) ->
    (SaveExecutionRequestResult);
   cancelFoundingSetup: (nation: NationId) -> (ActivateFoundingResult);
+  cancelRecurringObjective: (id: ObjectiveId) -> (Result__1_1);
+  cancelScheduledItem: (id: ScheduledItemId) -> (Result__1);
   castDissolutionVote: (nation: NationId, dissolution: DissolutionId, choice:
    VoteChoice) -> (SaveDissolutionResult);
   castGovernanceVote: (proposal: GovernanceProposalId, choice: VoteChoice,
@@ -2167,23 +6283,104 @@ service : {
   castNationVote: (proposal: NationProposalId, choice: VoteChoice) ->
    (SaveNationProposalResult);
   castVote: (proposalId: ProposalId, choice: VoteChoice) -> ();
+  chatGeneral: (message: text, nation: opt NationId) -> (ChatAnswerResult);
+  chatWithCanvas: (message: text, nation: opt NationId, canvas:
+   opt CanvasContext, conversationId: opt SidekickConversationId) ->
+   (KinChatResult);
+  chatWithCanvasExhibition: (message: text, canvas: opt CanvasContext,
+   context: opt ExhibitionTurnContext) -> (KinChatResult);
+  chatWithVisuals: (message: text, nation: opt NationId, conversationId:
+   opt SidekickConversationId) -> (KinChatResult);
+  checkConnectionScope: (connection: ExternalConnectionId, requiredScopes:
+   vec text) -> (ConnectionResult) query;
+  checkConversationOwnership: (conversationId: SidekickConversationId) ->
+   (ConversationOwnership) query;
+  checkImageModelAvailability: () -> (ImageSettingsResult);
+  checkInRecurringObjective: (id: ObjectiveId, clientRequestId: text, input:
+   CheckInInput) -> (Result__1_17);
+  checkSharePermission: (nation: NationId, resourceKind: ShareResourceKind,
+   resourceId: nat, recipient: ShareRecipientKind) ->
+   (PermissionCheckOutcome) query;
+  checkVisitorCapability: (capabilityKey: text) ->
+   (VisitorCapabilityDecision) query;
+  classifyRealtimeFailure: (failure: RealtimeFailure) ->
+   (RealtimeFailureKind) query;
+  clearMyConversationSummaries: () -> (MemoryResult);
+  clearMyLivingProfile: () -> (MemoryResult);
+  clearMyMemory: () -> (MemoryResult);
+  clearMyMemoryWithRetention: () -> (ClearMemoryResult);
+  clearMyProfileFacts: () -> (SidekickResult);
+  clearMySidekickTurns: () -> (SidekickResult);
+  clearRealtimeVoiceError: () -> (RealtimeErrorClearResult);
+  clearSharedProviderError: () -> (RealtimeErrorClearResult);
+  closeAllMyExhibitionSessions: () -> (nat);
   closeDissolutionVoting: (nation: NationId, dissolution: DissolutionId) ->
    (SaveDissolutionResult);
+  closeExhibitionSession: (sessionId: ExhibitionSessionId) ->
+   (ExhibitionResult);
   closeGovernanceProposal: (proposal: GovernanceProposalId) ->
    (SaveGovernanceProposalResult);
   closeProposal: (proposalId: ProposalId) -> (ProposalStatus);
+  completePersonalTask: (id: PersonalTaskId) -> (Result__1_2);
   configureWeeklyChallenge: (weekKey: text, question: text, options:
    vec ChallengeOption) -> (ConfigureWeeklyChallengeResult);
+  confirmAiSuggestion: (entryId: ExpertiseEntryId) -> (opt CollectiveError);
+  confirmDraft: (draftId: DraftId) -> (DraftResult);
   confirmFoundingSeat: (nation: NationId, appointment: nat) ->
    (ConfirmFoundingSeatResult);
+  confirmInvitationPrincipalLink: (personId: PersonId, invitation:
+   InvitationRef) -> (PersonResult);
+  confirmPeopleSuggestion: (suggestionId: PeopleSuggestionId, edits:
+   opt PersonInput) -> (PersonResult);
+  confirmRelationship: (relationshipId: RelationshipId) ->
+   (opt CollectiveError);
+  confirmSidekickAction: (capabilityKey: text, arguments:
+   vec record {
+         text;
+         text;
+       }) -> (SidekickResult);
+  confirmSuggestedMemory: (entryId: MemoryEntryId) -> (MemoryResult);
+  confirmSuggestedProfileFact: (factId: MemoryEntryId) -> (MemoryResult);
+  confirmVisitorFacts: (sessionId: ExhibitionSessionId, transitionId:
+   VisitorTransitionId, facts: vec record {
+                                     text;
+                                     text;
+                                   }) -> (ExhibitionResult);
+  correctAiSuggestedMatch: (labelText: text, kind: ExpertiseCorrectionKind,
+   note: opt text) -> (SaveCorrectionResult);
+  correctAiSuggestion: (entryId: ExpertiseEntryId, kind:
+   ExpertiseCorrectionKind, note: opt text) -> (SaveCorrectionResult);
+  correctFindingSuggestion: (findingId: FindingId, index: nat,
+   correctedLabel: text) -> (opt Finding);
+  correctKnowledgePacket: (id: KnowledgePacketId, topic: text, content: 
+   text, labelText: KnowledgeLabel) -> (KnowledgeResult);
+  correctLivingProfileFact: (factId: MemoryEntryId, value: text) ->
+   (MemoryResult);
+  correctMemory: (entryId: MemoryEntryId, content: text) -> (MemoryResult);
+  correctProfileFact: (factId: ProfileFactId, value: text) ->
+   (SidekickResult);
   createAuthorityPosition: (nation: NationId, seatLabel: text, termStart:
    Timestamp, termEnd: Timestamp) -> (SaveAuthorityPositionResult);
+  createCollaborationRequest: (requestingNation: NationId, targetNation:
+   NationId, sharedScope: text) -> (SaveCollaborationRequestResult);
   createCustomRole: (nation: NationId, roleName: text, description: text,
    capabilities: vec GovernanceCapability) -> (SaveRoleResult);
+  createDraft: (nation: nat, capabilityKey: text, fields:
+   vec record {
+         text;
+         text;
+       }) -> (DraftResult);
+  createExhibitionRealtimeSession: (audioRoute: opt AudioRoute, context:
+   opt ExhibitionTurnContext) -> (RealtimeSessionConsentResult);
+  createFoundingInvitationLink: (nation: NationId, appointmentLabel: 
+   text) -> (InvitationLinkResult);
+  createGeneralInvitationLink: (nation: NationId) -> (InvitationLinkResult);
   createGovernanceProposal: (nation: NationId, title: text, summary: 
    text, classification: text, reviewPeriodDays: nat, discussionPeriodDays:
    nat, quorumPercent: nat, approvalThresholdPercent: nat, abstentionsCount:
    bool, tieBreakRule: text) -> (SaveGovernanceProposalResult);
+  createGroupConversation: (nation: NationId, title: text, participants:
+   vec principal, project: opt ProjectId) -> (SaveConversationResult);
   createNationFile: (nation: NationId, folder: opt NationFolderId, name:
    text, size: nat, contentType: text, content: ExternalBlob) ->
    (SaveFileResult);
@@ -2191,36 +6388,112 @@ service : {
    text) -> (SaveFolderResult);
   createNationFromLauncher: (config: NationLauncherConfig) ->
    (CreateNationResult);
+  createNote: (clientRequestId: text, input: NoteInput) -> (Result__1_3);
+  createOrganizationFramework: (scopeId: nat, name: text, principles:
+   vec text, knowledgeTopics: vec text) -> (IntelligenceFrameworkResult);
+  createPersonalTask: (clientRequestId: text, input: PersonalTaskInput) ->
+   (Result__1_2);
   createPipelineItem: (submissionId: SubmissionId, title: text) ->
    (CreatePipelineItemResult);
+  createProject: (nation: NationId, title: text, description: text, owner:
+   opt principal, members: vec principal) -> (SaveProjectResult);
   createProposal: (title: text, description: text, category:
    ProposalCategory) -> (ProposalId);
   createProposalFromPipelineItem: (itemId: PipelineItemId) ->
    (CreateProposalFromItemResult);
+  createRealtimeSession: (conversationId: opt SidekickConversationId, visit:
+   opt VisitContext, audioRoute: opt AudioRoute) -> (RealtimeSessionResult);
+  createRealtimeSessionWithConsent: (conversationId:
+   opt SidekickConversationId, visit: opt VisitContext, audioRoute:
+   opt AudioRoute) -> (RealtimeSessionConsentResult);
+  createRealtimeVoiceSession: () -> (RealtimeVoiceResult);
+  createRecurringObjective: (clientRequestId: text, input:
+   RecurringObjectiveInput) -> (Result__1_1);
   createRoleDelegation: (nation: NationId, delegate: principal, role:
    GovernanceRoleId, capabilities: vec GovernanceCapability, expiresAt:
    Timestamp) -> (SaveRoleDelegationResult);
+  createScheduledItem: (clientRequestId: text, input: ScheduledItemInput) ->
+   (Result__1);
+  custodianApproveEntry: (id: LanguageEntryId, note: text) ->
+   (LanguageResult);
+  custodianCorrectEntry: (id: LanguageEntryId, correction:
+   LanguageCorrectionInput) -> (LanguageResult);
+  custodianRestrictEntry: (id: LanguageEntryId, allowed: vec principal, note:
+   text) -> (LanguageResult);
+  custodianWithdrawEntry: (id: LanguageEntryId, note: text) ->
+   (LanguageResult);
+  deactivateUndripFramework: () -> (UndripFrameworkResult);
   decideAppeal: (appeal: AppealId, uphold: bool, decisionNote: text) ->
    (SaveAppealResult);
+  declineCollaborationRequest: (request: CollaborationRequestId, nation:
+   NationId) -> (SaveCollaborationRequestResult);
   declineFoundingAppointment: (nation: NationId, appointment: nat) ->
    (ActivateFoundingResult);
+  declineKinAction: (id: KinPendingActionId) -> (KinPendingDecision);
+  declineSidekickAction: (capabilityKey: text, arguments:
+   vec record {
+         text;
+         text;
+       }) -> (SidekickResult);
   delegateVote: (delegate: principal) -> ();
+  deleteKnowledgePacket: (id: KnowledgePacketId) -> (KnowledgeResult);
+  deleteMyPerson: (personId: PersonId) -> (PeopleActionResult);
+  deleteMyTranscript: (id: TranscriptId) -> (KnowledgeResult);
   deleteNationFile: (nation: NationId, file: NationFileId) ->
    (DeleteFileResult);
   deleteNationFolder: (nation: NationId, folder: NationFolderId) ->
    (DeleteFolderResult);
+  deleteNote: (id: NoteId) -> (Result__1_16);
+  deletePersonalTask: (id: PersonalTaskId) -> (Result__1_16);
+  deleteProfileFact: (factId: MemoryEntryId) -> (MemoryResult);
+  describeImage: (request: ImageUnderstandingRequest) ->
+   (ImageUnderstandingResult);
   detachFile: (nation: NationId, attachment: FileAttachmentId) ->
    (DeleteFileResult);
+  disableMemoryRetention: () -> (MemoryResult);
+  dismissPeopleSuggestion: (suggestionId: PeopleSuggestionId) ->
+   (PeopleActionResult);
+  dismissScheduledItem: (id: ScheduledItemId) -> (Result__1);
+  editRelationship: (relationshipId: RelationshipId, kind: RelationshipKind,
+   contextNote: text) -> (opt CollectiveError);
+  enableMemoryRetention: () -> (MemoryResult);
+  ensureConversationalFilesFolder: (nation: NationId) -> (SaveFolderResult);
   ensureNationRoles: (nation: NationId) -> (vec GovernanceRole);
+  ensurePersonalContext: () -> (PersonalContextResult);
   ensureSampleWorkspace: () -> (NationId);
-  execute: (qJson: text) -> (Result__1) query;
+  execute: (qJson: text) -> (Result__2) query;
+  executeAwarenessTool: (name: text, argumentsJson: text) ->
+   (AwarenessToolResult);
+  executeRealtimeTool: (name: text, argumentsJson: text) ->
+   (RealtimeToolResult);
   executeRequest: (request: ExecutionRequestId) ->
    (SaveExecutionRequestResult);
+  executeWorkflowPlan: (plan: WorkflowPlanId, confirmed: bool) ->
+   (CapabilityResult);
+  exportMyKnowledge: (format: KnowledgeExportFormat) ->
+   (KnowledgeExportResult) query;
+  exportMyLivingProfile: () ->
+   (record {
+      exportedAt: Timestamp;
+      facts: vec LivingProfileFactView;
+      owner: principal;
+      summaries: vec ConversationSummary__2;
+    }) query;
+  exportMyMemory: () -> (MemoryExport) query;
   exportMyRecords: (nation: NationId) -> (PersonalRecordExport) query;
+  exportMyTranscripts: () -> (KnowledgeExport) query;
+  extractKnowledgePacket: (transcriptId: TranscriptId, messageId:
+   opt TranscriptMessageId, topic: text, content: text, labelText:
+   KnowledgeLabel, visibility: KnowledgeVisibility) ->
+   (KnowledgeExtractResult);
   fileAppeal: (nation: NationId, kind: AppealKind, subjectId: nat, summary:
    text) -> (SaveAppealResult);
   finalizeMemberDeparture: (nation: NationId, departure:
    MemberDepartureId) -> (SaveMemberDepartureResult);
+  gatewayComplete: (surface: IntelligenceSurface, message: text, grounding:
+   ConversationGrounding) -> (GatewayResponse);
+  generateFutureConcept: (id: text) -> (ImageGenerationResult);
+  generateImage: (prompt: text, sessionKey: text) -> (ImageGenerationResult);
   getActivationRequirements: (nation: NationId) ->
    (record {
       accepted: nat;
@@ -2231,28 +6504,60 @@ service : {
       required: nat;
     }) query;
   getActiveConstitution: (nation: NationId) -> (opt Constitution) query;
+  getActiveNation: () -> (opt Nation) query;
   getActiveRuleSet: (nation: NationId) -> (opt GovernanceRuleSet) query;
   getApiDoc: () -> (text) query;
   getAppeal: (appeal: AppealId) -> (opt Appeal) query;
+  getBackendBuildIdentity: () -> (BackendBuildIdentity) query;
   getCallerCapabilities: (nation: NationId) ->
    (vec GovernanceCapability) query;
   getCallerContributions: () -> (vec Contribution) query;
   getCallerSrcBalance: () -> (SrcBalance) query;
   getCallerSrcTransactions: () -> (vec SrcTransaction) query;
   getCallerUserRole: () -> (UserRole) query;
+  getCapability: (capabilityKey: text) -> (opt CapabilityRegistryEntry) query;
+  getCapabilityRegistry: () -> (vec CapabilityToolSpec) query;
+  getCapabilityReport: () -> (CapabilityReport) query;
+  getCapabilityStatus: () -> (CapabilityStatusReport) query;
+  getCapture: (captureId: CaptureId) -> (opt Capture) query;
   getCensusSummary: (nation: NationId) -> (CensusSummary) query;
+  getCollaboratingNation: (nation: NationId) -> (opt DiscoveryView) query;
+  getCollaborationRequest: (request: CollaborationRequestId) ->
+   (opt CollaborationRequest) query;
   getCollaborationState: (nation: NationId) -> (opt CollaborationState) query;
   getCollectiveIntelligenceMetrics: () ->
    (CollectiveIntelligenceMetrics) query;
   getCommunityProfile: (community: CommunityId) ->
    (opt CommunityProfile) query;
+  getCompanionExpression: (state: CompanionState, caption: opt text,
+   reducedMotion: bool, silent: bool) -> (CompanionExpression) query;
+  getConnection: (connection: ExternalConnectionId) ->
+   (opt ExternalConnection) query;
+  getConversation: (conversation: ConversationId) -> (opt Conversation) query;
+  getConversationSummary: (conversationId: SidekickConversationId) ->
+   (ConversationSummaryResult) query;
+  getConversationTurns: (conversationId: SidekickConversationId) ->
+   (ConversationTurnsResult) query;
+  getConversationalOnboardingPlan: (kind: OnboardingKind, path:
+   OnboardingPath) -> (ConversationalOnboardingPlan) query;
+  getConversationalRecommendations: () -> (vec Recommendation__1) query;
   getDefaultRuleSet: (templateKey: text) -> (GovernanceRuleSet) query;
   getDissolution: (nation: NationId) -> (opt Dissolution) query;
+  getDraft: (draftId: DraftId) -> (DraftResult) query;
   getEmergencySuspension: (suspension: EmergencySuspensionId) ->
    (opt EmergencySuspension) query;
   getEmissionScheduleConfig: () -> (EmissionScheduleConfig) query;
   getExecutionRequest: (request: ExecutionRequestId) ->
    (opt ExecutionRequest) query;
+  getExhibitionReturnConversation: () -> (opt SidekickConversationId) query;
+  getExhibitionSession: (sessionId: ExhibitionSessionId) ->
+   (ExhibitionResult) query;
+  getExternalAiDisclosure: () -> (ExternalAiDisclosure) query;
+  getFinding: (findingId: FindingId) -> (opt Finding) query;
+  getFoundingInvitationOutcome: (nation: NationId, token: text) ->
+   (InvitationLinkOutcome) query;
+  getFoundingInvitationSummary: (nation: NationId) ->
+   (FoundingInvitationSummaryResult) query;
   getFoundingSetup: (nation: NationId) -> (opt FoundingSetup) query;
   getFoundingStatus: (nation: NationId) ->
    (record {
@@ -2260,8 +6565,26 @@ service : {
       activated: bool;
       required: nat;
     }) query;
+  getFutureConcept: (id: text) -> (opt FutureConcept) query;
+  getGeneralInvitationLink: (nation: NationId) ->
+   (opt GeneralInvitationLink) query;
+  getGeneralInvitationOutcome: (nation: NationId, token: text) ->
+   (InvitationLinkOutcome) query;
   getGovernanceProposal: (proposal: GovernanceProposalId) ->
    (opt GovernanceProposal) query;
+  getImageGenerationSettings: () -> (ImageSettingsResult) query;
+  getImageUnderstandingAvailability: () ->
+   (ImageUnderstandingAvailability) query;
+  getImageUsageStatus: (sessionKey: text) -> (ImageUsageStatus) query;
+  getInferenceQuotaSettings: () -> (InferenceQuotaSettings) query;
+  getIntelligenceConfig: () -> (IntelligenceConfigView) query;
+  getIntelligenceConnectionStatus: () -> (IntelligenceConnectionStatus) query;
+  getIntelligenceDiagnostics: () -> (IntelligenceDiagnostics) query;
+  getKnowledgeConsent: () -> (KnowledgeConsentResult) query;
+  getLanguageEntry: (id: LanguageEntryId) -> (LanguageResult) query;
+  getLanguageEntryHistory: (id: LanguageEntryId) -> (LanguageResult_8) query;
+  getLanguageLimits: (nationId: LanguageNationId) -> (LanguageResult_1) query;
+  getLaunchProgress: (nation: NationId) -> (LaunchProgressResult) query;
   getLaunchStatus: (nation: NationId) -> (opt LaunchStatus) query;
   getLeadAnalytics: () -> (LeadAnalytics) query;
   getMemberDeparture: (departure: MemberDepartureId) ->
@@ -2273,7 +6596,27 @@ service : {
     }) query;
   getMembershipVotingConfig: (nation: NationId) ->
    (MembershipVotingConfig) query;
+  getMemoryEntry: (entryId: MemoryEntryId) -> (MemoryResult) query;
+  getMeteringSummaryFor: (person: principal, nation: nat) ->
+   (MeteringSummary) query;
+  getMyConversationResume: () -> (ConversationResume) query;
   getMyDelegation: () -> (opt VoteDelegation) query;
+  getMyEmailDeliveryAvailability: () -> (bool) query;
+  getMyInferenceQuota: () -> (InferenceQuotaStatus) query;
+  getMyKinSettings: () -> (KinSettings) query;
+  getMyLivingProfile: () -> (vec LivingProfileFactView) query;
+  getMyLivingProfileSnapshot: () -> (LivingProfileSnapshot) query;
+  getMyMeteringSummary: () -> (MeteringSummary) query;
+  getMyPerson: (personId: PersonId) -> (PersonResult) query;
+  getMyPrinciples: () -> (IdentityPrinciples) query;
+  getMyQuietHours: () -> (Result__1_6) query;
+  getMyReferralCode: () -> (ReferralCodeResult);
+  getMyReferralConversions: () -> (ReferralConversions) query;
+  getMyTimeZone: () -> (Result__1_15) query;
+  getMyTranscript: (id: TranscriptId) -> (opt Transcript) query;
+  getMyUndripFramework: () -> (opt UndripFramework) query;
+  getMyUndripFrameworkStatus: () -> (UndripFrameworkStatus) query;
+  getMyUsageAllowance: () -> (UsageAllowance) query;
   getNation: (nation: NationId) -> (opt Nation) query;
   getNationDocument: (document: NationDocumentId) ->
    (opt NationDocument) query;
@@ -2297,24 +6640,81 @@ service : {
   getNationWorkspaceView: (nation: NationId) ->
    (opt NationWorkspaceView) query;
   getNetworkActivityFeed: () -> (vec NetworkActivityEntry) query;
+  getOnboardingExplanations: () -> (vec Explanation) query;
+  getOnboardingProgress: () ->
+   (opt
+     record {
+       complete: bool;
+       currentQuestion: text;
+       currentStepKey: text;
+       outstanding: vec text;
+       outstandingMandatory: vec text;
+       session: OnboardingSession;
+     }) query;
+  getOnboardingSession: () -> (opt OnboardingSession) query;
+  getOnboardingSessionById: (sessionId: OnboardingSessionId) ->
+   (opt OnboardingSession) query;
+  getOnboardingSuggestions: (kind: OnboardingKind) ->
+   (SuggestedDefaults) query;
+  getOrganizationFieldSchema: () -> (vec OrgFieldDefinition) query;
+  getPendingFutureConceptImage: (id: text) -> (opt GeneratedImage) query;
   getPrivacySettings: (nation: NationId) -> (PrivacySettings) query;
+  getProject: (project: ProjectId) -> (opt ProjectView) query;
   getProposal: (id: ProposalId) -> (opt ProposalView) query;
+  getPublicFormLimitSettings: () -> (PublicFormLimitSettings) query;
+  getRealtimeContinuity: (conversationId: opt SidekickConversationId, visit:
+   opt VisitContext) -> (RealtimeContinuity) query;
+  getRealtimeImageSupport: () -> (RealtimeImageSupport) query;
+  getRealtimeProviderResolution: () -> (RealtimeProviderResolution) query;
+  getRealtimeVoiceModels: () -> (vec RealtimeVoiceModelOption) query;
+  getRealtimeVoiceSelection: () -> (RealtimeVoiceSelection) query;
+  getRealtimeVoiceStatus: () -> (RealtimeVoiceStatus) query;
+  getRetentionConsent: () -> (RetentionConsentResult) query;
+  getRetentionDecision: () -> (RetentionDecisionResult) query;
+  getReturningGreeting: () -> (opt text) query;
   getRolePermissions: (nation: NationId) -> (vec RolePermissionEntry) query;
+  getSidekickConnectionStatus: () -> (SidekickConnectionStatus) query;
+  getSovFoundationalKnowledge: () -> (vec SovKnowledgeSection) query;
   getSuccessionPlan: (nation: NationId) -> (opt SuccessionRecoveryPlan) query;
+  getSystemAwareness: () -> (SystemAwarenessReport) query;
   getTokenomicsConfig: () -> (TokenomicsConfig) query;
   getTreasurySummary: () -> (TreasurySummary) query;
+  getUndripArticle: (articleNumber: nat) -> (opt UndripArticle) query;
+  getUndripArticlesForQuestion: (question: text, limit: nat) ->
+   (vec UndripArticle) query;
+  getUndripConversationalContext: (question: text, limit: nat) ->
+   (UndripConversationalContext) query;
+  getUsageOverview: () -> (UsageOverview) query;
   getVisitorAnalytics: () -> (VisitorAnalytics) query;
+  getVisitorCapabilityBoundary: () -> (opt VisitorCapabilityBoundary) query;
+  getVisitorConversationStatus: () -> (VisitorConversationStatus) query;
+  getVisitorProfile: (sessionId: ExhibitionSessionId, transitionId:
+   VisitorTransitionId) -> (opt VisitorProfile) query;
+  getVoiceSessionStatus: (sessionId: text) -> (opt VoiceSessionStatus) query;
   getVotingEligibility: (nation: NationId) -> (VotingEligibility) query;
   getWaitlistCount: () -> (nat) query;
   getWeeklyChallenge: () -> (opt WeeklyChallenge) query;
+  getWorkflowPlan: (plan: WorkflowPlanId) -> (opt WorkflowPlan) query;
+  getWorkflowState: (workflowKey: text) -> (opt WorkflowState) query;
   getWorkspace: (nation: NationId) -> (opt Workspace) query;
+  hasExhibitionAccess: () -> (bool) query;
   inviteFoundingAuthority: (nation: NationId, invitedEmail: text,
    appointmentLabel: text) -> (SaveConstitutionResult);
   isCallerAdmin: () -> (bool) query;
   isCallerReviewer: () -> (bool) query;
+  isHighRiskClassification: (classification: text) -> (bool) query;
   isMemberDeparted: (nation: NationId, member: principal) -> (bool) query;
+  isMemoryRetentionEnabled: () -> (bool) query;
   issueMembershipInvitation: (nation: NationId, invitedEmail: text) ->
    (IssueInvitationResult);
+  linkInvitationToPerson: (personId: PersonId, invitation: InvitationRef) ->
+   (PersonResult);
+  listActionKinds: () -> (vec ActionKind) query;
+  listActionLog: (nation: NationId) -> (vec ActionLogEntry) query;
+  listActionLogByKind: (nation: NationId, kind: ActionKind) ->
+   (vec ActionLogEntry) query;
+  listAiSuggestedMatches: () -> (vec MatchResult) query;
+  listAllowedVisitorCapabilities: () -> (vec text) query;
   listAmendmentProposals: (nation: NationId) -> (vec AmendmentProposal) query;
   listAmendments: (nation: NationId) -> (vec Amendment) query;
   listAppeals: (nation: NationId) -> (vec Appeal) query;
@@ -2323,12 +6723,20 @@ service : {
   listAuthorityTermEvents: (nation: NationId) ->
    (vec AuthorityTermEvent) query;
   listCalendarEvents: (nation: NationId) -> (vec CalendarEvent) query;
+  listCapabilities: () -> (vec CapabilityRegistryEntry) query;
+  listCapabilityCatalogue: () -> (vec CapabilityDescriptor) query;
+  listCapabilityContracts: () -> (vec CapabilityContract) query;
   listCensusEntries: (nation: NationId) -> (vec CensusEntry) query;
+  listCollaboratingNations: () -> (vec DiscoveryView) query;
+  listCollaborationRequests: (nation: NationId) ->
+   (vec CollaborationRequest) query;
   listCommunitySubmissions: (community: CommunityId) ->
    (vec DiscoverySubmission) query;
+  listConnections: () -> (vec ExternalConnection) query;
   listConstitutionTemplates: () -> (vec GovernanceModelOption) query;
   listConstitutionVersions: (nation: NationId) ->
    (vec ConstitutionVersion) query;
+  listConversations: () -> (ConversationListResult) query;
   listDiscussionPosts: (thread: DiscussionThreadId) ->
    (vec DiscussionPost) query;
   listDiscussionThreads: (nation: NationId) -> (vec DiscussionThread) query;
@@ -2340,49 +6748,156 @@ service : {
   listExecutionRequests: (nation: NationId) -> (vec ExecutionRequest) query;
   listFileAttachments: (nation: NationId, target: FileAttachmentTarget) ->
    (vec FileAttachment) query;
+  listFindingsForCapture: (captureId: CaptureId) -> (vec Finding) query;
   listFoundingAppointments: (nation: NationId) ->
    (vec FoundingAppointment) query;
+  listFoundingInvitationLinks: (nation: NationId) ->
+   (vec FoundingInvitationLink) query;
+  listFutureConcepts: () -> (vec FutureConcept) query;
   listGovernanceHistory: (nation: NationId) ->
    (vec GovernanceHistoryEntry) query;
   listGovernanceModelOptions: () -> (vec GovernanceModelOption) query;
   listGovernanceProposals: (nation: NationId) ->
    (vec GovernanceProposal) query;
   listJoinRequests: (nation: NationId) -> (vec JoinRequest) query;
+  listKinVoiceOptions: () -> (vec KinVoiceOption) query;
+  listLanguageEntries: (nationId: LanguageNationId, filter:
+   LanguageEntryFilter) -> (LanguageResult_2) query;
+  listLanguageReviewQueue: (nationId: LanguageNationId) ->
+   (LanguageResult_2) query;
   listLeads: (pathway: LeadPathway) -> (LeadList) query;
   listMatchingCollaborators: (community: CommunityId) ->
-   (vec CollaborationProfile) query;
+   (vec CollaboratorMatch) query;
+  listMemberAffiliations: (nation: NationId, member: principal) ->
+   (vec MemberAffiliation) query;
+  listMemberAvailability: (nation: NationId, member: principal) ->
+   (vec MemberAvailability) query;
   listMemberDepartures: (nation: NationId) -> (vec MemberDeparture) query;
+  listMemberExpertise: (nation: NationId, member: principal) ->
+   (vec ExpertiseEntry) query;
+  listMemberRelationships: (nation: NationId, member: principal) ->
+   (vec Relationship) query;
+  listMessages: (conversation: ConversationId) -> (vec Message) query;
+  listMyActivity: (limit: nat) -> (Result__1_14) query;
+  listMyCapabilityInvocations: () -> (vec CapabilityInvocation) query;
+  listMyCaptures: () -> (vec Capture) query;
+  listMyConversationSummaries: () -> (vec ConversationSummary__2) query;
+  listMyConversations: (nation: NationId) ->
+   (vec ConversationSummary__1) query;
+  listMyCorrections: (nation: NationId) -> (vec ExpertiseCorrection) query;
+  listMyDiscoveryObservations: () -> (vec DiscoveryObservation) query;
+  listMyDrafts: () -> (vec Draft) query;
+  listMyDraftsInNation: (nation: nat) -> (vec Draft) query;
+  listMyDueNotices: () -> (Result__1_13) query;
+  listMyExhibitionSessions: () -> (vec ExhibitionSession) query;
+  listMyFindings: () -> (vec Finding) query;
+  listMyInferenceUsage: () -> (vec InferenceUsageRecord) query;
   listMyIntroductions: () -> (vec IntroductionRequest) query;
+  listMyInvitations: () -> (vec Invitation) query;
+  listMyJoinRequests: () -> (vec JoinRequest) query;
+  listMyKnowledgePackets: () -> (vec KnowledgePacket) query;
+  listMyMemory: () -> (vec MemoryEntry) query;
+  listMyMemoryByKind: (kind: MemoryKind) -> (vec MemoryEntry) query;
   listMyNations: () -> (vec Nation) query;
+  listMyNationsLanguages: () -> (LanguageResult_7) query;
+  listMyNotes: () -> (Result__1_12) query;
+  listMyObjectiveCheckIns: (id: ObjectiveId) -> (Result__1_11) query;
+  listMyOnboardingNations: () -> (vec Nation) query;
+  listMyOrganizationFrameworks: () -> (vec OrganizationFramework) query;
+  listMyPendingInvitationMatches: () -> (InvitationMatchListResult) query;
+  listMyPendingKinActions: () -> (vec KinPendingAction) query;
+  listMyPeople: () -> (PeopleListResult) query;
+  listMyPeopleSuggestions: () -> (PeopleSuggestionListResult) query;
+  listMyPersonalTasks: () -> (Result__1_10) query;
+  listMyProfileFactHistory: () -> (vec LivingProfileFactView) query;
+  listMyProfileFacts: () -> (vec ProfileFact) query;
+  listMyProfileFactsByCategory: (category: LivingProfileCategory) ->
+   (vec LivingProfileFactView) query;
+  listMyProjects: () -> (vec ProjectView) query;
+  listMyRecurringObjectives: () -> (Result__1_9) query;
+  listMyReflections: () -> (vec Reflection) query;
+  listMyRelationships: (nation: NationId) -> (vec Relationship) query;
+  listMyScheduledItems: () -> (Result__1_8) query;
+  listMySidekickTurns: () -> (vec ConversationTurn) query;
   listMyStakes: () -> (vec StakingView) query;
+  listMyTasks: () -> (vec Task) query;
+  listMyTranscripts: () -> (vec TranscriptSummary) query;
+  listMyUnfinishedWork: () -> (vec MemoryEntry) query;
+  listMyVocabulary: () -> (LanguageResult_6) query;
+  listMyWorkflowMemory: (workflowId: nat) -> (vec MemoryEntry) query;
+  listMyWorkflows: () -> (vec WorkflowState) query;
+  listMyWorkspaceCollaborators: () -> (vec WorkspaceCollaborator) query;
   listNationDocuments: (nation: NationId) -> (vec NationDocument) query;
+  listNationExpertise: (nation: NationId) -> (vec ExpertiseEntry) query;
   listNationFiles: (nation: NationId, folder: opt NationFolderId) ->
    (vec NationFile) query;
   listNationFolders: (nation: NationId) -> (vec NationFolder) query;
   listNationMembers: (nation: NationId) -> (vec NationMember) query;
+  listNationProjects: (nation: NationId) -> (vec ProjectView) query;
   listNationProposals: (nation: NationId) -> (vec NationProposal) query;
   listNationRoles: (nation: NationId) -> (vec GovernanceRole) query;
+  listNationShares: (nation: NationId) -> (vec ShareRecord) query;
   listNationTreasuryTransactions: (nation: NationId) ->
    (vec NationTreasuryTransaction) query;
   listNations: () -> (vec Nation) query;
   listNetworkNations: () -> (vec NetworkNationProfile) query;
+  listNextActions: () -> (vec NextAction) query;
+  listOnboardingAnswers: (sessionId: OnboardingSessionId) ->
+   (vec OnboardingAnswer) query;
+  listOnboardingKinds: () ->
+   (vec record {
+          kindKey: text;
+          labelText: text;
+          templateKey: text;
+        }) query;
+  listOnboardingPaths: () ->
+   (vec record {
+          labelText: text;
+          pathKey: text;
+        }) query;
   listPendingContributions: () -> (vec Contribution) query;
+  listPermissionContracts: () -> (vec PermissionContract) query;
   listPipelineInteractions: (itemId: PipelineItemId) ->
    (vec PipelineInteraction) query;
   listPipelineItems: (community: CommunityId) -> (vec PipelineItem) query;
+  listProjectHistory: (nation: NationId) -> (vec ProjectHistory) query;
+  listProjectTasks: (project: ProjectId) -> (vec Task) query;
   listProposals: () -> (vec ProposalView) query;
   listPublicComments: () -> (vec PublicComment) query;
   listPublicSubmissions: () -> (vec DiscoverySubmission) query;
+  listPublishedExpertise: (nation: NationId) ->
+   (vec PublishedExpertise) query;
   listRecommendations: (community: CommunityId) -> (vec Recommendation) query;
   listRecordedVotes: (nation: NationId, decision: DecisionKind) ->
    (vec RecordedVote) query;
   listRoleAssignments: (nation: NationId) -> (vec RoleAssignment) query;
   listRoleDelegations: (nation: NationId) -> (vec RoleDelegation) query;
+  listSessionTransitions: (sessionId: ExhibitionSessionId) ->
+   (vec VisitorTransition) query;
+  listSessionVisitorProfiles: (sessionId: ExhibitionSessionId) ->
+   (vec VisitorProfile) query;
+  listSharedWithMe: () -> (vec SharedWithMeItem) query;
   listStakePresets: () -> (vec StakePreset) query;
+  listSupportedTimeZones: () -> (vec text) query;
   listTreasuryTransactions: () -> (vec TreasuryTransaction) query;
+  listUndripArticles: () -> (vec UndripArticle) query;
+  listUndripInitiatives: () -> (vec UndripAuthorizationRecord) query;
+  listVisualComponentContracts: () -> (vec VisualComponentContract) query;
   listWaitlistEntries: () -> (vec WaitlistEntry) query;
   listWorkspaceApps: (workspace: WorkspaceId) -> (vec WorkspaceApp) query;
+  loadUndripFramework: () -> (UndripFrameworkResult);
   lockStake: (amount: nat, termSeconds: nat) -> (StakingRecord);
+  lookupInvitationByToken: (token: text) -> (opt InvitationPublicView) query;
+  lookupLanguageForKin: (nationId: opt LanguageNationId, searchText: 
+   text) -> (LanguageResult_5) query;
+  lookupReferralCode: (code: text) -> (bool) query;
+  markConversationRead: (conversation: ConversationId, lastReadMessageId:
+   MessageId) -> (SaveConversationResult);
+  markExternalData: (providerKey: text, content: text) ->
+   (ExternalData) query;
+  markProfileFactReplaced: (factId: MemoryEntryId, replacedBy:
+   opt MemoryEntryId) -> (MemoryResult);
+  matchPeopleToNeed: (target: NeedTarget) -> (vec MatchResult) query;
   moderateComment: (commentId: CommentId, status: CommentModerationStatus) ->
    (ModerateCommentResult);
   moveNationFile: (nation: NationId, file: NationFileId, folder:
@@ -2391,37 +6906,97 @@ service : {
    opt NationFolderId) -> (RenameFolderResult);
   openDissolutionVoting: (nation: NationId, dissolution: DissolutionId) ->
    (SaveDissolutionResult);
+  openExhibitionSession: (context: text) -> (ExhibitionResult);
+  openLivingWindow: (capabilityKey: text, nation: opt NationId) ->
+   (OpenLivingWindowResult);
+  pauseExhibitionSession: (sessionId: ExhibitionSessionId) ->
+   (ExhibitionResult);
+  persistVoiceTurn: (turnKey: text, sessionId: text, nation: nat, speaker:
+   SidekickSpeaker, "text": text) -> (VoiceTurnPersistResult);
   postDiscussionReply: (thread: DiscussionThreadId, body: text) ->
    (SaveDiscussionPostResult);
+  previewInvitation: (draft: InvitationDraft) -> (InvitationPreviewResult);
   proposeAmendment: (nation: NationId, title: text, summary: text, changes:
    vec RuleChange, votingDeadline: Timestamp) ->
    (SaveAmendmentProposalResult);
   proposeDissolution: (nation: NationId, proposal: text, explanation:
    text) -> (SaveDissolutionResult);
+  proposeRelationship: (nation: NationId, otherMember: principal, kind:
+   RelationshipKind, contextNote: text) -> (SaveRelationshipResult);
+  publishExpertise: (nation: NationId, labelText: text, description: 
+   text, member: opt principal) -> (SavePublishedExpertiseResult);
   raiseAssignmentPriority: (assignmentId: AssignmentId, additionalSrc: 
    nat, newPriority: AssignmentPriority) -> ();
   ratifyAmendment: (nation: NationId, proposal: AmendmentProposalId) ->
    (RatifyAmendmentResult);
   ratifyConstitution: (nation: NationId) -> (ActivateFoundingResult);
   ratifySuccessionPlan: (nation: NationId) -> (RatifySuccessionPlanResult);
+  recordAction: (nation: NationId, kind: ActionKind, targetDescription: 
+   text, outcome: text) -> (variant {
+                              err: CollectiveError;
+                              ok: ActionLogId;
+                            });
   recordAuthorityDeparture: (nation: NationId, position: AuthorityPositionId,
    kind: AuthorityTermEventKind, reason: text) ->
    (RecordAuthorityTermEventResult);
+  recordCapture: (kind: CaptureKind, fileHash: text, metadata:
+   vec record {
+         text;
+         text;
+       }, location: opt CaptureLocation, consent: bool) -> (opt Capture);
   recordCensusEntry: (nation: NationId, kind: CensusEventKind, subject:
    principal, referenceId: nat, summary: text, confidential: bool,
    constitutionVersion: nat) -> (RecordCensusResult);
   recordChallengeImpression: (sessionId: VisitorSessionId) ->
    (RecordImpressionResult);
+  recordConnectionScopes: (connection: ExternalConnectionId, grantedScopes:
+   vec text) -> (ConnectionOpResult);
+  recordConversationSummary: (summary: text) -> (MemoryResult);
   recordDataExport: (nation: NationId, dissolution: DissolutionId,
    exportReference: text) -> (SaveDissolutionResult);
+  recordDiscoveryObservation: (observation: text, confidence: nat) ->
+   (IntelligenceFrameworkResult);
+  recordExhibitionReturnConversation: (conversationId:
+   opt SidekickConversationId) -> (ReturnConversationResult);
+  recordFinding: (captureId: CaptureId, title: text, suggestions:
+   vec LabelSuggestion) -> (opt Finding);
+  recordManualDraftEdit: (draftId: DraftId, fields:
+   vec record {
+         text;
+         text;
+       }) -> (DraftResult);
   recordMemberDeparture: (nation: NationId, member: principal, kind:
    DepartureKind, notice: text) -> (SaveMemberDepartureResult);
   recordObligationsReview: (nation: NationId, dissolution: DissolutionId,
    note: text, outstandingObligations: vec text) -> (SaveDissolutionResult);
+  recordProjectCompletion: (project: ProjectId, summary: text) ->
+   (SaveProjectHistoryResult);
+  recordReflection: (kind: ReflectionKind, "text": text) ->
+   (IntelligenceFrameworkResult);
   recordTreasuryTransaction: (category: TreasuryCategory, direction:
    TreasuryDirection, amount: nat, description: text) ->
    (TreasuryTransaction);
+  recordUndripAuthorizationStage: (initiativeId: UndripAuthorizationStageId,
+   stage: UndripAuthorizationStage, note: opt text) ->
+   (UndripFrameworkResult);
+  recordUndripInitiative: (initiativeTitle: text) -> (UndripFrameworkResult);
+  recordVoiceSession: (minutes: nat) -> (VoiceMetering);
   recuseFromAppeal: (appeal: AppealId, reason: text) -> (SaveAppealResult);
+  refreshRollingSummary: (conversationId: SidekickConversationId, visit:
+   opt VisitContext) -> (RollingSummaryResult);
+  regenerateFutureConcept: (id: text) -> (ImageGenerationResult);
+  registerCaller: () -> (RegisterCallerResult);
+  rejectFindingSuggestion: (findingId: FindingId, index: nat) ->
+   (opt Finding);
+  rejectInvitationMatch: (personId: PersonId, invitation: InvitationRef) ->
+   (PeopleActionResult);
+  removeAffiliation: (id: MemberAffiliationId) -> (opt CollectiveError);
+  removeAvailability: (id: MemberAvailabilityId) -> (opt CollectiveError);
+  removeExpertise: (entryId: ExpertiseEntryId) -> (opt CollectiveError);
+  removeFutureConceptImage: (id: text) -> (FutureConceptResult);
+  removeRelationship: (relationshipId: RelationshipId) ->
+   (opt CollectiveError);
+  removeVocabularyItem: (id: SavedVocabularyId) -> (LanguageResult_4);
   renameNationFile: (nation: NationId, file: NationFileId, name: text) ->
    (SaveFileResult);
   renameNationFolder: (nation: NationId, folder: NationFolderId, name:
@@ -2429,8 +7004,11 @@ service : {
   replaceFoundingAppointment: (nation: NationId, appointment: nat,
    newAuthority: principal, appointmentLabel: text) ->
    (SaveConstitutionResult);
+  replaceFutureConceptImage: (id: text, upload: FutureConceptUpload) ->
+   (FutureConceptResult);
   reportComment: (sessionId: VisitorSessionId, commentId: CommentId, reason:
    opt text) -> (ReportCommentResult);
+  reportVoiceSessionEnded: (sessionId: text) -> (VoiceSessionReportResult);
   requestAssignment: (title: text, description: text, srcToSpend: nat,
    priority: AssignmentPriority) -> (AssignmentId);
   requestEmergencySuspension: (nation: NationId, reason: text,
@@ -2440,11 +7018,30 @@ service : {
    (SaveExecutionRequestResult);
   requestIntroduction: (target: CollaborationParty, message: text) ->
    (RequestIntroductionResult);
+  requestVisitorConversation: (visitorConsent: bool) ->
+   (VisitorConversationResult);
+  rescheduleScheduledItem: (id: ScheduledItemId, fireAt: Timestamp) ->
+   (Result__1);
+  resendInvitation: (id: InvitationId) -> (SendInvitationResult);
+  resolveMyRelativeTime: (expression: text) -> (Result__1_7) query;
+  resolveReflection: (reflectionId: ReflectionId, kind: ReflectionKind) ->
+   (IntelligenceFrameworkResult);
+  resolveWorkflowPlan: (nation: NationId, request: text) ->
+   (CapabilityResult);
   respondToIntroduction: (requestId: IntroductionRequestId, approve: 
    bool) -> (RespondIntroductionResult);
   restoreEmergencySuspension: (nation: NationId, suspension:
    EmergencySuspensionId, note: text) -> (RestoreEmergencySuspensionResult);
+  resumeConversation: (conversationId: SidekickConversationId) ->
+   (ResumeConversationResult);
+  resumeExhibitionSession: (sessionId: ExhibitionSessionId) ->
+   (ExhibitionResult);
   resumeLaunch: (nation: NationId) -> (ResumeLaunchResult);
+  retainConversationKnowledge: (sessionId: text, topic: text, content: 
+   text, labelText: KnowledgeLabel) -> (KnowledgeExtractResult);
+  retainMemory: (scope: MemoryScope, scopeId: nat, kind: MemoryKind, source:
+   MemorySource, content: text) -> (MemoryResult);
+  retrySidekickMessage: (nation: opt NationId) -> (SidekickResult);
   reviewContribution: (contributionId: ContributionId, decision:
    variant {
      approve: nat;
@@ -2454,36 +7051,121 @@ service : {
    bool) -> (ReviewJoinRequestResult);
   reviewMemberDeparture: (nation: NationId, departure: MemberDepartureId,
    reviewNote: text) -> (SaveMemberDepartureResult);
+  revokeConnection: (connection: ExternalConnectionId) ->
+   (ConnectionOpResult);
   revokeDelegation: () -> ();
+  revokeFoundingInvitationLink: (nation: NationId, linkId: nat) ->
+   (InvitationLinkResult);
+  revokeGeneralInvitationLink: (nation: NationId) -> (InvitationLinkResult);
+  revokeInvitation: (id: InvitationId) -> (InvitationResult);
+  revokeProviderCredential: (provider: ProviderId) ->
+   (IntelligenceConfigResult);
   revokeRole: (nation: NationId, assignment: RoleAssignmentId) ->
    (SaveRoleAssignmentResult);
   revokeRoleDelegation: (nation: NationId, delegation: RoleDelegationId) ->
    (SaveRoleDelegationResult);
+  revokeShare: (shareId: ShareRecordId) -> (SaveShareResult);
+  saveAffiliation: (nation: NationId, organizationName: text, roleLabel:
+   text) -> (SaveAffiliationResult);
+  saveAvailability: (nation: NationId, availabilityLabel: text, hoursPerWeek:
+   opt nat) -> (SaveAvailabilityResult);
   saveCollaborationProfile: (profile: CollaborationProfile) ->
    (SaveCollaborationProfileResult);
   saveCommunityProfile: (profile: CommunityProfile) ->
    (SaveCommunityProfileResult);
   saveConstitution: (nation: NationId, templateKey: text, rules:
    GovernanceRuleSet) -> (SaveConstitutionResult);
+  saveConversationalDocument: (input: ConversationalDocumentInput) ->
+   (ActionOutcome);
+  saveExpertise: (nation: NationId, labelText: text, provenance:
+   ExpertiseProvenance, credentialReference: opt text) ->
+   (SaveExpertiseResult);
   saveLeadNote: (leadId: LeadId, note: opt text) -> (UpdateLeadResult);
   saveMembershipVotingConfig: (nation: NationId, config:
    MembershipVotingConfig) -> (SaveMembershipVotingResult);
   saveNationTheme: (nation: NationId, theme: NationTheme) ->
    (SaveNationThemeResult);
+  saveOnboardingAnswer: (sessionId: OnboardingSessionId, stepKey: text,
+   answerValue: text) -> (OnboardingResult);
   savePrivacySettings: (settings: PrivacySettings) ->
    (SavePrivacySettingsResult);
   saveRolePermissions: (nation: NationId, entries:
    vec RolePermissionEntry) -> (SavePrivacySettingsResult);
   saveSuccessionPlan: (nation: NationId, plan: SuccessionRecoveryPlan) ->
    (SaveSuccessionPlanResult);
+  saveVisualToFiles: (nation: NationId, folder: opt NationFolderId, title:
+   text, contentType: text, content: ExternalBlob) -> (SaveVisualResult);
+  saveVisualToFilesWithCounter: (nation: NationId, folder:
+   opt NationFolderId, title: text, contentType: text, content:
+   ExternalBlob) -> (SaveVisualFileResult);
+  saveVocabularyItem: (input: SavedVocabularyInput) -> (LanguageResult_3);
   schema: () -> (text) query;
+  searchCapabilities: (request: text) -> (vec CapabilityDescriptor) query;
   searchDirectory: (term: text, kind: opt DirectoryEntryKind) ->
    (vec DirectoryEntry) query;
+  searchLanguageEntries: (nationId: LanguageNationId, searchText: text) ->
+   (LanguageResult_2) query;
+  searchMatches: (criteria: MatchCriteria) -> (vec MatchResult) query;
+  searchMyTranscripts: (term: text) -> (TranscriptSearchResult) query;
+  searchUndripArticles: (queryText: text) -> (vec UndripArticle) query;
+  seedCapabilityRegistry: () -> (nat);
+  sendInvitation: (draft: InvitationDraft) -> (SendInvitationResult);
+  sendMessage: (conversation: ConversationId, body: text) ->
+   (SendMessageResult);
+  sendSidekickMessage: (message: text, nation: opt NationId) ->
+   (SidekickResult);
+  setEmergencyShutdown: (enabled: bool) -> (IntelligenceConfigResult);
   setExecutionPaused: (nation: NationId, paused: bool) ->
    (SaveExecutionRequestResult);
+  setExhibitionMode: (action: ExhibitionModeAction) -> (ExhibitionResult);
+  setImageGenerationSettings: (input: ImageGenerationSettingsInput) ->
+   (ImageSettingsResult);
+  setKinOnboardingStatus: (status: KinOnboardingStatus) -> (KinResult);
+  setKnowledgeConsent: (transcriptRetention: bool, knowledgeExtraction:
+   bool) -> (KnowledgeConsentResult);
+  setKnowledgePacketActive: (id: KnowledgePacketId, active: bool) ->
+   (KnowledgeResult);
+  setKnowledgePacketVisibility: (packetId: KnowledgePacketId, visibility:
+   KnowledgePrivacy) -> (PrivacyUpdateResult);
+  setLanguageLimits: (nationId: LanguageNationId, limits: LanguageLimits) ->
+   (LanguageResult_1);
+  setMyQuietHours: (input: QuietHoursInput) -> (Result__1_6);
+  setMyTimeZone: (ianaName: text) -> (Result__1_5);
+  setMyTimeZoneFromSource: (ianaName: text, source: TimeZoneSource) ->
+   (Result__1_4);
   setNetworkOptIn: (nation: NationId, optIn: bool) -> (SetNetworkOptInResult);
+  setProfileFactVisibility: (factId: MemoryEntryId, visibility:
+   KnowledgePrivacy) -> (PrivacyUpdateResult);
+  setProviderCredential: (provider: ProviderId, secret: text) ->
+   (IntelligenceConfigResult);
+  setRealtimeVoiceSelection: (model: text, voice: text) ->
+   (IntelligenceConfigResult);
+  setRetentionConsent: (memoryRetention: bool, transcriptRetention: bool,
+   knowledgeExtraction: bool) -> (RetentionConsentResult);
+  setRetentionSwitch: (kind: RetentionSwitch, enabled: bool) ->
+   (RetentionConsentResult);
   setReviewerRole: (user: principal, isReviewer: bool) -> ();
+  setSurfaceAssignment: (surface: IntelligenceSurface, provider: ProviderId,
+   model: text) -> (IntelligenceConfigResult);
+  setVisitorCapabilityBoundary: (allowedKeys: vec text, enforced: bool) ->
+   (ExhibitionResult);
+  setVisitorConsent: (sessionId: ExhibitionSessionId, transitionId:
+   VisitorTransitionId, consent: VisitorConsentState) -> (ExhibitionResult);
+  setWorkflowStatus: (workflowKey: text, status: WorkflowStatus) ->
+   (opt WorkflowState);
+  shareResource: (nation: NationId, resourceKind: ShareResourceKind,
+   resourceId: nat, recipient: ShareRecipientKind) -> (SaveShareResult);
+  snoozeScheduledItem: (id: ScheduledItemId, minutes: nat) -> (Result__1);
   startChallenge: (sessionId: VisitorSessionId) -> (StartChallengeResult);
+  startConversation: (title: opt text) -> (ConversationResult);
+  startDirectConversation: (nation: NationId, other: principal) ->
+   (SaveConversationResult);
+  startOnboarding: (kind: OnboardingKind, path: OnboardingPath) ->
+   (OnboardingResult);
+  startVisitorTransition: (sessionId: ExhibitionSessionId) ->
+   (ExhibitionResult);
+  storeFutureConceptImage: (id: text, image: ExternalBlob) ->
+   (FutureConceptResult);
   submitChallengeResponse: (sessionId: VisitorSessionId, optionId: nat,
    reasoning: opt text) -> (SubmitChallengeResponseResult);
   submitContribution: (contributionType: ContributionType, notes: text,
@@ -2505,14 +7187,62 @@ service : {
    opt text, consentToContact: bool) -> (SubmitLeadResult);
   submitWaitlistEntry: (name: text, email: text, organization: opt text,
    interestArea: opt WaitlistInterestArea) -> (WaitlistSubmitResult);
+  suggestVisitorFacts: (sessionId: ExhibitionSessionId, transitionId:
+   VisitorTransitionId, facts: vec record {
+                                     text;
+                                     text;
+                                   }) -> (ExhibitionResult);
+  switchActiveNation: (nation: NationId) -> (NationSwitchResult);
+  syncLivingWindow: (capabilityKey: text, edits: vec WindowEdit) ->
+   (WindowSyncResult);
+  testIntelligenceConnections: () -> (IntelligenceConnectionTests);
+  testProviderConnection: (provider: ProviderId) -> (ConnectionTestResult);
+  testRealtimeVoiceConnection: () -> (ConnectionTestOutcome);
+  testTextConnection: () -> (ConnectionTestOutcome);
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
   unlockStake: (id: StakingId) -> (StakingRecord);
+  unpublishExpertise: (nation: NationId, entry: PublishedExpertiseId) ->
+   (SavePublishedExpertiseResult);
+  updateConnectionScopes: (connection: ExternalConnectionId, grantedScopes:
+   vec text) -> (ConnectionOpResult);
+  updateDraft: (draftId: DraftId, fields: vec record {
+                                                text;
+                                                text;
+                                              }) -> (DraftResult);
   updateEmissionSchedule: (initialEmission: nat, halvingIntervalMonths:
    nat) -> (Result);
+  updateInferenceQuotaSettings: (settings: InferenceQuotaSettings) ->
+   (InferenceQuotaSettings);
+  updateLanguageEntry: (id: LanguageEntryId, update: LanguageEntryUpdate) ->
+   (LanguageResult);
   updateLeadStatus: (leadId: LeadId, status: LeadStatus) ->
    (UpdateLeadResult);
+  updateMyKinSettings: (update: KinSettingsUpdate) -> (KinResult);
+  updateMyPerson: (personId: PersonId, input: PersonInput) -> (PersonResult);
+  updateNote: (id: NoteId, update: NoteUpdate) -> (Result__1_3);
+  updatePersonalTask: (id: PersonalTaskId, update: PersonalTaskUpdate) ->
+   (Result__1_2);
+  updateProject: (project: ProjectId, title: text, description: text, owner:
+   opt principal, members: vec principal) -> (SaveProjectResult);
+  updateProjectContextNote: (project: ProjectId, contextNote: text) ->
+   (SaveProjectResult);
+  updatePublicFormLimitSettings: (settings: PublicFormLimitSettings) -> ();
+  updateRecurringObjective: (id: ObjectiveId, update:
+   RecurringObjectiveUpdate) -> (Result__1_1);
   updateRoleCapabilities: (nation: NationId, role: GovernanceRoleId,
    capabilities: vec GovernanceCapability) -> (SaveRoleResult);
+  updateScheduledItem: (id: ScheduledItemId, update: ScheduledItemUpdate) ->
+   (Result__1);
+  updateTask: (task: TaskId, title: text, assignee: principal, dueDate:
+   Timestamp, status: TaskStatus) -> (SaveTaskResult);
   updateTokenomicsConfig: (allocations: vec TokenAllocation) -> (Result);
+  updateUsageLimits: (update: UsageLimitsUpdate) -> (UsageLimitsResult);
+  updateVisitorConversationSettings: (settings:
+   VisitorConversationSettings) -> (VisitorConversationStatus);
+  updateWorkflowState: (workflowKey: text, currentStep: nat, fieldKey: 
+   text, fieldValue: text) -> (opt WorkflowState);
+  uploadFutureConceptImage: (id: text, upload: FutureConceptUpload) ->
+   (FutureConceptResult);
   validateGovernanceRuleSet: (rules: GovernanceRuleSet) ->
    (opt GovernanceError) query;
   withdrawDissolution: (nation: NationId, dissolution: DissolutionId) ->

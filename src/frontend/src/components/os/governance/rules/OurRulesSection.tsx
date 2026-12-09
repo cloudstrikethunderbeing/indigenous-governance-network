@@ -18,6 +18,7 @@ import {
   useActiveRuleSet,
   useAmendments,
 } from "@/components/os/governance/rules/useRules";
+import { formatInTimeZone } from "@/hooks/useProductivity";
 
 /**
  * The Our Rules section body: the organization's active constitution and its
@@ -194,7 +195,7 @@ function ConstitutionSummary({
 function formatConfirmedDate(timestamp: bigint): string {
   const date = new Date(Number(timestamp / 1_000_000n));
   if (Number.isNaN(date.getTime())) return "date unavailable";
-  return date.toLocaleDateString("en-US", {
+  return formatInTimeZone(date, {
     year: "numeric",
     month: "long",
     day: "numeric",

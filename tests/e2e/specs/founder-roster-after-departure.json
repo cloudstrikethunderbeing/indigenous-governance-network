@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "founder-roster-after-departure",
+    "kind": "interactive",
+    "goal": "src/backend/mixins/constitution-api.mo:237 - a founding authority who departs stays removed from the member roster after an upgrade; the signed-in Kin home still opens after a reload",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Reload the page"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Welcome"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Quiet Work"
+        }
+      }
+    ]
+  }
+}

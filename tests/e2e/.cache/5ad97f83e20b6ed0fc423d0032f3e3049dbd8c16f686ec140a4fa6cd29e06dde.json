@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-05T21:52:56.302Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Edit\" in \"Maria Lopez\"",
+        "target": {
+          "role": "button",
+          "name": "Edit",
+          "within": "Maria Lopez"
+        }
+      },
+      {
+        "name": "type",
+        "summary": "type \"Maria Chen\" into textbox \"Name\" in \"Maria Lopez\"",
+        "target": {
+          "role": "textbox",
+          "name": "Name",
+          "placeholder": "e.g. Maya Thompson",
+          "within": "Maria Lopez"
+        },
+        "value": "Maria Chen"
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Save changes\" in \"Maria Lopez\"",
+        "target": {
+          "role": "button",
+          "name": "Save changes",
+          "within": "Maria Lopez"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "memory-people-switches.e2e.ts::memory-people-switches",
+      "targetId": "web",
+      "instructionDigest": "35bf9c95678f3fd8baf1cf6a4323d050b07ab3659a46f2607630bcdfd55640ee",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I changed the person's name from Maria Lopez to Maria Chen and pressed Save changes. The People list now shows \"Maria Chen · Mentioned\" with the message \"Saved.\" I haven't touched the Personal memory switch, which is still on.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "Maria Chen"
+      },
+      {
+        "role": "button",
+        "name": "Delete Maria Chen",
+        "text": "Delete"
+      },
+      {
+        "text": "Saved."
+      },
+      {
+        "role": "listitem",
+        "name": "Maria Chen Mentioned Edit Link invitation Delete Maria Chen Saved."
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Maria Lopez"
+      },
+      {
+        "role": "button",
+        "name": "Delete Maria Lopez",
+        "text": "Delete"
+      },
+      {
+        "role": "listitem",
+        "name": "Maria Lopez Mentioned Edit Link invitation Delete Maria Lopez"
+      }
+    ],
+    "endWaitMs": 14776,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

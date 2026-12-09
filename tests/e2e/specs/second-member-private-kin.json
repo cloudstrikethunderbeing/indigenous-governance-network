@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "second-member-private-kin",
+    "kind": "interactive",
+    "goal": "A second member gets their own Kin after sign-in and cannot run Exhibition Mode, which stays administrator-only",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "second-member",
+    "steps": [
+      "Sign in",
+      "Press Skip if the Meet your Kin sheet is shown",
+      "Press More options",
+      "Press Kin settings",
+      "Open the address /os/exhibition"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Type a message"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Kin settings"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Your Kin"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "Exhibition"
+      },
+      {
+        "afterStep": 4,
+        "assert": "No exhibition start control is offered, or starting it is refused for this non-administrator"
+      }
+    ]
+  }
+}

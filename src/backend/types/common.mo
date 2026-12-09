@@ -1,8 +1,50 @@
+import Map "mo:core/Map";
+
 module {
   // Shared timestamp type. `Time.now()` returns nanoseconds since epoch as a
   // signed Int; every timestamp field in this module uses the same type so
   // arithmetic and comparisons never need a conversion.
   public type Timestamp = Int;
+
+  // The lifecycle of a learned profile fact. A replaced fact is kept for
+  // history so Kin notices when priorities change; it is never surfaced as
+  // current.
+  public type ProfileFactStatus = {
+    #active;
+    #replaced : { replacedBy : ?Nat; replacedAt : Timestamp };
+  };
+
+  // Temporary visit context the client holds for the active conversation:
+  // the recent voice and typed exchanges as text plus the in-visit rolling
+  // summary. Travels with the conversation whatever the retention settings
+  // and is never stored when transcript retention is off.
+  public type VisitContext = {
+    recentExchanges : Text;
+    visitSummary : Text;
+  };
+
+  // A personal profile belongs to an authenticated principal, independently
+  // of platform roles and Nation membership. The implementation must persist
+  // one profile per principal, retrieving the original on subsequent calls.
+  public type PersonalProfile = {
+    principal : Principal;
+    createdAt : Timestamp;
+  };
+
+  // The authenticated entry-point view; it never grants a role or membership.
+  public type PersonalContext = {
+    principal : Principal;
+    profile : PersonalProfile;
+    activeNation : ?NationId;
+  };
+
+  public type PersonalContextResult = {
+    #ready : PersonalContext;
+    #anonymous;
+    // A precise, actionable reason the caller's platform access is not
+    // ready (for example an administrator-assigned guest role).
+    #registrationRequired : { reason : Text };
+  };
 
   // ---------------------------------------------------------------------
   // SOVEREIGN Research Credits (SRC) ledger
@@ -288,6 +330,40 @@ module {
     #missingName;
     #missingEmail;
     #invalidEmail;
+    #rateLimited : RateLimitRefusal;
+  };
+
+  // ---------------------------------------------------------------------
+  // Public-form email sending limits
+  // ---------------------------------------------------------------------
+
+  // Which limit refused a public-form submission.
+  public type RateLimitScope = { #sender; #overall };
+
+  // The clear refusal returned when a public form exceeds its sending limit.
+  public type RateLimitRefusal = {
+    scope : RateLimitScope;
+    // Nanoseconds until the current window ends.
+    retryAfterNanos : Int;
+    message : Text;
+  };
+
+  public type PublicFormLimitSettings = {
+    // Submissions allowed per sender email within one window.
+    perSenderLimit : Nat;
+    // Submissions allowed across all senders within one window.
+    overallLimit : Nat;
+    // Window length in nanoseconds.
+    windowNanos : Int;
+  };
+
+  public type PublicFormWindow = { windowStart : Timestamp; count : Nat };
+
+  // Stable limiter state shared by the lead and waitlist submit endpoints.
+  public type PublicFormLimiter = {
+    var settings : PublicFormLimitSettings;
+    var overall : PublicFormWindow;
+    senders : Map.Map<Text, PublicFormWindow>;
   };
 
   public type WaitlistSubmitResult = {
@@ -630,6 +706,7 @@ module {
     #missingConsent;
     #unknownLead;
     #notAuthorized;
+    #rateLimited : RateLimitRefusal;
   };
 
   public type SubmitLeadResult = {
@@ -697,4 +774,79 @@ module {
 
   // A Nation's stable identifier within SOVEREIGN OS.
   public type NationId = Nat;
+
+  // ---------------------------------------------------------------------
+  // Kin knowledge privacy — shared by Living Profile facts and KIP
+  // knowledge packets. Every item is private by default; an owner may make
+  // an item voluntarily discoverable for permission-based collaboration, or
+  // restricted so Kin never surfaces it. (`private` is a reserved Motoko
+  // keyword; `#private_` maps to the Candid tag `private`.)
+  // ---------------------------------------------------------------------
+  public type KnowledgePrivacy = {
+    // Visible only to its owner and their own Kin. The default.
+    #private_;
+    // Voluntarily discoverable by other people for permission-based
+    // introductions and collaboration.
+    #discoverable;
+    // Retained, but withheld from Kin's conversational use and discovery.
+    #restricted;
+  };
+
+  // ---------------------------------------------------------------------
+  // Phase 2 capability engine — shared cross-cutting additions
+  //
+  // The engine's own record types live in types/engine.mo. Only the
+  // vocabulary that the capability registry and other domains share is
+  // declared here.
+  // ---------------------------------------------------------------------
+
+  // The availability of a capability. Shared by the capability registry
+  // entry (types/collective.mo) and the capability descriptor
+  // (types/engine.mo) so both use one vocabulary.
+  public type CapabilityAvailability = {
+    // Working today.
+    #available;
+    // Labelled Preview.
+    #preview;
+    // Not yet built.
+    #unavailable;
+  };
+
+  // ---------------------------------------------------------------------
+  // Kin human confirmation: a consequential Kin tool call is queued as a
+  // pending action and runs only after the owner approves it on screen.
+  // ---------------------------------------------------------------------
+  public type KinPendingActionId = Nat;
+
+  public type KinPendingAction = {
+    id : KinPendingActionId;
+    toolName : Text;
+    // The on-screen confirmation prompt.
+    summary : Text;
+    createdAt : Timestamp;
+    expiresAt : Timestamp;
+  };
+
+  public type KinPendingActionRecord = {
+    id : KinPendingActionId;
+    owner : Principal;
+    toolName : Text;
+    argumentsJson : Text;
+    summary : Text;
+    createdAt : Timestamp;
+    expiresAt : Timestamp;
+  };
+
+  public type KinPendingStore = {
+    actions : Map.Map<KinPendingActionId, KinPendingActionRecord>;
+    var nextId : Nat;
+  };
+
+  public type KinPendingDecision = {
+    #approved : { message : Text; recordId : ?Nat };
+    #declined;
+    #notFound;
+    #expired;
+    #failed : Text;
+  };
 };

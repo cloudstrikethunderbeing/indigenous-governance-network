@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-05T21:52:56.306Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Memory Inspect, correct, export or clear\" in \"SOV\"",
+        "target": {
+          "role": "button",
+          "name": "Memory Inspect, correct, export or clear",
+          "within": "SOV"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "memory-people-switches.e2e.ts::memory-people-switches",
+      "targetId": "web",
+      "instructionDigest": "a79c65b3667f64f73d5d7511d1c2fa98751aafda250b423e446ff30037123f31",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "The Memory panel is open after the reload. It shows \"Personal memory: off\" in What is kept, and the People list still has Maria Chen.",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Back"
+      },
+      {
+        "role": "heading",
+        "name": "Memory"
+      },
+      {
+        "role": "heading",
+        "name": "What is kept"
+      },
+      {
+        "role": "button",
+        "name": "Minimize What is kept",
+        "states": [
+          "expanded"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Dismiss What is kept"
+      },
+      {
+        "text": "Transcripts"
+      },
+      {
+        "text": "Keep a written record of your conversations."
+      },
+      {
+        "text": "Personal memory"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "SOV"
+      },
+      {
+        "text": "Kin settings"
+      },
+      {
+        "text": "Name, voice, personality, look and scene"
+      },
+      {
+        "text": "Get to know me"
+      },
+      {
+        "text": "Revisit your introduction with Kin"
+      },
+      {
+        "text": "Reminders"
+      },
+      {
+        "text": "Reminders, alarms and appointments"
+      },
+      {
+        "text": "Notes and tasks"
+      }
+    ],
+    "endWaitMs": 12479,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

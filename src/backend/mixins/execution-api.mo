@@ -58,11 +58,6 @@ mixin (
   // Authorization helpers
   // ---------------------------------------------------------------------
 
-  // Whether the caller is a platform administrator.
-  func isPlatformAdminExecution(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
-
   // Whether the caller is the Nation's recorded creator/owner.
   func isNationOwnerExecution(caller : Principal, nation : Sovereign.NationId) : Bool {
     switch (nationOwners.get(nation)) {
@@ -72,22 +67,29 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator. Per-Nation isolation — a member of another Nation is not
-  // a member of this one.
+  // Nation's own member roster, or its recorded owner. Platform
+  // administrator status grants no membership. Per-Nation isolation — a
+  // member of another Nation is not a member of this one.
   func isMemberOfNationExecution(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdminExecution(caller)) { return true };
     if (isNationOwnerExecution(caller, nation)) { return true };
     nationMembers.values().any(func(m) =
       m.nation == nation and Principal.equal(m.member, caller)
     );
   };
 
-  // Whether the caller may administer the given Nation: its recorded owner,
-  // or a platform administrator.
+  // Whether the caller may administer the given Nation: only its recorded
+  // owner. Platform administrator status grants no Nation authority.
   func canAdministerNationExecution(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdminExecution(caller)) { return true };
     isNationOwnerExecution(caller, nation);
+  };
+
+  // Whether the caller may read a Nation's governance records: a member of
+  // that Nation, or anyone for the public Sample Nation.
+  func canReadNationExecution(caller : Principal, nation : Sovereign.NationId) : Bool {
+    switch (nations.get(nation)) {
+      case (?n) { n.isSample or isMemberOfNationExecution(caller, nation) };
+      case null { false };
+    };
   };
 
   // The constitution version currently in force for a Nation.
@@ -236,8 +238,10 @@ mixin (
       return #err(#unknownNation);
     };
     if (title.size() == 0) { return #err(#missingTitle) };
+    if (title.size() > 200) { return #err(#titleTooLong(200)) };
     if (summary.size() == 0) { return #err(#missingSummary) };
-    if (summary.size() > maxTextLength) { return #err(#invalidRuleSet) };
+    if (summary.size() > maxTextLength) { return #err(#textTooLong(maxTextLength)) };
+    if (classification.size() > 100 or tieBreakRule.size() > 200) { return #err(#invalidRuleSet) };
     if (quorumPercent > 100 or approvalThresholdPercent > 100) {
       return #err(#invalidThreshold);
     };
@@ -269,13 +273,17 @@ mixin (
   };
 
   // List a Nation's governance proposals.
-  public query func listGovernanceProposals(nation : Sovereign.NationId) : async [Sovereign.GovernanceProposal] {
+  public query ({ caller }) func listGovernanceProposals(nation : Sovereign.NationId) : async [Sovereign.GovernanceProposal] {
+    if (not canReadNationExecution(caller, nation)) { return [] };
     governanceProposals.values().toArray().filter(func(p) = p.nation == nation);
   };
 
   // Read one governance proposal.
-  public query func getGovernanceProposal(proposal : Sovereign.GovernanceProposalId) : async ?Sovereign.GovernanceProposal {
-    governanceProposals.get(proposal);
+  public query ({ caller }) func getGovernanceProposal(proposal : Sovereign.GovernanceProposalId) : async ?Sovereign.GovernanceProposal {
+    switch (governanceProposals.get(proposal)) {
+      case (?p) { if (canReadNationExecution(caller, p.nation)) { ?p } else { null } };
+      case null { null };
+    };
   };
 
   // ---------------------------------------------------------------------
@@ -434,6 +442,13 @@ mixin (
   // Execution — separate from voting, manual by default
   // ---------------------------------------------------------------------
 
+  // Whether a proposal classification is high-risk under the backend's fixed
+  // classifier (the same rule that sets ExecutionRequest.highRisk). Unknown
+  // classifications are high-risk (fail-closed). Pure; stores nothing.
+  public query func isHighRiskClassification(classification : Text) : async Bool {
+    ExecutionLib.isHighRiskClassification(classification);
+  };
+
   // Request execution of a passed proposal. This is a separate step from
   // voting: a passed proposal is never executed automatically. The request
   // starts in `#pendingAuthorization` and must be authorized separately.
@@ -550,8 +565,8 @@ mixin (
     #ok(request);
   };
 
-  // Cancel an execution request before it executes. Only the Nation's owner
-  // or a platform administrator may cancel.
+  // Cancel an execution request before it executes. Only the Nation's
+  // recorded owner may cancel; platform administrators have no override.
   public shared ({ caller }) func cancelExecution(
     request : Sovereign.ExecutionRequestId,
   ) : async Sovereign.SaveExecutionRequestResult {
@@ -576,8 +591,8 @@ mixin (
   };
 
   // Pause or resume execution for a Nation (emergency pause). While paused,
-  // no execution request may proceed. Only the Nation's owner or a platform
-  // administrator may pause or resume.
+  // no execution request may proceed. Only the Nation's recorded owner may
+  // pause or resume; platform administrators have no override.
   public shared ({ caller }) func setExecutionPaused(
     nation : Sovereign.NationId,
     paused : Bool,
@@ -606,18 +621,22 @@ mixin (
   };
 
   // List a Nation's execution requests.
-  public query func listExecutionRequests(nation : Sovereign.NationId) : async [Sovereign.ExecutionRequest] {
+  public query ({ caller }) func listExecutionRequests(nation : Sovereign.NationId) : async [Sovereign.ExecutionRequest] {
+    if (not canReadNationExecution(caller, nation)) { return [] };
     executionRequests.values().toArray().filter(func(r) = r.nation == nation);
   };
 
   // Read one execution request.
-  public query func getExecutionRequest(request : Sovereign.ExecutionRequestId) : async ?Sovereign.ExecutionRequest {
-    executionRequests.get(request);
+  public query ({ caller }) func getExecutionRequest(request : Sovereign.ExecutionRequestId) : async ?Sovereign.ExecutionRequest {
+    switch (executionRequests.get(request)) {
+      case (?r) { if (canReadNationExecution(caller, r.nation)) { ?r } else { null } };
+      case null { null };
+    };
   };
 
   // List the audit trail for one execution request.
-  public query func listExecutionAudit(request : Sovereign.ExecutionRequestId) : async [Sovereign.ExecutionAuditEntry] {
-    executionAudit.values().toArray().filter(func(e) = e.request == request);
+  public query ({ caller }) func listExecutionAudit(request : Sovereign.ExecutionRequestId) : async [Sovereign.ExecutionAuditEntry] {
+    executionAudit.values().toArray().filter(func(e) = e.request == request and canReadNationExecution(caller, e.nation));
   };
 
   // ---------------------------------------------------------------------
@@ -755,12 +774,16 @@ mixin (
   };
 
   // List a Nation's appeals.
-  public query func listAppeals(nation : Sovereign.NationId) : async [Sovereign.Appeal] {
+  public query ({ caller }) func listAppeals(nation : Sovereign.NationId) : async [Sovereign.Appeal] {
+    if (not canReadNationExecution(caller, nation)) { return [] };
     appeals.values().toArray().filter(func(a) = a.nation == nation);
   };
 
   // Read one appeal.
-  public query func getAppeal(appeal : Sovereign.AppealId) : async ?Sovereign.Appeal {
-    appeals.get(appeal);
+  public query ({ caller }) func getAppeal(appeal : Sovereign.AppealId) : async ?Sovereign.Appeal {
+    switch (appeals.get(appeal)) {
+      case (?a) { if (canReadNationExecution(caller, a.nation)) { ?a } else { null } };
+      case null { null };
+    };
   };
 };

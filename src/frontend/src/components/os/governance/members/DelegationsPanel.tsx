@@ -6,6 +6,7 @@ import {
   labelSlug,
   shortPrincipal,
 } from "@/components/os/governance/members/membersCopy";
+import { formatInTimeZone } from "@/hooks/useProductivity";
 
 /**
  * The delegations panel: who has asked someone else to act for them, until
@@ -143,7 +144,7 @@ export default function DelegationsPanel({
 function formatExpiry(expiresAt: bigint): string {
   const date = new Date(Number(expiresAt / 1_000_000n));
   if (Number.isNaN(date.getTime())) return "an unknown date";
-  return date.toLocaleDateString(undefined, {
+  return formatInTimeZone(date, {
     year: "numeric",
     month: "short",
     day: "numeric",

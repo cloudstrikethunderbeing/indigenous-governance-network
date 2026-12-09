@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T01:54:07.037Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap node \"Apps\"",
+        "target": {
+          "text": "Apps"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Expand the sidebar\"",
+        "target": {
+          "role": "button",
+          "name": "Expand the sidebar"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Collapse Apps\" in \"Apps\"",
+        "target": {
+          "role": "button",
+          "name": "Collapse Apps",
+          "within": "Apps"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Expand Apps\" in \"Apps\"",
+        "target": {
+          "role": "button",
+          "name": "Expand Apps",
+          "within": "Apps"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap node \"Apps\"",
+        "target": {
+          "text": "Apps"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "mobile-apps-menu.e2e.ts::mobile-apps-menu",
+      "targetId": "web",
+      "instructionDigest": "cf1a15d5fa73ddd5586991334c113914ba2babd4da2dff4eb2be80841780c6b7",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "The Apps widget on the desktop is open and expanded, showing the app tiles (Dashboard, Files, Governance, Discussions, Members, Documents, Calendar, Treasury, AI Copilot, Projects, Conservation, Nation Settings, SOVEREIGN Network, Deploy a Nation, Sample Nation, Cost Savings, Discovery, Messages, e…",
+    "startPath": "/",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "Collapse"
+      },
+      {
+        "text": "Home"
+      },
+      {
+        "role": "button",
+        "name": "Labels shown",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Collapse the sidebar",
+        "states": [
+          "pressed"
+        ]
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Expand the sidebar"
+      },
+      {
+        "role": "button",
+        "name": "Icons only"
+      }
+    ],
+    "endWaitMs": 13441,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

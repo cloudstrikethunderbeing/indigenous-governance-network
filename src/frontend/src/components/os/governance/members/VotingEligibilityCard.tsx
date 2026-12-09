@@ -1,4 +1,4 @@
-import { CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Info, RefreshCw, ShieldAlert } from "lucide-react";
 
 import { EligibilityRestriction, type VotingEligibility } from "@/backend";
 import { formatDate } from "@/components/os/governance/activity/activityLabels";
@@ -8,13 +8,22 @@ import { formatDate } from "@/components/os/governance/activity/activityLabels";
  * vote. When they cannot vote yet, the specific reason is shown — still in a
  * waiting period, not active long enough, or not yet admitted — along with the
  * date they become eligible when the backend provides one.
+ *
+ * The card always resolves to a meaningful state: eligible, restricted with a
+ * plain-language reason, an explained error with a retry action, or a clear
+ * explanation of why the status cannot be determined yet. It never sits on a
+ * bare "could not be checked" message.
  */
 export default function VotingEligibilityCard({
   eligibility,
   isLoading,
+  isError = false,
+  onRetry,
 }: {
   eligibility: VotingEligibility | null;
   isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
 }) {
   if (isLoading) {
     return (
@@ -26,15 +35,61 @@ export default function VotingEligibilityCard({
     );
   }
 
+  if (isError) {
+    return (
+      <section
+        data-ocid="os.governance.members.eligibility_error"
+        role="alert"
+        className="shell-panel space-y-3 p-4"
+      >
+        <div className="flex items-start gap-3">
+          <ShieldAlert
+            className="mt-0.5 size-5 shrink-0 text-warning"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 space-y-1">
+            <p className="font-medium text-foreground">
+              Your voting status could not be checked
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              We could not reach your organization&rsquo;s records just now.
+              Check your connection and try again — your ability to vote is not
+              affected.
+            </p>
+          </div>
+        </div>
+        {onRetry ? (
+          <button
+            type="button"
+            data-ocid="os.governance.members.eligibility_retry_button"
+            onClick={onRetry}
+            className="os-focus-ring inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-smooth hover:opacity-90"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Try again
+          </button>
+        ) : null}
+      </section>
+    );
+  }
+
   if (!eligibility) {
     return (
-      <p
+      <div
         data-ocid="os.governance.members.eligibility_unavailable"
         className="shell-panel flex items-start gap-3 p-4 text-sm text-muted-foreground"
       >
         <Info className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-        Your voting status could not be checked right now.
-      </p>
+        <div className="min-w-0 space-y-1">
+          <p className="font-medium text-foreground">
+            Your voting status is not ready yet
+          </p>
+          <p className="leading-relaxed">
+            This appears once you are signed in and your organization&rsquo;s
+            records are available. Nothing is wrong with your account.
+          </p>
+        </div>
+      </div>
     );
   }
 

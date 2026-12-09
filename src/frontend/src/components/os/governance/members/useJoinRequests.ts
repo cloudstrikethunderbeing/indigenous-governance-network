@@ -1,6 +1,7 @@
 import type { Principal } from "@icp-sdk/core/principal";
 
 import {
+  type GeneralInvitationLink,
   type JoinRequest,
   type JoinRequestId,
   type NationId,
@@ -100,6 +101,66 @@ export function useWithdrawJoinRequest() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["joinRequests"] });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* General membership invitation link                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The organization's single reusable general membership invitation link, or
+ * null when none has been created. Anyone with the link can start a membership
+ * request; the constitution's approvals still decide who actually joins.
+ */
+export function useGeneralInvitationLink(nation: NationId) {
+  const { actor, isFetching } = useActor(createActor);
+  return useQuery({
+    queryKey: ["generalInvitationLink", nation.toString()],
+    queryFn: async (): Promise<GeneralInvitationLink | null> => {
+      if (!actor) return null;
+      return actor.getGeneralInvitationLink(nation);
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+/** Create the organization's general membership invitation link. */
+export function useCreateGeneralInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (nation: NationId) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.createGeneralInvitationLink(nation);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationLink"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
+    },
+  });
+}
+
+/** Revoke the organization's general membership invitation link. */
+export function useRevokeGeneralInvitationLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (nation: NationId) => {
+      if (!actor) throw new Error("Backend is not ready");
+      return actor.revokeGeneralInvitationLink(nation);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationLink"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["generalInvitationOutcome"],
+      });
       void queryClient.invalidateQueries({ queryKey: ["governanceHistory"] });
     },
   });

@@ -12,15 +12,85 @@ import type { Principal } from '@icp-sdk/core/principal';
 
 export type AbstentionHandling = { 'excludedFromDenominator' : null } |
   { 'countTowardQuorum' : null };
+export type AcceptFoundingLinkResult = { 'ok' : InvitationLinkOutcome } |
+  { 'err' : GovernanceError };
+export type AcceptGeneralLinkResult = { 'ok' : InvitationLinkOutcome } |
+  { 'err' : GovernanceError };
 export type AcceptInvitationResult = { 'ok' : MemberAdmissionId } |
   { 'err' : GovernanceError };
+export type AcceptInvitationResult__1 = {
+    'ok' : {
+      'appliedShareIds' : Array<ShareRecordId>,
+      'invitationId' : InvitationId,
+      'workspace' : [] | [NationId],
+      'purpose' : InvitationPurpose,
+    }
+  } |
+  { 'err' : InvitationError };
+export type AcceptReferralResult = { 'ok' : null } |
+  { 'err' : InvitationError };
+export type ActionConfirmationState = { 'awaitingConfirmation' : null } |
+  { 'confirmed' : null } |
+  { 'declined' : null } |
+  { 'notRequired' : null };
+export type ActionExecutionResult = { 'notRun' : null } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'failed' : { 'message' : string } } |
+  { 'succeeded' : { 'message' : string } };
+export type ActionKind = { 'aiSuggestedAction' : null } |
+  { 'crossNationApproval' : null } |
+  { 'permissionCheck' : null } |
+  { 'share' : null } |
+  { 'roleChange' : null };
+export interface ActionLogEntry {
+  'id' : ActionLogId,
+  'targetDescription' : string,
+  'nation' : NationId,
+  'kind' : ActionKind,
+  'timestamp' : Timestamp,
+  'actorPrincipal' : Principal,
+  'outcome' : string,
+}
+export type ActionLogId = bigint;
+export type ActionOutcome = { 'denied' : { 'reason' : string } } |
+  { 'empty' : { 'message' : string } } |
+  {
+    'saved' : { 'recordKind' : string, 'message' : string, 'recordId' : bigint }
+  } |
+  { 'failed' : { 'reason' : string } };
 export type ActivateFoundingResult = { 'ok' : null } |
   { 'err' : GovernanceError };
+export type ActivityAction = { 'fired' : null } |
+  { 'created' : null } |
+  { 'deleted' : null } |
+  { 'emailed' : null } |
+  { 'cancelled' : null } |
+  { 'edited' : null } |
+  { 'rescheduled' : null } |
+  { 'completed' : null } |
+  { 'checkedIn' : null } |
+  { 'delivered' : null } |
+  { 'snoozed' : null } |
+  { 'dismissed' : null };
+export interface ActivityEntry {
+  'at' : Timestamp,
+  'id' : ActivityId,
+  'action' : ActivityAction,
+  'subject' : ActivitySubject,
+  'owner' : Principal,
+  'detail' : string,
+}
 export type ActivityEntryId = bigint;
+export type ActivityId = bigint;
 export type ActivityKind = { 'publicIdea' : null } |
   { 'partnership' : null } |
   { 'communityMilestone' : null } |
   { 'proposal' : null };
+export type ActivitySubject = { 'scheduledItem' : ScheduledItemId } |
+  { 'objective' : ObjectiveId } |
+  { 'quietHours' : null } |
+  { 'note' : NoteId } |
+  { 'task' : PersonalTaskId };
 export type AddInteractionResult = { 'ok' : bigint } |
   { 'err' : DiscoveryError };
 export type AdvancePipelineResult = { 'ok' : PipelineStage } |
@@ -36,6 +106,16 @@ export interface AlternateAuthority {
   'coversPosition' : AuthorityPositionId,
   'alternateDisplayLabel' : string,
 }
+export interface Ambience {
+  'mood' : [] | [TypographyMood],
+  'scene' : [] | [AmbienceScene],
+  'phrases' : Array<CinematicPhrase>,
+}
+export type AmbienceScene = { 'shoreline' : null } |
+  { 'cedar' : null } |
+  { 'aurora' : null } |
+  { 'riverbank' : null } |
+  { 'meadow' : null };
 export interface Amendment {
   'id' : AmendmentId,
   'newRules' : GovernanceRuleSet,
@@ -83,6 +163,34 @@ export interface AnswerDistributionEntry {
   'count' : bigint,
   'labelText' : string,
 }
+export type AnswerSource = { 'deterministicFallback' : null } |
+  { 'inference' : null };
+export type AnswerSource__1 = { 'blockedByShutdown' : null } |
+  { 'deterministicFallback' : null } |
+  { 'blockedByQuota' : null } |
+  { 'activeModel' : null };
+export interface AppOpenDirective {
+  'app' : AppTarget,
+  'nation' : [] | [bigint],
+  'prefill' : [] | [OrganizationPrefill],
+  'mode' : AppOpenMode,
+  'recordId' : [] | [bigint],
+  'route' : string,
+}
+export type AppOpenMode = { 'edit' : null } |
+  { 'view' : null };
+export type AppTarget = { 'files' : null } |
+  { 'census' : null } |
+  { 'members' : null } |
+  { 'projects' : null } |
+  { 'launcher' : null } |
+  { 'undrip' : null } |
+  { 'calendar' : null } |
+  { 'foundingCouncil' : null } |
+  { 'constitution' : null } |
+  { 'camera' : null } |
+  { 'governance' : null } |
+  { 'treasury' : null };
 export interface Appeal {
   'id' : AppealId,
   'status' : AppealStatus,
@@ -140,6 +248,16 @@ export type AssignmentStatus = { 'completed' : null } |
   { 'queued' : null } |
   { 'inProgress' : null } |
   { 'queuedAwaitingFunding' : null };
+export type AttachImageAnalysisResult = {
+    'needsClarification' : { 'message' : string }
+  } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'turn' : [] | [ConversationTurn], 'message' : string } };
+export type AudioRoute = { 'bluetooth' : null } |
+  { 'builtIn' : null } |
+  { 'wired' : null } |
+  { 'unknown' : null };
 export interface AuthorityPosition {
   'id' : AuthorityPositionId,
   'status' : AuthorityPositionStatus,
@@ -175,6 +293,30 @@ export type AuthorityTermEventKind = { 'appointment' : null } |
   { 'acceptance' : null } |
   { 'retirement' : null } |
   { 'removal' : null };
+export interface AwareCapability {
+  'requiredPermission' : string,
+  'displayName' : string,
+  'requiresConfirmation' : boolean,
+  'description' : string,
+  'available' : boolean,
+  'category' : string,
+  'route' : string,
+  'capabilityKey' : string,
+}
+export interface AwarenessToolResult {
+  'name' : string,
+  'resultText' : string,
+  'outcome' : RecordQueryOutcome,
+  'refusal' : [] | [RealtimeToolRefusal],
+}
+export interface BackendBuildIdentity {
+  'buildTimestamp' : Timestamp,
+  'buildId' : string,
+  'deployedVersion' : string,
+}
+export type Cadence = { 'monthly' : null } |
+  { 'daily' : null } |
+  { 'weekly' : null };
 export interface CalendarEvent {
   'id' : CalendarEventId,
   'startTime' : Timestamp,
@@ -186,6 +328,173 @@ export interface CalendarEvent {
   'location' : string,
 }
 export type CalendarEventId = bigint;
+export interface CanvasContext {
+  'visualKind' : [] | [string],
+  'visualId' : [] | [string],
+  'title' : [] | [string],
+  'snapshot' : [] | [string],
+  'edited' : boolean,
+  'appKey' : [] | [string],
+}
+export type CapabilityAvailability = { 'preview' : null } |
+  { 'available' : null } |
+  { 'unavailable' : null };
+export interface CapabilityContract {
+  'requiredPermission' : string,
+  'inputs' : Array<CapabilityInput>,
+  'outputs' : Array<CapabilityOutput>,
+  'renderableComponents' : Array<string>,
+  'capabilityKey' : string,
+}
+export interface CapabilityDescriptor {
+  'requiredPermission' : string,
+  'displayName' : string,
+  'requiresConfirmation' : boolean,
+  'description' : string,
+  'availability' : CapabilityAvailability,
+  'inputs' : Array<CapabilityInput>,
+  'dependencies' : Array<string>,
+  'category' : string,
+  'outputs' : Array<CapabilityOutput>,
+  'renderableComponents' : Array<string>,
+  'capabilityKey' : string,
+}
+export interface CapabilityInput {
+  'inputType' : string,
+  'description' : string,
+  'required' : boolean,
+  'inputKey' : string,
+}
+export interface CapabilityInvocation {
+  'id' : CapabilityInvocationId,
+  'explanation' : string,
+  'timestamp' : Timestamp,
+  'caller' : Principal,
+  'deduplicationKey' : string,
+  'outcome' : CapabilityOutcome,
+  'arguments' : Array<[string, string]>,
+  'capabilityKey' : string,
+}
+export type CapabilityInvocationId = bigint;
+export type CapabilityOutcome = { 'duplicateSuppressed' : null } |
+  { 'needsClarification' : null } |
+  { 'permissionDenied' : null } |
+  { 'needsConfirmation' : null } |
+  { 'failed' : null } |
+  { 'succeeded' : null };
+export interface CapabilityOutput {
+  'description' : string,
+  'outputType' : string,
+  'outputKey' : string,
+}
+export interface CapabilityRegistryEntry {
+  'id' : CapabilityRegistryId,
+  'requiredPermission' : string,
+  'displayName' : string,
+  'description' : string,
+  'availability' : CapabilityAvailability,
+  'timestamp' : Timestamp,
+  'route' : string,
+  'capabilityKey' : string,
+}
+export type CapabilityRegistryId = bigint;
+export interface CapabilityReport {
+  'limitations' : string,
+  'estimatedCostMicros' : bigint,
+  'generatedAt' : Timestamp,
+  'inferenceSource' : AnswerSource,
+  'quota' : InferenceQuotaStatus,
+  'inferenceModel' : string,
+  'entries' : Array<CapabilityReportEntry>,
+  'latencyMs' : bigint,
+  'completionTokens' : bigint,
+  'promptTokens' : bigint,
+}
+export interface CapabilityReportEntry {
+  'status' : CapabilityStatus,
+  'displayName' : string,
+  'limitations' : string,
+  'toolExecutionDescription' : string,
+  'costDescription' : string,
+  'memoryDescription' : string,
+  'modelName' : string,
+  'backendIntegrationDescription' : string,
+  'capabilityKey' : string,
+}
+export type CapabilityResult = { 'failure' : { 'message' : string } } |
+  { 'duplicateSuppressed' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'needsConfirmation' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type CapabilityState = { 'pending' : null } |
+  { 'working' : null };
+export type CapabilityStatus = { 'simulated' : null } |
+  { 'deterministicFallback' : null } |
+  { 'real' : null } |
+  { 'modelAssisted' : null };
+export interface CapabilityStatusItem {
+  'displayName' : string,
+  'description' : string,
+  'state' : CapabilityState,
+  'capabilityKey' : string,
+}
+export interface CapabilityStatusReport {
+  'pending' : Array<CapabilityStatusItem>,
+  'generatedAt' : Timestamp,
+  'working' : Array<CapabilityStatusItem>,
+}
+export type CapabilityToolKind = { 'openApp' : null } |
+  { 'readOnly' : null } |
+  { 'consequential' : null } |
+  { 'draft' : null } |
+  { 'visual' : null };
+export interface CapabilityToolResult {
+  'openApp' : [] | [AppOpenDirective],
+  'ambience' : [] | [Ambience],
+  'name' : string,
+  'proposedAction' : [] | [ProposedAction],
+  'resultText' : string,
+  'executed' : boolean,
+  'outcome' : [] | [ActionOutcome],
+  'refusal' : [] | [RealtimeToolRefusal],
+  'visual' : [] | [StructuredVisual],
+}
+export interface CapabilityToolSpec {
+  'parametersJson' : string,
+  'requiresConfirmation' : boolean,
+  'kind' : CapabilityToolKind,
+  'name' : string,
+  'description' : string,
+}
+export interface Capture {
+  'id' : CaptureId,
+  'consent' : boolean,
+  'owner' : Principal,
+  'metadata' : Array<[string, string]>,
+  'kind' : CaptureKind,
+  'fileHash' : string,
+  'timestamp' : Timestamp,
+  'location' : [] | [CaptureLocation],
+}
+export type CaptureId = bigint;
+export type CaptureKind = { 'document' : null } |
+  { 'photo' : null } |
+  { 'fieldObservation' : null };
+export interface CaptureLocation {
+  'latitude' : string,
+  'labelText' : [] | [string],
+  'longitude' : string,
+}
+export type CapturedImage = { 'dataUrl' : string } |
+  { 'bytes' : { 'data' : Uint8Array, 'mimeType' : string } };
+export interface CapturedImageMetadata {
+  'height' : [] | [bigint],
+  'byteSize' : [] | [bigint],
+  'mimeType' : string,
+  'width' : [] | [bigint],
+  'capturedAt' : [] | [Timestamp],
+}
 export interface Cell { 'value' : Value, 'name' : string }
 export interface CensusEntry {
   'id' : CensusEntryId,
@@ -221,6 +530,52 @@ export type ChallengeImpressionId = bigint;
 export interface ChallengeOption { 'optionId' : bigint, 'labelText' : string }
 export type ChallengeResponseId = bigint;
 export type ChallengeStartId = bigint;
+export interface ChartPoint { 'x' : string, 'y' : number }
+export interface ChartSeries {
+  'seriesLabel' : string,
+  'points' : Array<ChartPoint>,
+}
+export type ChartType = { 'bar' : null } |
+  { 'pie' : null } |
+  { 'area' : null } |
+  { 'line' : null } |
+  { 'scatter' : null };
+export interface ChartVisual {
+  'title' : string,
+  'chartType' : ChartType,
+  'yAxisLabel' : [] | [string],
+  'series' : Array<ChartSeries>,
+  'xAxisLabel' : [] | [string],
+}
+export type ChatAnswerResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'success' : {
+      'model' : string,
+      'recordQuery' : RecordQueryOutcome,
+      'provider' : ProviderId,
+      'text' : string,
+      'visuals' : Array<VisualDescriptor>,
+    }
+  };
+export type CheckInId = bigint;
+export interface CheckInInput { 'note' : string, 'progress' : [] | [bigint] }
+export interface CinematicPhrase {
+  'text' : string,
+  'uncertain' : boolean,
+  'language' : [] | [string],
+  'translation' : [] | [string],
+}
+export type ClearMemoryResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'success' : {
+      'retention' : RetentionConsent,
+      'message' : string,
+      'removed' : bigint,
+    }
+  };
 export type CollaborationParty = { 'member' : Principal } |
   { 'community' : CommunityId };
 export interface CollaborationProfile {
@@ -235,12 +590,71 @@ export interface CollaborationProfile {
   'discoveryOptIn' : boolean,
 }
 export type CollaborationProfileId = bigint;
+export interface CollaborationRequest {
+  'id' : CollaborationRequestId,
+  'status' : CollaborationRequestStatus,
+  'requestingNation' : NationId,
+  'requestingApprover' : [] | [Principal],
+  'requestingPrincipal' : Principal,
+  'targetApprover' : [] | [Principal],
+  'timestamp' : Timestamp,
+  'sharedScope' : string,
+  'targetNation' : NationId,
+}
+export type CollaborationRequestId = bigint;
+export type CollaborationRequestStatus = { 'pending' : null } |
+  { 'approved' : null } |
+  { 'declined' : null };
 export interface CollaborationState {
   'nation' : NationId,
   'isSample' : boolean,
   'displayLabel' : string,
   'optedIn' : boolean,
 }
+export interface CollaboratorMatch {
+  'id' : CollaborationProfileId,
+  'discoverableFact' : [] | [string],
+  'displayName' : string,
+  'interests' : Array<string>,
+  'matchReason' : [] | [string],
+  'needs' : Array<string>,
+  'timestamp' : Timestamp,
+  'partnershipOpportunities' : Array<string>,
+  'matchSource' : [] | [CollaboratorMatchSource],
+  'party' : CollaborationParty,
+  'skills' : Array<string>,
+  'discoveryOptIn' : boolean,
+}
+export type CollaboratorMatchSource = { 'livingProfileFact' : null } |
+  { 'collaborationProfile' : null };
+export type CollectiveError = { 'noteTooLong' : bigint } |
+  { 'invalidStatus' : null } |
+  { 'notParticipant' : null } |
+  { 'alreadyConfirmed' : null } |
+  { 'unknownCollaborationRequest' : null } |
+  { 'missingTitle' : null } |
+  { 'notAuthorized' : null } |
+  { 'unknownMessage' : null } |
+  { 'bodyTooLong' : bigint } |
+  { 'permissionDenied' : null } |
+  { 'notProjectMember' : null } |
+  { 'duplicateEntry' : null } |
+  { 'unknownTask' : null } |
+  { 'notNationMember' : null } |
+  { 'descriptionTooLong' : bigint } |
+  { 'titleTooLong' : bigint } |
+  { 'unknownCapability' : null } |
+  { 'missingLabel' : null } |
+  { 'unknownRelationship' : null } |
+  { 'alreadyRevoked' : null } |
+  { 'invalidRecipient' : null } |
+  { 'unknownProject' : null } |
+  { 'unknownShare' : null } |
+  { 'labelTooLong' : bigint } |
+  { 'missingBody' : null } |
+  { 'unknownConversation' : null } |
+  { 'notConfirmedByBoth' : null } |
+  { 'unknownNation' : null };
 export interface CollectiveIntelligenceMetrics {
   'ideasSubmitted' : bigint,
   'activeCommunities' : bigint,
@@ -272,10 +686,60 @@ export interface CommunityProfile {
 }
 export type CommunityVisibility = { 'privateVisible' : null } |
   { 'publicVisible' : null };
+export interface CompanionExpression {
+  'state' : CompanionState,
+  'reducedMotion' : boolean,
+  'caption' : [] | [string],
+  'silent' : boolean,
+}
+export type CompanionState = { 'idle' : null } |
+  { 'speaking' : null } |
+  { 'thinking' : null } |
+  { 'resting' : null } |
+  { 'exploring' : null } |
+  { 'listening' : null } |
+  { 'reacting' : null };
+export type ComponentAction = { 'resume' : null } |
+  { 'minimize' : null } |
+  { 'save' : null } |
+  { 'dismiss' : null } |
+  { 'expand' : null };
+export interface ComponentDescriptor {
+  'direction' : [] | [Array<[string, string]>],
+  'exploration' : [] | [Array<[string, string]>],
+  'dataPayload' : Array<[string, string]>,
+  'confirmation' : [] | [Array<[string, string]>],
+  'componentKind' : string,
+}
 export type ConfigureWeeklyChallengeResult = { 'ok' : null } |
   { 'err' : VisitorError };
 export type ConfirmFoundingSeatResult = { 'ok' : bigint } |
   { 'err' : GovernanceError };
+export type ConnectionOpResult = { 'ok' : ExternalConnectionId } |
+  { 'err' : ConnectionResult };
+export type ConnectionResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type ConnectionStatus = { 'revoked' : null } |
+  { 'pending' : null } |
+  { 'connected' : null };
+export interface ConnectionTestOutcome {
+  'status' : bigint,
+  'code' : string,
+  'summary' : string,
+  'message' : string,
+  'succeeded' : boolean,
+}
+export type ConnectionTestResult = { 'failed' : { 'message' : string } } |
+  { 'succeeded' : { 'message' : string } };
+export interface ConsentRecord {
+  'aiUseAllowed' : boolean,
+  'recordedAt' : Timestamp,
+  'recordedBy' : Principal,
+  'scope' : string,
+  'speakerName' : [] | [string],
+  'consentGiven' : boolean,
+}
 export interface Constitution {
   'id' : ConstitutionId,
   'active' : boolean,
@@ -284,10 +748,15 @@ export interface Constitution {
   'templateKey' : string,
   'version' : bigint,
   'timestamp' : Timestamp,
-  'ratifications' : [] | [Array<PlanRatification>],
+  'ratifications' : [] | [Array<ConstitutionRatification>],
   'rules' : GovernanceRuleSet,
 }
 export type ConstitutionId = bigint;
+export interface ConstitutionRatification {
+  'ratifiedAt' : Timestamp,
+  'constitutionVersion' : bigint,
+  'authority' : Principal,
+}
 export interface ConstitutionVersion {
   'id' : ConstitutionVersionId,
   'nation' : NationId,
@@ -322,6 +791,112 @@ export type ContributionType = { 'acceptedChallengeOrCorrection' : null } |
   { 'sourceVerificationCitationCorrection' : null } |
   { 'undripAnalysis' : null } |
   { 'legalLegislativeResearch' : null };
+export type ControlWord = { 'notNow' : null } |
+  { 'goBack' : null } |
+  { 'next' : null } |
+  { 'skip' : null } |
+  { 'stop' : null } |
+  { 'whereWereWe' : null } |
+  { 'letsDoSomethingElse' : null } |
+  { 'saveForLater' : null } |
+  { 'decideLater' : null };
+export interface Conversation {
+  'id' : ConversationId,
+  'title' : string,
+  'participants' : Array<Principal>,
+  'nation' : NationId,
+  'kind' : ConversationKind,
+  'timestamp' : Timestamp,
+  'readMarkers' : Array<ReadMarker>,
+  'project' : [] | [ProjectId],
+}
+export type ConversationContext = { 'personal' : null } |
+  { 'visitor' : null } |
+  { 'projection' : null } |
+  { 'exhibition' : null };
+export interface ConversationGrounding {
+  'contextSummary' : string,
+  'recentTurns' : Array<GroundingTurn>,
+  'relevantMemory' : Array<MemoryEntry>,
+}
+export type ConversationId = bigint;
+export type ConversationKind = { 'group' : null } |
+  { 'direct' : null };
+export type ConversationListResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'success' : Array<SidekickConversation> };
+export type ConversationOwnership = { 'owned' : null } |
+  { 'notFound' : null } |
+  { 'notOwned' : null };
+export type ConversationResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : SidekickConversation };
+export interface ConversationResume {
+  'interruptedWorkflowPrompt' : [] | [string],
+  'hasResume' : boolean,
+  'recentTurns' : Array<ConversationTurn>,
+  'summaries' : Array<string>,
+  'interruptedWorkflowCapability' : [] | [string],
+}
+export interface ConversationSummary {
+  'turnCount' : bigint,
+  'owner' : Principal,
+  'summary' : string,
+  'updatedAt' : Timestamp,
+  'conversationId' : SidekickConversationId,
+  'lastTurnId' : [] | [SidekickTurnId],
+}
+export type ConversationSummaryResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : [] | [ConversationSummary] };
+export interface ConversationSummary__1 {
+  'lastMessageId' : [] | [MessageId],
+  'conversation' : Conversation,
+  'unreadCount' : bigint,
+}
+export interface ConversationSummary__2 {
+  'id' : MemoryEntryId,
+  'createdAt' : Timestamp,
+  'summary' : string,
+  'updatedAt' : Timestamp,
+}
+export interface ConversationTurn {
+  'id' : SidekickTurnId,
+  'answerSource' : AnswerSource,
+  'owner' : Principal,
+  'text' : string,
+  'fallbackReason' : FallbackReason,
+  'components' : Array<ComponentDescriptor>,
+  'conversationId' : bigint,
+  'intent' : string,
+  'timestamp' : Timestamp,
+  'speaker' : SidekickSpeaker,
+  'proposedActions' : Array<ProposedAction>,
+}
+export type ConversationTurnsResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : Array<ConversationTurn> };
+export interface ConversationalDocumentInput {
+  'title' : string,
+  'content' : ExternalBlob,
+  'nation' : [] | [bigint],
+  'contentType' : string,
+  'body' : string,
+  'rows' : [] | [Array<Array<string>>],
+}
+export interface ConversationalOnboardingPlan {
+  'kind' : OnboardingKind,
+  'path' : OnboardingPath,
+  'steps' : Array<OnboardingStepRequirement>,
+  'prompt' : string,
+}
 export interface CopilotAnswer {
   'nation' : NationId,
   'question' : string,
@@ -335,6 +910,16 @@ export interface CopilotSource {
   'referenceId' : bigint,
   'sourceKind' : string,
 }
+export interface CorrectionEvent {
+  'at' : Timestamp,
+  'by' : Principal,
+  'previousMeaning' : string,
+  'previousTranslation' : string,
+  'note' : string,
+  'previousClassification' : LanguageClassification,
+  'previousTerm' : string,
+  'previousStatus' : LanguageEntryStatus,
+}
 export interface CouncilMember {
   'councilMemberDisplayLabel' : string,
   'councilMember' : Principal,
@@ -345,12 +930,34 @@ export type CreatePipelineItemResult = { 'ok' : PipelineItemId } |
   { 'err' : DiscoveryError };
 export type CreateProposalFromItemResult = { 'ok' : ProposalId } |
   { 'err' : DiscoveryError };
+export interface CredentialView {
+  'maskedHint' : string,
+  'stored' : boolean,
+  'rotatedAt' : [] | [Timestamp],
+  'setAt' : [] | [Timestamp],
+}
 export type DecisionKind = { 'nationProposal' : NationProposalId } |
   { 'governanceProposal' : GovernanceProposalId };
 export type DeleteFileResult = { 'ok' : null } |
   { 'err' : FileError };
 export type DeleteFolderResult = { 'ok' : null } |
   { 'err' : FileError };
+export type DeliveryChannel = { 'link' : null } |
+  { 'email' : null };
+export interface DeliveryOutcome {
+  'shareToken' : string,
+  'emailError' : [] | [string],
+  'emailSent' : boolean,
+  'channel' : DeliveryChannel,
+}
+export type DeliveryStatus = { 'scheduled' : null } |
+  { 'emailed' : null } |
+  { 'cancelled' : null } |
+  { 'deliveredInApp' : null } |
+  { 'snoozed' : null } |
+  { 'dismissed' : null } |
+  { 'heldForQuietHours' : null } |
+  { 'failed' : string };
 export type DepartureKind = { 'voluntaryDeparture' : null } |
   { 'constitutionalRemoval' : null } |
   { 'suspension' : null } |
@@ -365,6 +972,17 @@ export interface DesignatedSuccessor {
   'position' : AuthorityPositionId,
   'successorDisplayLabel' : string,
 }
+export interface DiagramEdge {
+  'toNode' : string,
+  'fromNode' : string,
+  'edgeLabel' : [] | [string],
+}
+export interface DiagramNode { 'nodeLabel' : string, 'nodeId' : string }
+export interface DiagramVisual {
+  'title' : string,
+  'edges' : Array<DiagramEdge>,
+  'nodes' : Array<DiagramNode>,
+}
 export interface DirectoryEntry {
   'title' : string,
   'kind' : DirectoryEntryKind,
@@ -374,6 +992,8 @@ export interface DirectoryEntry {
 }
 export type DirectoryEntryKind = { 'community' : null } |
   { 'opportunity' : null };
+export type DisclosureResult = { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
 export type DiscoveryError = { 'missingTitle' : null } |
   { 'notAuthorized' : null } |
   { 'bodyTooLong' : null } |
@@ -387,6 +1007,16 @@ export type DiscoveryError = { 'missingTitle' : null } |
   { 'notCommunityMember' : null } |
   { 'unknownIntroduction' : null } |
   { 'invalidIntroductionState' : null };
+export interface DiscoveryObservation {
+  'id' : DiscoveryObservationId,
+  'subject' : Principal,
+  'createdAt' : Timestamp,
+  'recordedBy' : Principal,
+  'observation' : string,
+  'sessionId' : [] | [ExhibitionSessionId],
+  'confidence' : bigint,
+}
+export type DiscoveryObservationId = bigint;
 export interface DiscoverySubmission {
   'id' : SubmissionId,
   'body' : string,
@@ -397,6 +1027,10 @@ export interface DiscoverySubmission {
   'category' : string,
   'visibility' : SubmissionVisibility,
   'classification' : SubmissionClassification,
+}
+export interface DiscoveryView {
+  'expertise' : Array<PublishedExpertise>,
+  'profile' : NetworkNationProfile,
 }
 export interface DiscussionPost {
   'id' : DiscussionPostId,
@@ -445,6 +1079,29 @@ export interface DissolutionTally {
   'votesAbstain' : bigint,
   'votesInFavor' : bigint,
 }
+export interface DocumentVisual { 'title' : string, 'body' : string }
+export interface Draft {
+  'id' : DraftId,
+  'nation' : bigint,
+  'owner' : Principal,
+  'fields' : Array<[string, string]>,
+  'updatedAt' : Timestamp,
+  'lifecycle' : DraftLifecycle,
+  'revision' : bigint,
+  'capabilityKey' : string,
+}
+export type DraftId = bigint;
+export type DraftLifecycle = { 'executed' : null } |
+  { 'confirmed' : null } |
+  { 'draft' : null };
+export type DraftResult = { 'invalid' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string, 'draft' : Draft } };
+export type DueNotice = { 'scheduledItem' : ScheduledItem } |
+  { 'objectiveCheckIn' : RecurringObjective };
+export type DueNoticeRef = { 'scheduledItem' : ScheduledItemId } |
+  { 'objectiveCheckIn' : ObjectiveId };
 export type EligibilityRestriction = { 'inactivity' : null } |
   { 'notAdmitted' : null } |
   { 'waitingPeriod' : null };
@@ -541,7 +1198,86 @@ export type ExecutionStatus = { 'pendingAuthorization' : null } |
   { 'executed' : null } |
   { 'timelocked' : null } |
   { 'paused' : null };
+export type ExhibitionModeAction = { 'resume' : null } |
+  { 'stop' : null } |
+  { 'start' : string } |
+  { 'pause' : null };
+export type ExhibitionResult = { 'invalid' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface ExhibitionSession {
+  'id' : ExhibitionSessionId,
+  'startedAt' : Timestamp,
+  'context' : string,
+  'owner' : Principal,
+  'endedAt' : [] | [Timestamp],
+  'activeVisitor' : [] | [VisitorTransitionId],
+  'state' : ExhibitionSessionState,
+}
+export type ExhibitionSessionId = bigint;
+export type ExhibitionSessionState = { 'closed' : null } |
+  { 'open' : null } |
+  { 'paused' : null };
+export interface ExhibitionTurnContext { 'recentExchanges' : string }
+export interface ExpertiseCorrection {
+  'id' : ExpertiseCorrectionId,
+  'member' : Principal,
+  'nation' : NationId,
+  'kind' : ExpertiseCorrectionKind,
+  'note' : [] | [string],
+  'labelText' : string,
+  'timestamp' : Timestamp,
+  'correctedBy' : Principal,
+}
+export type ExpertiseCorrectionId = bigint;
+export type ExpertiseCorrectionKind = { 'corrected' : null } |
+  { 'removed' : null };
+export interface ExpertiseEntry {
+  'id' : ExpertiseEntryId,
+  'provenance' : ExpertiseProvenance,
+  'member' : Principal,
+  'nation' : NationId,
+  'labelText' : string,
+  'credentialReference' : [] | [string],
+  'timestamp' : Timestamp,
+}
+export type ExpertiseEntryId = bigint;
+export type ExpertiseProvenance = { 'verified' : null } |
+  { 'selfReported' : null } |
+  { 'aiSuggested' : null };
+export interface Explanation {
+  'title' : string,
+  'body' : string,
+  'topicKey' : string,
+}
+export interface ExternalAiDisclosure {
+  'acknowledgedAt' : [] | [Timestamp],
+  'disclosureText' : string,
+  'acknowledged' : boolean,
+}
 export type ExternalBlob = Uint8Array;
+export interface ExternalConnection {
+  'id' : ExternalConnectionId,
+  'status' : ConnectionStatus,
+  'displayName' : string,
+  'owner' : Principal,
+  'providerKey' : string,
+  'connectedAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'grantedScopes' : Array<string>,
+}
+export type ExternalConnectionId = bigint;
+export interface ExternalData {
+  'content' : string,
+  'providerKey' : string,
+  'dataOnly' : boolean,
+}
+export type FallbackReason = { 'providerError' : null } |
+  { 'noCredential' : null } |
+  { 'none' : null } |
+  { 'quotaReached' : null } |
+  { 'emergencyShutdown' : null };
 export interface FileAttachment {
   'id' : FileAttachmentId,
   'nation' : NationId,
@@ -570,6 +1306,43 @@ export type FileError = { 'crossNationAccess' : null } |
   { 'unknownNation' : null } |
   { 'sampleReadOnly' : null } |
   { 'duplicateName' : null };
+export interface Finding {
+  'id' : FindingId,
+  'title' : string,
+  'suggestions' : Array<LabelSuggestion>,
+  'owner' : Principal,
+  'timestamp' : Timestamp,
+  'capture' : CaptureId,
+  'verifiedLabels' : Array<string>,
+}
+export type FindingId = bigint;
+export interface FormField {
+  'value' : string,
+  'fieldLabel' : string,
+  'name' : string,
+  'required' : boolean,
+  'fieldType' : FormFieldType,
+}
+export type FormFieldType = { 'date' : null } |
+  { 'text' : null } |
+  { 'select' : Array<string> } |
+  { 'email' : null } |
+  { 'number' : null } |
+  { 'longText' : null } |
+  { 'checkbox' : null } |
+  { 'dateTime' : null };
+export interface FormVisual {
+  'title' : string,
+  'recordKind' : string,
+  'fields' : Array<FormField>,
+  'recordId' : [] | [bigint],
+}
+export type FoundationalPrinciple = { 'connect' : null } |
+  { 'serve' : null } |
+  { 'evolve' : null } |
+  { 'discover' : null } |
+  { 'empower' : null } |
+  { 'protect' : null };
 export interface FoundingAppointment {
   'id' : bigint,
   'status' : FoundingAppointmentStatus,
@@ -587,6 +1360,32 @@ export type FoundingAppointmentStatus = { 'replaced' : null } |
   { 'pending' : null } |
   { 'accepted' : null } |
   { 'declined' : null };
+export interface FoundingInvitationLink {
+  'id' : bigint,
+  'status' : InvitationLinkStatus,
+  'token' : string,
+  'expiresAt' : Timestamp,
+  'nation' : NationId,
+  'appointmentLabel' : string,
+  'createdBy' : Principal,
+  'timestamp' : Timestamp,
+  'acceptedBy' : [] | [Principal],
+  'appointmentId' : bigint,
+}
+export interface FoundingInvitationSummary {
+  'nation' : NationId,
+  'acceptedLinks' : bigint,
+  'revokedLinks' : bigint,
+  'acceptedAppointments' : bigint,
+  'pendingAppointments' : bigint,
+  'totalAppointments' : bigint,
+  'activeLinks' : bigint,
+  'expiredLinks' : bigint,
+}
+export type FoundingInvitationSummaryResult = {
+    'ok' : FoundingInvitationSummary
+  } |
+  { 'err' : InvitationError };
 export interface FoundingSeatSummary {
   'status' : FoundingAppointmentStatus,
   'appointmentLabel' : string,
@@ -612,6 +1411,62 @@ export type FundingSupportType = { 'sponsorship' : null } |
   { 'investmentInterest' : null } |
   { 'strategicPartnership' : null } |
   { 'grantOrPhilanthropy' : null };
+export interface FutureConcept {
+  'id' : string,
+  'height' : [] | [bigint],
+  'model' : [] | [string],
+  'title' : string,
+  'contentType' : [] | [string],
+  'themeKey' : string,
+  'quality' : ImageQuality,
+  'currentFunctionality' : string,
+  'generatedAt' : [] | [Timestamp],
+  'generatedBy' : [] | [Principal],
+  'size' : string,
+  'byteSize' : [] | [bigint],
+  'description' : string,
+  'futureConcept' : boolean,
+  'imageSource' : [] | [FutureConceptImageSource],
+  'image' : [] | [ExternalBlob],
+  'width' : [] | [bigint],
+}
+export type FutureConceptImageSource = { 'generated' : null } |
+  { 'uploaded' : null };
+export type FutureConceptResult = { 'ok' : FutureConcept } |
+  { 'err' : ImageGenerationError };
+export interface FutureConceptUpload {
+  'height' : bigint,
+  'contentType' : string,
+  'byteSize' : bigint,
+  'image' : ExternalBlob,
+  'width' : bigint,
+}
+export interface GatewayResponse {
+  'model' : string,
+  'provider' : ProviderId,
+  'answerSource' : AnswerSource__1,
+  'text' : string,
+  'fallbackReason' : FallbackReason,
+  'quota' : InferenceQuotaStatus,
+  'metering' : InferenceMetering,
+}
+export interface GeneralInvitationLink {
+  'status' : InvitationLinkStatus,
+  'token' : string,
+  'nation' : NationId,
+  'createdBy' : Principal,
+  'timestamp' : Timestamp,
+}
+export interface GeneratedImage {
+  'model' : string,
+  'contentType' : string,
+  'quality' : ImageQuality,
+  'generatedAt' : Timestamp,
+  'size' : string,
+  'image' : [] | [ExternalBlob],
+  'bytes' : Uint8Array,
+  'imageId' : string,
+}
 export type GovernanceCapability = { 'view' : null } |
   { 'vote' : null } |
   { 'approve' : null } |
@@ -622,6 +1477,7 @@ export type GovernanceError = { 'setupCancelledRecoverable' : null } |
   { 'unknownConstitution' : null } |
   { 'notInFoundingSetup' : null } |
   { 'missingTitle' : null } |
+  { 'textTooLong' : bigint } |
   { 'notAuthorized' : null } |
   { 'alreadyVoted' : null } |
   { 'invalidTimelock' : null } |
@@ -633,6 +1489,7 @@ export type GovernanceError = { 'setupCancelledRecoverable' : null } |
   { 'unknownRole' : null } |
   { 'unknownExecutionRequest' : null } |
   { 'notNationMember' : null } |
+  { 'titleTooLong' : bigint } |
   { 'invalidRuleSet' : null } |
   { 'setupExpiredRecoverable' : null } |
   { 'proposalNotPassed' : null } |
@@ -640,6 +1497,7 @@ export type GovernanceError = { 'setupCancelledRecoverable' : null } |
   { 'delegationExpired' : null } |
   { 'notFoundingAuthority' : null } |
   { 'missingName' : null } |
+  { 'nameTooLong' : bigint } |
   { 'missingSummary' : null } |
   { 'conflictOfInterest' : null } |
   { 'unknownNation' : null } |
@@ -757,6 +1615,199 @@ export interface GovernanceRuleSet {
   'amendmentProcedure' : string,
   'approvalOutcomes' : Array<string>,
 }
+export interface GroundingTurn {
+  'text' : string,
+  'intent' : string,
+  'speaker' : SidekickSpeaker,
+}
+export interface HttpHeader { 'value' : string, 'name' : string }
+export interface HttpRequestResult {
+  'status' : bigint,
+  'body' : Uint8Array,
+  'headers' : Array<HttpHeader>,
+}
+export interface IdentityPrinciples {
+  'owner' : Principal,
+  'updatedAt' : Timestamp,
+  'additional' : Array<string>,
+  'foundational' : Array<FoundationalPrinciple>,
+}
+export interface ImageGenerationError {
+  'httpStatus' : [] | [bigint],
+  'kind' : ImageGenerationErrorKind,
+  'message' : string,
+}
+export type ImageGenerationErrorKind = { 'notAuthorized' : null } |
+  { 'other' : null } |
+  { 'contentRefused' : null } |
+  { 'disabled' : null } |
+  { 'invalidKey' : null } |
+  { 'modelUnavailable' : null } |
+  { 'quotaExceeded' : null } |
+  { 'limitReached' : null } |
+  { 'regionRestricted' : null };
+export type ImageGenerationResult = { 'ok' : GeneratedImage } |
+  { 'err' : ImageGenerationError };
+export interface ImageGenerationSettings {
+  'model' : string,
+  'visitorImagesEnabled' : boolean,
+  'checkedModel' : [] | [string],
+  'lastFailureReason' : [] | [string],
+  'enabled' : boolean,
+  'updatedAt' : [] | [Timestamp],
+  'lastCheck' : [] | [ConnectionTestResult],
+  'dailyCap' : bigint,
+  'lastCheckAt' : [] | [Timestamp],
+  'perSessionCap' : bigint,
+}
+export interface ImageGenerationSettingsInput {
+  'model' : string,
+  'visitorImagesEnabled' : boolean,
+  'enabled' : boolean,
+  'dailyCap' : bigint,
+  'perSessionCap' : bigint,
+}
+export type ImageQuality = { 'low' : null } |
+  { 'high' : null } |
+  { 'medium' : null };
+export type ImageSettingsResult = { 'ok' : ImageGenerationSettings } |
+  { 'err' : ImageGenerationError };
+export interface ImageUnderstandingAvailability {
+  'model' : [] | [string],
+  'provider' : [] | [ProviderId],
+  'available' : boolean,
+  'reason' : [] | [string],
+}
+export interface ImageUnderstandingRequest {
+  'prompt' : string,
+  'image' : CapturedImage,
+}
+export type ImageUnderstandingResult = {
+    'described' : { 'model' : string, 'provider' : ProviderId, 'text' : string }
+  } |
+  { 'denied' : { 'reason' : string } } |
+  { 'failed' : { 'reason' : string } } |
+  { 'unavailable' : { 'reason' : string } };
+export interface ImageUsageStatus {
+  'dailyRemaining' : bigint,
+  'visitorImagesEnabled' : boolean,
+  'sessionCap' : bigint,
+  'dailyUsed' : bigint,
+  'sessionUsed' : bigint,
+  'enabled' : boolean,
+  'dailyCap' : bigint,
+  'sessionRemaining' : bigint,
+}
+export interface ImageVisual {
+  'model' : [] | [string],
+  'title' : string,
+  'contentType' : [] | [string],
+  'conceptId' : [] | [string],
+  'futureConcept' : boolean,
+  'caption' : string,
+  'image' : [] | [ExternalBlob],
+  'attribution' : string,
+  'altText' : string,
+}
+export interface InferenceMetering {
+  'model' : string,
+  'source' : AnswerSource,
+  'estimatedCostMicros' : bigint,
+  'latencyMs' : bigint,
+  'completionTokens' : bigint,
+  'promptTokens' : bigint,
+}
+export interface InferenceQuotaSettings {
+  'perPersonTokenBudget' : bigint,
+  'perNationRequestLimit' : bigint,
+  'globalSpendingCapMicros' : bigint,
+  'perNationTokenBudget' : bigint,
+  'perPersonRequestLimit' : bigint,
+  'estimatedCostPerThousandTokensMicros' : bigint,
+}
+export interface InferenceQuotaStatus {
+  'globalCapMicros' : bigint,
+  'nationTokensUsed' : bigint,
+  'globalSpentMicros' : bigint,
+  'personTokensUsed' : bigint,
+  'globalCapReached' : boolean,
+  'personTokensRemaining' : bigint,
+  'nationRequestsUsed' : bigint,
+  'settings' : InferenceQuotaSettings,
+  'personRequestsRemaining' : bigint,
+  'personRequestsUsed' : bigint,
+}
+export type InferenceUsageId = bigint;
+export interface InferenceUsageRecord {
+  'id' : InferenceUsageId,
+  'nation' : bigint,
+  'owner' : Principal,
+  'metering' : InferenceMetering,
+  'timestamp' : Timestamp,
+  'capabilityKey' : string,
+}
+export type IntelligenceConfigResult = { 'failure' : { 'message' : string } } |
+  { 'invalid' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface IntelligenceConfigView {
+  'assignments' : Array<SurfaceAssignment>,
+  'updatedAt' : Timestamp,
+  'emergencyShutdown' : boolean,
+  'providers' : Array<ProviderConfigView>,
+}
+export interface IntelligenceConnectionStatus {
+  'model' : string,
+  'provider' : ProviderId,
+  'providerLabel' : string,
+  'message' : string,
+  'connected' : boolean,
+  'checkedAt' : Timestamp,
+  'activation' : ProviderActivationState,
+  'reason' : [] | [string],
+}
+export interface IntelligenceConnectionTests {
+  'realtime' : ConnectionTestOutcome,
+  'text' : ConnectionTestOutcome,
+}
+export interface IntelligenceDiagnostics {
+  'globalCapMicros' : bigint,
+  'textConnectivity' : ProviderActivationState,
+  'model' : string,
+  'realtimeCredentialStored' : boolean,
+  'perPersonTokenBudget' : bigint,
+  'globalSpentMicros' : bigint,
+  'voiceMinutesRemaining' : bigint,
+  'buildTimestamp' : Timestamp,
+  'provider' : ProviderId,
+  'providerLabel' : string,
+  'generatedAt' : Timestamp,
+  'lastFailureReason' : [] | [string],
+  'lastSessionState' : [] | [VoiceSessionState],
+  'realtimeProvider' : ProviderId,
+  'globalCapReached' : boolean,
+  'realtimeActivated' : boolean,
+  'lastVoiceError' : [] | [string],
+  'lastTestAt' : [] | [Timestamp],
+  'perPersonRequestLimit' : bigint,
+  'emergencyShutdown' : boolean,
+  'realtimeModel' : string,
+  'lastSessionId' : [] | [string],
+  'activation' : ProviderActivationState,
+  'voiceConnectivity' : ProviderActivationState,
+  'lastTest' : [] | [ConnectionTestResult],
+  'deployedVersion' : string,
+  'voiceSessionsRemaining' : bigint,
+  'realtimeProviderLabel' : string,
+}
+export type IntelligenceFrameworkResult = {
+    'invalid' : { 'message' : string }
+  } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type IntelligenceSurface = { 'sidekick' : null } |
+  { 'discovery' : null };
 export interface IntroductionRequest {
   'id' : IntroductionRequestId,
   'status' : IntroductionStatus,
@@ -771,6 +1822,127 @@ export type IntroductionRequestId = bigint;
 export type IntroductionStatus = { 'pending' : null } |
   { 'approved' : null } |
   { 'declined' : null };
+export interface Invitation {
+  'id' : InvitationId,
+  'status' : InvitationStatus,
+  'sendCount' : bigint,
+  'lastDelivery' : [] | [DeliveryChannel],
+  'token' : string,
+  'expiresAt' : Timestamp,
+  'appliedShareIds' : Array<ShareRecordId>,
+  'lastSentAt' : [] | [Timestamp],
+  'inviter' : Principal,
+  'createdAt' : Timestamp,
+  'requestedPermissions' : Array<WorkspacePermission>,
+  'message' : [] | [string],
+  'workspace' : [] | [NationId],
+  'exhibitionAccess' : boolean,
+  'acceptedAt' : [] | [Timestamp],
+  'acceptedBy' : [] | [Principal],
+  'purpose' : InvitationPurpose,
+  'revokedAt' : [] | [Timestamp],
+  'recipientLabel' : string,
+  'recipientEmail' : [] | [string],
+}
+export interface InvitationDraft {
+  'permissions' : Array<WorkspacePermission>,
+  'expiresInDays' : [] | [bigint],
+  'deliverByEmail' : boolean,
+  'message' : [] | [string],
+  'workspace' : [] | [NationId],
+  'exhibitionAccess' : [] | [boolean],
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : string,
+  'recipientEmail' : [] | [string],
+}
+export interface InvitationError {
+  'kind' : InvitationErrorKind,
+  'message' : string,
+}
+export type InvitationErrorKind = { 'invalidEmail' : null } |
+  { 'revoked' : null } |
+  { 'expired' : null } |
+  { 'notAuthorized' : null } |
+  { 'selfInvitation' : null } |
+  { 'invalidRecipient' : null } |
+  { 'notFound' : null } |
+  { 'invalidCode' : null } |
+  { 'notSignedIn' : null } |
+  { 'alreadyAccepted' : null } |
+  { 'workspaceNotFound' : null } |
+  { 'exhibitionAccessNotAllowed' : null } |
+  { 'resourceNotAvailable' : null };
+export type InvitationId = bigint;
+export type InvitationKind = { 'founding' : null } |
+  { 'membership' : null } |
+  { 'general' : null };
+export interface InvitationLinkOutcome {
+  'status' : InvitationLinkStatus,
+  'nation' : NationId,
+  'kind' : { 'founding' : null } |
+    { 'general' : null },
+  'canAccept' : boolean,
+  'nationName' : string,
+  'message' : string,
+}
+export type InvitationLinkResult = { 'ok' : InvitationLinkOutcome } |
+  { 'err' : GovernanceError };
+export type InvitationLinkStatus = { 'active' : null } |
+  { 'revoked' : null } |
+  { 'expired' : null } |
+  { 'accepted' : null };
+export interface InvitationMatch {
+  'detectedAt' : Timestamp,
+  'personName' : string,
+  'invitation' : InvitationRef,
+  'personId' : PersonId,
+  'acceptedBy' : [] | [Principal],
+  'matchKind' : InvitationMatchKind,
+}
+export type InvitationMatchKind = { 'possibleNameMatch' : null } |
+  { 'acceptedInvitation' : null };
+export type InvitationMatchListResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'success' : Array<InvitationMatch> };
+export interface InvitationPreview {
+  'permissions' : Array<WorkspacePermission>,
+  'expiresAt' : Timestamp,
+  'workspaceName' : [] | [string],
+  'sharesPrivateData' : boolean,
+  'deliveryChannel' : DeliveryChannel,
+  'emailSubject' : string,
+  'grantsAuthority' : boolean,
+  'emailAvailable' : boolean,
+  'summary' : string,
+  'workspace' : [] | [NationId],
+  'emailBody' : string,
+  'exhibitionAccess' : boolean,
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : string,
+  'recipientEmail' : [] | [string],
+}
+export type InvitationPreviewResult = { 'ok' : InvitationPreview } |
+  { 'err' : InvitationError };
+export interface InvitationPublicView {
+  'status' : InvitationStatus,
+  'permissions' : Array<WorkspacePermission>,
+  'expiresAt' : Timestamp,
+  'workspaceName' : [] | [string],
+  'message' : [] | [string],
+  'exhibitionAccess' : boolean,
+  'purpose' : InvitationPurpose,
+  'recipientLabel' : string,
+}
+export type InvitationPurpose = { 'introduction' : null } |
+  { 'workspaceCollaborator' : null };
+export interface InvitationRef { 'id' : bigint, 'kind' : InvitationKind }
+export type InvitationResult = { 'ok' : Invitation } |
+  { 'err' : InvitationError };
+export type InvitationStatus = { 'revoked' : null } |
+  { 'expired' : null } |
+  { 'pending' : null } |
+  { 'accepted' : null };
 export type IssueInvitationResult = { 'ok' : MembershipInvitationId } |
   { 'err' : GovernanceError };
 export interface JoinRequest {
@@ -794,6 +1966,319 @@ export type JoinRequestStatus = { 'pendingReview' : null } |
   { 'approved' : null } |
   { 'rejected' : null } |
   { 'withdrawn' : null };
+export type KinAvatarStyle = { 'air' : null } |
+  { 'fire' : null } |
+  { 'earth' : null } |
+  { 'water' : null };
+export type KinChatResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'success' : {
+      'model' : string,
+      'recordQuery' : RecordQueryOutcome,
+      'provider' : ProviderId,
+      'openApp' : [] | [AppOpenDirective],
+      'ambience' : [] | [Ambience],
+      'text' : string,
+      'toolResults' : Array<CapabilityToolResult>,
+      'visuals' : Array<VisualDescriptor>,
+      'visual' : [] | [StructuredVisual],
+    }
+  };
+export type KinConversationalStyle = { 'concise' : null } |
+  { 'detailed' : null } |
+  { 'conversational' : null } |
+  { 'reflective' : null } |
+  { 'balanced' : null };
+export type KinEnvironment = { 'ocean' : null } |
+  { 'desert' : null } |
+  { 'night' : null } |
+  { 'mountain' : null } |
+  { 'riverbank' : null } |
+  { 'meadow' : null } |
+  { 'forest' : null };
+export type KinError = { 'anonymous' : null } |
+  { 'invalidName' : string } |
+  { 'invalidRelationshipContext' : string };
+export interface KinLanguageMatch {
+  'meaning' : string,
+  'term' : string,
+  'dialect' : string,
+  'nationId' : LanguageNationId,
+  'entryId' : LanguageEntryId,
+  'language' : string,
+  'pronunciation' : [] | [string],
+  'translation' : string,
+  'durationSeconds' : bigint,
+  'recording' : [] | [ExternalBlob],
+  'classification' : LanguageClassification,
+}
+export type KinMicSensitivity = { 'reducedSensitivity' : null } |
+  { 'natural' : null } |
+  { 'exhibition' : null };
+export type KinOnboardingStatus = { 'notStarted' : null } |
+  { 'skipped' : null } |
+  { 'completed' : null };
+export interface KinPendingAction {
+  'id' : KinPendingActionId,
+  'expiresAt' : Timestamp,
+  'createdAt' : Timestamp,
+  'summary' : string,
+  'toolName' : string,
+}
+export type KinPendingActionId = bigint;
+export type KinPendingDecision = { 'expired' : null } |
+  { 'approved' : { 'message' : string, 'recordId' : [] | [bigint] } } |
+  { 'notFound' : null } |
+  { 'declined' : null } |
+  { 'failed' : string };
+export type KinPersonality = { 'calm' : null } |
+  { 'warm' : null } |
+  { 'playful' : null } |
+  { 'direct' : null } |
+  { 'curious' : null };
+export interface KinRelevance {
+  'nextSteps' : Array<string>,
+  'whyItMatters' : string,
+}
+export type KinResult = { 'ok' : KinSettings } |
+  { 'err' : KinError };
+export interface KinSettings {
+  'personality' : KinPersonality,
+  'conversationalStyle' : KinConversationalStyle,
+  'micSensitivity' : KinMicSensitivity,
+  'firstPerson' : boolean,
+  'voice' : KinVoice,
+  'name' : string,
+  'updatedAt' : [] | [Timestamp],
+  'relationshipContext' : string,
+  'onboarding' : KinOnboardingStatus,
+  'environment' : KinEnvironment,
+  'pushToTalk' : boolean,
+  'avatar' : KinAvatarStyle,
+}
+export interface KinSettingsUpdate {
+  'personality' : [] | [KinPersonality],
+  'conversationalStyle' : [] | [KinConversationalStyle],
+  'micSensitivity' : [] | [KinMicSensitivity],
+  'firstPerson' : [] | [boolean],
+  'voice' : [] | [KinVoice],
+  'name' : [] | [string],
+  'relationshipContext' : [] | [string],
+  'environment' : [] | [KinEnvironment],
+  'pushToTalk' : [] | [boolean],
+  'avatar' : [] | [KinAvatarStyle],
+}
+export type KinVoice = { 'ash' : null } |
+  { 'shimmer' : null } |
+  { 'marin' : null } |
+  { 'alloy' : null } |
+  { 'verse' : null } |
+  { 'echo' : null } |
+  { 'cedar' : null } |
+  { 'coral' : null } |
+  { 'sage' : null } |
+  { 'ballad' : null };
+export interface KinVoiceOption {
+  'id' : string,
+  'displayName' : string,
+  'voice' : KinVoice,
+  'description' : string,
+}
+export interface KnowledgeConsent {
+  'transcriptRetention' : boolean,
+  'updatedAt' : Timestamp,
+  'knowledgeExtraction' : boolean,
+}
+export type KnowledgeConsentResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : KnowledgeConsent };
+export interface KnowledgeExport {
+  'owner' : Principal,
+  'packets' : Array<KnowledgePacket>,
+  'exportedAt' : Timestamp,
+  'transcripts' : Array<Transcript>,
+}
+export interface KnowledgeExportDocument {
+  'body' : string,
+  'renderedAt' : Timestamp,
+  'format' : KnowledgeExportFormat,
+}
+export type KnowledgeExportFormat = { 'humanReadable' : null } |
+  { 'structured' : null };
+export type KnowledgeExportResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : KnowledgeExportDocument };
+export type KnowledgeExtractResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'packetId' : KnowledgePacketId } };
+export type KnowledgeLabel = { 'verified' : null } |
+  { 'userConfirmed' : null } |
+  { 'aiInferred' : null };
+export interface KnowledgePacket {
+  'id' : KnowledgePacketId,
+  'topic' : string,
+  'active' : boolean,
+  'content' : string,
+  'source' : KnowledgeSource,
+  'owner' : Principal,
+  'createdAt' : Timestamp,
+  'labelText' : KnowledgeLabel,
+  'updatedAt' : Timestamp,
+  'privacy' : KnowledgePrivacy,
+  'visibility' : KnowledgeVisibility,
+}
+export type KnowledgePacketId = bigint;
+export type KnowledgePrivacy = { 'private' : null } |
+  { 'restricted' : null } |
+  { 'discoverable' : null };
+export type KnowledgeResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface KnowledgeSource {
+  'messageId' : [] | [TranscriptMessageId],
+  'extractedAt' : Timestamp,
+  'sessionId' : string,
+  'transcriptId' : [] | [TranscriptId],
+}
+export type KnowledgeVisibility = { 'nation' : bigint } |
+  { 'personal' : null };
+export interface LabelSuggestion {
+  'status' : SuggestionStatus,
+  'suggestedLabel' : string,
+  'correctedLabel' : [] | [string],
+}
+export type LanguageAccessLevel = { 'public' : null } |
+  { 'communityOnly' : null } |
+  { 'private' : null } |
+  { 'restricted' : Array<Principal> };
+export type LanguageClassification = { 'verified' : null } |
+  { 'corrected' : null } |
+  { 'aiGenerated' : null } |
+  { 'contributed' : null };
+export interface LanguageConsentInput {
+  'aiUseAllowed' : boolean,
+  'scope' : string,
+  'speakerName' : [] | [string],
+  'consentGiven' : boolean,
+}
+export interface LanguageCorrectionInput {
+  'meaning' : string,
+  'note' : string,
+  'term' : string,
+  'translation' : string,
+}
+export interface LanguageEntry {
+  'id' : LanguageEntryId,
+  'accessLevel' : LanguageAccessLevel,
+  'status' : LanguageEntryStatus,
+  'consent' : ConsentRecord,
+  'meaning' : string,
+  'createdAt' : Timestamp,
+  'term' : string,
+  'dialect' : string,
+  'nationId' : LanguageNationId,
+  'language' : string,
+  'correctionHistory' : Array<CorrectionEvent>,
+  'pronunciation' : [] | [string],
+  'updatedAt' : Timestamp,
+  'translation' : string,
+  'durationSeconds' : bigint,
+  'notes' : string,
+  'sizeBytes' : bigint,
+  'recording' : [] | [ExternalBlob],
+  'classification' : LanguageClassification,
+  'contributor' : Principal,
+}
+export interface LanguageEntryFilter {
+  'dialect' : [] | [string],
+  'language' : [] | [string],
+  'classification' : [] | [LanguageClassification],
+}
+export type LanguageEntryId = bigint;
+export interface LanguageEntryInput {
+  'accessLevel' : LanguageAccessLevel,
+  'consent' : LanguageConsentInput,
+  'meaning' : string,
+  'term' : string,
+  'dialect' : string,
+  'nationId' : LanguageNationId,
+  'language' : string,
+  'pronunciation' : [] | [string],
+  'translation' : string,
+  'durationSeconds' : bigint,
+  'notes' : string,
+  'sizeBytes' : bigint,
+  'recording' : [] | [ExternalBlob],
+  'classification' : LanguageClassification,
+}
+export type LanguageEntryStatus = { 'pendingReview' : null } |
+  { 'approved' : null } |
+  { 'restricted' : null } |
+  { 'withdrawn' : null };
+export interface LanguageEntryUpdate {
+  'accessLevel' : LanguageAccessLevel,
+  'consent' : LanguageConsentInput,
+  'meaning' : string,
+  'term' : string,
+  'dialect' : string,
+  'language' : string,
+  'pronunciation' : [] | [string],
+  'translation' : string,
+  'durationSeconds' : bigint,
+  'notes' : string,
+  'sizeBytes' : bigint,
+  'recording' : [] | [ExternalBlob],
+}
+export type LanguageError = { 'consentRequired' : null } |
+  { 'invalidState' : string } |
+  { 'notAuthorized' : string } |
+  { 'invalidInput' : string } |
+  { 'notMember' : null } |
+  { 'notFound' : null } |
+  { 'limitExceeded' : string } |
+  { 'notSignedIn' : null };
+export interface LanguageLimits {
+  'maxStorageBytes' : bigint,
+  'maxRecordingBytes' : bigint,
+  'maxRecordingSeconds' : bigint,
+}
+export type LanguageNationId = bigint;
+export type LanguageResult = { 'ok' : LanguageEntry } |
+  { 'err' : LanguageError };
+export type LanguageResult_1 = { 'ok' : LanguageLimits } |
+  { 'err' : LanguageError };
+export type LanguageResult_2 = { 'ok' : Array<LanguageEntry> } |
+  { 'err' : LanguageError };
+export type LanguageResult_3 = { 'ok' : SavedVocabularyItem } |
+  { 'err' : LanguageError };
+export type LanguageResult_4 = { 'ok' : boolean } |
+  { 'err' : LanguageError };
+export type LanguageResult_5 = { 'ok' : Array<KinLanguageMatch> } |
+  { 'err' : LanguageError };
+export type LanguageResult_6 = { 'ok' : Array<SavedVocabularyItem> } |
+  { 'err' : LanguageError };
+export type LanguageResult_7 = { 'ok' : Array<NationLanguageSummary> } |
+  { 'err' : LanguageError };
+export type LanguageResult_8 = { 'ok' : Array<CorrectionEvent> } |
+  { 'err' : LanguageError };
+export interface LaunchProgress {
+  'nation' : NationId,
+  'requiredAuthorities' : bigint,
+  'callerSeat' : [] | [FoundingSeatSummary],
+  'pendingActivation' : boolean,
+  'canResume' : boolean,
+  'currentStep' : LaunchStep,
+  'acceptedAuthorities' : bigint,
+  'blockedReason' : string,
+  'nextStep' : [] | [LaunchStep],
+  'lifecycleState' : NationLifecycleState,
+}
+export type LaunchProgressResult = { 'ok' : LaunchProgress } |
+  { 'err' : GovernanceError };
 export interface LaunchStatus {
   'nation' : NationId,
   'requiredAuthorities' : bigint,
@@ -806,6 +2291,13 @@ export interface LaunchStatus {
   'setupStatus' : FoundingSetupStatus,
   'lifecycleState' : NationLifecycleState,
 }
+export type LaunchStep = { 'nationCreated' : null } |
+  { 'active' : null } |
+  { 'pendingActivation' : null } |
+  { 'foundingSeatRecorded' : null } |
+  { 'constitutionSaved' : null } |
+  { 'seatConfirmed' : null } |
+  { 'registered' : null };
 export interface Lead {
   'id' : LeadId,
   'status' : LeadStatus,
@@ -839,7 +2331,8 @@ export type LeadError = { 'invalidEmail' : null } |
   { 'missingOrganization' : null } |
   { 'unknownLead' : null } |
   { 'missingEmail' : null } |
-  { 'missingName' : null };
+  { 'missingName' : null } |
+  { 'rateLimited' : RateLimitRefusal };
 export type LeadId = bigint;
 export interface LeadList {
   'pathway' : LeadPathway,
@@ -856,6 +2349,8 @@ export type LeadStatus = { 'new' : null } |
   { 'contacted' : null } |
   { 'interested' : null } |
   { 'converted' : null };
+export type LegislativeInitiativeActivation = { 'activated' : null } |
+  { 'notActivated' : null };
 export type LifecycleError = { 'alreadyArchived' : null } |
   { 'obligationsNotReviewed' : null } |
   { 'invalidLifecycleTransition' : null } |
@@ -882,6 +2377,96 @@ export type LifecycleError = { 'alreadyArchived' : null } |
   { 'unknownDeparture' : null } |
   { 'missingReason' : null } |
   { 'selfApproval' : null };
+export type LivingProfileCategory = { 'decision' : null } |
+  { 'interest' : null } |
+  { 'relationship' : null } |
+  { 'challenge' : null } |
+  { 'mission' : null } |
+  { 'objective' : null } |
+  { 'values' : null } |
+  { 'ambition' : null } |
+  { 'profession' : null } |
+  { 'preference' : null } |
+  { 'expertise' : null } |
+  { 'identity' : null } |
+  { 'organization' : null } |
+  { 'project' : null };
+export interface LivingProfileCorrection {
+  'id' : MemoryEntryId,
+  'newValue' : string,
+  'previousValue' : string,
+  'timestamp' : Timestamp,
+}
+export interface LivingProfileFactView {
+  'id' : bigint,
+  'status' : ProfileFactStatus,
+  'active' : boolean,
+  'consent' : boolean,
+  'value' : string,
+  'source' : MemorySource,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'privacy' : KnowledgePrivacy,
+  'corrections' : Array<LivingProfileCorrection>,
+  'category' : LivingProfileCategory,
+}
+export interface LivingProfileSnapshot {
+  'memoryEntries' : Array<MemoryEntry>,
+  'owner' : Principal,
+  'generatedAt' : Timestamp,
+  'principles' : IdentityPrinciples,
+}
+export interface LivingWindow {
+  'nation' : bigint,
+  'displayName' : string,
+  'hasUnsavedChanges' : boolean,
+  'fields' : Array<WindowField>,
+  'updatedAt' : Timestamp,
+  'route' : string,
+  'capabilityKey' : string,
+}
+export type MapFocus = { 'region' : string } |
+  { 'center' : { 'lat' : number, 'lng' : number, 'zoom' : bigint } } |
+  { 'fitPoints' : null };
+export interface MapPoint {
+  'lat' : number,
+  'lng' : number,
+  'pointLabel' : string,
+  'detail' : [] | [string],
+}
+export interface MapRegion {
+  'emphasis' : RegionEmphasis,
+  'code' : [] | [string],
+  'name' : string,
+  'parent' : [] | [string],
+}
+export interface MapVisual {
+  'focus' : MapFocus,
+  'title' : string,
+  'regions' : Array<MapRegion>,
+  'points' : Array<MapPoint>,
+}
+export interface MatchCriteria {
+  'region' : [] | [string],
+  'interest' : [] | [string],
+  'role' : [] | [string],
+  'term' : [] | [string],
+  'skill' : [] | [string],
+  'availability' : [] | [string],
+}
+export type MatchKind = { 'member' : null } |
+  { 'team' : null } |
+  { 'organization' : null };
+export interface MatchResult {
+  'member' : [] | [Principal],
+  'title' : string,
+  'kind' : MatchKind,
+  'explanation' : string,
+  'referenceId' : bigint,
+  'sharedTags' : Array<string>,
+  'score' : bigint,
+  'aiSuggested' : boolean,
+}
 export interface MemberAdmission {
   'id' : MemberAdmissionId,
   'member' : Principal,
@@ -891,6 +2476,24 @@ export interface MemberAdmission {
   'timestamp' : Timestamp,
 }
 export type MemberAdmissionId = bigint;
+export interface MemberAffiliation {
+  'id' : MemberAffiliationId,
+  'member' : Principal,
+  'organizationName' : string,
+  'nation' : NationId,
+  'timestamp' : Timestamp,
+  'roleLabel' : string,
+}
+export type MemberAffiliationId = bigint;
+export interface MemberAvailability {
+  'id' : MemberAvailabilityId,
+  'member' : Principal,
+  'nation' : NationId,
+  'hoursPerWeek' : [] | [bigint],
+  'timestamp' : Timestamp,
+  'availabilityLabel' : string,
+}
+export type MemberAvailabilityId = bigint;
 export interface MemberDeparture {
   'id' : MemberDepartureId,
   'appealReference' : [] | [AppealId],
@@ -916,6 +2519,67 @@ export interface MembershipVotingConfig {
   'approvalThresholdPercent' : bigint,
   'quorumPercent' : bigint,
   'votingModel' : string,
+}
+export interface MemoryEntry {
+  'id' : MemoryEntryId,
+  'active' : boolean,
+  'content' : string,
+  'source' : MemorySource,
+  'owner' : Principal,
+  'kind' : MemoryKind,
+  'createdAt' : Timestamp,
+  'scopeId' : bigint,
+  'scope' : MemoryScope,
+  'updatedAt' : Timestamp,
+}
+export type MemoryEntryId = bigint;
+export interface MemoryExport {
+  'owner' : Principal,
+  'exportedAt' : Timestamp,
+  'entries' : Array<MemoryEntry>,
+}
+export type MemoryKind = { 'workflow' : null } |
+  { 'relationship' : null } |
+  { 'preference' : null } |
+  { 'correction' : null } |
+  { 'expertise' : null } |
+  { 'unfinishedWork' : null } |
+  { 'project' : null };
+export type MemoryResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type MemoryScope = { 'nation' : null } |
+  { 'personal' : null } |
+  { 'organization' : null };
+export type MemorySource = { 'verified' : null } |
+  { 'suggested' : null } |
+  { 'userProvided' : null };
+export interface Message {
+  'id' : MessageId,
+  'nation' : NationId,
+  'body' : string,
+  'conversation' : ConversationId,
+  'sender' : Principal,
+  'timestamp' : Timestamp,
+}
+export type MessageId = bigint;
+export interface MeteringSummary {
+  'globalCapMicros' : bigint,
+  'globalSpentMicros' : bigint,
+  'organizationEstimatedCostMicros' : bigint,
+  'voice' : VoiceMetering,
+  'organizationTokensRemaining' : bigint,
+  'organizationTokens' : bigint,
+  'personRequests' : bigint,
+  'personTokens' : bigint,
+  'globalCapReached' : boolean,
+  'personTokensRemaining' : bigint,
+  'emergencyShutdown' : boolean,
+  'personRequestsRemaining' : bigint,
+  'organizationRequestsRemaining' : bigint,
+  'organizationRequests' : bigint,
+  'personEstimatedCostMicros' : bigint,
 }
 export type ModerateCommentResult = { 'ok' : null } |
   { 'err' : VisitorError };
@@ -969,6 +2633,13 @@ export interface NationFolder {
 }
 export type NationFolderId = bigint;
 export type NationId = bigint;
+export interface NationLanguageSummary {
+  'entryCount' : bigint,
+  'languages' : Array<string>,
+  'canReview' : boolean,
+  'nationName' : string,
+  'nationId' : LanguageNationId,
+}
 export interface NationLauncherConfig {
   'region' : string,
   'theme' : NationTheme,
@@ -1012,6 +2683,13 @@ export type NationProposalStatus = { 'open' : null } |
   { 'withdrawn' : null } |
   { 'draft' : null } |
   { 'passed' : null };
+export type NationSwitchRefusal = { 'notAuthorized' : null } |
+  { 'notSignedIn' : null } |
+  { 'unknownNation' : null };
+export type NationSwitchResult = {
+    'success' : { 'nation' : Nation, 'message' : string }
+  } |
+  { 'refused' : { 'message' : string, 'reason' : NationSwitchRefusal } };
 export interface NationTheme {
   'themeKey' : string,
   'wallpaperKey' : string,
@@ -1045,6 +2723,9 @@ export interface NationWorkspaceView {
   'workspace' : [] | [Workspace],
   'membershipVoting' : MembershipVotingConfig,
 }
+export type NeedTarget = { 'research' : string } |
+  { 'task' : TaskId } |
+  { 'project' : ProjectId };
 export interface NetworkActivityEntry {
   'id' : ActivityEntryId,
   'kind' : ActivityKind,
@@ -1061,11 +2742,135 @@ export interface NetworkNationProfile {
   'timestamp' : Timestamp,
   'collaborationInterests' : Array<string>,
 }
+export interface NextAction {
+  'labelText' : string,
+  'readOnly' : boolean,
+  'capabilityKey' : string,
+  'reason' : string,
+}
+export interface Note {
+  'id' : NoteId,
+  'title' : string,
+  'owner' : Principal,
+  'body' : string,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'clientRequestId' : string,
+}
+export type NoteId = bigint;
+export interface NoteInput { 'title' : string, 'body' : string }
+export interface NoteUpdate { 'title' : [] | [string], 'body' : [] | [string] }
+export interface ObjectiveCheckIn {
+  'at' : Timestamp,
+  'id' : CheckInId,
+  'owner' : Principal,
+  'note' : string,
+  'clientRequestId' : string,
+  'progress' : [] | [bigint],
+  'objectiveId' : ObjectiveId,
+}
+export type ObjectiveId = bigint;
+export type ObjectiveState = { 'active' : null } |
+  { 'cancelled' : null };
 export interface ObligationsReview {
   'note' : string,
   'outstandingObligations' : Array<string>,
   'reviewedAt' : Timestamp,
   'reviewedBy' : Principal,
+}
+export interface OnboardingAnswer {
+  'id' : OnboardingAnswerId,
+  'stepKey' : string,
+  'answerValue' : string,
+  'session' : OnboardingSessionId,
+  'timestamp' : Timestamp,
+}
+export type OnboardingAnswerId = bigint;
+export type OnboardingKind = { 'nonprofit' : null } |
+  { 'nation' : null } |
+  { 'team' : null } |
+  { 'community' : null } |
+  { 'business' : null } |
+  { 'individual' : null } |
+  { 'cooperative' : null };
+export type OnboardingPath = { 'personalWorkspace' : null } |
+  { 'joinOrganization' : null } |
+  { 'establishOwn' : null };
+export type OnboardingResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface OnboardingSession {
+  'id' : OnboardingSessionId,
+  'owner' : Principal,
+  'kind' : OnboardingKind,
+  'path' : OnboardingPath,
+  'steps' : Array<OnboardingStep>,
+  'currentStep' : bigint,
+  'timestamp' : Timestamp,
+  'resumeToken' : string,
+}
+export type OnboardingSessionId = bigint;
+export interface OnboardingStep {
+  'status' : OnboardingStepStatus,
+  'title' : string,
+  'stepKey' : string,
+}
+export interface OnboardingStepRequirement {
+  'title' : string,
+  'optional' : boolean,
+  'mandatory' : boolean,
+  'stepKey' : string,
+}
+export type OnboardingStepStatus = { 'pending' : null } |
+  { 'skipped' : null } |
+  { 'completed' : null } |
+  { 'deferred' : null };
+export type OpenLivingWindowResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : LivingWindow };
+export interface OrgFieldDefinition {
+  'key' : OrgFieldKey,
+  'requiredForLaunch' : boolean,
+  'title' : string,
+  'description' : string,
+  'argName' : string,
+}
+export type OrgFieldKey = { 'region' : null } |
+  { 'theme' : null } |
+  { 'orgType' : null } |
+  { 'mission' : null } |
+  { 'name' : null } |
+  { 'voting' : null } |
+  { 'membership' : null } |
+  { 'applications' : null } |
+  { 'governanceModelKey' : null };
+export type OrgType = { 'nonprofit' : null } |
+  { 'nation' : null } |
+  { 'custom' : string } |
+  { 'team' : null } |
+  { 'community' : null } |
+  { 'business' : null } |
+  { 'cooperative' : null };
+export interface OrganizationFramework {
+  'id' : OrganizationFrameworkId,
+  'owner' : Principal,
+  'name' : string,
+  'createdAt' : Timestamp,
+  'scopeId' : bigint,
+  'updatedAt' : Timestamp,
+  'knowledgeTopics' : Array<string>,
+  'principles' : Array<string>,
+}
+export type OrganizationFrameworkId = bigint;
+export interface OrganizationPrefill {
+  'orgType' : OrgType,
+  'mission' : [] | [string],
+  'name' : [] | [string],
+  'voting' : [] | [string],
+  'membership' : [] | [string],
+  'governance' : [] | [string],
 }
 export type OrganizationType = { 'nonProfitOrCharity' : null } |
   { 'enterprise' : null } |
@@ -1089,6 +2894,87 @@ export interface ParticipationTrendPoint {
   'impressions' : bigint,
   'comments' : bigint,
 }
+export type PeopleActionResult = {
+    'needsClarification' : { 'message' : string }
+  } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type PeopleListResult = { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : Array<PersonRecord> };
+export interface PeopleSuggestion {
+  'id' : PeopleSuggestionId,
+  'context' : string,
+  'existingPersonId' : [] | [PersonId],
+  'name' : string,
+  'createdAt' : Timestamp,
+  'surface' : SuggestionSurface,
+  'conversationId' : [] | [bigint],
+  'reason' : string,
+}
+export type PeopleSuggestionId = bigint;
+export type PeopleSuggestionListResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'success' : Array<PeopleSuggestion> };
+export type PermissionCheckOutcome = { 'allowed' : null } |
+  { 'denied' : null };
+export interface PermissionContract {
+  'requiresConfirmation' : boolean,
+  'scope' : string,
+  'permissionKey' : string,
+}
+export type PersonId = bigint;
+export interface PersonInput {
+  'status' : [] | [PersonStatus],
+  'linkedObjectives' : Array<string>,
+  'context' : string,
+  'name' : string,
+  'notes' : string,
+}
+export interface PersonRecord {
+  'id' : PersonId,
+  'status' : PersonStatus,
+  'linkedObjectives' : Array<string>,
+  'context' : string,
+  'name' : string,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'notes' : string,
+  'linkedInvitation' : [] | [InvitationRef],
+  'linkedPrincipal' : [] | [Principal],
+}
+export type PersonResult = { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : PersonRecord };
+export type PersonStatus = { 'selfIdentifiedUser' : null } |
+  { 'invited' : null } |
+  { 'confirmedConnection' : null } |
+  { 'mentioned' : null } |
+  { 'organizationMember' : null };
+export interface PersonUsageSummary {
+  'requestLimit' : bigint,
+  'person' : Principal,
+  'tokenBudget' : bigint,
+  'tokens' : bigint,
+  'requests' : bigint,
+  'estimatedSpendMicros' : bigint,
+}
+export interface PersonalContext {
+  'principal' : Principal,
+  'activeNation' : [] | [NationId],
+  'profile' : PersonalProfile,
+}
+export type PersonalContextResult = {
+    'registrationRequired' : { 'reason' : string }
+  } |
+  { 'anonymous' : null } |
+  { 'ready' : PersonalContext };
+export interface PersonalProfile {
+  'principal' : Principal,
+  'createdAt' : Timestamp,
+}
 export interface PersonalRecordExport {
   'member' : Principal,
   'censusEntries' : Array<CensusEntry>,
@@ -1097,6 +2983,30 @@ export interface PersonalRecordExport {
   'admission' : [] | [MemberAdmission],
   'recordedVotes' : Array<RecordedVote>,
   'departures' : Array<MemberDeparture>,
+}
+export interface PersonalTask {
+  'id' : PersonalTaskId,
+  'completedAt' : [] | [Timestamp],
+  'title' : string,
+  'owner' : Principal,
+  'done' : boolean,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'clientRequestId' : string,
+  'notes' : string,
+  'dueAt' : [] | [Timestamp],
+}
+export type PersonalTaskId = bigint;
+export interface PersonalTaskInput {
+  'title' : string,
+  'notes' : string,
+  'dueAt' : [] | [Timestamp],
+}
+export interface PersonalTaskUpdate {
+  'title' : [] | [string],
+  'notes' : [] | [string],
+  'clearDueAt' : boolean,
+  'dueAt' : [] | [Timestamp],
 }
 export interface PipelineInteraction {
   'id' : bigint,
@@ -1142,6 +3052,66 @@ export interface PrivacySettings {
   'treasuryVisible' : boolean,
   'discussionsVisible' : boolean,
 }
+export type PrivacyUpdateError = { 'notFound' : null } |
+  { 'notOwner' : null };
+export type PrivacyUpdateResult = { 'ok' : KnowledgePrivacy } |
+  { 'err' : PrivacyUpdateError };
+export type ProductivityError = { 'notAllowed' : string } |
+  { 'invalidInput' : string } |
+  { 'anonymous' : null } |
+  { 'notFound' : null };
+export interface ProfileFact {
+  'id' : ProfileFactId,
+  'status' : ProfileFactStatus,
+  'consent' : boolean,
+  'value' : string,
+  'source' : ProfileFactSource,
+  'owner' : Principal,
+  'kind' : ProfileFactKind,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+}
+export type ProfileFactId = bigint;
+export type ProfileFactKind = { 'decision' : null } |
+  { 'interest' : null } |
+  { 'challenge' : null } |
+  { 'mission' : null } |
+  { 'objective' : null } |
+  { 'goal' : null } |
+  { 'values' : null } |
+  { 'profession' : null } |
+  { 'preference' : null } |
+  { 'expertise' : null } |
+  { 'identity' : null } |
+  { 'organization' : null };
+export type ProfileFactSource = { 'suggested' : null } |
+  { 'userProvided' : null } |
+  { 'confirmed' : null };
+export type ProfileFactStatus = { 'active' : null } |
+  { 'replaced' : { 'replacedAt' : Timestamp, 'replacedBy' : [] | [bigint] } };
+export interface Project {
+  'id' : ProjectId,
+  'title' : string,
+  'members' : Array<Principal>,
+  'nation' : NationId,
+  'contextNote' : string,
+  'owner' : Principal,
+  'description' : string,
+  'timestamp' : Timestamp,
+}
+export interface ProjectHistory {
+  'id' : ProjectHistoryId,
+  'completedAt' : Timestamp,
+  'title' : string,
+  'participants' : Array<Principal>,
+  'nation' : NationId,
+  'summary' : string,
+  'timestamp' : Timestamp,
+  'project' : ProjectId,
+}
+export type ProjectHistoryId = bigint;
+export type ProjectId = bigint;
+export interface ProjectView { 'tasks' : Array<Task>, 'project' : Project }
 export type ProposalCategory = { 'grantsAndRewards' : null } |
   { 'platformDevelopment' : null } |
   { 'technicalUpgrade' : null } |
@@ -1173,6 +3143,28 @@ export interface ProposalView {
   'proposer' : Principal,
   'openTimestamp' : Timestamp,
 }
+export interface ProposedAction {
+  'result' : ActionExecutionResult,
+  'confirmationState' : ActionConfirmationState,
+  'description' : string,
+  'readOnly' : boolean,
+  'arguments' : Array<[string, string]>,
+  'capabilityKey' : string,
+}
+export type ProviderActivationState = { 'active' : null } |
+  { 'inactive' : null } |
+  { 'unconfigured' : null };
+export interface ProviderConfigView {
+  'model' : string,
+  'credential' : CredentialView,
+  'provider' : ProviderId,
+  'activation' : ProviderActivationState,
+  'statusLabel' : string,
+  'lastTest' : [] | [ConnectionTestResult],
+}
+export type ProviderId = { 'openAI' : null } |
+  { 'caffeineInference' : null } |
+  { 'anthropic' : null };
 export interface PublicComment {
   'id' : CommentId,
   'displayName' : [] | [string],
@@ -1183,10 +3175,212 @@ export interface PublicComment {
   'sessionId' : VisitorSessionId,
   'reported' : boolean,
 }
+export interface PublicFormLimitSettings {
+  'overallLimit' : bigint,
+  'windowNanos' : bigint,
+  'perSenderLimit' : bigint,
+}
+export interface PublishedExpertise {
+  'id' : PublishedExpertiseId,
+  'member' : [] | [Principal],
+  'nation' : NationId,
+  'published' : boolean,
+  'labelText' : string,
+  'description' : string,
+  'timestamp' : Timestamp,
+}
+export type PublishedExpertiseId = bigint;
+export interface QuietHours {
+  'timezoneOffsetMinutes' : bigint,
+  'enabled' : boolean,
+  'updatedAt' : [] | [Timestamp],
+  'endMinute' : bigint,
+  'startMinute' : bigint,
+}
+export interface QuietHoursInput {
+  'timezoneOffsetMinutes' : bigint,
+  'enabled' : boolean,
+  'endMinute' : bigint,
+  'startMinute' : bigint,
+}
+export interface RateLimitRefusal {
+  'scope' : RateLimitScope,
+  'message' : string,
+  'retryAfterNanos' : bigint,
+}
+export type RateLimitScope = { 'sender' : null } |
+  { 'overall' : null };
 export type RatifyAmendmentResult = { 'ok' : ConstitutionVersionId } |
   { 'err' : LifecycleError };
 export type RatifySuccessionPlanResult = { 'ok' : null } |
   { 'err' : LifecycleError };
+export interface ReadMarker {
+  'participant' : Principal,
+  'timestamp' : Timestamp,
+  'lastReadMessageId' : MessageId,
+}
+export interface RealtimeContinuity {
+  'memoryEntries' : Array<MemoryEntry>,
+  'recentTurns' : Array<ConversationTurn>,
+  'summaries' : Array<string>,
+  'conversationId' : [] | [bigint],
+  'memoryFacts' : Array<ProfileFact>,
+  'rollingSummary' : [] | [string],
+  'visitContext' : [] | [VisitContext],
+  'historyAvailable' : boolean,
+}
+export type RealtimeErrorClearResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface RealtimeExchange {
+  'model' : string,
+  'userText' : string,
+  'assistantText' : string,
+}
+export type RealtimeExchangeResult = {
+    'needsClarification' : { 'message' : string }
+  } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export interface RealtimeFailure {
+  'httpStatus' : bigint,
+  'providerErrorCode' : string,
+  'providerErrorMessage' : string,
+  'summary' : string,
+}
+export type RealtimeFailureKind = { 'credentialRejected' : null } |
+  { 'providerError' : null } |
+  { 'unreachable' : null } |
+  { 'missingClientSecret' : null } |
+  { 'notFound' : null } |
+  { 'billingExhausted' : null } |
+  { 'rejected' : null } |
+  { 'geographicRestriction' : null } |
+  { 'authenticationFailed' : null } |
+  { 'rateLimited' : null } |
+  { 'networkFailure' : null } |
+  { 'applicationError' : null };
+export interface RealtimeImageSupport {
+  'model' : string,
+  'imageInput' : boolean,
+}
+export type RealtimeNoiseReduction = { 'nearField' : null } |
+  { 'farField' : null };
+export type RealtimeProviderAssignmentResult = {
+    'invalid' : { 'message' : string }
+  } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'assignment' : SurfaceAssignment, 'message' : string } };
+export interface RealtimeProviderResolution {
+  'activated' : boolean,
+  'usable' : boolean,
+  'assignedProvider' : ProviderId,
+  'resolvedProvider' : ProviderId,
+  'credentialStored' : boolean,
+  'reason' : [] | [string],
+}
+export type RealtimeSessionConsentResult = {
+    'granted' : RealtimeSessionGrant
+  } |
+  { 'failed' : RealtimeFailure } |
+  { 'refused' : { 'message' : string, 'reason' : RealtimeSessionRefusal } };
+export interface RealtimeSessionGrant {
+  'model' : string,
+  'expiresAt' : Timestamp,
+  'provider' : ProviderId,
+  'voice' : string,
+  'pushToTalkTuning' : RealtimeVoiceTuning,
+  'remainingSpendMicros' : bigint,
+  'callsUrl' : string,
+  'handsFreeTuning' : RealtimeVoiceTuning,
+  'remainingSessions' : bigint,
+  'sessionId' : string,
+  'remainingMinutes' : bigint,
+  'startsInPushToTalk' : boolean,
+  'clientSecret' : string,
+}
+export type RealtimeSessionRefusal = { 'externalAiConsentRequired' : null } |
+  { 'emergencyShutdown' : null } |
+  { 'providerNotConfigured' : null } |
+  { 'allowanceExhausted' : null };
+export type RealtimeSessionResult = { 'granted' : RealtimeSessionGrant } |
+  { 'failed' : RealtimeFailure } |
+  { 'refused' : { 'message' : string, 'reason' : RealtimeVoiceRefusal } };
+export type RealtimeToolRefusal = { 'permissionDenied' : null } |
+  { 'unknownCapability' : null } |
+  { 'notSignedIn' : null };
+export interface RealtimeToolResult {
+  'openApp' : [] | [AppOpenDirective],
+  'ambience' : [] | [Ambience],
+  'name' : string,
+  'proposedAction' : [] | [ProposedAction],
+  'resultText' : string,
+  'executed' : boolean,
+  'outcome' : [] | [ActionOutcome],
+  'refusal' : [] | [RealtimeToolRefusal],
+  'visual' : [] | [StructuredVisual],
+}
+export type RealtimeTurnDetection = {
+    'semanticVad' : { 'eagerness' : SemanticVadEagerness }
+  } |
+  {
+    'serverVad' : {
+      'prefixPaddingMs' : bigint,
+      'threshold' : number,
+      'silenceDurationMs' : bigint,
+    }
+  } |
+  { 'disabled' : null };
+export type RealtimeVoiceConnectionState = { 'notConfigured' : null } |
+  { 'shutdown' : null } |
+  { 'error' : null } |
+  { 'connected' : null } |
+  { 'allowanceExhausted' : null };
+export interface RealtimeVoiceModelOption {
+  'model' : string,
+  'labelText' : string,
+}
+export type RealtimeVoiceRefusal = { 'externalAiConsentRequired' : null } |
+  { 'emergencyShutdown' : null } |
+  { 'providerNotConfigured' : null } |
+  { 'allowanceExhausted' : null };
+export type RealtimeVoiceResult = { 'granted' : RealtimeVoiceSession } |
+  { 'refused' : { 'message' : string, 'reason' : RealtimeVoiceRefusal } };
+export interface RealtimeVoiceSelection { 'model' : string, 'voice' : string }
+export interface RealtimeVoiceSession {
+  'ephemeralToken' : string,
+  'model' : string,
+  'expiresAt' : Timestamp,
+  'provider' : ProviderId,
+  'voice' : string,
+  'remainingSpendMicros' : bigint,
+  'remainingSessions' : bigint,
+  'sessionId' : string,
+  'remainingMinutes' : bigint,
+}
+export interface RealtimeVoiceStatus {
+  'sessionsRemaining' : bigint,
+  'model' : string,
+  'provider' : ProviderId,
+  'providerLabel' : string,
+  'voice' : string,
+  'lastSessionState' : [] | [VoiceSessionState],
+  'spendRemainingMicros' : bigint,
+  'state' : RealtimeVoiceConnectionState,
+  'checkedAt' : Timestamp,
+  'lastSessionId' : [] | [string],
+  'lastError' : [] | [string],
+  'minutesRemaining' : bigint,
+  'statusLabel' : string,
+}
+export interface RealtimeVoiceTuning {
+  'interruptResponse' : boolean,
+  'noiseReduction' : [] | [RealtimeNoiseReduction],
+  'audioRoute' : AudioRoute,
+  'turnDetection' : RealtimeTurnDetection,
+  'pushToTalk' : boolean,
+  'createResponse' : boolean,
+}
 export interface Recommendation {
   'title' : string,
   'kind' : RecommendationKind,
@@ -1199,12 +3393,21 @@ export type RecommendationKind = { 'relevantProposal' : null } |
   { 'sharedObjective' : null } |
   { 'suggestedNextStep' : null } |
   { 'collaborationPartner' : null };
+export interface Recommendation__1 {
+  'title' : string,
+  'capabilityKey' : string,
+  'reason' : string,
+}
 export type RecordAuthorityTermEventResult = { 'ok' : AuthorityTermEventId } |
   { 'err' : LifecycleError };
 export type RecordCensusResult = { 'ok' : CensusEntryId } |
   { 'err' : GovernanceError };
 export type RecordImpressionResult = { 'ok' : ChallengeImpressionId } |
   { 'err' : VisitorError };
+export type RecordQueryOutcome = { 'notQueried' : null } |
+  { 'denied' : null } |
+  { 'empty' : null } |
+  { 'returned' : null };
 export interface RecordedVote {
   'id' : RecordedVoteId,
   'decision' : DecisionKind,
@@ -1219,12 +3422,142 @@ export interface RecoveryTrustee {
   'trustee' : Principal,
   'trusteeDisplayLabel' : string,
 }
+export interface RecurringObjective {
+  'id' : ObjectiveId,
+  'status' : DeliveryStatus,
+  'title' : string,
+  'deliveredAt' : [] | [Timestamp],
+  'lastFiredAt' : [] | [Timestamp],
+  'owner' : Principal,
+  'createdAt' : Timestamp,
+  'emailOptIn' : boolean,
+  'checkInPending' : boolean,
+  'updatedAt' : Timestamp,
+  'state' : ObjectiveState,
+  'clientRequestId' : string,
+  'details' : string,
+  'nextCheckInAt' : Timestamp,
+  'cadence' : Cadence,
+}
+export interface RecurringObjectiveInput {
+  'title' : string,
+  'emailOptIn' : boolean,
+  'details' : string,
+  'cadence' : Cadence,
+  'firstCheckInAt' : Timestamp,
+}
+export interface RecurringObjectiveUpdate {
+  'title' : [] | [string],
+  'emailOptIn' : [] | [boolean],
+  'details' : [] | [string],
+  'nextCheckInAt' : [] | [Timestamp],
+  'cadence' : [] | [Cadence],
+}
+export type ReferralCodeResult = { 'ok' : { 'code' : string } } |
+  { 'err' : InvitationError };
+export interface ReferralConversion {
+  'invitationId' : [] | [InvitationId],
+  'recipient' : Principal,
+  'acceptedAt' : Timestamp,
+}
+export interface ReferralConversions {
+  'count' : bigint,
+  'acceptedRecipients' : Array<ReferralConversion>,
+}
+export interface Reflection {
+  'id' : ReflectionId,
+  'resolved' : boolean,
+  'subject' : Principal,
+  'kind' : ReflectionKind,
+  'createdAt' : Timestamp,
+  'text' : string,
+  'resolvedAt' : [] | [Timestamp],
+}
+export type ReflectionId = bigint;
+export type ReflectionKind = { 'clarification' : null } |
+  { 'correction' : null } |
+  { 'confirmation' : null };
+export type RegionEmphasis = { 'secondary' : null } |
+  { 'primary' : null };
+export type RegisterCallerResult = {
+    'ok' : { 'alreadyRegistered' : boolean }
+  } |
+  { 'err' : GovernanceError };
+export interface Relationship {
+  'id' : RelationshipId,
+  'memberA' : Principal,
+  'memberB' : Principal,
+  'nation' : NationId,
+  'contextNote' : string,
+  'kind' : RelationshipKind,
+  'timestamp' : Timestamp,
+  'confirmedByA' : boolean,
+  'confirmedByB' : boolean,
+}
+export type RelationshipId = bigint;
+export type RelationshipKind = { 'mentor' : null } |
+  { 'collaborator' : null } |
+  { 'colleague' : null };
+export type RelativeTimeResolution = { 'resolved' : ResolvedTime } |
+  { 'unrecognized' : { 'expression' : string, 'message' : string } } |
+  {
+    'ambiguous' : {
+      'expression' : string,
+      'prompt' : string,
+      'candidates' : Array<ResolvedTime>,
+    }
+  };
 export type RenameFolderResult = { 'ok' : null } |
   { 'err' : FileError };
 export type ReportCommentResult = { 'ok' : CommentReportId } |
   { 'err' : VisitorError };
 export type RequestIntroductionResult = { 'ok' : IntroductionRequestId } |
   { 'err' : DiscoveryError };
+export interface ResearchCard {
+  'title' : string,
+  'kind' : ResearchCardKind,
+  'links' : Array<ResearchCardLink>,
+  'summary' : string,
+  'relevance' : [] | [KinRelevance],
+  'details' : Array<ResearchCardDetail>,
+  'citations' : Array<ResearchCitation>,
+  'cardId' : string,
+  'image' : [] | [ResearchCardImage],
+}
+export interface ResearchCardDetail { 'value' : string, 'detailLabel' : string }
+export interface ResearchCardImage {
+  'url' : string,
+  'sourceUrl' : string,
+  'attribution' : string,
+}
+export type ResearchCardKind = { 'map' : null } |
+  { 'person' : null } |
+  { 'chart' : null } |
+  { 'news' : null } |
+  { 'website' : null } |
+  { 'event' : null } |
+  { 'statistic' : null } |
+  { 'opportunity' : null } |
+  { 'organization' : null } |
+  { 'location' : null } |
+  { 'product' : null };
+export interface ResearchCardLink { 'url' : string, 'linkLabel' : string }
+export interface ResearchCardsVisual {
+  'title' : string,
+  'topic' : string,
+  'cards' : Array<ResearchCard>,
+}
+export interface ResearchCitation {
+  'url' : string,
+  'title' : string,
+  'index' : bigint,
+}
+export interface ResolvedTime {
+  'localDisplay' : string,
+  'utcNanos' : Timestamp,
+  'interpretation' : string,
+  'timeZone' : string,
+}
 export type RespondIntroductionResult = { 'ok' : IntroductionStatus } |
   { 'err' : DiscoveryError };
 export type RestoreEmergencySuspensionResult = { 'ok' : null } |
@@ -1233,9 +3566,93 @@ export type Result = { 'ok' : null } |
   { 'err' : string };
 export type Result_1 = { 'ok' : null } |
   { 'err' : Error };
-export interface Result__1 { 'hasMore' : boolean, 'rows' : Array<Array<Cell>> }
+export type Result__1 = { 'ok' : ScheduledItem } |
+  { 'err' : ProductivityError };
+export type Result__1_1 = { 'ok' : RecurringObjective } |
+  { 'err' : ProductivityError };
+export type Result__1_10 = { 'ok' : Array<PersonalTask> } |
+  { 'err' : ProductivityError };
+export type Result__1_11 = { 'ok' : Array<ObjectiveCheckIn> } |
+  { 'err' : ProductivityError };
+export type Result__1_12 = { 'ok' : Array<Note> } |
+  { 'err' : ProductivityError };
+export type Result__1_13 = { 'ok' : Array<DueNotice> } |
+  { 'err' : ProductivityError };
+export type Result__1_14 = { 'ok' : Array<ActivityEntry> } |
+  { 'err' : ProductivityError };
+export type Result__1_15 = { 'ok' : [] | [TimeZoneSetting] } |
+  { 'err' : ProductivityError };
+export type Result__1_16 = { 'ok' : null } |
+  { 'err' : ProductivityError };
+export type Result__1_17 = { 'ok' : ObjectiveCheckIn } |
+  { 'err' : ProductivityError };
+export type Result__1_18 = { 'ok' : DueNotice } |
+  { 'err' : ProductivityError };
+export type Result__1_2 = { 'ok' : PersonalTask } |
+  { 'err' : ProductivityError };
+export type Result__1_3 = { 'ok' : Note } |
+  { 'err' : ProductivityError };
+export type Result__1_4 = { 'ok' : TimeZoneUpdate } |
+  { 'err' : ProductivityError };
+export type Result__1_5 = { 'ok' : TimeZoneSetting } |
+  { 'err' : ProductivityError };
+export type Result__1_6 = { 'ok' : QuietHours } |
+  { 'err' : ProductivityError };
+export type Result__1_7 = { 'ok' : RelativeTimeResolution } |
+  { 'err' : ProductivityError };
+export type Result__1_8 = { 'ok' : Array<ScheduledItem> } |
+  { 'err' : ProductivityError };
+export type Result__1_9 = { 'ok' : Array<RecurringObjective> } |
+  { 'err' : ProductivityError };
+export interface Result__2 { 'hasMore' : boolean, 'rows' : Array<Array<Cell>> }
+export type ResumeConversationResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  {
+    'success' : {
+      'recentTurns' : Array<ConversationTurn>,
+      'conversation' : SidekickConversation,
+      'summary' : [] | [ConversationSummary],
+    }
+  };
 export type ResumeLaunchResult = { 'ok' : LaunchStatus } |
   { 'err' : GovernanceError };
+export interface RetentionConsent {
+  'transcriptRetention' : boolean,
+  'updatedAt' : Timestamp,
+  'memoryRetention' : boolean,
+  'knowledgeExtraction' : boolean,
+  'relationshipMemory' : boolean,
+}
+export type RetentionConsentResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : RetentionConsent };
+export interface RetentionDecision {
+  'extractKnowledge' : boolean,
+  'transcriptRetention' : boolean,
+  'buildSummary' : boolean,
+  'saveTurns' : boolean,
+  'learnProfile' : boolean,
+  'memoryRetention' : boolean,
+  'knowledgeExtraction' : boolean,
+  'learnPeople' : boolean,
+  'relationshipMemory' : boolean,
+}
+export type RetentionDecisionResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'success' : RetentionDecision };
+export type RetentionSwitch = { 'personalMemory' : null } |
+  { 'transcripts' : null } |
+  { 'knowledgeExtraction' : null } |
+  { 'relationshipMemory' : null };
+export type ReturnConversationResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : null } |
+  { 'recorded' : [] | [bigint] } |
+  { 'notOwned' : null };
 export interface ReturningVisitorActivity {
   'returningSessions' : bigint,
   'distinctSessions' : bigint,
@@ -1269,11 +3686,18 @@ export interface RolePermissionEntry {
   'roleLabel' : string,
   'capability' : string,
 }
+export type RollingSummaryResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'saved' : boolean, 'summary' : [] | [ConversationSummary] } };
 export interface RuleChange {
   'afterValue' : string,
   'beforeValue' : string,
   'fieldName' : string,
 }
+export type SaveAffiliationResult = { 'ok' : MemberAffiliationId } |
+  { 'err' : CollectiveError };
 export type SaveAmendmentProposalResult = { 'ok' : AmendmentProposalId } |
   { 'err' : LifecycleError };
 export type SaveAmendmentResult = { 'ok' : AmendmentId } |
@@ -1284,12 +3708,20 @@ export type SaveAttachmentResult = { 'ok' : FileAttachmentId } |
   { 'err' : FileError };
 export type SaveAuthorityPositionResult = { 'ok' : AuthorityPositionId } |
   { 'err' : LifecycleError };
+export type SaveAvailabilityResult = { 'ok' : MemberAvailabilityId } |
+  { 'err' : CollectiveError };
 export type SaveCollaborationProfileResult = { 'ok' : CollaborationProfileId } |
   { 'err' : DiscoveryError };
+export type SaveCollaborationRequestResult = { 'ok' : CollaborationRequestId } |
+  { 'err' : CollectiveError };
 export type SaveCommunityProfileResult = { 'ok' : CommunityId } |
   { 'err' : DiscoveryError };
 export type SaveConstitutionResult = { 'ok' : ConstitutionId } |
   { 'err' : GovernanceError };
+export type SaveConversationResult = { 'ok' : ConversationId } |
+  { 'err' : CollectiveError };
+export type SaveCorrectionResult = { 'ok' : ExpertiseCorrectionId } |
+  { 'err' : CollectiveError };
 export type SaveDiscussionPostResult = { 'ok' : DiscussionPostId } |
   { 'err' : SovereignError };
 export type SaveDissolutionResult = { 'ok' : DissolutionId } |
@@ -1298,6 +3730,8 @@ export type SaveEmergencySuspensionResult = { 'ok' : EmergencySuspensionId } |
   { 'err' : LifecycleError };
 export type SaveExecutionRequestResult = { 'ok' : ExecutionRequestId } |
   { 'err' : GovernanceError };
+export type SaveExpertiseResult = { 'ok' : ExpertiseEntryId } |
+  { 'err' : CollectiveError };
 export type SaveFileResult = { 'ok' : NationFileId } |
   { 'err' : FileError };
 export type SaveFolderResult = { 'ok' : NationFolderId } |
@@ -1314,14 +3748,90 @@ export type SaveNationThemeResult = { 'ok' : null } |
   { 'err' : SovereignError };
 export type SavePrivacySettingsResult = { 'ok' : null } |
   { 'err' : SovereignError };
+export type SaveProjectHistoryResult = { 'ok' : ProjectHistoryId } |
+  { 'err' : CollectiveError };
+export type SaveProjectResult = { 'ok' : ProjectId } |
+  { 'err' : CollectiveError };
+export type SavePublishedExpertiseResult = { 'ok' : PublishedExpertiseId } |
+  { 'err' : CollectiveError };
+export type SaveRelationshipResult = { 'ok' : RelationshipId } |
+  { 'err' : CollectiveError };
 export type SaveRoleAssignmentResult = { 'ok' : RoleAssignmentId } |
   { 'err' : GovernanceError };
 export type SaveRoleDelegationResult = { 'ok' : RoleDelegationId } |
   { 'err' : GovernanceError };
 export type SaveRoleResult = { 'ok' : GovernanceRoleId } |
   { 'err' : GovernanceError };
+export type SaveShareResult = { 'ok' : ShareRecordId } |
+  { 'err' : CollectiveError };
 export type SaveSuccessionPlanResult = { 'ok' : null } |
   { 'err' : LifecycleError };
+export type SaveTaskResult = { 'ok' : TaskId } |
+  { 'err' : CollectiveError };
+export type SaveVisualFileResult = { 'ok' : NationFileId } |
+  { 'err' : FileError };
+export type SaveVisualResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'success' : {
+      'fileId' : bigint,
+      'message' : string,
+      'folderId' : [] | [bigint],
+    }
+  };
+export type SavedVocabularyId = bigint;
+export interface SavedVocabularyInput {
+  'term' : string,
+  'entryId' : [] | [LanguageEntryId],
+  'language' : string,
+  'translation' : string,
+}
+export interface SavedVocabularyItem {
+  'id' : SavedVocabularyId,
+  'term' : string,
+  'entryId' : [] | [LanguageEntryId],
+  'language' : string,
+  'translation' : string,
+  'savedAt' : Timestamp,
+}
+export interface ScheduledItem {
+  'id' : ScheduledItemId,
+  'status' : DeliveryStatus,
+  'title' : string,
+  'deliveredAt' : [] | [Timestamp],
+  'owner' : Principal,
+  'kind' : ScheduledKind,
+  'createdAt' : Timestamp,
+  'emailOptIn' : boolean,
+  'endAt' : [] | [Timestamp],
+  'firedAt' : [] | [Timestamp],
+  'updatedAt' : Timestamp,
+  'clientRequestId' : string,
+  'fireAt' : Timestamp,
+  'details' : string,
+  'snoozeCount' : bigint,
+  'timeZone' : string,
+}
+export type ScheduledItemId = bigint;
+export interface ScheduledItemInput {
+  'title' : string,
+  'kind' : ScheduledKind,
+  'emailOptIn' : boolean,
+  'endAt' : [] | [Timestamp],
+  'fireAt' : Timestamp,
+  'details' : string,
+  'timeZone' : [] | [string],
+}
+export interface ScheduledItemUpdate {
+  'title' : [] | [string],
+  'emailOptIn' : [] | [boolean],
+  'endAt' : [] | [Timestamp],
+  'details' : [] | [string],
+}
+export type ScheduledKind = { 'alarm' : null } |
+  { 'appointment' : null } |
+  { 'reminder' : null };
 export interface SelectedApp {
   'status' : WorkspaceAppStatus,
   'oneLineDescription' : string,
@@ -1329,14 +3839,96 @@ export interface SelectedApp {
   'appKey' : string,
   'iconKey' : string,
 }
+export type SemanticVadEagerness = { 'low' : null } |
+  { 'auto' : null } |
+  { 'high' : null } |
+  { 'medium' : null };
+export type SendInvitationResult = {
+    'ok' : { 'invitation' : Invitation, 'delivery' : DeliveryOutcome }
+  } |
+  { 'err' : InvitationError };
+export type SendMessageResult = { 'ok' : MessageId } |
+  { 'err' : CollectiveError };
 export type SetNetworkOptInResult = { 'ok' : null } |
   { 'err' : SovereignError };
+export type ShareRecipientKind = { 'member' : Principal } |
+  { 'nation' : NationId } |
+  { 'team' : ProjectId };
+export interface ShareRecord {
+  'id' : ShareRecordId,
+  'revoked' : boolean,
+  'grantedBy' : Principal,
+  'nation' : NationId,
+  'resourceId' : bigint,
+  'recipient' : ShareRecipientKind,
+  'resourceKind' : ShareResourceKind,
+  'timestamp' : Timestamp,
+  'outcome' : PermissionCheckOutcome,
+  'reason' : string,
+}
+export type ShareRecordId = bigint;
+export type ShareResourceKind = { 'file' : null } |
+  { 'task' : null } |
+  { 'conversation' : null } |
+  { 'document' : null } |
+  { 'project' : null };
+export interface SharedWithMeItem {
+  'grantedBy' : Principal,
+  'nation' : NationId,
+  'resourceId' : bigint,
+  'shareId' : ShareRecordId,
+  'resourceKind' : ShareResourceKind,
+  'timestamp' : Timestamp,
+  'reason' : string,
+}
+export type SidekickConnectionState = { 'quotaReached' : null } |
+  { 'notConfigured' : null } |
+  { 'shutdown' : null } |
+  { 'error' : null } |
+  { 'connected' : null };
+export interface SidekickConnectionStatus {
+  'model' : string,
+  'tokensRemaining' : bigint,
+  'provider' : string,
+  'generatedAt' : Timestamp,
+  'tokensUsed' : bigint,
+  'lastFallbackReason' : FallbackReason,
+  'requestsUsed' : bigint,
+  'state' : SidekickConnectionState,
+  'lastAnswerSource' : AnswerSource,
+  'sessionId' : string,
+  'lastError' : string,
+  'requestsRemaining' : bigint,
+  'statusLabel' : string,
+}
+export interface SidekickConversation {
+  'id' : SidekickConversationId,
+  'title' : string,
+  'owner' : Principal,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+}
+export type SidekickConversationId = bigint;
+export type SidekickResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'needsConfirmation' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type SidekickSpeaker = { 'sidekick' : null } |
+  { 'user' : null };
+export type SidekickTurnId = bigint;
+export interface SovKnowledgeSection {
+  'title' : string,
+  'body' : string,
+  'sectionId' : string,
+}
 export type SovereignError = { 'missingGovernanceModel' : null } |
   { 'missingTitle' : null } |
   { 'notAuthorized' : null } |
   { 'bodyTooLong' : null } |
   { 'unknownThread' : null } |
   { 'notNationMember' : null } |
+  { 'titleTooLong' : null } |
   { 'unknownDocument' : null } |
   { 'unknownEvent' : null } |
   { 'unknownProposal' : null } |
@@ -1346,6 +3938,7 @@ export type SovereignError = { 'missingGovernanceModel' : null } |
   { 'missingBody' : null } |
   { 'unknownWorkspace' : null } |
   { 'missingName' : null } |
+  { 'nameTooLong' : null } |
   { 'unknownMember' : null } |
   { 'invalidTimeRange' : null } |
   { 'unknownNation' : null } |
@@ -1399,6 +3992,13 @@ export interface StakingView {
 }
 export type StartChallengeResult = { 'ok' : ChallengeStartId } |
   { 'err' : VisitorError };
+export interface StructuredVisual {
+  'provenance' : [] | [VisualProvenance],
+  'visualId' : string,
+  'content' : VisualContent,
+  'updatedAt' : Timestamp,
+  'revision' : bigint,
+}
 export type SubmissionClassification = { 'idea' : null } |
   { 'need' : null } |
   { 'feedback' : null } |
@@ -1431,6 +4031,59 @@ export interface SuccessionRecoveryPlan {
   'identityRecoveryProcedure' : string,
   'alternateAuthorities' : Array<AlternateAuthority>,
 }
+export interface SuggestedDefaults {
+  'theme' : NationTheme,
+  'templateKey' : string,
+  'selectedApps' : Array<SelectedApp>,
+  'membershipVoting' : MembershipVotingConfig,
+  'rules' : GovernanceRuleSet,
+  'governanceModelKey' : string,
+}
+export type SuggestionStatus = { 'suggested' : null } |
+  { 'rejected' : null } |
+  { 'accepted' : null } |
+  { 'corrected' : null };
+export type SuggestionSurface = { 'typed' : null } |
+  { 'voice' : null };
+export interface SurfaceAssignment {
+  'model' : string,
+  'provider' : ProviderId,
+  'surface' : IntelligenceSurface,
+}
+export interface SystemAwarenessReport {
+  'capabilities' : Array<AwareCapability>,
+  'generatedAt' : Timestamp,
+}
+export interface TableVisual {
+  'title' : string,
+  'rows' : Array<Array<string>>,
+  'headers' : Array<string>,
+}
+export interface Task {
+  'id' : TaskId,
+  'status' : TaskStatus,
+  'assignee' : Principal,
+  'title' : string,
+  'nation' : NationId,
+  'dueDate' : Timestamp,
+  'timestamp' : Timestamp,
+  'project' : ProjectId,
+}
+export type TaskId = bigint;
+export type TaskStatus = { 'done' : null } |
+  { 'open' : null } |
+  { 'inProgress' : null };
+export interface TimeZoneSetting {
+  'ianaName' : string,
+  'manualOverride' : boolean,
+  'updatedAt' : Timestamp,
+}
+export type TimeZoneSource = { 'deviceDetected' : null } |
+  { 'manual' : null };
+export interface TimeZoneUpdate {
+  'setting' : TimeZoneSetting,
+  'applied' : boolean,
+}
 export type Timestamp = bigint;
 export interface TokenAllocation {
   'releaseConditions' : string,
@@ -1444,6 +4097,60 @@ export interface TokenAllocation {
 export interface TokenomicsConfig {
   'allocations' : Array<TokenAllocation>,
   'maxSupply' : bigint,
+}
+export interface Transcript {
+  'id' : TranscriptId,
+  'nation' : bigint,
+  'messages' : Array<TranscriptMessage>,
+  'owner' : Principal,
+  'createdAt' : Timestamp,
+  'surface' : TranscriptSurface,
+  'updatedAt' : Timestamp,
+  'sessionId' : string,
+}
+export type TranscriptAppendResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'success' : {
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }
+  };
+export type TranscriptId = bigint;
+export interface TranscriptMessage {
+  'id' : TranscriptMessageId,
+  'text' : string,
+  'timestamp' : Timestamp,
+  'speaker' : SidekickSpeaker,
+}
+export type TranscriptMessageId = bigint;
+export interface TranscriptSearchHit {
+  'matches' : Array<TranscriptMessage>,
+  'transcript' : TranscriptSummary,
+}
+export type TranscriptSearchResult = { 'failure' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : { 'hits' : Array<TranscriptSearchHit> } };
+export interface TranscriptSummary {
+  'id' : TranscriptId,
+  'nation' : bigint,
+  'createdAt' : Timestamp,
+  'surface' : TranscriptSurface,
+  'updatedAt' : Timestamp,
+  'messageCount' : bigint,
+  'sessionId' : string,
+}
+export type TranscriptSurface = { 'realtime' : null } |
+  { 'sidekick' : null };
+export interface TransformationInput {
+  'context' : Uint8Array,
+  'response' : HttpRequestResult,
+}
+export interface TransformationOutput {
+  'status' : bigint,
+  'body' : Uint8Array,
+  'headers' : Array<HttpHeader>,
 }
 export type TreasuryCategory = { 'fundingReceived' : null } |
   { 'institutionalResearchContract' : null } |
@@ -1480,8 +4187,103 @@ export interface TreasuryTransaction {
   'amount' : bigint,
 }
 export type TreasuryTransactionId = bigint;
+export type TypographyMood = { 'ceremonial' : null } |
+  { 'calm' : null } |
+  { 'warm' : null } |
+  { 'energetic' : null } |
+  { 'reflective' : null };
+export interface UndripArticle {
+  'title' : string,
+  'fullText' : string,
+  'themes' : Array<UndripTheme>,
+  'articleNumber' : UndripArticleNumber,
+}
+export type UndripArticleNumber = bigint;
+export interface UndripAuthorizationRecord {
+  'id' : UndripAuthorizationStageId,
+  'stages' : Array<UndripAuthorizationStageRecord>,
+  'initiativeTitle' : string,
+  'owner' : Principal,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'activation' : LegislativeInitiativeActivation,
+}
+export type UndripAuthorizationStage = {
+    'collectiveGovernanceAuthorization' : null
+  } |
+  { 'formalCollectiveConsent' : null } |
+  { 'communityAuthorization' : null };
+export type UndripAuthorizationStageId = bigint;
+export interface UndripAuthorizationStageRecord {
+  'note' : [] | [string],
+  'recordedAt' : [] | [Timestamp],
+  'recordedBy' : [] | [Principal],
+  'stage' : UndripAuthorizationStage,
+  'state' : UndripAuthorizationStageState,
+}
+export type UndripAuthorizationStageState = { 'pending' : null } |
+  { 'complete' : null } |
+  { 'inProgress' : null };
+export interface UndripConversationalContext {
+  'active' : boolean,
+  'articles' : Array<UndripArticle>,
+}
+export interface UndripFramework {
+  'status' : UndripFrameworkStatus,
+  'owner' : Principal,
+  'authorizations' : Array<UndripAuthorizationRecord>,
+  'articles' : Array<UndripArticle>,
+  'updatedAt' : Timestamp,
+  'loadedAt' : [] | [Timestamp],
+}
+export type UndripFrameworkResult = { 'invalid' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type UndripFrameworkStatus = { 'active' : null } |
+  { 'loaded' : null } |
+  { 'notLoaded' : null };
+export type UndripTheme = { 'selfDetermination' : null } |
+  { 'other' : null } |
+  { 'sevenGenerationStewardship' : null } |
+  { 'economicSovereignty' : null } |
+  { 'traditionalGovernance' : null };
 export type UpdateLeadResult = { 'ok' : null } |
   { 'err' : LeadError };
+export interface UsageAllowance {
+  'requestLimit' : bigint,
+  'tokensRemaining' : bigint,
+  'resetsAt' : Timestamp,
+  'window' : UsageWindowKind,
+  'tokensUsed' : bigint,
+  'tokenBudget' : bigint,
+  'windowStart' : Timestamp,
+  'requestsUsed' : bigint,
+  'globalCapReached' : boolean,
+  'requestsRemaining' : bigint,
+  'estimatedSpendMicros' : bigint,
+}
+export type UsageLimitsResult = { 'ok' : UsageOverview } |
+  { 'err' : { 'notAuthorized' : null } | { 'invalidWindow' : string } };
+export interface UsageLimitsUpdate {
+  'window' : UsageWindowKind,
+  'settings' : InferenceQuotaSettings,
+}
+export interface UsageOverview {
+  'globalCapMicros' : bigint,
+  'globalSpentMicros' : bigint,
+  'people' : Array<PersonUsageSummary>,
+  'window' : UsageWindowKind,
+  'windowStart' : Timestamp,
+  'globalCapReached' : boolean,
+  'settings' : InferenceQuotaSettings,
+  'windowEnd' : Timestamp,
+  'globalTokens' : bigint,
+  'globalRequests' : bigint,
+}
+export type UsageWindowKind = { 'hours' : bigint } |
+  { 'monthly' : null } |
+  { 'daily' : null };
 export type UserRole = { 'admin' : null } |
   { 'user' : null } |
   { 'guest' : null };
@@ -1491,6 +4293,10 @@ export type Value = { 'int' : bigint } |
   { 'bool' : boolean } |
   { 'null' : null } |
   { 'text' : string };
+export interface VisitContext {
+  'recentExchanges' : string,
+  'visitSummary' : string,
+}
 export interface VisitorAnalytics {
   'completionRatePercent' : number,
   'returningVisitors' : ReturningVisitorActivity,
@@ -1499,6 +4305,43 @@ export interface VisitorAnalytics {
   'answerDistribution' : AnswerDistribution,
   'totals' : EngagementTotals,
   'conversion' : ParticipationConversion,
+}
+export interface VisitorCapabilityBoundary {
+  'owner' : Principal,
+  'allowedKeys' : Array<string>,
+  'enforced' : boolean,
+  'updatedAt' : Timestamp,
+}
+export interface VisitorCapabilityDecision {
+  'allowed' : boolean,
+  'reason' : string,
+}
+export type VisitorConsentState = { 'granted' : null } |
+  { 'notAsked' : null } |
+  { 'declined' : null };
+export interface VisitorConversationGrant {
+  'expiresAt' : bigint,
+  'session' : RealtimeSessionGrant,
+  'visitorSessionId' : string,
+}
+export type VisitorConversationResult = {
+    'granted' : VisitorConversationGrant
+  } |
+  {
+    'unavailable' : { 'message' : string, 'reason' : VisitorUnavailableReason }
+  };
+export interface VisitorConversationSettings {
+  'sessionLifetimeSeconds' : bigint,
+  'maxSessionsPerDay' : bigint,
+  'enabled' : boolean,
+  'maxConcurrentSessions' : bigint,
+}
+export interface VisitorConversationStatus {
+  'sessionsToday' : bigint,
+  'available' : boolean,
+  'settings' : VisitorConversationSettings,
+  'activeSessions' : bigint,
+  'reason' : [] | [VisitorUnavailableReason],
 }
 export type VisitorError = { 'unknownComment' : null } |
   { 'notAuthorized' : null } |
@@ -1509,7 +4352,98 @@ export type VisitorError = { 'unknownComment' : null } |
   { 'missingSessionId' : null } |
   { 'unknownOption' : null } |
   { 'alreadyReported' : null };
+export interface VisitorProfile {
+  'id' : VisitorProfileId,
+  'consent' : VisitorConsentState,
+  'suggestedFacts' : Array<[string, string]>,
+  'displayName' : [] | [string],
+  'owner' : Principal,
+  'confirmedFacts' : Array<[string, string]>,
+  'createdAt' : Timestamp,
+  'updatedAt' : Timestamp,
+  'transitionId' : VisitorTransitionId,
+  'sessionId' : ExhibitionSessionId,
+}
+export type VisitorProfileId = bigint;
 export type VisitorSessionId = string;
+export interface VisitorTransition {
+  'id' : VisitorTransitionId,
+  'startedAt' : Timestamp,
+  'endedAt' : [] | [Timestamp],
+  'sessionId' : ExhibitionSessionId,
+  'sequence' : bigint,
+}
+export type VisitorTransitionId = bigint;
+export type VisitorUnavailableReason = { 'capReached' : null } |
+  { 'consentRequired' : null } |
+  { 'disabled' : null } |
+  { 'providerUnavailable' : null } |
+  { 'regionRestricted' : null };
+export interface VisualComponentContract {
+  'payloadFields' : Array<string>,
+  'componentKind' : string,
+  'allowedActions' : Array<ComponentAction>,
+}
+export type VisualContent = { 'map' : MapVisual } |
+  { 'table' : TableVisual } |
+  { 'form' : FormVisual } |
+  { 'chart' : ChartVisual } |
+  { 'diagram' : DiagramVisual } |
+  { 'document' : DocumentVisual } |
+  { 'researchCards' : ResearchCardsVisual } |
+  { 'image' : ImageVisual };
+export interface VisualDescriptor {
+  'title' : string,
+  'kind' : VisualKind,
+  'dataJson' : string,
+}
+export type VisualKind = { 'map' : null } |
+  { 'table' : null } |
+  { 'chart' : null } |
+  { 'diagram' : null } |
+  { 'image' : null };
+export type VisualProvenance = { 'illustration' : null } |
+  { 'futureConcept' : null } |
+  { 'sourced' : null } |
+  { 'draft' : null } |
+  { 'aiGenerated' : null } |
+  { 'record' : null };
+export interface VoiceMetering {
+  'voiceMinutes' : bigint,
+  'voiceSessions' : bigint,
+}
+export type VoiceSessionReportResult = {
+    'permissionDenied' : { 'message' : string }
+  } |
+  { 'notFound' : { 'message' : string } } |
+  { 'success' : { 'message' : string } };
+export type VoiceSessionState = { 'active' : null } |
+  { 'terminated' : null } |
+  { 'ended' : null };
+export interface VoiceSessionStatus {
+  'terminationReason' : [] | [VoiceTerminationReason],
+  'mustTerminate' : boolean,
+  'state' : VoiceSessionState,
+  'sessionId' : string,
+}
+export type VoiceTerminationReason = { 'providerRevoked' : null } |
+  { 'emergencyShutdown' : null } |
+  { 'allowanceExhausted' : null };
+export type VoiceTurnPersistResult = { 'failure' : { 'message' : string } } |
+  {
+    'persisted' : {
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }
+  } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  {
+    'duplicate' : {
+      'messageId' : TranscriptMessageId,
+      'transcriptId' : TranscriptId,
+    }
+  };
 export type VoteChoice = { 'against' : null } |
   { 'abstain' : null } |
   { 'inFavor' : null };
@@ -1535,7 +4469,8 @@ export interface WaitlistEntry {
 export type WaitlistEntryId = bigint;
 export type WaitlistError = { 'invalidEmail' : null } |
   { 'missingEmail' : null } |
-  { 'missingName' : null };
+  { 'missingName' : null } |
+  { 'rateLimited' : RateLimitRefusal };
 export type WaitlistInterestArea = {
     'digitalSovereigntyAndDataGovernance' : null
   } |
@@ -1553,6 +4488,68 @@ export interface WeeklyChallenge {
   'updatedAt' : Timestamp,
   'options' : Array<ChallengeOption>,
 }
+export interface WindowEdit { 'value' : string, 'fieldKey' : string }
+export interface WindowField {
+  'value' : string,
+  'labelText' : string,
+  'fieldKey' : string,
+  'dirty' : boolean,
+}
+export type WindowSyncResult = { 'failure' : { 'message' : string } } |
+  { 'needsClarification' : { 'message' : string } } |
+  { 'permissionDenied' : { 'message' : string } } |
+  { 'success' : LivingWindow };
+export type WorkflowKind = { 'custom' : null } |
+  { 'vote' : null } |
+  { 'share' : null } |
+  { 'message' : null } |
+  { 'onboarding' : null } |
+  { 'capture' : null } |
+  { 'proposal' : null };
+export type WorkflowLifecycle = { 'active' : null } |
+  { 'saved' : null } |
+  { 'complete' : null } |
+  { 'deferred' : null };
+export interface WorkflowPlan {
+  'id' : WorkflowPlanId,
+  'title' : string,
+  'requiresConfirmation' : boolean,
+  'steps' : Array<WorkflowStep>,
+  'timestamp' : Timestamp,
+  'caller' : Principal,
+}
+export type WorkflowPlanId = bigint;
+export interface WorkflowState {
+  'id' : WorkflowStateId,
+  'status' : WorkflowStatus,
+  'workflowKey' : string,
+  'owner' : Principal,
+  'kind' : WorkflowKind,
+  'fields' : Array<[string, string]>,
+  'updatedAt' : Timestamp,
+  'currentStep' : bigint,
+  'currentStepKey' : string,
+  'lifecycle' : WorkflowLifecycle,
+  'stepCount' : bigint,
+  'capabilityKey' : string,
+}
+export type WorkflowStateId = bigint;
+export type WorkflowStatus = { 'active' : null } |
+  { 'completed' : null } |
+  { 'saved' : null } |
+  { 'dismissed' : null } |
+  { 'paused' : null };
+export interface WorkflowStep {
+  'status' : WorkflowStepStatus,
+  'stepIndex' : bigint,
+  'arguments' : Array<[string, string]>,
+  'capabilityKey' : string,
+}
+export type WorkflowStepStatus = { 'pending' : null } |
+  { 'skipped' : null } |
+  { 'completed' : null } |
+  { 'failed' : null } |
+  { 'running' : null };
 export interface Workspace {
   'id' : WorkspaceId,
   'nation' : NationId,
@@ -1573,7 +4570,19 @@ export interface WorkspaceApp {
 export type WorkspaceAppId = bigint;
 export type WorkspaceAppStatus = { 'preview' : null } |
   { 'working' : null };
+export interface WorkspaceCollaborator {
+  'grants' : Array<WorkspacePermission>,
+  'collaborator' : Principal,
+  'invitationId' : InvitationId,
+  'activeShareIds' : Array<ShareRecordId>,
+  'workspace' : NationId,
+  'acceptedAt' : Timestamp,
+}
 export type WorkspaceId = bigint;
+export interface WorkspacePermission {
+  'resourceId' : bigint,
+  'resourceKind' : ShareResourceKind,
+}
 export interface _ImmutableObjectStorageCreateCertificateResult {
   'method' : string,
   'blob_hash' : string,
@@ -1611,6 +4620,7 @@ export interface _SERVICE {
     [NationId, AuthorityPositionId],
     RecordAuthorityTermEventResult
   >,
+  'acceptFindingSuggestion' : ActorMethod<[FindingId, bigint], [] | [Finding]>,
   'acceptFoundingAppointment' : ActorMethod<
     [NationId, bigint],
     ActivateFoundingResult
@@ -1619,18 +4629,42 @@ export interface _SERVICE {
     [NationId, string],
     ActivateFoundingResult
   >,
+  'acceptFoundingInvitationLink' : ActorMethod<
+    [NationId, string],
+    AcceptFoundingLinkResult
+  >,
+  'acceptGeneralInvitationLink' : ActorMethod<
+    [NationId, string],
+    AcceptGeneralLinkResult
+  >,
+  'acceptInvitation' : ActorMethod<[string], AcceptInvitationResult__1>,
   'acceptMembershipInvitation' : ActorMethod<
     [NationId, string],
     AcceptInvitationResult
   >,
+  'acceptReferral' : ActorMethod<[string], AcceptReferralResult>,
+  'acknowledgeExternalAiProcessing' : ActorMethod<[], DisclosureResult>,
+  'acknowledgeInAppDelivery' : ActorMethod<[DueNoticeRef], Result__1_18>,
   'activateFounding' : ActorMethod<[NationId], ActivateFoundingResult>,
+  'activateUndripFramework' : ActorMethod<[], UndripFrameworkResult>,
   'addAppealEvidence' : ActorMethod<
     [AppealId, string, string],
     SaveAppealResult
   >,
+  'addLanguageEntry' : ActorMethod<[LanguageEntryInput], LanguageResult>,
+  'addMyPerson' : ActorMethod<[PersonInput], PersonResult>,
+  'addMyPrinciple' : ActorMethod<[string], IntelligenceFrameworkResult>,
   'addPipelineInteraction' : ActorMethod<
     [PipelineItemId, PipelineInteractionKind, string],
     AddInteractionResult
+  >,
+  'addProfileFact' : ActorMethod<
+    [LivingProfileCategory, string, MemorySource],
+    MemoryResult
+  >,
+  'addTask' : ActorMethod<
+    [ProjectId, string, Principal, Timestamp, TaskStatus],
+    SaveTaskResult
   >,
   'advanceAssignmentStatus' : ActorMethod<
     [AssignmentId, AssignmentStatus],
@@ -1644,9 +4678,30 @@ export interface _SERVICE {
     [NationId, string, GovernanceRuleSet],
     SaveAmendmentResult
   >,
+  'answerOnboardingStep' : ActorMethod<
+    [OnboardingSessionId, string, string],
+    OnboardingResult
+  >,
   'appealMemberDeparture' : ActorMethod<
     [NationId, MemberDepartureId, string],
     SaveMemberDepartureResult
+  >,
+  'appendRealtimeExchange' : ActorMethod<
+    [
+      RealtimeExchange,
+      [] | [string],
+      [] | [ConversationContext],
+      [] | [SidekickConversationId],
+    ],
+    RealtimeExchangeResult
+  >,
+  'appendTranscriptMessage' : ActorMethod<
+    [string, TranscriptSurface, bigint, SidekickSpeaker, string],
+    TranscriptAppendResult
+  >,
+  'applyOnboardingControl' : ActorMethod<
+    [OnboardingSessionId, ControlWord],
+    OnboardingResult
   >,
   'appointAuthoritySuccessor' : ActorMethod<
     [NationId, AuthorityPositionId, Principal, string, string],
@@ -1656,10 +4711,15 @@ export interface _SERVICE {
     [NationId, Principal, string],
     SaveConstitutionResult
   >,
+  'approveCollaborationRequest' : ActorMethod<
+    [CollaborationRequestId, NationId],
+    SaveCollaborationRequestResult
+  >,
   'approveEmergencySuspension' : ActorMethod<
     [NationId, EmergencySuspensionId],
     SaveEmergencySuspensionResult
   >,
+  'approveKinAction' : ActorMethod<[KinPendingActionId], KinPendingDecision>,
   'approveMembership' : ActorMethod<
     [NationId, Principal],
     MembershipApprovalResult
@@ -1670,9 +4730,17 @@ export interface _SERVICE {
   >,
   'askCopilot' : ActorMethod<[NationId, string], AskCopilotResult>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'assignOpenAiRealtimeProvider' : ActorMethod<
+    [],
+    RealtimeProviderAssignmentResult
+  >,
   'assignRole' : ActorMethod<
     [NationId, Principal, GovernanceRoleId],
     SaveRoleAssignmentResult
+  >,
+  'attachCapturedImageAnalysis' : ActorMethod<
+    [[] | [SidekickConversationId], string, CapturedImageMetadata],
+    AttachImageAnalysisResult
   >,
   'attachFileToTarget' : ActorMethod<
     [NationId, NationFileId, FileAttachmentTarget],
@@ -1682,7 +4750,12 @@ export interface _SERVICE {
     [ExecutionRequestId],
     SaveExecutionRequestResult
   >,
+  'beginConnection' : ActorMethod<[string, string], ConnectionOpResult>,
   'beginFoundingSetup' : ActorMethod<[NationId], ActivateFoundingResult>,
+  'beginWorkflow' : ActorMethod<
+    [string, WorkflowKind, string],
+    [] | [WorkflowState]
+  >,
   'callerHasCapability' : ActorMethod<
     [NationId, GovernanceCapability],
     boolean
@@ -1693,6 +4766,8 @@ export interface _SERVICE {
     SaveExecutionRequestResult
   >,
   'cancelFoundingSetup' : ActorMethod<[NationId], ActivateFoundingResult>,
+  'cancelRecurringObjective' : ActorMethod<[ObjectiveId], Result__1_1>,
+  'cancelScheduledItem' : ActorMethod<[ScheduledItemId], Result__1>,
   'castDissolutionVote' : ActorMethod<
     [NationId, DissolutionId, VoteChoice],
     SaveDissolutionResult
@@ -1706,31 +4781,148 @@ export interface _SERVICE {
     SaveNationProposalResult
   >,
   'castVote' : ActorMethod<[ProposalId, VoteChoice], undefined>,
+  'chatGeneral' : ActorMethod<[string, [] | [NationId]], ChatAnswerResult>,
+  'chatWithCanvas' : ActorMethod<
+    [
+      string,
+      [] | [NationId],
+      [] | [CanvasContext],
+      [] | [SidekickConversationId],
+    ],
+    KinChatResult
+  >,
+  'chatWithCanvasExhibition' : ActorMethod<
+    [string, [] | [CanvasContext], [] | [ExhibitionTurnContext]],
+    KinChatResult
+  >,
+  'chatWithVisuals' : ActorMethod<
+    [string, [] | [NationId], [] | [SidekickConversationId]],
+    KinChatResult
+  >,
+  'checkConnectionScope' : ActorMethod<
+    [ExternalConnectionId, Array<string>],
+    ConnectionResult
+  >,
+  'checkConversationOwnership' : ActorMethod<
+    [SidekickConversationId],
+    ConversationOwnership
+  >,
+  'checkImageModelAvailability' : ActorMethod<[], ImageSettingsResult>,
+  'checkInRecurringObjective' : ActorMethod<
+    [ObjectiveId, string, CheckInInput],
+    Result__1_17
+  >,
+  'checkSharePermission' : ActorMethod<
+    [NationId, ShareResourceKind, bigint, ShareRecipientKind],
+    PermissionCheckOutcome
+  >,
+  'checkVisitorCapability' : ActorMethod<[string], VisitorCapabilityDecision>,
+  'classifyRealtimeFailure' : ActorMethod<
+    [RealtimeFailure],
+    RealtimeFailureKind
+  >,
+  'clearMyConversationSummaries' : ActorMethod<[], MemoryResult>,
+  'clearMyLivingProfile' : ActorMethod<[], MemoryResult>,
+  'clearMyMemory' : ActorMethod<[], MemoryResult>,
+  'clearMyMemoryWithRetention' : ActorMethod<[], ClearMemoryResult>,
+  'clearMyProfileFacts' : ActorMethod<[], SidekickResult>,
+  'clearMySidekickTurns' : ActorMethod<[], SidekickResult>,
+  'clearRealtimeVoiceError' : ActorMethod<[], RealtimeErrorClearResult>,
+  'clearSharedProviderError' : ActorMethod<[], RealtimeErrorClearResult>,
+  'closeAllMyExhibitionSessions' : ActorMethod<[], bigint>,
   'closeDissolutionVoting' : ActorMethod<
     [NationId, DissolutionId],
     SaveDissolutionResult
+  >,
+  'closeExhibitionSession' : ActorMethod<
+    [ExhibitionSessionId],
+    ExhibitionResult
   >,
   'closeGovernanceProposal' : ActorMethod<
     [GovernanceProposalId],
     SaveGovernanceProposalResult
   >,
   'closeProposal' : ActorMethod<[ProposalId], ProposalStatus>,
+  'completePersonalTask' : ActorMethod<[PersonalTaskId], Result__1_2>,
   'configureWeeklyChallenge' : ActorMethod<
     [string, string, Array<ChallengeOption>],
     ConfigureWeeklyChallengeResult
   >,
+  'confirmAiSuggestion' : ActorMethod<
+    [ExpertiseEntryId],
+    [] | [CollectiveError]
+  >,
+  'confirmDraft' : ActorMethod<[DraftId], DraftResult>,
   'confirmFoundingSeat' : ActorMethod<
     [NationId, bigint],
     ConfirmFoundingSeatResult
   >,
+  'confirmInvitationPrincipalLink' : ActorMethod<
+    [PersonId, InvitationRef],
+    PersonResult
+  >,
+  'confirmPeopleSuggestion' : ActorMethod<
+    [PeopleSuggestionId, [] | [PersonInput]],
+    PersonResult
+  >,
+  'confirmRelationship' : ActorMethod<[RelationshipId], [] | [CollectiveError]>,
+  'confirmSidekickAction' : ActorMethod<
+    [string, Array<[string, string]>],
+    SidekickResult
+  >,
+  'confirmSuggestedMemory' : ActorMethod<[MemoryEntryId], MemoryResult>,
+  'confirmSuggestedProfileFact' : ActorMethod<[MemoryEntryId], MemoryResult>,
+  'confirmVisitorFacts' : ActorMethod<
+    [ExhibitionSessionId, VisitorTransitionId, Array<[string, string]>],
+    ExhibitionResult
+  >,
+  'correctAiSuggestedMatch' : ActorMethod<
+    [string, ExpertiseCorrectionKind, [] | [string]],
+    SaveCorrectionResult
+  >,
+  'correctAiSuggestion' : ActorMethod<
+    [ExpertiseEntryId, ExpertiseCorrectionKind, [] | [string]],
+    SaveCorrectionResult
+  >,
+  'correctFindingSuggestion' : ActorMethod<
+    [FindingId, bigint, string],
+    [] | [Finding]
+  >,
+  'correctKnowledgePacket' : ActorMethod<
+    [KnowledgePacketId, string, string, KnowledgeLabel],
+    KnowledgeResult
+  >,
+  'correctLivingProfileFact' : ActorMethod<
+    [MemoryEntryId, string],
+    MemoryResult
+  >,
+  'correctMemory' : ActorMethod<[MemoryEntryId, string], MemoryResult>,
+  'correctProfileFact' : ActorMethod<[ProfileFactId, string], SidekickResult>,
   'createAuthorityPosition' : ActorMethod<
     [NationId, string, Timestamp, Timestamp],
     SaveAuthorityPositionResult
+  >,
+  'createCollaborationRequest' : ActorMethod<
+    [NationId, NationId, string],
+    SaveCollaborationRequestResult
   >,
   'createCustomRole' : ActorMethod<
     [NationId, string, string, Array<GovernanceCapability>],
     SaveRoleResult
   >,
+  'createDraft' : ActorMethod<
+    [bigint, string, Array<[string, string]>],
+    DraftResult
+  >,
+  'createExhibitionRealtimeSession' : ActorMethod<
+    [[] | [AudioRoute], [] | [ExhibitionTurnContext]],
+    RealtimeSessionConsentResult
+  >,
+  'createFoundingInvitationLink' : ActorMethod<
+    [NationId, string],
+    InvitationLinkResult
+  >,
+  'createGeneralInvitationLink' : ActorMethod<[NationId], InvitationLinkResult>,
   'createGovernanceProposal' : ActorMethod<
     [
       NationId,
@@ -1746,6 +4938,10 @@ export interface _SERVICE {
     ],
     SaveGovernanceProposalResult
   >,
+  'createGroupConversation' : ActorMethod<
+    [NationId, string, Array<Principal>, [] | [ProjectId]],
+    SaveConversationResult
+  >,
   'createNationFile' : ActorMethod<
     [NationId, [] | [NationFolderId], string, bigint, string, ExternalBlob],
     SaveFileResult
@@ -1758,9 +4954,19 @@ export interface _SERVICE {
     [NationLauncherConfig],
     CreateNationResult
   >,
+  'createNote' : ActorMethod<[string, NoteInput], Result__1_3>,
+  'createOrganizationFramework' : ActorMethod<
+    [bigint, string, Array<string>, Array<string>],
+    IntelligenceFrameworkResult
+  >,
+  'createPersonalTask' : ActorMethod<[string, PersonalTaskInput], Result__1_2>,
   'createPipelineItem' : ActorMethod<
     [SubmissionId, string],
     CreatePipelineItemResult
+  >,
+  'createProject' : ActorMethod<
+    [NationId, string, string, [] | [Principal], Array<Principal>],
+    SaveProjectResult
   >,
   'createProposal' : ActorMethod<
     [string, string, ProposalCategory],
@@ -1769,6 +4975,19 @@ export interface _SERVICE {
   'createProposalFromPipelineItem' : ActorMethod<
     [PipelineItemId],
     CreateProposalFromItemResult
+  >,
+  'createRealtimeSession' : ActorMethod<
+    [[] | [SidekickConversationId], [] | [VisitContext], [] | [AudioRoute]],
+    RealtimeSessionResult
+  >,
+  'createRealtimeSessionWithConsent' : ActorMethod<
+    [[] | [SidekickConversationId], [] | [VisitContext], [] | [AudioRoute]],
+    RealtimeSessionConsentResult
+  >,
+  'createRealtimeVoiceSession' : ActorMethod<[], RealtimeVoiceResult>,
+  'createRecurringObjective' : ActorMethod<
+    [string, RecurringObjectiveInput],
+    Result__1_1
   >,
   'createRoleDelegation' : ActorMethod<
     [
@@ -1780,26 +4999,108 @@ export interface _SERVICE {
     ],
     SaveRoleDelegationResult
   >,
+  'createScheduledItem' : ActorMethod<[string, ScheduledItemInput], Result__1>,
+  'custodianApproveEntry' : ActorMethod<
+    [LanguageEntryId, string],
+    LanguageResult
+  >,
+  'custodianCorrectEntry' : ActorMethod<
+    [LanguageEntryId, LanguageCorrectionInput],
+    LanguageResult
+  >,
+  'custodianRestrictEntry' : ActorMethod<
+    [LanguageEntryId, Array<Principal>, string],
+    LanguageResult
+  >,
+  'custodianWithdrawEntry' : ActorMethod<
+    [LanguageEntryId, string],
+    LanguageResult
+  >,
+  'deactivateUndripFramework' : ActorMethod<[], UndripFrameworkResult>,
   'decideAppeal' : ActorMethod<[AppealId, boolean, string], SaveAppealResult>,
+  'declineCollaborationRequest' : ActorMethod<
+    [CollaborationRequestId, NationId],
+    SaveCollaborationRequestResult
+  >,
   'declineFoundingAppointment' : ActorMethod<
     [NationId, bigint],
     ActivateFoundingResult
   >,
+  'declineKinAction' : ActorMethod<[KinPendingActionId], KinPendingDecision>,
+  'declineSidekickAction' : ActorMethod<
+    [string, Array<[string, string]>],
+    SidekickResult
+  >,
   'delegateVote' : ActorMethod<[Principal], undefined>,
+  'deleteKnowledgePacket' : ActorMethod<[KnowledgePacketId], KnowledgeResult>,
+  'deleteMyPerson' : ActorMethod<[PersonId], PeopleActionResult>,
+  'deleteMyTranscript' : ActorMethod<[TranscriptId], KnowledgeResult>,
   'deleteNationFile' : ActorMethod<[NationId, NationFileId], DeleteFileResult>,
   'deleteNationFolder' : ActorMethod<
     [NationId, NationFolderId],
     DeleteFolderResult
   >,
+  'deleteNote' : ActorMethod<[NoteId], Result__1_16>,
+  'deletePersonalTask' : ActorMethod<[PersonalTaskId], Result__1_16>,
+  'deleteProfileFact' : ActorMethod<[MemoryEntryId], MemoryResult>,
+  'describeImage' : ActorMethod<
+    [ImageUnderstandingRequest],
+    ImageUnderstandingResult
+  >,
   'detachFile' : ActorMethod<[NationId, FileAttachmentId], DeleteFileResult>,
+  'disableMemoryRetention' : ActorMethod<[], MemoryResult>,
+  'dismissPeopleSuggestion' : ActorMethod<
+    [PeopleSuggestionId],
+    PeopleActionResult
+  >,
+  'dismissScheduledItem' : ActorMethod<[ScheduledItemId], Result__1>,
+  'editRelationship' : ActorMethod<
+    [RelationshipId, RelationshipKind, string],
+    [] | [CollectiveError]
+  >,
+  'enableMemoryRetention' : ActorMethod<[], MemoryResult>,
+  'ensureConversationalFilesFolder' : ActorMethod<[NationId], SaveFolderResult>,
   'ensureNationRoles' : ActorMethod<[NationId], Array<GovernanceRole>>,
+  'ensurePersonalContext' : ActorMethod<[], PersonalContextResult>,
   'ensureSampleWorkspace' : ActorMethod<[], NationId>,
-  'execute' : ActorMethod<[string], Result__1>,
+  'execute' : ActorMethod<[string], Result__2>,
+  'executeAwarenessTool' : ActorMethod<[string, string], AwarenessToolResult>,
+  'executeRealtimeTool' : ActorMethod<[string, string], RealtimeToolResult>,
   'executeRequest' : ActorMethod<
     [ExecutionRequestId],
     SaveExecutionRequestResult
   >,
+  'executeWorkflowPlan' : ActorMethod<
+    [WorkflowPlanId, boolean],
+    CapabilityResult
+  >,
+  'exportMyKnowledge' : ActorMethod<
+    [KnowledgeExportFormat],
+    KnowledgeExportResult
+  >,
+  'exportMyLivingProfile' : ActorMethod<
+    [],
+    {
+      'owner' : Principal,
+      'summaries' : Array<ConversationSummary__2>,
+      'exportedAt' : Timestamp,
+      'facts' : Array<LivingProfileFactView>,
+    }
+  >,
+  'exportMyMemory' : ActorMethod<[], MemoryExport>,
   'exportMyRecords' : ActorMethod<[NationId], PersonalRecordExport>,
+  'exportMyTranscripts' : ActorMethod<[], KnowledgeExport>,
+  'extractKnowledgePacket' : ActorMethod<
+    [
+      TranscriptId,
+      [] | [TranscriptMessageId],
+      string,
+      string,
+      KnowledgeLabel,
+      KnowledgeVisibility,
+    ],
+    KnowledgeExtractResult
+  >,
   'fileAppeal' : ActorMethod<
     [NationId, AppealKind, bigint, string],
     SaveAppealResult
@@ -1808,6 +5109,12 @@ export interface _SERVICE {
     [NationId, MemberDepartureId],
     SaveMemberDepartureResult
   >,
+  'gatewayComplete' : ActorMethod<
+    [IntelligenceSurface, string, ConversationGrounding],
+    GatewayResponse
+  >,
+  'generateFutureConcept' : ActorMethod<[string], ImageGenerationResult>,
+  'generateImage' : ActorMethod<[string, string], ImageGenerationResult>,
   'getActivationRequirements' : ActorMethod<
     [NationId],
     {
@@ -1820,9 +5127,11 @@ export interface _SERVICE {
     }
   >,
   'getActiveConstitution' : ActorMethod<[NationId], [] | [Constitution]>,
+  'getActiveNation' : ActorMethod<[], [] | [Nation]>,
   'getActiveRuleSet' : ActorMethod<[NationId], [] | [GovernanceRuleSet]>,
   'getApiDoc' : ActorMethod<[], string>,
   'getAppeal' : ActorMethod<[AppealId], [] | [Appeal]>,
+  'getBackendBuildIdentity' : ActorMethod<[], BackendBuildIdentity>,
   'getCallerCapabilities' : ActorMethod<
     [NationId],
     Array<GovernanceCapability>
@@ -1831,15 +5140,51 @@ export interface _SERVICE {
   'getCallerSrcBalance' : ActorMethod<[], SrcBalance>,
   'getCallerSrcTransactions' : ActorMethod<[], Array<SrcTransaction>>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
+  'getCapability' : ActorMethod<[string], [] | [CapabilityRegistryEntry]>,
+  'getCapabilityRegistry' : ActorMethod<[], Array<CapabilityToolSpec>>,
+  'getCapabilityReport' : ActorMethod<[], CapabilityReport>,
+  'getCapabilityStatus' : ActorMethod<[], CapabilityStatusReport>,
+  'getCapture' : ActorMethod<[CaptureId], [] | [Capture]>,
   'getCensusSummary' : ActorMethod<[NationId], CensusSummary>,
+  'getCollaboratingNation' : ActorMethod<[NationId], [] | [DiscoveryView]>,
+  'getCollaborationRequest' : ActorMethod<
+    [CollaborationRequestId],
+    [] | [CollaborationRequest]
+  >,
   'getCollaborationState' : ActorMethod<[NationId], [] | [CollaborationState]>,
   'getCollectiveIntelligenceMetrics' : ActorMethod<
     [],
     CollectiveIntelligenceMetrics
   >,
   'getCommunityProfile' : ActorMethod<[CommunityId], [] | [CommunityProfile]>,
+  'getCompanionExpression' : ActorMethod<
+    [CompanionState, [] | [string], boolean, boolean],
+    CompanionExpression
+  >,
+  'getConnection' : ActorMethod<
+    [ExternalConnectionId],
+    [] | [ExternalConnection]
+  >,
+  'getConversation' : ActorMethod<[ConversationId], [] | [Conversation]>,
+  'getConversationSummary' : ActorMethod<
+    [SidekickConversationId],
+    ConversationSummaryResult
+  >,
+  'getConversationTurns' : ActorMethod<
+    [SidekickConversationId],
+    ConversationTurnsResult
+  >,
+  'getConversationalOnboardingPlan' : ActorMethod<
+    [OnboardingKind, OnboardingPath],
+    ConversationalOnboardingPlan
+  >,
+  'getConversationalRecommendations' : ActorMethod<
+    [],
+    Array<Recommendation__1>
+  >,
   'getDefaultRuleSet' : ActorMethod<[string], GovernanceRuleSet>,
   'getDissolution' : ActorMethod<[NationId], [] | [Dissolution]>,
+  'getDraft' : ActorMethod<[DraftId], DraftResult>,
   'getEmergencySuspension' : ActorMethod<
     [EmergencySuspensionId],
     [] | [EmergencySuspension]
@@ -1849,15 +5194,57 @@ export interface _SERVICE {
     [ExecutionRequestId],
     [] | [ExecutionRequest]
   >,
+  'getExhibitionReturnConversation' : ActorMethod<
+    [],
+    [] | [SidekickConversationId]
+  >,
+  'getExhibitionSession' : ActorMethod<[ExhibitionSessionId], ExhibitionResult>,
+  'getExternalAiDisclosure' : ActorMethod<[], ExternalAiDisclosure>,
+  'getFinding' : ActorMethod<[FindingId], [] | [Finding]>,
+  'getFoundingInvitationOutcome' : ActorMethod<
+    [NationId, string],
+    InvitationLinkOutcome
+  >,
+  'getFoundingInvitationSummary' : ActorMethod<
+    [NationId],
+    FoundingInvitationSummaryResult
+  >,
   'getFoundingSetup' : ActorMethod<[NationId], [] | [FoundingSetup]>,
   'getFoundingStatus' : ActorMethod<
     [NationId],
     { 'activated' : boolean, 'required' : bigint, 'accepted' : bigint }
   >,
+  'getFutureConcept' : ActorMethod<[string], [] | [FutureConcept]>,
+  'getGeneralInvitationLink' : ActorMethod<
+    [NationId],
+    [] | [GeneralInvitationLink]
+  >,
+  'getGeneralInvitationOutcome' : ActorMethod<
+    [NationId, string],
+    InvitationLinkOutcome
+  >,
   'getGovernanceProposal' : ActorMethod<
     [GovernanceProposalId],
     [] | [GovernanceProposal]
   >,
+  'getImageGenerationSettings' : ActorMethod<[], ImageSettingsResult>,
+  'getImageUnderstandingAvailability' : ActorMethod<
+    [],
+    ImageUnderstandingAvailability
+  >,
+  'getImageUsageStatus' : ActorMethod<[string], ImageUsageStatus>,
+  'getInferenceQuotaSettings' : ActorMethod<[], InferenceQuotaSettings>,
+  'getIntelligenceConfig' : ActorMethod<[], IntelligenceConfigView>,
+  'getIntelligenceConnectionStatus' : ActorMethod<
+    [],
+    IntelligenceConnectionStatus
+  >,
+  'getIntelligenceDiagnostics' : ActorMethod<[], IntelligenceDiagnostics>,
+  'getKnowledgeConsent' : ActorMethod<[], KnowledgeConsentResult>,
+  'getLanguageEntry' : ActorMethod<[LanguageEntryId], LanguageResult>,
+  'getLanguageEntryHistory' : ActorMethod<[LanguageEntryId], LanguageResult_8>,
+  'getLanguageLimits' : ActorMethod<[LanguageNationId], LanguageResult_1>,
+  'getLaunchProgress' : ActorMethod<[NationId], LaunchProgressResult>,
   'getLaunchStatus' : ActorMethod<[NationId], [] | [LaunchStatus]>,
   'getLeadAnalytics' : ActorMethod<[], LeadAnalytics>,
   'getMemberDeparture' : ActorMethod<
@@ -1869,7 +5256,26 @@ export interface _SERVICE {
     { 'required' : bigint, 'approvals' : bigint }
   >,
   'getMembershipVotingConfig' : ActorMethod<[NationId], MembershipVotingConfig>,
+  'getMemoryEntry' : ActorMethod<[MemoryEntryId], MemoryResult>,
+  'getMeteringSummaryFor' : ActorMethod<[Principal, bigint], MeteringSummary>,
+  'getMyConversationResume' : ActorMethod<[], ConversationResume>,
   'getMyDelegation' : ActorMethod<[], [] | [VoteDelegation]>,
+  'getMyEmailDeliveryAvailability' : ActorMethod<[], boolean>,
+  'getMyInferenceQuota' : ActorMethod<[], InferenceQuotaStatus>,
+  'getMyKinSettings' : ActorMethod<[], KinSettings>,
+  'getMyLivingProfile' : ActorMethod<[], Array<LivingProfileFactView>>,
+  'getMyLivingProfileSnapshot' : ActorMethod<[], LivingProfileSnapshot>,
+  'getMyMeteringSummary' : ActorMethod<[], MeteringSummary>,
+  'getMyPerson' : ActorMethod<[PersonId], PersonResult>,
+  'getMyPrinciples' : ActorMethod<[], IdentityPrinciples>,
+  'getMyQuietHours' : ActorMethod<[], Result__1_6>,
+  'getMyReferralCode' : ActorMethod<[], ReferralCodeResult>,
+  'getMyReferralConversions' : ActorMethod<[], ReferralConversions>,
+  'getMyTimeZone' : ActorMethod<[], Result__1_15>,
+  'getMyTranscript' : ActorMethod<[TranscriptId], [] | [Transcript]>,
+  'getMyUndripFramework' : ActorMethod<[], [] | [UndripFramework]>,
+  'getMyUndripFrameworkStatus' : ActorMethod<[], UndripFrameworkStatus>,
+  'getMyUsageAllowance' : ActorMethod<[], UsageAllowance>,
   'getNation' : ActorMethod<[NationId], [] | [Nation]>,
   'getNationDocument' : ActorMethod<[NationDocumentId], [] | [NationDocument]>,
   'getNationFileSummary' : ActorMethod<[NationId], NationFileSummary>,
@@ -1897,28 +5303,104 @@ export interface _SERVICE {
     [] | [NationWorkspaceView]
   >,
   'getNetworkActivityFeed' : ActorMethod<[], Array<NetworkActivityEntry>>,
+  'getOnboardingExplanations' : ActorMethod<[], Array<Explanation>>,
+  'getOnboardingProgress' : ActorMethod<
+    [],
+    [] | [
+      {
+        'outstanding' : Array<string>,
+        'outstandingMandatory' : Array<string>,
+        'complete' : boolean,
+        'currentStepKey' : string,
+        'session' : OnboardingSession,
+        'currentQuestion' : string,
+      }
+    ]
+  >,
+  'getOnboardingSession' : ActorMethod<[], [] | [OnboardingSession]>,
+  'getOnboardingSessionById' : ActorMethod<
+    [OnboardingSessionId],
+    [] | [OnboardingSession]
+  >,
+  'getOnboardingSuggestions' : ActorMethod<[OnboardingKind], SuggestedDefaults>,
+  'getOrganizationFieldSchema' : ActorMethod<[], Array<OrgFieldDefinition>>,
+  'getPendingFutureConceptImage' : ActorMethod<[string], [] | [GeneratedImage]>,
   'getPrivacySettings' : ActorMethod<[NationId], PrivacySettings>,
+  'getProject' : ActorMethod<[ProjectId], [] | [ProjectView]>,
   'getProposal' : ActorMethod<[ProposalId], [] | [ProposalView]>,
+  'getPublicFormLimitSettings' : ActorMethod<[], PublicFormLimitSettings>,
+  'getRealtimeContinuity' : ActorMethod<
+    [[] | [SidekickConversationId], [] | [VisitContext]],
+    RealtimeContinuity
+  >,
+  'getRealtimeImageSupport' : ActorMethod<[], RealtimeImageSupport>,
+  'getRealtimeProviderResolution' : ActorMethod<[], RealtimeProviderResolution>,
+  'getRealtimeVoiceModels' : ActorMethod<[], Array<RealtimeVoiceModelOption>>,
+  'getRealtimeVoiceSelection' : ActorMethod<[], RealtimeVoiceSelection>,
+  'getRealtimeVoiceStatus' : ActorMethod<[], RealtimeVoiceStatus>,
+  'getRetentionConsent' : ActorMethod<[], RetentionConsentResult>,
+  'getRetentionDecision' : ActorMethod<[], RetentionDecisionResult>,
+  'getReturningGreeting' : ActorMethod<[], [] | [string]>,
   'getRolePermissions' : ActorMethod<[NationId], Array<RolePermissionEntry>>,
+  'getSidekickConnectionStatus' : ActorMethod<[], SidekickConnectionStatus>,
+  'getSovFoundationalKnowledge' : ActorMethod<[], Array<SovKnowledgeSection>>,
   'getSuccessionPlan' : ActorMethod<[NationId], [] | [SuccessionRecoveryPlan]>,
+  'getSystemAwareness' : ActorMethod<[], SystemAwarenessReport>,
   'getTokenomicsConfig' : ActorMethod<[], TokenomicsConfig>,
   'getTreasurySummary' : ActorMethod<[], TreasurySummary>,
+  'getUndripArticle' : ActorMethod<[bigint], [] | [UndripArticle]>,
+  'getUndripArticlesForQuestion' : ActorMethod<
+    [string, bigint],
+    Array<UndripArticle>
+  >,
+  'getUndripConversationalContext' : ActorMethod<
+    [string, bigint],
+    UndripConversationalContext
+  >,
+  'getUsageOverview' : ActorMethod<[], UsageOverview>,
   'getVisitorAnalytics' : ActorMethod<[], VisitorAnalytics>,
+  'getVisitorCapabilityBoundary' : ActorMethod<
+    [],
+    [] | [VisitorCapabilityBoundary]
+  >,
+  'getVisitorConversationStatus' : ActorMethod<[], VisitorConversationStatus>,
+  'getVisitorProfile' : ActorMethod<
+    [ExhibitionSessionId, VisitorTransitionId],
+    [] | [VisitorProfile]
+  >,
+  'getVoiceSessionStatus' : ActorMethod<[string], [] | [VoiceSessionStatus]>,
   'getVotingEligibility' : ActorMethod<[NationId], VotingEligibility>,
   'getWaitlistCount' : ActorMethod<[], bigint>,
   'getWeeklyChallenge' : ActorMethod<[], [] | [WeeklyChallenge]>,
+  'getWorkflowPlan' : ActorMethod<[WorkflowPlanId], [] | [WorkflowPlan]>,
+  'getWorkflowState' : ActorMethod<[string], [] | [WorkflowState]>,
   'getWorkspace' : ActorMethod<[NationId], [] | [Workspace]>,
+  'hasExhibitionAccess' : ActorMethod<[], boolean>,
   'inviteFoundingAuthority' : ActorMethod<
     [NationId, string, string],
     SaveConstitutionResult
   >,
   'isCallerAdmin' : ActorMethod<[], boolean>,
   'isCallerReviewer' : ActorMethod<[], boolean>,
+  'isHighRiskClassification' : ActorMethod<[string], boolean>,
   'isMemberDeparted' : ActorMethod<[NationId, Principal], boolean>,
+  'isMemoryRetentionEnabled' : ActorMethod<[], boolean>,
   'issueMembershipInvitation' : ActorMethod<
     [NationId, string],
     IssueInvitationResult
   >,
+  'linkInvitationToPerson' : ActorMethod<
+    [PersonId, InvitationRef],
+    PersonResult
+  >,
+  'listActionKinds' : ActorMethod<[], Array<ActionKind>>,
+  'listActionLog' : ActorMethod<[NationId], Array<ActionLogEntry>>,
+  'listActionLogByKind' : ActorMethod<
+    [NationId, ActionKind],
+    Array<ActionLogEntry>
+  >,
+  'listAiSuggestedMatches' : ActorMethod<[], Array<MatchResult>>,
+  'listAllowedVisitorCapabilities' : ActorMethod<[], Array<string>>,
   'listAmendmentProposals' : ActorMethod<[NationId], Array<AmendmentProposal>>,
   'listAmendments' : ActorMethod<[NationId], Array<Amendment>>,
   'listAppeals' : ActorMethod<[NationId], Array<Appeal>>,
@@ -1929,16 +5411,26 @@ export interface _SERVICE {
     Array<AuthorityTermEvent>
   >,
   'listCalendarEvents' : ActorMethod<[NationId], Array<CalendarEvent>>,
+  'listCapabilities' : ActorMethod<[], Array<CapabilityRegistryEntry>>,
+  'listCapabilityCatalogue' : ActorMethod<[], Array<CapabilityDescriptor>>,
+  'listCapabilityContracts' : ActorMethod<[], Array<CapabilityContract>>,
   'listCensusEntries' : ActorMethod<[NationId], Array<CensusEntry>>,
+  'listCollaboratingNations' : ActorMethod<[], Array<DiscoveryView>>,
+  'listCollaborationRequests' : ActorMethod<
+    [NationId],
+    Array<CollaborationRequest>
+  >,
   'listCommunitySubmissions' : ActorMethod<
     [CommunityId],
     Array<DiscoverySubmission>
   >,
+  'listConnections' : ActorMethod<[], Array<ExternalConnection>>,
   'listConstitutionTemplates' : ActorMethod<[], Array<GovernanceModelOption>>,
   'listConstitutionVersions' : ActorMethod<
     [NationId],
     Array<ConstitutionVersion>
   >,
+  'listConversations' : ActorMethod<[], ConversationListResult>,
   'listDiscussionPosts' : ActorMethod<
     [DiscussionThreadId],
     Array<DiscussionPost>
@@ -1958,10 +5450,16 @@ export interface _SERVICE {
     [NationId, FileAttachmentTarget],
     Array<FileAttachment>
   >,
+  'listFindingsForCapture' : ActorMethod<[CaptureId], Array<Finding>>,
   'listFoundingAppointments' : ActorMethod<
     [NationId],
     Array<FoundingAppointment>
   >,
+  'listFoundingInvitationLinks' : ActorMethod<
+    [NationId],
+    Array<FoundingInvitationLink>
+  >,
+  'listFutureConcepts' : ActorMethod<[], Array<FutureConcept>>,
   'listGovernanceHistory' : ActorMethod<
     [NationId],
     Array<GovernanceHistoryEntry>
@@ -1972,39 +5470,141 @@ export interface _SERVICE {
     Array<GovernanceProposal>
   >,
   'listJoinRequests' : ActorMethod<[NationId], Array<JoinRequest>>,
+  'listKinVoiceOptions' : ActorMethod<[], Array<KinVoiceOption>>,
+  'listLanguageEntries' : ActorMethod<
+    [LanguageNationId, LanguageEntryFilter],
+    LanguageResult_2
+  >,
+  'listLanguageReviewQueue' : ActorMethod<[LanguageNationId], LanguageResult_2>,
   'listLeads' : ActorMethod<[LeadPathway], LeadList>,
   'listMatchingCollaborators' : ActorMethod<
     [CommunityId],
-    Array<CollaborationProfile>
+    Array<CollaboratorMatch>
+  >,
+  'listMemberAffiliations' : ActorMethod<
+    [NationId, Principal],
+    Array<MemberAffiliation>
+  >,
+  'listMemberAvailability' : ActorMethod<
+    [NationId, Principal],
+    Array<MemberAvailability>
   >,
   'listMemberDepartures' : ActorMethod<[NationId], Array<MemberDeparture>>,
+  'listMemberExpertise' : ActorMethod<
+    [NationId, Principal],
+    Array<ExpertiseEntry>
+  >,
+  'listMemberRelationships' : ActorMethod<
+    [NationId, Principal],
+    Array<Relationship>
+  >,
+  'listMessages' : ActorMethod<[ConversationId], Array<Message>>,
+  'listMyActivity' : ActorMethod<[bigint], Result__1_14>,
+  'listMyCapabilityInvocations' : ActorMethod<[], Array<CapabilityInvocation>>,
+  'listMyCaptures' : ActorMethod<[], Array<Capture>>,
+  'listMyConversationSummaries' : ActorMethod<
+    [],
+    Array<ConversationSummary__2>
+  >,
+  'listMyConversations' : ActorMethod<
+    [NationId],
+    Array<ConversationSummary__1>
+  >,
+  'listMyCorrections' : ActorMethod<[NationId], Array<ExpertiseCorrection>>,
+  'listMyDiscoveryObservations' : ActorMethod<[], Array<DiscoveryObservation>>,
+  'listMyDrafts' : ActorMethod<[], Array<Draft>>,
+  'listMyDraftsInNation' : ActorMethod<[bigint], Array<Draft>>,
+  'listMyDueNotices' : ActorMethod<[], Result__1_13>,
+  'listMyExhibitionSessions' : ActorMethod<[], Array<ExhibitionSession>>,
+  'listMyFindings' : ActorMethod<[], Array<Finding>>,
+  'listMyInferenceUsage' : ActorMethod<[], Array<InferenceUsageRecord>>,
   'listMyIntroductions' : ActorMethod<[], Array<IntroductionRequest>>,
+  'listMyInvitations' : ActorMethod<[], Array<Invitation>>,
+  'listMyJoinRequests' : ActorMethod<[], Array<JoinRequest>>,
+  'listMyKnowledgePackets' : ActorMethod<[], Array<KnowledgePacket>>,
+  'listMyMemory' : ActorMethod<[], Array<MemoryEntry>>,
+  'listMyMemoryByKind' : ActorMethod<[MemoryKind], Array<MemoryEntry>>,
   'listMyNations' : ActorMethod<[], Array<Nation>>,
+  'listMyNationsLanguages' : ActorMethod<[], LanguageResult_7>,
+  'listMyNotes' : ActorMethod<[], Result__1_12>,
+  'listMyObjectiveCheckIns' : ActorMethod<[ObjectiveId], Result__1_11>,
+  'listMyOnboardingNations' : ActorMethod<[], Array<Nation>>,
+  'listMyOrganizationFrameworks' : ActorMethod<
+    [],
+    Array<OrganizationFramework>
+  >,
+  'listMyPendingInvitationMatches' : ActorMethod<[], InvitationMatchListResult>,
+  'listMyPendingKinActions' : ActorMethod<[], Array<KinPendingAction>>,
+  'listMyPeople' : ActorMethod<[], PeopleListResult>,
+  'listMyPeopleSuggestions' : ActorMethod<[], PeopleSuggestionListResult>,
+  'listMyPersonalTasks' : ActorMethod<[], Result__1_10>,
+  'listMyProfileFactHistory' : ActorMethod<[], Array<LivingProfileFactView>>,
+  'listMyProfileFacts' : ActorMethod<[], Array<ProfileFact>>,
+  'listMyProfileFactsByCategory' : ActorMethod<
+    [LivingProfileCategory],
+    Array<LivingProfileFactView>
+  >,
+  'listMyProjects' : ActorMethod<[], Array<ProjectView>>,
+  'listMyRecurringObjectives' : ActorMethod<[], Result__1_9>,
+  'listMyReflections' : ActorMethod<[], Array<Reflection>>,
+  'listMyRelationships' : ActorMethod<[NationId], Array<Relationship>>,
+  'listMyScheduledItems' : ActorMethod<[], Result__1_8>,
+  'listMySidekickTurns' : ActorMethod<[], Array<ConversationTurn>>,
   'listMyStakes' : ActorMethod<[], Array<StakingView>>,
+  'listMyTasks' : ActorMethod<[], Array<Task>>,
+  'listMyTranscripts' : ActorMethod<[], Array<TranscriptSummary>>,
+  'listMyUnfinishedWork' : ActorMethod<[], Array<MemoryEntry>>,
+  'listMyVocabulary' : ActorMethod<[], LanguageResult_6>,
+  'listMyWorkflowMemory' : ActorMethod<[bigint], Array<MemoryEntry>>,
+  'listMyWorkflows' : ActorMethod<[], Array<WorkflowState>>,
+  'listMyWorkspaceCollaborators' : ActorMethod<
+    [],
+    Array<WorkspaceCollaborator>
+  >,
   'listNationDocuments' : ActorMethod<[NationId], Array<NationDocument>>,
+  'listNationExpertise' : ActorMethod<[NationId], Array<ExpertiseEntry>>,
   'listNationFiles' : ActorMethod<
     [NationId, [] | [NationFolderId]],
     Array<NationFile>
   >,
   'listNationFolders' : ActorMethod<[NationId], Array<NationFolder>>,
   'listNationMembers' : ActorMethod<[NationId], Array<NationMember>>,
+  'listNationProjects' : ActorMethod<[NationId], Array<ProjectView>>,
   'listNationProposals' : ActorMethod<[NationId], Array<NationProposal>>,
   'listNationRoles' : ActorMethod<[NationId], Array<GovernanceRole>>,
+  'listNationShares' : ActorMethod<[NationId], Array<ShareRecord>>,
   'listNationTreasuryTransactions' : ActorMethod<
     [NationId],
     Array<NationTreasuryTransaction>
   >,
   'listNations' : ActorMethod<[], Array<Nation>>,
   'listNetworkNations' : ActorMethod<[], Array<NetworkNationProfile>>,
+  'listNextActions' : ActorMethod<[], Array<NextAction>>,
+  'listOnboardingAnswers' : ActorMethod<
+    [OnboardingSessionId],
+    Array<OnboardingAnswer>
+  >,
+  'listOnboardingKinds' : ActorMethod<
+    [],
+    Array<{ 'labelText' : string, 'templateKey' : string, 'kindKey' : string }>
+  >,
+  'listOnboardingPaths' : ActorMethod<
+    [],
+    Array<{ 'pathKey' : string, 'labelText' : string }>
+  >,
   'listPendingContributions' : ActorMethod<[], Array<Contribution>>,
+  'listPermissionContracts' : ActorMethod<[], Array<PermissionContract>>,
   'listPipelineInteractions' : ActorMethod<
     [PipelineItemId],
     Array<PipelineInteraction>
   >,
   'listPipelineItems' : ActorMethod<[CommunityId], Array<PipelineItem>>,
+  'listProjectHistory' : ActorMethod<[NationId], Array<ProjectHistory>>,
+  'listProjectTasks' : ActorMethod<[ProjectId], Array<Task>>,
   'listProposals' : ActorMethod<[], Array<ProposalView>>,
   'listPublicComments' : ActorMethod<[], Array<PublicComment>>,
   'listPublicSubmissions' : ActorMethod<[], Array<DiscoverySubmission>>,
+  'listPublishedExpertise' : ActorMethod<[NationId], Array<PublishedExpertise>>,
   'listRecommendations' : ActorMethod<[CommunityId], Array<Recommendation>>,
   'listRecordedVotes' : ActorMethod<
     [NationId, DecisionKind],
@@ -2012,11 +5612,47 @@ export interface _SERVICE {
   >,
   'listRoleAssignments' : ActorMethod<[NationId], Array<RoleAssignment>>,
   'listRoleDelegations' : ActorMethod<[NationId], Array<RoleDelegation>>,
+  'listSessionTransitions' : ActorMethod<
+    [ExhibitionSessionId],
+    Array<VisitorTransition>
+  >,
+  'listSessionVisitorProfiles' : ActorMethod<
+    [ExhibitionSessionId],
+    Array<VisitorProfile>
+  >,
+  'listSharedWithMe' : ActorMethod<[], Array<SharedWithMeItem>>,
   'listStakePresets' : ActorMethod<[], Array<StakePreset>>,
+  'listSupportedTimeZones' : ActorMethod<[], Array<string>>,
   'listTreasuryTransactions' : ActorMethod<[], Array<TreasuryTransaction>>,
+  'listUndripArticles' : ActorMethod<[], Array<UndripArticle>>,
+  'listUndripInitiatives' : ActorMethod<[], Array<UndripAuthorizationRecord>>,
+  'listVisualComponentContracts' : ActorMethod<
+    [],
+    Array<VisualComponentContract>
+  >,
   'listWaitlistEntries' : ActorMethod<[], Array<WaitlistEntry>>,
   'listWorkspaceApps' : ActorMethod<[WorkspaceId], Array<WorkspaceApp>>,
+  'loadUndripFramework' : ActorMethod<[], UndripFrameworkResult>,
   'lockStake' : ActorMethod<[bigint, bigint], StakingRecord>,
+  'lookupInvitationByToken' : ActorMethod<
+    [string],
+    [] | [InvitationPublicView]
+  >,
+  'lookupLanguageForKin' : ActorMethod<
+    [[] | [LanguageNationId], string],
+    LanguageResult_5
+  >,
+  'lookupReferralCode' : ActorMethod<[string], boolean>,
+  'markConversationRead' : ActorMethod<
+    [ConversationId, MessageId],
+    SaveConversationResult
+  >,
+  'markExternalData' : ActorMethod<[string, string], ExternalData>,
+  'markProfileFactReplaced' : ActorMethod<
+    [MemoryEntryId, [] | [MemoryEntryId]],
+    MemoryResult
+  >,
+  'matchPeopleToNeed' : ActorMethod<[NeedTarget], Array<MatchResult>>,
   'moderateComment' : ActorMethod<
     [CommentId, CommentModerationStatus],
     ModerateCommentResult
@@ -2033,10 +5669,24 @@ export interface _SERVICE {
     [NationId, DissolutionId],
     SaveDissolutionResult
   >,
+  'openExhibitionSession' : ActorMethod<[string], ExhibitionResult>,
+  'openLivingWindow' : ActorMethod<
+    [string, [] | [NationId]],
+    OpenLivingWindowResult
+  >,
+  'pauseExhibitionSession' : ActorMethod<
+    [ExhibitionSessionId],
+    ExhibitionResult
+  >,
+  'persistVoiceTurn' : ActorMethod<
+    [string, string, bigint, SidekickSpeaker, string],
+    VoiceTurnPersistResult
+  >,
   'postDiscussionReply' : ActorMethod<
     [DiscussionThreadId, string],
     SaveDiscussionPostResult
   >,
+  'previewInvitation' : ActorMethod<[InvitationDraft], InvitationPreviewResult>,
   'proposeAmendment' : ActorMethod<
     [NationId, string, string, Array<RuleChange>, Timestamp],
     SaveAmendmentProposalResult
@@ -2044,6 +5694,14 @@ export interface _SERVICE {
   'proposeDissolution' : ActorMethod<
     [NationId, string, string],
     SaveDissolutionResult
+  >,
+  'proposeRelationship' : ActorMethod<
+    [NationId, Principal, RelationshipKind, string],
+    SaveRelationshipResult
+  >,
+  'publishExpertise' : ActorMethod<
+    [NationId, string, string, [] | [Principal]],
+    SavePublishedExpertiseResult
   >,
   'raiseAssignmentPriority' : ActorMethod<
     [AssignmentId, bigint, AssignmentPriority],
@@ -2055,9 +5713,24 @@ export interface _SERVICE {
   >,
   'ratifyConstitution' : ActorMethod<[NationId], ActivateFoundingResult>,
   'ratifySuccessionPlan' : ActorMethod<[NationId], RatifySuccessionPlanResult>,
+  'recordAction' : ActorMethod<
+    [NationId, ActionKind, string, string],
+    { 'ok' : ActionLogId } |
+      { 'err' : CollectiveError }
+  >,
   'recordAuthorityDeparture' : ActorMethod<
     [NationId, AuthorityPositionId, AuthorityTermEventKind, string],
     RecordAuthorityTermEventResult
+  >,
+  'recordCapture' : ActorMethod<
+    [
+      CaptureKind,
+      string,
+      Array<[string, string]>,
+      [] | [CaptureLocation],
+      boolean,
+    ],
+    [] | [Capture]
   >,
   'recordCensusEntry' : ActorMethod<
     [NationId, CensusEventKind, Principal, bigint, string, boolean, bigint],
@@ -2067,9 +5740,30 @@ export interface _SERVICE {
     [VisitorSessionId],
     RecordImpressionResult
   >,
+  'recordConnectionScopes' : ActorMethod<
+    [ExternalConnectionId, Array<string>],
+    ConnectionOpResult
+  >,
+  'recordConversationSummary' : ActorMethod<[string], MemoryResult>,
   'recordDataExport' : ActorMethod<
     [NationId, DissolutionId, string],
     SaveDissolutionResult
+  >,
+  'recordDiscoveryObservation' : ActorMethod<
+    [string, bigint],
+    IntelligenceFrameworkResult
+  >,
+  'recordExhibitionReturnConversation' : ActorMethod<
+    [[] | [SidekickConversationId]],
+    ReturnConversationResult
+  >,
+  'recordFinding' : ActorMethod<
+    [CaptureId, string, Array<LabelSuggestion>],
+    [] | [Finding]
+  >,
+  'recordManualDraftEdit' : ActorMethod<
+    [DraftId, Array<[string, string]>],
+    DraftResult
   >,
   'recordMemberDeparture' : ActorMethod<
     [NationId, Principal, DepartureKind, string],
@@ -2079,11 +5773,48 @@ export interface _SERVICE {
     [NationId, DissolutionId, string, Array<string>],
     SaveDissolutionResult
   >,
+  'recordProjectCompletion' : ActorMethod<
+    [ProjectId, string],
+    SaveProjectHistoryResult
+  >,
+  'recordReflection' : ActorMethod<
+    [ReflectionKind, string],
+    IntelligenceFrameworkResult
+  >,
   'recordTreasuryTransaction' : ActorMethod<
     [TreasuryCategory, TreasuryDirection, bigint, string],
     TreasuryTransaction
   >,
+  'recordUndripAuthorizationStage' : ActorMethod<
+    [UndripAuthorizationStageId, UndripAuthorizationStage, [] | [string]],
+    UndripFrameworkResult
+  >,
+  'recordUndripInitiative' : ActorMethod<[string], UndripFrameworkResult>,
+  'recordVoiceSession' : ActorMethod<[bigint], VoiceMetering>,
   'recuseFromAppeal' : ActorMethod<[AppealId, string], SaveAppealResult>,
+  'refreshRollingSummary' : ActorMethod<
+    [SidekickConversationId, [] | [VisitContext]],
+    RollingSummaryResult
+  >,
+  'regenerateFutureConcept' : ActorMethod<[string], ImageGenerationResult>,
+  'registerCaller' : ActorMethod<[], RegisterCallerResult>,
+  'rejectFindingSuggestion' : ActorMethod<[FindingId, bigint], [] | [Finding]>,
+  'rejectInvitationMatch' : ActorMethod<
+    [PersonId, InvitationRef],
+    PeopleActionResult
+  >,
+  'removeAffiliation' : ActorMethod<
+    [MemberAffiliationId],
+    [] | [CollectiveError]
+  >,
+  'removeAvailability' : ActorMethod<
+    [MemberAvailabilityId],
+    [] | [CollectiveError]
+  >,
+  'removeExpertise' : ActorMethod<[ExpertiseEntryId], [] | [CollectiveError]>,
+  'removeFutureConceptImage' : ActorMethod<[string], FutureConceptResult>,
+  'removeRelationship' : ActorMethod<[RelationshipId], [] | [CollectiveError]>,
+  'removeVocabularyItem' : ActorMethod<[SavedVocabularyId], LanguageResult_4>,
   'renameNationFile' : ActorMethod<
     [NationId, NationFileId, string],
     SaveFileResult
@@ -2096,10 +5827,15 @@ export interface _SERVICE {
     [NationId, bigint, Principal, string],
     SaveConstitutionResult
   >,
+  'replaceFutureConceptImage' : ActorMethod<
+    [string, FutureConceptUpload],
+    FutureConceptResult
+  >,
   'reportComment' : ActorMethod<
     [VisitorSessionId, CommentId, [] | [string]],
     ReportCommentResult
   >,
+  'reportVoiceSessionEnded' : ActorMethod<[string], VoiceSessionReportResult>,
   'requestAssignment' : ActorMethod<
     [string, string, bigint, AssignmentPriority],
     AssignmentId
@@ -2116,6 +5852,21 @@ export interface _SERVICE {
     [CollaborationParty, string],
     RequestIntroductionResult
   >,
+  'requestVisitorConversation' : ActorMethod<
+    [boolean],
+    VisitorConversationResult
+  >,
+  'rescheduleScheduledItem' : ActorMethod<
+    [ScheduledItemId, Timestamp],
+    Result__1
+  >,
+  'resendInvitation' : ActorMethod<[InvitationId], SendInvitationResult>,
+  'resolveMyRelativeTime' : ActorMethod<[string], Result__1_7>,
+  'resolveReflection' : ActorMethod<
+    [ReflectionId, ReflectionKind],
+    IntelligenceFrameworkResult
+  >,
+  'resolveWorkflowPlan' : ActorMethod<[NationId, string], CapabilityResult>,
   'respondToIntroduction' : ActorMethod<
     [IntroductionRequestId, boolean],
     RespondIntroductionResult
@@ -2124,7 +5875,24 @@ export interface _SERVICE {
     [NationId, EmergencySuspensionId, string],
     RestoreEmergencySuspensionResult
   >,
+  'resumeConversation' : ActorMethod<
+    [SidekickConversationId],
+    ResumeConversationResult
+  >,
+  'resumeExhibitionSession' : ActorMethod<
+    [ExhibitionSessionId],
+    ExhibitionResult
+  >,
   'resumeLaunch' : ActorMethod<[NationId], ResumeLaunchResult>,
+  'retainConversationKnowledge' : ActorMethod<
+    [string, string, string, KnowledgeLabel],
+    KnowledgeExtractResult
+  >,
+  'retainMemory' : ActorMethod<
+    [MemoryScope, bigint, MemoryKind, MemorySource, string],
+    MemoryResult
+  >,
+  'retrySidekickMessage' : ActorMethod<[[] | [NationId]], SidekickResult>,
   'reviewContribution' : ActorMethod<
     [ContributionId, { 'reject' : null } | { 'approve' : bigint }, string],
     undefined
@@ -2137,7 +5905,18 @@ export interface _SERVICE {
     [NationId, MemberDepartureId, string],
     SaveMemberDepartureResult
   >,
+  'revokeConnection' : ActorMethod<[ExternalConnectionId], ConnectionOpResult>,
   'revokeDelegation' : ActorMethod<[], undefined>,
+  'revokeFoundingInvitationLink' : ActorMethod<
+    [NationId, bigint],
+    InvitationLinkResult
+  >,
+  'revokeGeneralInvitationLink' : ActorMethod<[NationId], InvitationLinkResult>,
+  'revokeInvitation' : ActorMethod<[InvitationId], InvitationResult>,
+  'revokeProviderCredential' : ActorMethod<
+    [ProviderId],
+    IntelligenceConfigResult
+  >,
   'revokeRole' : ActorMethod<
     [NationId, RoleAssignmentId],
     SaveRoleAssignmentResult
@@ -2145,6 +5924,15 @@ export interface _SERVICE {
   'revokeRoleDelegation' : ActorMethod<
     [NationId, RoleDelegationId],
     SaveRoleDelegationResult
+  >,
+  'revokeShare' : ActorMethod<[ShareRecordId], SaveShareResult>,
+  'saveAffiliation' : ActorMethod<
+    [NationId, string, string],
+    SaveAffiliationResult
+  >,
+  'saveAvailability' : ActorMethod<
+    [NationId, string, [] | [bigint]],
+    SaveAvailabilityResult
   >,
   'saveCollaborationProfile' : ActorMethod<
     [CollaborationProfile],
@@ -2158,6 +5946,14 @@ export interface _SERVICE {
     [NationId, string, GovernanceRuleSet],
     SaveConstitutionResult
   >,
+  'saveConversationalDocument' : ActorMethod<
+    [ConversationalDocumentInput],
+    ActionOutcome
+  >,
+  'saveExpertise' : ActorMethod<
+    [NationId, string, ExpertiseProvenance, [] | [string]],
+    SaveExpertiseResult
+  >,
   'saveLeadNote' : ActorMethod<[LeadId, [] | [string]], UpdateLeadResult>,
   'saveMembershipVotingConfig' : ActorMethod<
     [NationId, MembershipVotingConfig],
@@ -2166,6 +5962,10 @@ export interface _SERVICE {
   'saveNationTheme' : ActorMethod<
     [NationId, NationTheme],
     SaveNationThemeResult
+  >,
+  'saveOnboardingAnswer' : ActorMethod<
+    [OnboardingSessionId, string, string],
+    OnboardingResult
   >,
   'savePrivacySettings' : ActorMethod<
     [PrivacySettings],
@@ -2179,18 +5979,129 @@ export interface _SERVICE {
     [NationId, SuccessionRecoveryPlan],
     SaveSuccessionPlanResult
   >,
+  'saveVisualToFiles' : ActorMethod<
+    [NationId, [] | [NationFolderId], string, string, ExternalBlob],
+    SaveVisualResult
+  >,
+  'saveVisualToFilesWithCounter' : ActorMethod<
+    [NationId, [] | [NationFolderId], string, string, ExternalBlob],
+    SaveVisualFileResult
+  >,
+  'saveVocabularyItem' : ActorMethod<[SavedVocabularyInput], LanguageResult_3>,
   'schema' : ActorMethod<[], string>,
+  'searchCapabilities' : ActorMethod<[string], Array<CapabilityDescriptor>>,
   'searchDirectory' : ActorMethod<
     [string, [] | [DirectoryEntryKind]],
     Array<DirectoryEntry>
   >,
+  'searchLanguageEntries' : ActorMethod<
+    [LanguageNationId, string],
+    LanguageResult_2
+  >,
+  'searchMatches' : ActorMethod<[MatchCriteria], Array<MatchResult>>,
+  'searchMyTranscripts' : ActorMethod<[string], TranscriptSearchResult>,
+  'searchUndripArticles' : ActorMethod<[string], Array<UndripArticle>>,
+  'seedCapabilityRegistry' : ActorMethod<[], bigint>,
+  'sendInvitation' : ActorMethod<[InvitationDraft], SendInvitationResult>,
+  'sendMessage' : ActorMethod<[ConversationId, string], SendMessageResult>,
+  'sendSidekickMessage' : ActorMethod<
+    [string, [] | [NationId]],
+    SidekickResult
+  >,
+  'setEmergencyShutdown' : ActorMethod<[boolean], IntelligenceConfigResult>,
   'setExecutionPaused' : ActorMethod<
     [NationId, boolean],
     SaveExecutionRequestResult
   >,
+  'setExhibitionMode' : ActorMethod<[ExhibitionModeAction], ExhibitionResult>,
+  'setImageGenerationSettings' : ActorMethod<
+    [ImageGenerationSettingsInput],
+    ImageSettingsResult
+  >,
+  'setKinOnboardingStatus' : ActorMethod<[KinOnboardingStatus], KinResult>,
+  'setKnowledgeConsent' : ActorMethod<
+    [boolean, boolean],
+    KnowledgeConsentResult
+  >,
+  'setKnowledgePacketActive' : ActorMethod<
+    [KnowledgePacketId, boolean],
+    KnowledgeResult
+  >,
+  'setKnowledgePacketVisibility' : ActorMethod<
+    [KnowledgePacketId, KnowledgePrivacy],
+    PrivacyUpdateResult
+  >,
+  'setLanguageLimits' : ActorMethod<
+    [LanguageNationId, LanguageLimits],
+    LanguageResult_1
+  >,
+  'setMyQuietHours' : ActorMethod<[QuietHoursInput], Result__1_6>,
+  'setMyTimeZone' : ActorMethod<[string], Result__1_5>,
+  'setMyTimeZoneFromSource' : ActorMethod<
+    [string, TimeZoneSource],
+    Result__1_4
+  >,
   'setNetworkOptIn' : ActorMethod<[NationId, boolean], SetNetworkOptInResult>,
+  'setProfileFactVisibility' : ActorMethod<
+    [MemoryEntryId, KnowledgePrivacy],
+    PrivacyUpdateResult
+  >,
+  'setProviderCredential' : ActorMethod<
+    [ProviderId, string],
+    IntelligenceConfigResult
+  >,
+  'setRealtimeVoiceSelection' : ActorMethod<
+    [string, string],
+    IntelligenceConfigResult
+  >,
+  'setRetentionConsent' : ActorMethod<
+    [boolean, boolean, boolean],
+    RetentionConsentResult
+  >,
+  'setRetentionSwitch' : ActorMethod<
+    [RetentionSwitch, boolean],
+    RetentionConsentResult
+  >,
   'setReviewerRole' : ActorMethod<[Principal, boolean], undefined>,
+  'setSurfaceAssignment' : ActorMethod<
+    [IntelligenceSurface, ProviderId, string],
+    IntelligenceConfigResult
+  >,
+  'setVisitorCapabilityBoundary' : ActorMethod<
+    [Array<string>, boolean],
+    ExhibitionResult
+  >,
+  'setVisitorConsent' : ActorMethod<
+    [ExhibitionSessionId, VisitorTransitionId, VisitorConsentState],
+    ExhibitionResult
+  >,
+  'setWorkflowStatus' : ActorMethod<
+    [string, WorkflowStatus],
+    [] | [WorkflowState]
+  >,
+  'shareResource' : ActorMethod<
+    [NationId, ShareResourceKind, bigint, ShareRecipientKind],
+    SaveShareResult
+  >,
+  'snoozeScheduledItem' : ActorMethod<[ScheduledItemId, bigint], Result__1>,
   'startChallenge' : ActorMethod<[VisitorSessionId], StartChallengeResult>,
+  'startConversation' : ActorMethod<[[] | [string]], ConversationResult>,
+  'startDirectConversation' : ActorMethod<
+    [NationId, Principal],
+    SaveConversationResult
+  >,
+  'startOnboarding' : ActorMethod<
+    [OnboardingKind, OnboardingPath],
+    OnboardingResult
+  >,
+  'startVisitorTransition' : ActorMethod<
+    [ExhibitionSessionId],
+    ExhibitionResult
+  >,
+  'storeFutureConceptImage' : ActorMethod<
+    [string, ExternalBlob],
+    FutureConceptResult
+  >,
   'submitChallengeResponse' : ActorMethod<
     [VisitorSessionId, bigint, [] | [string]],
     SubmitChallengeResponseResult
@@ -2249,14 +6160,89 @@ export interface _SERVICE {
     [string, string, [] | [string], [] | [WaitlistInterestArea]],
     WaitlistSubmitResult
   >,
+  'suggestVisitorFacts' : ActorMethod<
+    [ExhibitionSessionId, VisitorTransitionId, Array<[string, string]>],
+    ExhibitionResult
+  >,
+  'switchActiveNation' : ActorMethod<[NationId], NationSwitchResult>,
+  'syncLivingWindow' : ActorMethod<
+    [string, Array<WindowEdit>],
+    WindowSyncResult
+  >,
+  'testIntelligenceConnections' : ActorMethod<[], IntelligenceConnectionTests>,
+  'testProviderConnection' : ActorMethod<[ProviderId], ConnectionTestResult>,
+  'testRealtimeVoiceConnection' : ActorMethod<[], ConnectionTestOutcome>,
+  'testTextConnection' : ActorMethod<[], ConnectionTestOutcome>,
+  'transform' : ActorMethod<[TransformationInput], TransformationOutput>,
   'unlockStake' : ActorMethod<[StakingId], StakingRecord>,
+  'unpublishExpertise' : ActorMethod<
+    [NationId, PublishedExpertiseId],
+    SavePublishedExpertiseResult
+  >,
+  'updateConnectionScopes' : ActorMethod<
+    [ExternalConnectionId, Array<string>],
+    ConnectionOpResult
+  >,
+  'updateDraft' : ActorMethod<[DraftId, Array<[string, string]>], DraftResult>,
   'updateEmissionSchedule' : ActorMethod<[bigint, bigint], Result>,
+  'updateInferenceQuotaSettings' : ActorMethod<
+    [InferenceQuotaSettings],
+    InferenceQuotaSettings
+  >,
+  'updateLanguageEntry' : ActorMethod<
+    [LanguageEntryId, LanguageEntryUpdate],
+    LanguageResult
+  >,
   'updateLeadStatus' : ActorMethod<[LeadId, LeadStatus], UpdateLeadResult>,
+  'updateMyKinSettings' : ActorMethod<[KinSettingsUpdate], KinResult>,
+  'updateMyPerson' : ActorMethod<[PersonId, PersonInput], PersonResult>,
+  'updateNote' : ActorMethod<[NoteId, NoteUpdate], Result__1_3>,
+  'updatePersonalTask' : ActorMethod<
+    [PersonalTaskId, PersonalTaskUpdate],
+    Result__1_2
+  >,
+  'updateProject' : ActorMethod<
+    [ProjectId, string, string, [] | [Principal], Array<Principal>],
+    SaveProjectResult
+  >,
+  'updateProjectContextNote' : ActorMethod<
+    [ProjectId, string],
+    SaveProjectResult
+  >,
+  'updatePublicFormLimitSettings' : ActorMethod<
+    [PublicFormLimitSettings],
+    undefined
+  >,
+  'updateRecurringObjective' : ActorMethod<
+    [ObjectiveId, RecurringObjectiveUpdate],
+    Result__1_1
+  >,
   'updateRoleCapabilities' : ActorMethod<
     [NationId, GovernanceRoleId, Array<GovernanceCapability>],
     SaveRoleResult
   >,
+  'updateScheduledItem' : ActorMethod<
+    [ScheduledItemId, ScheduledItemUpdate],
+    Result__1
+  >,
+  'updateTask' : ActorMethod<
+    [TaskId, string, Principal, Timestamp, TaskStatus],
+    SaveTaskResult
+  >,
   'updateTokenomicsConfig' : ActorMethod<[Array<TokenAllocation>], Result>,
+  'updateUsageLimits' : ActorMethod<[UsageLimitsUpdate], UsageLimitsResult>,
+  'updateVisitorConversationSettings' : ActorMethod<
+    [VisitorConversationSettings],
+    VisitorConversationStatus
+  >,
+  'updateWorkflowState' : ActorMethod<
+    [string, bigint, string, string],
+    [] | [WorkflowState]
+  >,
+  'uploadFutureConceptImage' : ActorMethod<
+    [string, FutureConceptUpload],
+    FutureConceptResult
+  >,
   'validateGovernanceRuleSet' : ActorMethod<
     [GovernanceRuleSet],
     [] | [GovernanceError]

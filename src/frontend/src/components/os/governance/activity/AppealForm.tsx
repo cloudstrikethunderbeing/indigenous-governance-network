@@ -1,7 +1,11 @@
 import { CheckCircle2, Scale } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
-import { AppealKind, type GovernanceProposal } from "@/backend";
+import {
+  AppealKind,
+  type GovernanceError,
+  type GovernanceProposal,
+} from "@/backend";
 import { useFileAppeal } from "@/components/os/governance/activity/useActivityData";
 
 /** The three plain-language choices for what an appeal is about. */
@@ -33,6 +37,20 @@ function appealErrorMessage(error: unknown): string {
     return "Please write a short description of what happened.";
   }
   return "Your appeal could not be filed. Please try again.";
+}
+
+/** A plain-language message for an appeal the backend refused. */
+function appealRefusalMessage(error: GovernanceError): string {
+  switch (error.__kind__) {
+    case "textTooLong":
+      return `Your description is too long. Keep it under ${error.textTooLong.toString()} characters.`;
+    case "titleTooLong":
+      return `The title is too long. Keep it under ${error.titleTooLong.toString()} characters.`;
+    case "nameTooLong":
+      return `The name is too long. Keep it under ${error.nameTooLong.toString()} characters.`;
+    default:
+      return appealErrorMessage(new Error(error.__kind__));
+  }
 }
 
 /**
@@ -76,7 +94,7 @@ export default function AppealForm({
             setSummary("");
             setSubjectId("");
           } else {
-            setError(appealErrorMessage(new Error(result.err)));
+            setError(appealRefusalMessage(result.err));
           }
         },
         onError: (mutationError) => {

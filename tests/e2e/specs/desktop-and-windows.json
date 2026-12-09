@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "desktop-and-windows",
+    "kind": "interactive",
+    "goal": "Open the desktop, expand the sidebar and open the Governance app window",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/work",
+    "steps": [
+      "Sign in",
+      "Press Expand the sidebar",
+      "Press Collapse the sidebar",
+      "Open the Governance app"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Governance"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Governance"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Governance"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Governance"
+      }
+    ]
+  }
+}

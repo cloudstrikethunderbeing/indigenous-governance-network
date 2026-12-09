@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "app-loads-landing",
+    "kind": "interactive",
+    "goal": "After sign-in and skipping get-to-know-me, the three-dot menu opens and offers Work Mode",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "menu-user",
+    "steps": [
+      "Sign in",
+      "Press Skip",
+      "Press More options"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Hello, I'm your Kin."
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Hello, I'm your Kin."
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Work Mode"
+      }
+    ]
+  }
+}

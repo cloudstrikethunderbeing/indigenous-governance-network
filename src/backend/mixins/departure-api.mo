@@ -35,7 +35,7 @@ import GovernanceAudit "../domains/governance-audit";
 // ---------------------------------------------------------------------
 
 mixin (
-  accessControlState : AccessControl.AccessControlState,
+  _accessControlState : AccessControl.AccessControlState,
   nations : Map.Map<Sovereign.NationId, Sovereign.Nation>,
   nationMembers : Map.Map<Sovereign.NationMemberId, Sovereign.NationMember>,
   nationOwners : Map.Map<Sovereign.NationId, Sovereign.NationOwnership>,
@@ -64,10 +64,8 @@ mixin (
   // Authorization helpers
   // ---------------------------------------------------------------------
 
-  // Whether the caller is a platform administrator.
-  func isPlatformAdminDeparture(caller : Principal) : Bool {
-    AccessControl.isAdmin(accessControlState, caller);
-  };
+  // Platform administration confers no Nation authority here: membership,
+  // administration and capabilities come only from the Nation's own records.
 
   // Whether the caller is the Nation's recorded creator/owner.
   func isNationOwnerDeparture(caller : Principal, nation : Sovereign.NationId) : Bool {
@@ -78,21 +76,19 @@ mixin (
   };
 
   // Whether the caller is a member of one specific Nation: recorded in that
-  // Nation's own member roster, its recorded owner, or a platform
-  // administrator. Per-Nation isolation — a member of another Nation is not
-  // a member of this one.
+  // Nation's own member roster, or its recorded owner. Platform administrators
+  // are non-members unless they actually belong to the Nation. Per-Nation
+  // isolation — a member of another Nation is not a member of this one.
   func isMemberOfNationDeparture(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdminDeparture(caller)) { return true };
     if (isNationOwnerDeparture(caller, nation)) { return true };
     nationMembers.values().any(func(m) =
       m.nation == nation and Principal.equal(m.member, caller)
     );
   };
 
-  // Whether the caller may administer the given Nation: its recorded owner,
-  // or a platform administrator.
+  // Whether the caller may administer the given Nation: only its recorded
+  // owner. Other authority comes from constitutionally assigned roles.
   func canAdministerNationDeparture(caller : Principal, nation : Sovereign.NationId) : Bool {
-    if (isPlatformAdminDeparture(caller)) { return true };
     isNationOwnerDeparture(caller, nation);
   };
 
@@ -133,8 +129,9 @@ mixin (
     acc.toArray();
   };
 
-  // Whether the caller holds a capability in a Nation. A Nation's owner and a
-  // platform administrator hold every capability.
+  // Whether the caller holds a capability in a Nation. The Nation's recorded
+  // owner holds every capability; others only via assigned roles or active
+  // delegations.
   func hasCapabilityDeparture(caller : Principal, nation : Sovereign.NationId, capability : Sovereign.GovernanceCapability) : Bool {
     if (canAdministerNationDeparture(caller, nation)) { return true };
     callerCapabilitiesDeparture(caller, nation).any(func(c) = c == capability);
@@ -319,9 +316,8 @@ mixin (
   // Public read surface
   // ---------------------------------------------------------------------
 
-  // List a Nation's member departures. Only a member of the Nation (or an
-  // authorized administrator) may read them; a departing member may always
-  // read its own departure record.
+  // List a Nation's member departures. Only a member of that Nation may read
+  // them; a departing member may always read its own departure record.
   public query ({ caller }) func listMemberDepartures(nation : Sovereign.NationId) : async [Sovereign.MemberDeparture] {
     let isMember = isMemberOfNationDeparture(caller, nation);
     memberDepartures.values().toArray().filter(func(d) =
@@ -329,8 +325,8 @@ mixin (
     );
   };
 
-  // Read one departure record, scoped to its Nation. A member of the Nation,
-  // an authorized administrator, or the departing member may read it.
+  // Read one departure record, scoped to its Nation. A member of the Nation
+  // or the departing member may read it.
   public query ({ caller }) func getMemberDeparture(departure : Sovereign.MemberDepartureId) : async ?Sovereign.MemberDeparture {
     switch (memberDepartures.get(departure)) {
       case (?d) {
@@ -344,15 +340,15 @@ mixin (
     };
   };
 
-  // Whether a member has an effective departure in a Nation. A member of the
-  // Nation (or an authorized administrator) may read this.
+  // Whether a member has an effective departure in a Nation. Only a member of
+  // that Nation may read this.
   public query ({ caller }) func isMemberDeparted(nation : Sovereign.NationId, member : Principal) : async Bool {
     if (not isMemberOfNationDeparture(caller, nation)) { return false };
     hasEffectiveDeparture(nation, member);
   };
 
-  // List a Nation's emergency suspensions. Only a member of the Nation (or an
-  // authorized administrator) may read them.
+  // List a Nation's emergency suspensions. Only a member of that Nation may
+  // read them.
   public query ({ caller }) func listEmergencySuspensions(nation : Sovereign.NationId) : async [Sovereign.EmergencySuspension] {
     if (not isMemberOfNationDeparture(caller, nation)) { return [] };
     emergencySuspensions.values().toArray().filter(func(s) = s.nation == nation);
@@ -378,8 +374,8 @@ mixin (
   // ---------------------------------------------------------------------
 
   // Record a departure. A member may record its own voluntary departure or
-  // retirement; a caller holding the `#modify` capability (or an authorized
-  // administrator) may record a suspension or constitutional removal. An
+  // retirement; the Nation's owner or a caller holding the `#modify`
+  // capability in that Nation may record a suspension or constitutional removal. An
   // involuntary departure starts in `#notice` and never becomes effective on
   // this call.
   public shared ({ caller }) func recordMemberDeparture(
@@ -438,8 +434,8 @@ mixin (
     #ok(id);
   };
 
-  // Review an involuntary departure. A caller holding the `#modify` capability
-  // (or an authorized administrator) records the review outcome. The member
+  // Review an involuntary departure. The Nation's owner or a caller holding
+  // the `#modify` capability in that Nation records the review outcome. The member
   // may never review its own departure. A reviewed departure moves to
   // `#underReview`; it becomes effective only through `finalizeMemberDeparture`
   // after the review window, so the member keeps its appeal path.
@@ -469,7 +465,7 @@ mixin (
   };
 
   // Finalize an involuntary departure once its review window has elapsed. A
-  // caller holding the `#modify` capability (or an authorized administrator)
+  // Nation's owner or a caller holding the `#modify` capability in that Nation
   // may finalize it. Finalizing revokes the member's operational permissions
   // immediately. A departure that is still in `#notice` (never reviewed) or
   // still inside its review window cannot be finalized.
@@ -504,7 +500,7 @@ mixin (
   };
 
   // Withdraw a departure. The member may withdraw its own departure before it
-  // becomes effective; an authorized administrator may withdraw any open
+  // becomes effective; the Nation's recorded owner may withdraw any open
   // departure. A departure that is already effective cannot be withdrawn.
   public shared ({ caller }) func withdrawMemberDeparture(
     nation : Sovereign.NationId,
@@ -716,8 +712,8 @@ mixin (
     #ok(suspension);
   };
 
-  // Restore a suspended Nation. A caller holding the `#modify` capability (or
-  // an authorized administrator) records the restoration, which returns the
+  // Restore a suspended Nation. The Nation's owner or a caller holding the
+  // `#modify` capability in that Nation records the restoration, which returns the
   // Nation to Active. The restoration is recorded in the suspension's audit
   // trail and in the governance history.
   public shared ({ caller }) func restoreEmergencySuspension(

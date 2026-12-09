@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-07T09:53:00.443Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Skip Introduction\" in \"SOVEREIGN OS\"",
+        "target": {
+          "role": "button",
+          "name": "Skip Introduction",
+          "within": "SOVEREIGN OS"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Upload image\" in \"No image saved yet\" (1 of 10)",
+        "target": {
+          "role": "button",
+          "name": "Upload image",
+          "within": "No image saved yet",
+          "position": {
+            "index": 0,
+            "of": 10
+          }
+        }
+      },
+      {
+        "name": "upload",
+        "summary": "upload \"fixtures/river.png\" to button \"Drop image or choose file\"",
+        "target": {
+          "role": "button",
+          "name": "Drop image or choose file"
+        },
+        "paths": [
+          "fixtures/river.png"
+        ]
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Save image\" in \"320 × 240 · 1 KB · WebP\"",
+        "target": {
+          "role": "button",
+          "name": "Save image",
+          "within": "320 × 240 · 1 KB · WebP"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "concept-image-upload.e2e.ts::concept-image-upload",
+      "targetId": "web",
+      "instructionDigest": "a341aeca6c711ff4b0265d9a805c89f661a3df1a1093b067d2558894ac93cc91",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I uploaded fixtures/river.png to the first concept card, Personal Intelligence, and saved it. The card now says \"Image saved · 320 × 240\" and \"Administrator-provided\", and the page counter reads \"1 of 10 images saved\". Before I could reach the card's Upload image button, I had to close the intro di…",
+    "startPath": "/os/concepts",
+    "endPath": "/os/concepts",
+    "endAnchors": [
+      {
+        "role": "status",
+        "name": "Image saved · 320 × 240"
+      },
+      {
+        "text": "1 of 10 images saved"
+      },
+      {
+        "role": "image",
+        "name": "Future concept illustration: Personal Intelligence"
+      },
+      {
+        "name": "Provided by an administrator — an uploaded image, not generated",
+        "text": "Administrator-provided"
+      },
+      {
+        "text": "Image saved · 320 × 240"
+      },
+      {
+        "role": "button",
+        "name": "Replace image"
+      },
+      {
+        "role": "button",
+        "name": "Remove image"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "0 of 10 images saved"
+      },
+      {
+        "role": "button",
+        "name": "Skip the introduction"
+      },
+      {
+        "text": "SOVEREIGN OS"
+      },
+      {
+        "role": "heading",
+        "name": "What would you like to contribute today?"
+      },
+      {
+        "text": "Pick a path to begin. You can change your mind at any time."
+      },
+      {
+        "text": "Explore"
+      },
+      {
+        "text": "Look around a fully populated example Nation."
+      },
+      {
+        "text": "Participate"
+      }
+    ],
+    "endWaitMs": 15682,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

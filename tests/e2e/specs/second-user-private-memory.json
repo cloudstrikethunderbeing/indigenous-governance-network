@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "second-user-private-memory",
+    "kind": "interactive",
+    "goal": "A second user sees none of the first user's memory or People",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "second-member",
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Memory"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "SOV"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "No people yet"
+      },
+      {
+        "afterStep": 2,
+        "expectNoText": "Tom Baker"
+      },
+      {
+        "afterStep": 2,
+        "expectNoText": "cedar forests"
+      }
+    ]
+  }
+}

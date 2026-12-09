@@ -94,24 +94,6 @@ export function classificationLabel(classification: string): string {
   }
 }
 
-/**
- * Whether a classification needs extra authorization before it can run. This
- * mirrors the backend's high-risk rule: treasury transfers, rule changes,
- * authority changes and destructive actions.
- */
-export function needsExtraAuthorization(classification: string): boolean {
-  const key = classification.trim().toLowerCase();
-  return (
-    key.includes("treasury") ||
-    key.includes("constitution") ||
-    key.includes("amendment") ||
-    key.includes("authority") ||
-    key.includes("destructive") ||
-    key.includes("dissolution") ||
-    key.includes("emergency")
-  );
-}
-
 /** A plain-language label for a period given in whole days. */
 export function periodLabel(days: bigint): string {
   const value = Number(days);

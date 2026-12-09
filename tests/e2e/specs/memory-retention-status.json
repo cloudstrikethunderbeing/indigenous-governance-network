@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "memory-retention-status",
+    "kind": "interactive",
+    "goal": "With Transcripts off, Memory shows the transcript retention status and no Not saved notice appears, whether or not onboarding was already dismissed",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the More options menu, first pressing Skip if the Meet your Kin sheet is shown",
+      "Press Memory"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Not saved"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Memory"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Transcripts off"
+      },
+      {
+        "afterStep": 2,
+        "expectNoText": "Not saved"
+      }
+    ]
+  }
+}

@@ -27,12 +27,17 @@ module {
   // additional, independent authorization before execution. Treasury
   // transfers, constitutional changes, authority changes and destructive
   // actions are high-risk.
+  //
+  // Fail-closed: the classification is matched exactly against the
+  // structured action-type codes. Only the known low-risk codes are treated
+  // as low-risk; every other value (treasury, constitutional, authority,
+  // destructive, or any unrecognized code) requires extra authorization, so
+  // rewording a classification can never downgrade its risk.
   public func isHighRiskClassification(classification : Text) : Bool {
-    let lower = classification.toLower();
-    lower.contains(#text "treasury") or lower.contains(#text "constitution") or
-      lower.contains(#text "amendment") or lower.contains(#text "authority") or
-      lower.contains(#text "destructive") or lower.contains(#text "dissolution") or
-      lower.contains(#text "emergency");
+    switch (classification.trim(#char ' ').toLower()) {
+      case ("general" or "governanceparameters" or "grantsandrewards" or "platformdevelopment" or "technicalupgrade" or "researchpriority") { false };
+      case _ { true };
+    };
   };
 
   // The constitution version currently in force for a Nation, or 0 when the

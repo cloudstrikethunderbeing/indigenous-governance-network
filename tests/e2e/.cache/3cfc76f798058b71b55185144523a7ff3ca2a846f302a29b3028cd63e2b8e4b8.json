@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-09T03:28:22.281Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Exit the tour\" in \"DAO Preview · 1 / 6 · Your Digital Comm…\"",
+        "target": {
+          "role": "button",
+          "name": "Exit the tour",
+          "text": "Exit",
+          "within": "DAO Preview · 1 / 6 · Your Digital Community"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "dao-preview-controls.e2e.ts::dao-preview-controls",
+      "targetId": "web",
+      "instructionDigest": "528cb372d02978a55fb129fe3bffed34fc00f424d9e0e3223c6592d6173b47bd",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "I pressed Exit, which closed the tour. The app went from /dao-preview to the /deploy page, and a welcome dialog, \"YOUR VOICE MATTERS. EXPERIENCE A DAO.\", is open on top with \"Explore a DAO Challenge\" and \"Maybe Later\" buttons.",
+    "startPath": "/dao-preview",
+    "endPath": "/deploy",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Dismiss welcome message"
+      },
+      {
+        "text": "A demonstration, not a binding vote"
+      },
+      {
+        "role": "heading",
+        "name": "YOUR VOICE MATTERS. EXPERIENCE A DAO."
+      },
+      {
+        "text": "What would it look like for a community to participate in the decisions that shape its future — using technology it owns and controls?"
+      },
+      {
+        "role": "button",
+        "name": "Explore a DAO Challenge"
+      },
+      {
+        "role": "button",
+        "name": "Maybe Later"
+      },
+      {
+        "role": "link",
+        "name": "The $500,000 Raise"
+      },
+      {
+        "role": "link",
+        "name": "Enter DAO & Economy →"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Visual demo · creates nothing"
+      },
+      {
+        "text": "Launch Your DAO — Visual Demo"
+      },
+      {
+        "role": "heading",
+        "name": "Your Nation. Your Rules. Your Governance."
+      },
+      {
+        "text": "A sovereign digital community, written in your own constitution and governed by your own people."
+      },
+      {
+        "role": "heading",
+        "name": "The sovereign governance ecosystem"
+      },
+      {
+        "text": "Constitution"
+      },
+      {
+        "text": "Live"
+      },
+      {
+        "text": "Three Founding Authorities"
+      }
+    ],
+    "endWaitMs": 14261,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

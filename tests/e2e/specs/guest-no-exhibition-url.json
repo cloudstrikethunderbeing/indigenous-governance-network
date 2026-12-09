@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "guest-no-exhibition-url",
+    "kind": "interactive",
+    "goal": "A signed-in user without Exhibition access opening the direct Exhibition URL cannot start Exhibition",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/exhibition",
+    "persona": "guest",
+    "steps": [
+      "Press the Sign in button"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectNoText": "Start Exhibition Mode"
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Session in progress"
+      }
+    ]
+  }
+}

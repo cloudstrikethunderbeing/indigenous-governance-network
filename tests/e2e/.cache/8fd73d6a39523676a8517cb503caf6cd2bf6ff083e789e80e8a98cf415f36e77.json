@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-29T03:11:42.150Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Continue\" in \"Deploy a Nation\"",
+        "target": {
+          "role": "button",
+          "name": "Continue",
+          "within": "Deploy a Nation"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap node \"I confirm these governance rules\" in \"Deploy a Nation\"",
+        "target": {
+          "text": "I confirm these governance rules",
+          "within": "Deploy a Nation"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Launch your Nation OS\" in \"Deploy a Nation\"",
+        "target": {
+          "role": "button",
+          "name": "Launch your Nation OS",
+          "within": "Deploy a Nation"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "launch-nation-os.e2e.ts::launch-nation-os",
+      "targetId": "web",
+      "instructionDigest": "0b2d850794460faf8aa183d07e75bbb10f1857b5f2fe5b52fe8e084c0841494e",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Checked \"I confirm these governance rules\" (which enabled the Launch button) and pressed \"Launch your Nation OS\". The launcher now shows \"River Nation is created\" — Nation created, Pending Activation, 1 of 3 founding authorities accepted, with Open your Nation and invitation options.",
+    "startPath": "/os/launcher",
+    "endPath": "/os/launcher",
+    "endAnchors": [
+      {
+        "text": "River Nation is created"
+      },
+      {
+        "text": "Your Nation, its constitution and your founding seat are saved. It is pending activation until all three founding authorities accept."
+      },
+      {
+        "text": "Nation created"
+      },
+      {
+        "role": "heading",
+        "name": "River Nation"
+      },
+      {
+        "text": "Your Nation, its constitution and its founding setup are saved. It stays in Pending Activation until all three founding authorities accept."
+      },
+      {
+        "text": "Pending Activation"
+      },
+      {
+        "text": "Constitution template"
+      },
+      {
+        "text": "Founding progress"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "text": "Deploy a Nation"
+      },
+      {
+        "role": "heading",
+        "name": "Launch your Nation OS"
+      },
+      {
+        "text": "Six guided steps to a private, community-controlled workspace for your Nation or organization."
+      },
+      {
+        "text": "You are signed in. This account is your Nation's deployer and Founding Authority #1."
+      },
+      {
+        "text": "We could not finish setting up your account"
+      },
+      {
+        "text": "We could not reach the network to register this account. Please check your connection and try again."
+      },
+      {
+        "role": "button",
+        "name": "Try again"
+      },
+      {
+        "text": "Name your Nation"
+      }
+    ],
+    "endWaitMs": 12523,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

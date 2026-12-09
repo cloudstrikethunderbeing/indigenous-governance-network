@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "ordinary-user-exhibition-denied",
+    "kind": "interactive",
+    "goal": "A signed-in ordinary user without Exhibition access is kept out of Exhibition Mode",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/exhibition",
+    "persona": "ordinary-user",
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Exhibition Mode is not available for this account."
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Session in progress"
+      }
+    ]
+  }
+}

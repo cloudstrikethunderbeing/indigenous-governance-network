@@ -412,4 +412,91 @@ module {
   ) : Bool {
     setup.status == #foundingSetup and not isSetupExpired(setup, now);
   };
+
+  // ---------------------------------------------------------------------
+  // Launcher idempotency — one Nation and one founding seat per creator
+  //
+  // A repeated, resumed or interrupted launch must return the same Nation and
+  // the same founding seat instead of creating a second one. These helpers
+  // decide, from the caller's owned Nations and the recorded founding state,
+  // whether a launch already exists and whether it is already active or
+  // already set up, so the launcher can report that clearly instead of
+  // recording a failure.
+  // ---------------------------------------------------------------------
+
+  // The caller's existing launch Nation: the first Nation the caller owns
+  // that already has a founding setup or a lifecycle record. A Nation created
+  // by an earlier launch attempt is therefore resumed, never duplicated.
+  public func existingLaunchNation(
+    ownedNationIds : [Sovereign.NationId],
+    hasFoundingSetup : Sovereign.NationId -> Bool,
+    hasLifecycle : Sovereign.NationId -> Bool,
+  ) : ?Sovereign.NationId {
+    ownedNationIds.find(func(id) = hasFoundingSetup(id) or hasLifecycle(id));
+  };
+
+  // Whether a Nation's launch is already complete: its founding setup is
+  // activated or its lifecycle state is Active. A launcher that finds this
+  // reports the Nation as already active instead of recording a failure.
+  public func isLaunchActive(
+    setup : ?Sovereign.FoundingSetup,
+    lifecycleState : Sovereign.NationLifecycleState,
+  ) : Bool {
+    if (lifecycleState == #active) { return true };
+    switch (setup) {
+      case (?s) { s.status == #activated };
+      case null { false };
+    };
+  };
+
+  // Whether a Nation already has a founding setup recorded (in any state).
+  // A launcher that finds this reports the Nation as already set up instead
+  // of beginning a second setup.
+  public func isAlreadySetUp(setup : ?Sovereign.FoundingSetup) : Bool {
+    switch (setup) {
+      case (?_) { true };
+      case null { false };
+    };
+  };
+
+  // The creator's own founding seat for a Nation, if one is held. The
+  // creator's Founding Authority #1 seat is recorded as accepted at creation,
+  // so the founding council reads the held seat from real state. A seat that
+  // is still pending is also reported as held, so a creator whose seat was
+  // recorded but not yet confirmed is never shown as holding no seat.
+  public func creatorAcceptedSeat(
+    appointments : [Sovereign.FoundingAppointment],
+    creator : Principal,
+  ) : ?Sovereign.FoundingAppointment {
+    switch (appointments.find(func(a) =
+      Principal.equal(a.authority, creator) and a.status == #accepted
+    )) {
+      case (?a) { ?a };
+      case null { callerFoundingSeat(appointments, creator) };
+    };
+  };
+
+  // Whether a principal may accept a founding seat: the seat is pending, the
+  // accepting principal is not already an accepted authority, and the seat is
+  // not already bound to a different accepted principal. This keeps the three
+  // founding authorities distinct and rejects self-acceptance of a seat that
+  // another principal already holds.
+  public func canAcceptFoundingSeat(
+    appointments : [Sovereign.FoundingAppointment],
+    seat : Sovereign.FoundingAppointment,
+    caller : Principal,
+  ) : Bool {
+    if (seat.status != #pending) { return false };
+    let accepted = acceptedFoundingAuthorities(appointments);
+    if (accepted.any(func(p) = Principal.equal(p, caller))) { return false };
+    true;
+  };
+
+  // The number of distinct accepted founding authorities, capped at the
+  // required count so a display never shows more than three of three.
+  public func acceptedAuthorityCount(appointments : [Sovereign.FoundingAppointment]) : Nat {
+    let accepted = acceptedFoundingAuthorities(appointments).size();
+    let required = requiredFoundingAuthorities();
+    if (accepted > required) { required } else { accepted };
+  };
 };

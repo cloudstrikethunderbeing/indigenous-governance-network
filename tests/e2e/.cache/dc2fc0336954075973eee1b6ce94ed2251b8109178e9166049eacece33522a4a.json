@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-08T21:30:25.847Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Start Exhibition Mode\"",
+        "target": {
+          "role": "button",
+          "name": "Start Exhibition Mode"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "admin-exhibition-preserved.e2e.ts::admin-exhibition-preserved",
+      "targetId": "web",
+      "instructionDigest": "c7599ff2a40342cf2e7882a1dc1c848aecbfcfa297a4b3e6278ab5dbf90f59ea",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Start Exhibition Mode took effect. The page now shows \"Session in progress\" with the message \"Exhibition session #1 opened.\" and the Pause session, Present full screen and End session buttons.",
+    "startPath": "/os/exhibition",
+    "endPath": "/os/exhibition",
+    "endAnchors": [
+      {
+        "role": "heading",
+        "name": "Session in progress"
+      },
+      {
+        "text": "open"
+      },
+      {
+        "text": "Exhibition session #1 opened."
+      },
+      {
+        "role": "button",
+        "name": "Pause session"
+      },
+      {
+        "role": "button",
+        "name": "Present full screen"
+      },
+      {
+        "role": "button",
+        "name": "End session"
+      },
+      {
+        "text": "Spoken idle presentation"
+      },
+      {
+        "text": "I wait quietly until a visitor says hello."
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "heading",
+        "name": "No open session"
+      },
+      {
+        "text": "Open a public session so visitors can converse with the Living Intelligence."
+      },
+      {
+        "role": "button",
+        "name": "Start Exhibition Mode"
+      },
+      {
+        "text": "Visitor transitions, profiles and opportunities appear here once a session is open."
+      }
+    ],
+    "endWaitMs": 10186,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

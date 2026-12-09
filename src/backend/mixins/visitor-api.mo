@@ -34,7 +34,80 @@ mixin (
     var nextCommentReportId : Nat;
     var nextLeadId : Nat;
   },
+  publicFormLimiter : Common.PublicFormLimiter,
 ) {
+  // Count one public-form submission for the sender email against the
+  // per-sender and overall window limits. Returns the refusal when either
+  // limit is reached (and counts nothing), else null after counting.
+  func checkPublicFormLimit(senderEmail : Text) : ?Common.RateLimitRefusal {
+    let now = Time.now();
+    let settings = publicFormLimiter.settings;
+    let key = senderEmail.trim(#char ' ').toLower();
+
+    // Start a fresh overall window when the current one has ended, and drop
+    // sender windows that have expired so the map stays small.
+    if (now - publicFormLimiter.overall.windowStart >= settings.windowNanos) {
+      publicFormLimiter.overall := { windowStart = now; count = 0 };
+      let expired = publicFormLimiter.senders.entries().filter(
+        func((_, w)) = now - w.windowStart >= settings.windowNanos
+      ).toArray();
+      for ((k, _) in expired.values()) { publicFormLimiter.senders.remove(k) };
+    };
+
+    let senderWindow : Common.PublicFormWindow = switch (publicFormLimiter.senders.get(key)) {
+      case (?w) { if (now - w.windowStart >= settings.windowNanos) { { windowStart = now; count = 0 } } else { w } };
+      case null { { windowStart = now; count = 0 } };
+    };
+
+    func minutesUntil(windowStart : Int) : Int {
+      let remaining = windowStart + settings.windowNanos - now;
+      let minutes = (remaining + 59_999_999_999) / 60_000_000_000;
+      if (minutes < 1) { 1 } else { minutes };
+    };
+
+    if (senderWindow.count >= settings.perSenderLimit) {
+      return ?{
+        scope = #sender;
+        retryAfterNanos = senderWindow.windowStart + settings.windowNanos - now;
+        message = "This email address has reached the limit of " # settings.perSenderLimit.toText() #
+        " submissions for now. Please try again in about " # minutesUntil(senderWindow.windowStart).toText() # " minutes.";
+      };
+    };
+    let overall = publicFormLimiter.overall;
+    if (overall.count >= settings.overallLimit) {
+      return ?{
+        scope = #overall;
+        retryAfterNanos = overall.windowStart + settings.windowNanos - now;
+        message = "We're receiving a lot of submissions right now. Please try again in about " #
+        minutesUntil(overall.windowStart).toText() # " minutes.";
+      };
+    };
+
+    publicFormLimiter.senders.add(key, { senderWindow with count = senderWindow.count + 1 });
+    publicFormLimiter.overall := { overall with count = overall.count + 1 };
+    null;
+  };
+
+  // Administrator: the current public-form sending limits.
+  public shared query ({ caller }) func getPublicFormLimitSettings() : async Common.PublicFormLimitSettings {
+    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
+      Runtime.trap("Unauthorized: Only admins can view public form limits");
+    };
+    publicFormLimiter.settings;
+  };
+
+  // Administrator: change the public-form sending limits. Traps for a
+  // non-administrator.
+  public shared ({ caller }) func updatePublicFormLimitSettings(settings : Common.PublicFormLimitSettings) : async () {
+    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
+      Runtime.trap("Unauthorized: Only admins can change public form limits");
+    };
+    if (settings.windowNanos <= 0) {
+      Runtime.trap("The time window must be greater than zero");
+    };
+    publicFormLimiter.settings := settings;
+  };
+
   // Team notification address for new leads. A constant, not stable state —
   // kept in the mixin body as a transient binding. Placeholder until a real
   // SOVEREIGN team address is supplied.
@@ -72,6 +145,19 @@ mixin (
     domainParts.all(func(part) = part.size() > 0);
   };
 
+  // A visitor session id is valid when non-empty and at most 128 characters.
+  func validVisitorSession(sessionId : Common.VisitorSessionId) : Bool {
+    VisitorLib.isValidSessionId(sessionId) and sessionId.size() <= 128;
+  };
+
+  // Reject an optional public-form field longer than `max` characters.
+  func capVisitorField(field : Text, value : ?Text, max : Nat) {
+    switch (value) {
+      case (?v) { if (v.size() > max) { Runtime.trap(field # " must be " # max.toText() # " characters or fewer") } };
+      case null {};
+    };
+  };
+
   // ---------------------------------------------------------------------
   // Public read surface
   // ---------------------------------------------------------------------
@@ -101,7 +187,7 @@ mixin (
   public shared ({ caller }) func recordChallengeImpression(
     sessionId : Common.VisitorSessionId
   ) : async Common.RecordImpressionResult {
-    if (not VisitorLib.isValidSessionId(sessionId)) {
+    if (not validVisitorSession(sessionId)) {
       return #err(#missingSessionId);
     };
     let id = counters.nextChallengeImpressionId;
@@ -120,7 +206,7 @@ mixin (
   public shared ({ caller }) func startChallenge(
     sessionId : Common.VisitorSessionId
   ) : async Common.StartChallengeResult {
-    if (not VisitorLib.isValidSessionId(sessionId)) {
+    if (not validVisitorSession(sessionId)) {
       return #err(#missingSessionId);
     };
     let id = counters.nextChallengeStartId;
@@ -141,7 +227,7 @@ mixin (
     optionId : Nat,
     reasoning : ?Text,
   ) : async Common.SubmitChallengeResponseResult {
-    if (not VisitorLib.isValidSessionId(sessionId)) {
+    if (not validVisitorSession(sessionId)) {
       return #err(#missingSessionId);
     };
     let challenge = switch (VisitorLib.getActiveChallenge(weeklyChallengeState)) {
@@ -151,6 +237,7 @@ mixin (
     if (not VisitorLib.isKnownOption(challenge, optionId)) {
       return #err(#unknownOption);
     };
+    capVisitorField("Reasoning", reasoning, 2000);
     let id = counters.nextChallengeResponseId;
     counters.nextChallengeResponseId := id + 1;
     challengeResponses.add(id, {
@@ -171,7 +258,7 @@ mixin (
     displayName : ?Text,
     body : Text,
   ) : async Common.SubmitCommentResult {
-    if (not VisitorLib.isValidSessionId(sessionId)) {
+    if (not validVisitorSession(sessionId)) {
       return #err(#missingSessionId);
     };
     let trimmedBody = body.trim(#char ' ');
@@ -181,6 +268,7 @@ mixin (
     if (not VisitorLib.isValidCommentBody(trimmedBody)) {
       return #err(#bodyTooLong);
     };
+    capVisitorField("Display name", displayName, 80);
     let id = counters.nextCommentId;
     counters.nextCommentId := id + 1;
     publicComments.add(id, {
@@ -202,13 +290,14 @@ mixin (
     commentId : Common.CommentId,
     reason : ?Text,
   ) : async Common.ReportCommentResult {
-    if (not VisitorLib.isValidSessionId(sessionId)) {
+    if (not validVisitorSession(sessionId)) {
       return #err(#missingSessionId);
     };
     let comment = switch (publicComments.get(commentId)) {
       case (?comment) comment;
       case null { return #err(#unknownComment) };
     };
+    capVisitorField("Report reason", reason, 1000);
     let trimmedSession = sessionId.trim(#char ' ');
     // One report per session per comment.
     let alreadyReported = commentReports.values().any(
@@ -339,6 +428,18 @@ mixin (
     };
     if (not consentToContact) {
       return #err(#missingConsent);
+    };
+    if (trimmedEmail.size() > 254) {
+      return #err(#invalidEmail);
+    };
+    capVisitorField("Name", ?trimmedName, 200);
+    capVisitorField("Organization", organization, 200);
+    capVisitorField("Intended use case", intendedDaoUseCase, 2000);
+    capVisitorField("Intended deployment", intendedDeployment, 2000);
+    capVisitorField("Budget range", budgetRange, 200);
+    switch (checkPublicFormLimit(trimmedEmail)) {
+      case (?refusal) { return #err(#rateLimited(refusal)) };
+      case null {};
     };
 
     let id = counters.nextLeadId;

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-28T16:35:31.430Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Guided tour\"",
+        "target": {
+          "role": "button",
+          "name": "Guided tour"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "explore-tour.e2e.ts::explore-tour",
+      "targetId": "web",
+      "instructionDigest": "f9ddfe1120e23488e87c825822c81afe0a65d5234cb248e4f1a7ab5eabe0811b",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
+    },
+    "summary": "Pressed \"Guided tour\" on the SOVEREIGN OS desktop. The guided tour overlay opened showing \"Welcome\" step with narration controls (Pause, Next, Back, Replay, Skip the tour, Exit the tour) and the Guardian Program story panel.",
+    "startPath": "/os",
+    "endPath": "/os",
+    "endAnchors": [
+      {
+        "text": "Guardian Program"
+      },
+      {
+        "text": "One idea, decided together"
+      },
+      {
+        "text": "$500,000"
+      },
+      {
+        "text": "A neighbour has an idea"
+      },
+      {
+        "text": "Someone notices the river is struggling and suggests the community restore it together."
+      },
+      {
+        "text": "AI helps write it up"
+      },
+      {
+        "text": "The community reviews it"
+      },
+      {
+        "text": "Members vote"
+      }
+    ],
+    "endWaitMs": 10924,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
