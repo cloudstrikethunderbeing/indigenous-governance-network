@@ -6,7 +6,7 @@
         "43046ef706944b01",
         "abbdd11a0da1a0c1"
       ],
-      "last": "passed"
+      "last": "blocked"
     },
     "admin-exhibition-preserved": {
       "plan": [
@@ -84,22 +84,6 @@
         "f9bdf29628c41746"
       ],
       "last": "passed"
-    },
-    "default-desktop-and-home": {
-      "plan": [
-        "098451db7048fafd",
-        "1de672e5e0de00b3",
-        "2745a9d20547db9e",
-        "2a7a8923d78084d2",
-        "330ccc826fc36f7f",
-        "3473cbc8294d0850",
-        "3c0c00ef9a293efc",
-        "7fb68ec023ac43dc",
-        "a157667fd249ee3c",
-        "bbdc992f5f68a48e",
-        "e18e2e041d93eafe",
-        "e99b8d4678b1c9e9"
-      ]
     },
     "demo-projection-gated": {
       "plan": [
@@ -202,12 +186,73 @@
       ],
       "last": "passed"
     },
+    "kin-labels": {
+      "plan": [
+        "362e6bec6fdd7ffe",
+        "81539303a49dc231"
+      ],
+      "last": "passed"
+    },
+    "kin-panel-resume-control": {
+      "plan": [
+        "077a6fe1964d1372",
+        "23ff75583eb2b01c",
+        "4c112881e0cde765",
+        "59d34a4f9e85ed58",
+        "855fa80d305ed64c",
+        "8e7df8b311f6134f",
+        "a5c78d9147844d8b",
+        "a72041a05e5f63ea",
+        "a7fb7f052d8c987e",
+        "b944ee2452dd8858",
+        "da38a93dd4674b6b",
+        "e7767958fce6d3f1",
+        "ed09a7243884043f",
+        "ed69ab04e1d10f0e",
+        "f43ae679cb7041c0",
+        "fac379655ec04bec"
+      ],
+      "last": "passed"
+    },
     "kin-preferences-persist": {
       "plan": [
         "3f3ff4da10259b93",
         "417a27c6430ac0ff",
         "d0da2e6c6c075372",
         "e9b432f85d17ab5c"
+      ],
+      "last": "passed"
+    },
+    "living-canvas-resting-caption": {
+      "plan": [
+        "045de196146fd086",
+        "0753a46bf0052101",
+        "0912ca0dba16642d",
+        "1508382614d37d65",
+        "171b72a7c617354d",
+        "18cfc4af9de37fa6",
+        "1c585d4ca5adb658",
+        "29d7ab1b4c646aad",
+        "3da69ab482459e17",
+        "44b159b85c3426cb",
+        "4eab0df464ab5752",
+        "53a755e7a82e6394",
+        "6e3287132755bc27",
+        "74566a99c52db78c",
+        "773a88d2b90873dc",
+        "78f6f75a48929abf",
+        "7ef366e7945b116b",
+        "8a3e909887fb491d",
+        "8d2242e90561ed44",
+        "9550970039476b23",
+        "bc28a3e0e29b10a9",
+        "dd80ef3498e8fd5d",
+        "de92ba46cb926927",
+        "df632297d25a4cb5",
+        "e7697c5cd36ed383",
+        "f2df8b24514703c0",
+        "f35ed9d5b238372b",
+        "fbc58a1f244d85b0"
       ],
       "last": "passed"
     },
@@ -219,12 +264,13 @@
       ],
       "last": "passed"
     },
-    "living-languages-my-words": {
+    "living-home-loads": {
       "plan": [
-        "20c5590c9999b520",
-        "866d2e08d0a3e1ea",
-        "f6a129e00f92bd55"
-      ]
+        "194bf1360f50e784",
+        "68ceeb47e9d35cfd",
+        "6ca13453038b1a1c"
+      ],
+      "last": "passed"
     },
     "living-scroll-region": {
       "plan": [
@@ -309,7 +355,7 @@
         "0008bc75953001f5",
         "79fe72de30571c33"
       ],
-      "last": "passed"
+      "last": "blocked"
     },
     "public-demo": {
       "plan": [
@@ -386,7 +432,7 @@
         "14c64feb0d1bea08",
         "7689b5745b5cf33f"
       ],
-      "last": "passed"
+      "last": "failed"
     },
     "widget-collapse-hide-restore": {
       "plan": [
@@ -444,31 +490,23 @@
     "living-scroll-region",
     "signed-out-welcome",
     "app-loads",
-    "app-loads-landing",
-    "existing-apps",
-    "kin-preferences-persist",
     "research-retry",
     "memory-people-switches",
     "people-delete-empty",
     "living-earlier-turns",
     "typed-mission-learning",
     "memory-retention-status",
-    "second-member-private-kin",
     "concept-image-upload",
     "accept-invitation-page",
     "work-navigation-hide-restore",
     "members-invite-pathways",
     "living-surface-loads",
-    "second-user-private-memory",
     "desktop-discovery-controls",
     "living-typed-conversation",
     "future-concepts-gallery",
     "exhibition-admin",
     "admin-exhibition-preserved",
-    "guest-no-exhibition-url",
-    "guest-no-exhibition-checkbox",
     "demo-projection-gated",
-    "ordinary-user-exhibition-denied",
     "projects-open-after-sign-in",
     "admin-exhibition-start",
     "signed-in-app-still-loads",
@@ -476,6 +514,18 @@
     "founder-roster-after-departure",
     "dao-preview-controls",
     "more-options-entries",
-    "governance-decisions-open"
+    "governance-decisions-open",
+    "kin-labels",
+    "living-home-loads",
+    "app-loads-landing",
+    "existing-apps",
+    "kin-preferences-persist",
+    "second-member-private-kin",
+    "second-user-private-memory",
+    "guest-no-exhibition-url",
+    "guest-no-exhibition-checkbox",
+    "ordinary-user-exhibition-denied",
+    "living-canvas-resting-caption",
+    "kin-panel-resume-control"
   ]
 }

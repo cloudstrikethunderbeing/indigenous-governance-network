@@ -94,7 +94,7 @@ export default function VisitorWelcomePopup() {
         open
         aria-labelledby="welcome-popup-heading"
         data-ocid="welcome.modal"
-        className="welcome-popup relative z-10 m-0 w-full max-w-lg p-6 sm:p-8"
+        className="welcome-popup relative z-10 m-0 max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-lg overflow-y-auto overscroll-contain p-6 sm:p-8"
       >
         <button
           type="button"

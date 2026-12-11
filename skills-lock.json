@@ -154,17 +154,17 @@
     "migrating-motoko-actors": {
       "source": "caffeinelabs/skills",
       "sourceType": "github",
-      "computedHash": "4e87e7dfcb3d80026245aea967e3a3d7bcb2bd403ffc08de552501afb74bdf2f"
+      "computedHash": "7d8ea68d1ed5bb6711b15b855a1628389eb63b2c6417971c1e937c010ebacda4"
     },
     "troubleshooting-motoko-migrations": {
       "source": "caffeinelabs/skills",
       "sourceType": "github",
-      "computedHash": "e5aa4d26773d9355eaebdb6e398817ccd28c3712579e842f412b830121f5c6e5"
+      "computedHash": "cb3c729055b2137b7ae063f7bd168e9a28d7ed8aa2cb6184c8aaa4dc3cd4e26c"
     },
     "writing-motoko": {
       "source": "caffeinelabs/skills",
       "sourceType": "github",
-      "computedHash": "8013752bfaecae503dfaa53b7ac965012d86f93235f9fc62ac94c36570665b6d"
+      "computedHash": "7d9d1d9bc78a8f7c4b85530fbfab93ba4e5e9dcf6a04ff7890537122e1ac236c"
     }
   }
 }

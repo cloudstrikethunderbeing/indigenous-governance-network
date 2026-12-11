@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-canvas-resting-caption",
+    "kind": "interactive",
+    "goal": "Signed-in Living canvas loads and shows Kin's text caption while not listening (advisory useConversationController.ts:2571: a resting caption appears instead of no caption)",
+    "requirementIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "acceptanceCriteriaIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      15
+    ],
+    "steps": [
+      "Sign in",
+      "Press Skip"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Kin is here. Tap the microphone to talk, or type."
+      },
+      {
+        "afterStep": 0,
+        "expectText": "Hello, I'm your Kin."
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Get to know me"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Kin is here. Tap the microphone to talk, or type."
+      },
+      {
+        "afterStep": 1,
+        "assert": "No green listening dot is shown before the microphone is activated"
+      }
+    ]
+  }
+}

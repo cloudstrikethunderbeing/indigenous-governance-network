@@ -58,7 +58,7 @@ export default function ConfirmDialog({
         onClick={onCancel}
         className="absolute inset-0 cursor-default bg-foreground/40 backdrop-blur-sm"
       />
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-lg">
+      <div className="relative z-10 max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 shadow-lg">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="size-5" aria-hidden="true" />

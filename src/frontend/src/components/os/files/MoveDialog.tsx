@@ -84,7 +84,7 @@ export default function MoveDialog({
         onClick={onCancel}
         className="absolute inset-0 cursor-default bg-foreground/40 backdrop-blur-sm"
       />
-      <div className="relative z-10 flex max-h-[80vh] w-full max-w-sm flex-col rounded-2xl border border-border bg-card shadow-lg">
+      <div className="relative z-10 flex max-h-[min(80dvh,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-sm flex-col rounded-2xl border border-border bg-card shadow-lg">
         <header className="flex items-center justify-between gap-2 border-b border-border px-5 py-3">
           <div className="min-w-0">
             <h3 className="font-display text-base font-medium text-foreground">

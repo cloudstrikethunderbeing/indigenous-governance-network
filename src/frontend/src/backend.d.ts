@@ -108,6 +108,13 @@ export type ActivateFoundingResult = {
     __kind__: "err";
     err: GovernanceError;
 };
+export interface ActiveWord {
+    status: string;
+    meaning?: string;
+    entryId?: bigint;
+    language?: string;
+    phrase: string;
+}
 export interface ActivityEntry {
     at: Timestamp;
     id: ActivityId;
@@ -344,7 +351,12 @@ export interface CanvasContext {
     title?: string;
     snapshot?: string;
     edited: boolean;
+    mode?: string;
+    page?: string;
+    openWindows?: Array<string>;
     appKey?: string;
+    focusedApp?: string;
+    activeWord?: ActiveWord;
 }
 export interface CapabilityContract {
     requiredPermission: string;

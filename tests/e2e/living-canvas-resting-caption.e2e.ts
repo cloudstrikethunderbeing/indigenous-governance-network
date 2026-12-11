@@ -1,6 +1,6 @@
-// Generated from tests/e2e/specs/living-languages-my-words.json (spec e56842ec112d3071). Edit the spec, not this file.
+// Generated from tests/e2e/specs/living-canvas-resting-caption.json (spec 92fc6a0144ef0caa). Edit the spec, not this file.
 import { test } from "@e2e-dev/web";
-import type { Locator, Screen } from "e2e";
+import type { Agent, Locator, Screen } from "e2e";
 import { expect } from "e2e";
 
 /** Steps this flow's recording found already done; strict replay skips them, as they have nothing to replay. */
@@ -35,6 +35,15 @@ function flowChecks() {
       }
       failed += 1;
       expect.soft(false, `check ${String(index)}`).toBe(true);
+    },
+    /** A prose judgment recorded in the report as evidence; it never fails the test and runs only while recording with no failed check. */
+    async advise(agent: Agent, assertion: string): Promise<void> {
+      if (!recording || failed > 0) return;
+      try {
+        await agent.assert(assertion);
+      } catch {
+        return;
+      }
     },
   };
 }
@@ -82,28 +91,19 @@ async function waitForSignInControl(browser) {
   }
 }
 
-test("living-languages-my-words", async ({ app, agent, screen, browser }) => {
+test("living-canvas-resting-caption", async ({ app, agent, screen, browser }) => {
   const flow = flowChecks();
-  await app.open("/os/work");
+  await app.open("/");
 
   if (!skippedSteps.includes(0)) {
     await waitForSignInControl(browser);
-    await agent.act("Sign in\nDo not do the next step yet: Open Living Languages");
+    await agent.act("Sign in\nDo not do the next step yet: Press Skip");
   }
-  await flow.check(0, async () => { await expect(await shownText(screen, "Living Languages")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Living Languages")).isVisible());
+  await flow.check(0, async () => { await expect(await shownText(screen, "Kin is here. Tap the microphone to talk, or type.")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Kin is here. Tap the microphone to talk, or type.")).isVisible());
+  await flow.check(1, async () => { await expect(await shownText(screen, "Hello, I'm your Kin.")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Hello, I'm your Kin.")).isVisible());
 
-  if (!skippedSteps.includes(1)) await agent.act("Open Living Languages\nDo not do the next step yet: Open the My words tab", { maxModelCalls: 20 });
-  await flow.check(1, async () => { await expect(await shownText(screen, "My words")).toBeVisible(); }, async () => (await shownText(screen, "My words")).isVisible());
-
-  if (!skippedSteps.includes(2)) await agent.act("Open the My words tab\nDo not do the next step yet: Add a word with term Miigwech and language Anishinaabemowin", { maxModelCalls: 20 });
-  await flow.check(2, async () => { await expect(await shownText(screen, "Add a word")).toBeVisible(); }, async () => (await shownText(screen, "Add a word")).isVisible());
-
-  if (!skippedSteps.includes(3)) await agent.act("Add a word with term Miigwech and language Anishinaabemowin\nDo not do the next step yet: Open the My words tab", { maxModelCalls: 20 });
-  await flow.check(3, async () => { await expect(await shownText(screen, "Miigwech", true)).toBeVisible(); }, async () => (await shownText(screen, "Miigwech", true)).isVisible());
-
-  await browser.reload();
-  await flow.check(4, async () => { await expect(await shownText(screen, "My words")).toBeVisible(); }, async () => (await shownText(screen, "My words")).isVisible());
-
-  if (!skippedSteps.includes(5)) await agent.act("Open the My words tab", { maxModelCalls: 20 });
-  await flow.check(5, async () => { await expect(await shownText(screen, "Miigwech")).toBeVisible(); }, async () => (await shownText(screen, "Miigwech")).isVisible());
+  if (!skippedSteps.includes(1)) await agent.act("Press Skip", { maxModelCalls: 20 });
+  await flow.check(2, async () => { await expect(screen.getByText(spacedText("Get to know me"), { exact: false, visible: true })).toHaveCount(0); }, async () => (await screen.getByText(spacedText("Get to know me"), { exact: false, visible: true }).count()) === 0);
+  await flow.check(3, async () => { await expect(await shownText(screen, "Kin is here. Tap the microphone to talk, or type.")).toBeVisible(); }, async () => (await shownText(screen, "Kin is here. Tap the microphone to talk, or type.")).isVisible());
+  await flow.advise(agent, "No green listening dot is shown before the microphone is activated");
 });

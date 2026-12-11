@@ -27,17 +27,18 @@ import {
 
 /**
  * The Living Mode dictionary: the word Kin is teaching, shown on the word
- * stage as one frosted card (a slim strip while an app is open). Verification
- * is always explicit, the authentic speaker recording is always preferred, and
- * pronunciation guidance appears only when a contributor supplied it.
+ * stage as one frosted card (a slim strip while an app is open). The
+ * target-language phrase is the hero with its meaning underneath.
+ * Verification follows the directive's verified flag and classification, the
+ * authentic speaker recording is always preferred, and the approximation
+ * label appears only on unverified content.
  */
 
 type Verify = "verified" | "reviewed" | "unverified";
 
-const UNAVAILABLE_HINT =
-  "Speaker recording unavailable — Kin's approximation instead.";
-/** How long a speaker recording may load before Kin's approximation takes over. */
-const RECORDING_TIMEOUT_MS = 10_000;
+const UNAVAILABLE_HINT = "Speaker recording unavailable — Kin says it instead.";
+/** How long a speaker recording may load; matches the controller's 8s fetch. */
+const RECORDING_TIMEOUT_MS = 8_000;
 
 const VERIFY_CHIP: Record<Verify, string> = {
   verified: "Verified",
@@ -58,12 +59,14 @@ export function languageName(language: string): string {
   return code;
 }
 
-/** Only archive entries can carry a community status; all else is unverified. */
+/**
+ * The directive's verified flag marks community-approved entries; other
+ * community classifications need an archive entry; all else is unverified.
+ */
 function verifyOf(word: LivingDictionaryWord): Verify {
+  if (word.verified) return "verified";
   if (word.entryId === null) return "unverified";
   switch (word.classification) {
-    case LanguageClassification.verified:
-      return word.verified ? "verified" : "unverified";
     case LanguageClassification.corrected:
     case LanguageClassification.contributed:
       return "reviewed";
@@ -133,7 +136,7 @@ export default function LivingDictionary({
 }: {
   word: LivingDictionaryWord;
   saving: boolean;
-  /** Kin's approximation, used only when there is no speaker recording. */
+  /** Kin voices the phrase when there is no playable speaker recording. */
   onListen: () => DictionaryVoicing;
   onRepeatSlowly: () => DictionaryVoicing;
   onSave: () => void;
@@ -216,12 +219,16 @@ export default function LivingDictionary({
 
   useEffect(() => () => audioRef.current?.pause(), []);
 
-  // Each new word starts without a stale hint or a previous failed recording.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new term resets the card
+  // Each new word starts without a stale hint, playback or failed recording.
+  const wordKey = `${word.entryId?.toString() ?? ""}|${word.term}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new word resets the card
   useEffect(() => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setPlaying(null);
     setHint(null);
     setRecordingFailed(false);
-  }, [word.term]);
+  }, [wordKey]);
 
   const loading = word.hasRecording && !url && !recordingFailed;
 
@@ -240,7 +247,7 @@ export default function LivingDictionary({
   const approximate = (voicing: DictionaryVoicing) =>
     setHint(
       voicing === "typed"
-        ? "Kin's approximation is spoken in a voice conversation."
+        ? "Kin says it aloud in a voice conversation."
         : recordingFailed
           ? UNAVAILABLE_HINT
           : null,
@@ -268,11 +275,22 @@ export default function LivingDictionary({
   const translation = word.translation.trim();
   const meaning = word.meaning.trim();
   const pronunciation = word.pronunciation.trim();
-  const approximation = (!word.hasRecording && !url) || recordingFailed;
+  // Kin's own voicing is labelled only on unverified content.
+  const approximation =
+    verify === "unverified" &&
+    ((!word.hasRecording && !url) || recordingFailed);
+  // Long phrases step down so the hero never clips on a phone.
+  const termSize =
+    word.term.length > 40
+      ? "text-[clamp(1.75rem,7vw,3.25rem)]"
+      : word.term.length > 16
+        ? "text-[clamp(2.25rem,10vw,5rem)]"
+        : "";
+  const primary = translation || meaning;
 
   return (
     <section
-      className="sov-glass-panel sov-lex-card pointer-events-auto w-full max-w-md"
+      className="sov-glass-panel sov-lex-card pointer-events-auto w-full max-w-md min-w-0"
       aria-label={`Dictionary: ${word.term}`}
       data-ocid="living.dictionary.card"
       data-verify={verify}
@@ -283,12 +301,24 @@ export default function LivingDictionary({
         </p>
         <div className="sov-lex-body">
           <span
-            className="sov-lex-word"
+            className={`sov-lex-word max-w-full ${termSize}`}
             key={word.seq}
             lang={language || undefined}
+            data-ocid="living.dictionary.term"
           >
             {word.term}
           </span>
+          {primary ? (
+            <p
+              className="sov-lex-meaning sov-lex-translation font-medium"
+              data-ocid="living.dictionary.meaning"
+            >
+              {primary}
+            </p>
+          ) : null}
+          {meaning && meaning !== primary ? (
+            <p className="sov-lex-meaning sov-lex-detail">{meaning}</p>
+          ) : null}
           {pronunciation ? (
             <p
               className="sov-lex-pron"
@@ -297,14 +327,6 @@ export default function LivingDictionary({
               <span className="sov-lex-pron-label">Pronunciation</span>{" "}
               {pronunciation}
             </p>
-          ) : null}
-          {translation ? (
-            <p className="sov-lex-meaning sov-lex-translation font-medium">
-              {translation}
-            </p>
-          ) : null}
-          {meaning && meaning !== translation ? (
-            <p className="sov-lex-meaning sov-lex-detail">{meaning}</p>
           ) : null}
           <div className="sov-lex-chips">
             {language ? (
@@ -342,7 +364,7 @@ export default function LivingDictionary({
                   ? playing === DICTIONARY_NORMAL_RATE
                     ? "Stop the speaker recording"
                     : "Listen to the speaker recording"
-                  : "Listen — approximation by Kin"
+                  : "Listen — spoken by Kin"
             }
             ocid="living.dictionary.play_button"
             onClick={listen}
@@ -362,7 +384,7 @@ export default function LivingDictionary({
             ariaLabel={
               playable
                 ? "Repeat the speaker recording slowly"
-                : "Repeat slowly — approximation by Kin"
+                : "Repeat slowly — spoken by Kin"
             }
             ocid="living.dictionary.repeat_button"
             onClick={repeat}

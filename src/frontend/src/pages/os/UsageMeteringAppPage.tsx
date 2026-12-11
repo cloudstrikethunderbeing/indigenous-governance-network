@@ -471,8 +471,8 @@ export default function UsageMeteringAppPage() {
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[oklch(var(--living-muted))]">
                 External provider calls have stopped. The deterministic fallback
-                is answering instead, at no cost, so the Sidekick and Discovery
-                keep working.
+                is answering instead, at no cost, so Kin and Discovery keep
+                working.
               </p>
             </div>
           </div>

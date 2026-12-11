@@ -981,13 +981,25 @@ export const ChatAnswerResult = IDL.Variant({
     'visuals' : IDL.Vec(VisualDescriptor),
   }),
 });
+export const ActiveWord = IDL.Record({
+  'status' : IDL.Text,
+  'meaning' : IDL.Opt(IDL.Text),
+  'entryId' : IDL.Opt(IDL.Nat),
+  'language' : IDL.Opt(IDL.Text),
+  'phrase' : IDL.Text,
+});
 export const CanvasContext = IDL.Record({
   'visualKind' : IDL.Opt(IDL.Text),
   'visualId' : IDL.Opt(IDL.Text),
   'title' : IDL.Opt(IDL.Text),
   'snapshot' : IDL.Opt(IDL.Text),
   'edited' : IDL.Bool,
+  'mode' : IDL.Opt(IDL.Text),
+  'page' : IDL.Opt(IDL.Text),
+  'openWindows' : IDL.Opt(IDL.Vec(IDL.Text)),
   'appKey' : IDL.Opt(IDL.Text),
+  'focusedApp' : IDL.Opt(IDL.Text),
+  'activeWord' : IDL.Opt(ActiveWord),
 });
 export const AppTarget = IDL.Variant({
   'files' : IDL.Null,
@@ -8891,13 +8903,25 @@ export const idlFactory = ({ IDL }) => {
       'visuals' : IDL.Vec(VisualDescriptor),
     }),
   });
+  const ActiveWord = IDL.Record({
+    'status' : IDL.Text,
+    'meaning' : IDL.Opt(IDL.Text),
+    'entryId' : IDL.Opt(IDL.Nat),
+    'language' : IDL.Opt(IDL.Text),
+    'phrase' : IDL.Text,
+  });
   const CanvasContext = IDL.Record({
     'visualKind' : IDL.Opt(IDL.Text),
     'visualId' : IDL.Opt(IDL.Text),
     'title' : IDL.Opt(IDL.Text),
     'snapshot' : IDL.Opt(IDL.Text),
     'edited' : IDL.Bool,
+    'mode' : IDL.Opt(IDL.Text),
+    'page' : IDL.Opt(IDL.Text),
+    'openWindows' : IDL.Opt(IDL.Vec(IDL.Text)),
     'appKey' : IDL.Opt(IDL.Text),
+    'focusedApp' : IDL.Opt(IDL.Text),
+    'activeWord' : IDL.Opt(ActiveWord),
   });
   const AppTarget = IDL.Variant({
     'files' : IDL.Null,

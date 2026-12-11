@@ -2140,11 +2140,24 @@ export function useVoice({
         return;
       }
       if (!presentationRef.current) return;
-      // A session without a microphone stays output-only (Kin can still
-      // answer aloud); the mic tap opens a conversational session.
-      if (!streamRef.current) return;
+      // A mic-less session still connecting stays output-only so it can
+      // become ready without a microphone; the controller closes it after.
+      if (
+        !streamRef.current &&
+        !readyRef.current &&
+        (startingRef.current || peerRef.current !== null)
+      )
+        return;
       presentationRef.current = false;
       setPresenting(false);
+      // A session without a microphone stays output-only (no turn detection
+      // is enabled); the controller closes it once it settles and the mic
+      // tap opens a conversational session. It never reconnects on its own,
+      // so a drop can never reopen it with a microphone.
+      if (!streamRef.current) {
+        reconnectUsedRef.current = true;
+        return;
+      }
       if (readyRef.current) sendSessionConfig(null);
     },
     [releaseMicrophone, sendEvent, sendSessionConfig],

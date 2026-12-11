@@ -3045,15 +3045,36 @@
   }
   .os2-window-chrome {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+    max-width: 100%;
     min-height: 48px;
     padding: 0.5rem 0.75rem;
     background: oklch(var(--os2-chrome));
     border-bottom: 1px solid oklch(var(--os2-border));
     cursor: grab;
     user-select: none;
-    touch-action: none;
+    /* Vertical swipes on the title bar scroll the page on touch devices;
+       mouse dragging is unaffected by touch-action. */
+    touch-action: pan-y;
+  }
+  .os2-window-chrome > * {
+    min-width: 0;
+  }
+  .os2-window-chrome > button {
+    flex-shrink: 0;
+  }
+  @media (max-width: 479px) {
+    .os2-window-chrome {
+      gap: 0.25rem 0.375rem;
+      padding: 0.375rem 0.5rem;
+    }
+  }
+  .os2-window {
+    min-width: 0;
+    max-width: 100%;
   }
   .os2-window-chrome:active {
     cursor: grabbing;
@@ -4345,12 +4366,12 @@
 @layer utilities {
   .sov-shell {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-    overflow: hidden;
+    max-width: 100%;
+    overflow-x: clip;
     color: oklch(var(--living-foreground));
     font-family: var(--font-body);
   }
@@ -4482,8 +4503,8 @@
     color: oklch(var(--living-foreground));
   }
 
-  /* Stage — one viewport, never scrolls itself: the orb block stays put and
-     the single focus slot below it is the only internal scroller. */
+  /* Stage — grows with its content; the page itself scrolls naturally,
+     with no nested or capped scroll boxes. */
   .sov-stage {
     display: flex;
     flex-direction: column;
@@ -4496,7 +4517,6 @@
     padding: 0.25rem max(1rem, env(safe-area-inset-right)) 0.25rem
       max(1rem, env(safe-area-inset-left));
     min-height: 0;
-    overflow: hidden;
   }
   .sov-stage > * {
     flex-shrink: 0;
@@ -4511,8 +4531,7 @@
     padding-top: 0.25rem;
   }
   .sov-stage > .sov-focus {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 auto;
   }
   .sov-focus {
     display: flex;
@@ -4521,12 +4540,8 @@
     gap: 0.75rem;
     width: 100%;
     min-width: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
+    overflow-x: clip;
+    overflow-wrap: break-word;
     padding-bottom: 0.75rem;
   }
   .sov-focus > * {
@@ -4721,7 +4736,8 @@
 
   /* Dock — mic is the only primary; type + camera + overflow are quiet */
   .sov-dock {
-    position: relative;
+    position: sticky;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
     z-index: 20;
     display: flex;
     align-items: center;
@@ -4815,6 +4831,14 @@
     border-top: 1px solid oklch(var(--living-border));
     box-shadow: 0 -20px 50px -24px rgba(0, 0, 0, 0.35);
     animation: sov-sheet-up 0.32s var(--sov-ease-emerge) both;
+  }
+  /* The More options overflow sheet stacks above any other open sheet
+     (e.g. Meet your Kin onboarding) so its items stay pressable. */
+  .sov-sheet-scrim[data-ocid="living.overflow.close_button"] {
+    z-index: 70;
+  }
+  .sov-sheet[data-ocid="living.overflow.sheet"] {
+    z-index: 71;
   }
   .sov-sheet-handle {
     width: 2.5rem;
@@ -5005,15 +5029,6 @@
   }
 
   @media (min-width: 768px) {
-    .sov-shell {
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    .sov-stage {
-      min-height: 0;
-      overflow: hidden;
-    }
     .sov-kin {
       width: 7.5rem;
       height: 7.5rem;
@@ -5165,7 +5180,8 @@
     min-height: clamp(6rem, 22vh, 14rem);
     padding-inline: 0.25rem;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
     pointer-events: none;
   }
   .sov-word-stage > * {
@@ -5227,20 +5243,43 @@
     letter-spacing: var(--sov-word-tracking);
     text-transform: var(--sov-word-case);
     line-height: 1.04;
+    max-width: 100%;
     text-wrap: balance;
-    hyphens: auto;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    hyphens: manual;
     color: oklch(var(--sov-word-ink));
     text-shadow: 0 0 0.7em oklch(var(--sov-word-halo));
   }
   .sov-word[data-kind="greeting"] .sov-word-text {
-    font-size: calc(clamp(2.75rem, 13vw, 7.5rem) * var(--sov-word-scale));
+    font-size: calc(
+      clamp(2.75rem, min(13vw, 15dvh), 7.5rem) *
+      var(--sov-word-scale)
+    );
   }
   .sov-word[data-kind="phrase"] .sov-word-text {
-    font-size: calc(clamp(1.75rem, 7vw, 4rem) * var(--sov-word-scale));
+    font-size: calc(
+      clamp(1.75rem, min(7vw, 9dvh), 4rem) *
+      var(--sov-word-scale)
+    );
     line-height: 1.12;
   }
   .sov-word[data-kind="idea"] .sov-word-text {
-    font-size: calc(clamp(2rem, 8.5vw, 5rem) * var(--sov-word-scale));
+    font-size: calc(
+      clamp(2rem, min(8.5vw, 11dvh), 5rem) *
+      var(--sov-word-scale)
+    );
+  }
+  /* Phrase-length tiers win over kind defaults, for every visual */
+  .sov-word .sov-word-text.sov-hero-tier[data-length="short"] {
+    font-size: calc(var(--sov-hero-short) * var(--sov-word-scale));
+  }
+  .sov-word .sov-word-text.sov-hero-tier[data-length="medium"] {
+    font-size: calc(var(--sov-hero-medium) * var(--sov-word-scale));
+  }
+  .sov-word .sov-word-text.sov-hero-tier[data-length="long"] {
+    font-size: calc(var(--sov-hero-long) * var(--sov-word-scale));
+    line-height: 1.14;
   }
   .sov-word[data-kind="idea"]::after {
     content: "";
@@ -5441,12 +5480,27 @@
     position: fixed;
     z-index: 45;
     left: 50%;
-    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     width: min(34rem, calc(100% - 2rem));
+    /* Never taller than the space between the top safe area and its own
+       bottom offset; scrolls internally so the controls stay reachable. */
+    --sov-tour-strip-bottom: calc(
+      5.75rem +
+      env(safe-area-inset-bottom, 0px) +
+      env(keyboard-inset-height, 0px)
+    );
+    bottom: var(--sov-tour-strip-bottom);
+    max-height: calc(
+      100dvh -
+      env(safe-area-inset-top, 0px) -
+      var(--sov-tour-strip-bottom) -
+      1rem
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0.75rem 0.75rem 0.5rem 1rem;
     border-radius: 18px;
     background: oklch(var(--sov-caption-bg));
@@ -5455,6 +5509,34 @@
     color: oklch(var(--sov-caption-kin));
     overflow-wrap: anywhere;
     animation: sov-caption-in 0.24s ease-out both;
+  }
+  .sov-tour-strip > * {
+    flex-shrink: 0;
+  }
+  /* Short landscape screens: sit lower, tighter and wider. */
+  @media (max-height: 480px) {
+    .sov-tour-strip {
+      --sov-tour-strip-bottom: calc(
+        0.5rem +
+        env(safe-area-inset-bottom, 0px) +
+        env(keyboard-inset-height, 0px)
+      );
+      width: min(
+        40rem,
+        calc(
+          100% -
+          2rem -
+          env(safe-area-inset-left, 0px) -
+          env(safe-area-inset-right, 0px)
+        )
+      );
+      gap: 0.25rem;
+      padding: 0.5rem 0.625rem 0.25rem 0.75rem;
+    }
+    .sov-tour-strip .sov-tour-caption {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
   }
   .sov-tour-step {
     font-family: var(--font-mono);
@@ -6077,13 +6159,17 @@
   .sov-lex-word {
     --sov-word-tracking: -0.03em;
     font-family: var(--font-display);
-    font-size: clamp(3rem, 14vw, 7.5rem);
+    /* Fluid: ~11vw keeps a 12–13 letter word inside a phone-width line. */
+    font-size: clamp(1.75rem, 11vw, 7.5rem);
     font-weight: 400;
     line-height: 0.95;
     letter-spacing: var(--sov-word-tracking);
+    max-width: 100%;
     text-wrap: balance;
-    overflow-wrap: anywhere;
-    hyphens: manual;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    -webkit-hyphens: none;
     animation: sov-word-emerge 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .sov-lex-pron {
@@ -6767,4 +6853,267 @@
   to {
     opacity: 0;
   }
+}
+
+/* ── Floating Kin orb + orb panel + hero tiers (additive; reuses existing sov tokens) ── */
+:root {
+  --sov-orb-size: 56px;
+  --sov-orb-offset-x: max(1rem, env(safe-area-inset-right));
+  --sov-orb-offset-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  --sov-orb-offset-bottom-desktop: 6.5rem;
+  --sov-orb-z: 65;
+  --sov-orb-panel-width: min(22rem, calc(100vw - 2rem));
+  --sov-orb-panel-max-height: min(70dvh, 36rem);
+  --sov-hero-short: clamp(2.5rem, min(13vw, 14vh), 6.25rem);
+  --sov-hero-medium: clamp(2rem, min(9vw, 10vh), 4.5rem);
+  --sov-hero-long: clamp(1.625rem, min(6.5vw, 7.5vh), 3.25rem);
+}
+
+@layer components {
+  .sov-orb-float {
+    position: fixed;
+    right: var(--sov-orb-offset-x);
+    bottom: var(--sov-orb-offset-bottom);
+    z-index: var(--sov-orb-z);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--sov-orb-size);
+    height: var(--sov-orb-size);
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 9999px;
+    background: oklch(var(--sov-glass-strong));
+    border: 1px solid oklch(var(--sov-glass-border));
+    box-shadow: 0 8px 24px -12px oklch(0.1 0.02 200 / 0.55);
+    filter: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  /* The floating orb's one lightweight element: transform/opacity only. */
+  .sov-orb-core {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background: radial-gradient(
+        60% 55% at 38% 30%,
+        oklch(0.99 0.01 120 / 0.55) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 90% at 50% 60%,
+        oklch(var(--living-element-earth)) 0%,
+        oklch(var(--living-element-water)) 100%
+      );
+    filter: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    will-change: auto;
+  }
+  .sov-orb-core[data-motion="active"] {
+    animation: sov-orb-breathe 1.6s ease-in-out infinite;
+  }
+  .sov-orb-core[data-motion="dim"] {
+    opacity: 0.5;
+  }
+  .sov-orb-ready {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: oklch(var(--living-live));
+    box-shadow: 0 0 0 2px oklch(var(--sov-glass-strong));
+  }
+  .sov-orb-float:focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 3px;
+  }
+  .sov-orb-float[data-open="true"] {
+    transform: scale(0.94);
+  }
+  @media (min-width: 768px) {
+    .sov-orb-float {
+      bottom: var(--sov-orb-offset-bottom-desktop);
+    }
+  }
+
+  .sov-orb-panel {
+    position: fixed;
+    right: var(--sov-orb-offset-x);
+    bottom: calc(var(--sov-orb-offset-bottom) + var(--sov-orb-size) + 0.75rem);
+    z-index: var(--sov-orb-z);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: var(--sov-orb-panel-width);
+    /* Fit the space above the orb anchor, below the top safe area. */
+    max-height: min(
+      var(--sov-orb-panel-max-height),
+      calc(
+        100dvh -
+        env(safe-area-inset-top, 0px) -
+        0.75rem -
+        var(--sov-orb-offset-bottom) -
+        var(--sov-orb-size) -
+        0.75rem
+      )
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 1rem 1rem;
+    border-radius: 20px;
+    background: oklch(var(--sov-glass-fallback));
+    border: 1px solid oklch(var(--sov-glass-border));
+    box-shadow: 0 18px 40px -20px oklch(0.1 0.02 200 / 0.6);
+    color: oklch(var(--sov-glass-foreground));
+    filter: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: living-context-in 0.24s ease-out both;
+  }
+  @media (min-width: 768px) {
+    .sov-orb-panel {
+      bottom: calc(
+        var(--sov-orb-offset-bottom-desktop) +
+        var(--sov-orb-size) +
+        0.75rem
+      );
+      max-height: min(
+        var(--sov-orb-panel-max-height),
+        calc(
+          100dvh -
+          env(safe-area-inset-top, 0px) -
+          0.75rem -
+          var(--sov-orb-offset-bottom-desktop) -
+          var(--sov-orb-size) -
+          0.75rem
+        )
+      );
+    }
+  }
+  /* Short landscape: open beside the orb instead of above it, so the panel
+     uses nearly the full height and still fits a 385px-tall screen. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .sov-orb-panel {
+      --sov-orb-panel-anchor: var(--sov-orb-offset-bottom);
+      right: calc(var(--sov-orb-offset-x) + var(--sov-orb-size) + 0.75rem);
+      bottom: var(--sov-orb-panel-anchor);
+      width: min(22rem, calc(100vw - var(--sov-orb-size) - 3.5rem));
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem 0.75rem;
+      max-height: calc(
+        100dvh -
+        env(safe-area-inset-top, 0px) -
+        0.5rem -
+        var(--sov-orb-panel-anchor)
+      );
+    }
+  }
+  @media (max-height: 480px) and (orientation: landscape) and (min-width: 768px) {
+    .sov-orb-panel {
+      --sov-orb-panel-anchor: var(--sov-orb-offset-bottom-desktop);
+    }
+  }
+  .sov-orb-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+  .sov-orb-panel-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+  .sov-orb-panel .sov-captions {
+    max-width: none;
+  }
+
+  /* Hero phrase-length tiers — words never break mid-word */
+  .sov-hero-tier {
+    overflow-wrap: normal;
+    word-break: keep-all;
+    hyphens: manual;
+    text-wrap: balance;
+  }
+  .sov-hero-tier[data-length="short"] {
+    font-size: var(--sov-hero-short);
+  }
+  .sov-hero-tier[data-length="medium"] {
+    font-size: var(--sov-hero-medium);
+  }
+  .sov-hero-tier[data-length="long"] {
+    font-size: var(--sov-hero-long);
+  }
+
+  /* Compact dismissible notice */
+  .sov-notice-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(30rem, calc(100vw - 2rem));
+    padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+    border-radius: 9999px;
+    background: oklch(var(--sov-glass));
+    border: 1px solid oklch(var(--sov-glass-border));
+    font-size: 0.875rem;
+    line-height: 1.25;
+    min-width: 0;
+    min-height: 44px;
+    color: oklch(var(--sov-glass-foreground));
+  }
+  .sov-notice-compact > :not(button) {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sov-notice-compact > button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.25rem -0.25rem -0.25rem 0;
+    border-radius: 9999px;
+    transition: var(--transition-smooth);
+  }
+  .sov-notice-compact > button:hover {
+    background: oklch(var(--sov-glass-border));
+  }
+  .sov-notice-compact > button:focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@keyframes sov-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sov-orb-panel,
+  .sov-orb-core[data-motion="active"] {
+    animation: none;
+  }
+}
+.living-low-bandwidth .sov-orb-float,
+.living-low-bandwidth .sov-orb-panel,
+.living-low-bandwidth .sov-notice-compact {
+  backdrop-filter: none;
+  background: oklch(var(--sov-glass-fallback));
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-24T02:47:46.235Z",
+  "createdAt": "2026-12-10T03:20:05.043Z",
   "payload": {
     "actions": [
       {
@@ -29,7 +29,7 @@
     "recordedFor": {
       "testId": "dao-preview-modules.e2e.ts::dao-preview-modules",
       "targetId": "web",
-      "instructionDigest": "9d7849b00c523a7045fa7f6bec4b152630092ba3f7c16ac48067c5a8672f1ba4",
+      "instructionDigest": "7e7935f5fca4ab40e068a10319d333d69b26959f44712a7348cfd6271daebd0b",
       "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "callIndex": 0,
       "agent": "default"
@@ -38,7 +38,7 @@
       "provider": "caffeine-inference.chat",
       "model": "deepseek-v4.1-flash"
     },
-    "summary": "Dismissed the welcome dialog (\"Maybe Later\") and pressed \"Launch Your DAO — Visual Demo\". The app navigated to /dao-preview, showing \"Your Nation. Your Rules. Your Governance.\" with the seven-module ecosystem (Constitution, Three Founding Authorities, Membership, Proposals & Voting, Nation-to-Natio…",
+    "summary": "Dismissed the welcome dialog (\"Maybe Later\") and pressed \"Launch Your DAO — Visual Demo\". The app navigated to /dao-preview, showing \"Your Nation. Your Rules. Your Governance.\" with the seven-module ecosystem and the DAO Preview tour at scene 1/6.",
     "startPath": "/deploy",
     "endPath": "/dao-preview",
     "endAnchors": [
@@ -71,10 +71,6 @@
     ],
     "goneAnchors": [
       {
-        "role": "alert",
-        "name": "We could not record this visit. You can still explore the challenge below."
-      },
-      {
         "role": "button",
         "name": "Dismiss welcome message"
       },
@@ -99,9 +95,13 @@
       {
         "role": "link",
         "name": "The $500,000 Raise"
+      },
+      {
+        "role": "link",
+        "name": "Enter DAO & Economy →"
       }
     ],
-    "endWaitMs": 10920,
+    "endWaitMs": 10841,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

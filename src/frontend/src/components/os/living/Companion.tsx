@@ -97,18 +97,21 @@ export function companionStateFor(orb: OrbState): CompanionVisualState {
 }
 
 /** The short caption for each orb state, or null when none is shown. */
-export function orbCaptionFor(orb: OrbState): string | null {
+export function orbCaptionFor(
+  orb: OrbState,
+  restReason?: "quiet" | "auto" | null,
+): string | null {
   switch (orb) {
     case "initializing":
       return "Waking up…";
     case "connecting":
       return "Connecting…";
+    // "ready" is the live microphone: Kin is genuinely listening.
     case "ready":
-      return "Ready";
     case "listening":
       return "Listening";
     case "thinking":
-      return "Thinking";
+      return "Working";
     case "searching":
       return "Searching the web…";
     case "reading":
@@ -124,14 +127,50 @@ export function orbCaptionFor(orb: OrbState): string | null {
     case "offline":
       return "Unavailable";
     case "quiet":
-      return "Quiet Work";
+      return "Quiet Work — Tap to resume";
     case "resting":
-      return null;
+      return restReason === "quiet"
+        ? "Quiet Work — Tap to resume"
+        : restReason === "auto"
+          ? "Resting — Tap to resume"
+          : null;
+  }
+}
+
+/** The .sov-kin form for each avatar style (shared by every orb). */
+export const KIN_AVATAR_FORMS: Record<string, string> = {
+  earth: "pebble",
+  water: "droplet",
+  fire: "ember",
+  air: "breeze",
+};
+
+/**
+ * The .sov-kin data-state for an orb state: the avatar CSS knows resting,
+ * listening, thinking, speaking and quiet; finer activity rides data-activity.
+ */
+export function kinAvatarStateFor(orb: OrbState): string {
+  switch (orb) {
+    case "listening":
+    case "speaking":
+    case "quiet":
+      return orb;
+    case "thinking":
+    case "working":
+    case "searching":
+    case "reading":
+    case "preparing":
+      return "thinking";
+    default:
+      return "resting";
   }
 }
 
 /** The caption for an orb state the companion has no own state for. */
-export function companionCaptionFor(orb: OrbState): string | null {
+export function companionCaptionFor(
+  orb: OrbState,
+  restReason?: "quiet" | "auto" | null,
+): string | null {
   switch (orb) {
     case "connecting":
     case "quiet":
@@ -143,6 +182,8 @@ export function companionCaptionFor(orb: OrbState): string | null {
     case "reconnecting":
     case "offline":
       return orbCaptionFor(orb);
+    case "resting":
+      return orbCaptionFor(orb, restReason);
     default:
       return null;
   }
@@ -204,7 +245,7 @@ export function OrbActivityLayer({
   children,
 }: {
   activity: OrbState;
-  /** Session, transport and microphone are all live (the green dot). */
+  /** The microphone is live and Kin can hear (the green dot, labelled "Listening"). */
   sessionReady: boolean;
   levels?: OrbLevels | null;
   reducedMotion?: boolean;
@@ -285,10 +326,11 @@ export function OrbActivityLayer({
       </div>
       {sessionReady ? (
         <span
-          aria-hidden="true"
           data-ocid="living.voice.ready_dot"
           className="absolute right-1 top-1 size-2.5 rounded-full bg-[oklch(var(--living-live))] ring-2 ring-[oklch(var(--living-surface))]"
-        />
+        >
+          <span className="sr-only">Listening</span>
+        </span>
       ) : null}
     </div>
   );
@@ -324,7 +366,7 @@ const STATE_CAPTION: Record<CompanionVisualState, string> = {
   resting: "Resting",
   exploring: "Looking",
   listening: "Listening",
-  thinking: "Thinking",
+  thinking: "Working",
   speaking: "Speaking",
   reacting: "Here with you",
   working: "Working",

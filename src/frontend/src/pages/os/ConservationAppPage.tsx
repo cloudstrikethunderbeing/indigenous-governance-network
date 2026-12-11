@@ -39,29 +39,32 @@ const capabilities: PreviewCapability[] = [
 ];
 
 /**
- * The Conservation app (Preview): a clearly labelled preview of the intended
- * land and water stewardship feature, with illustrative example content.
+ * The Conservation app (Preview), presented as Sovereign Environment: a
+ * clearly labelled preview of the intended land and water stewardship
+ * workspace, with illustrative example content.
  */
 export default function ConservationAppPage() {
   return (
     <OsAppPage appKey="conservation">
       <div className="space-y-6">
         <header className="space-y-2">
-          <p className="text-stamp text-accent">Conservation · Preview</p>
+          <p className="text-stamp text-accent">
+            Sovereign Environment · Preview
+          </p>
           <h2 className="font-display text-2xl font-medium tracking-tight text-foreground">
-            Land and water stewardship
+            Sovereign Environment
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Stewardship records for the Nation's lands, waters and protected
-            areas.
+            Community-controlled care for the Nation's lands, waters, species
+            and protected areas.
           </p>
           <div className="rule-accent" />
         </header>
 
         <PreviewBanner
           appKey="conservation"
-          appLabel="Conservation"
-          summary="The Conservation app will let a Nation monitor its lands and waters and keep community-controlled records of species, habitats and stewardship."
+          appLabel="Sovereign Environment"
+          summary="Sovereign Environment will let a Nation monitor its lands and waters and keep community-controlled records of species, habitats and stewardship."
         />
 
         <PreviewCapabilities

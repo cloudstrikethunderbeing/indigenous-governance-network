@@ -1,6 +1,5 @@
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Eye,
   EyeOff,
@@ -39,6 +38,7 @@ import WorkspaceWidget from "@/components/os/desktop/WorkspaceWidget";
 import { useSampleNationId } from "@/components/os/files/useSampleNationId";
 import { markIntroSeen, resetIntro } from "@/components/os/introState";
 import ExhibitionModeControl from "@/components/os/living/ExhibitionModeControl";
+import { usePresentationSurface } from "@/components/os/living/KinFloatingOrb";
 import LivingModeToggle from "@/components/os/living/LivingModeToggle";
 import CommunityPulse from "@/components/os/pulse/CommunityPulse";
 import GuidedDiscoveryPlayer from "@/components/os/tour/GuidedDiscoveryPlayer";
@@ -70,13 +70,22 @@ import {
   useDeactivateUndripFramework,
   useMyExhibitionSessions,
 } from "@/hooks/useLivingIntelligence";
-import { useActiveNationSelection } from "@/hooks/useLivingMode";
+import {
+  useActiveNationSelection,
+  useWindowActions,
+} from "@/hooks/useLivingMode";
 import { useHasExhibitionAccess, useIsCallerAdmin } from "@/hooks/useQueries";
 import {
   useConversationSurface,
   useSharedConversation,
 } from "@/hooks/useSharedConversation";
-import { closeWindow, restoreWindow } from "@/hooks/useWindowState";
+import {
+  closeWindow,
+  hasWindowState,
+  restoreWindow,
+  setWindowMode,
+  subscribeWindowState,
+} from "@/hooks/useWindowState";
 import CalendarAppPage from "@/pages/os/CalendarAppPage";
 import DiscussionsAppPage from "@/pages/os/DiscussionsAppPage";
 import GovernanceAppPage from "@/pages/os/GovernanceAppPage";
@@ -108,12 +117,18 @@ export function useSceneAppWindows() {
     apps: [],
   });
   const appsRef = useRef<TourAppKey[]>([]);
-  appsRef.current = scene.apps;
+  // Synced after commit (declared first so later effects read the current
+  // list); render itself never writes refs or state.
+  useEffect(() => {
+    appsRef.current = scene.apps;
+  }, [scene.apps]);
 
   const openApp = useCallback((app: TourAppKey) => {
     const state = getDiscoveryState();
     const key = `${state.runId}:${state.stepIndex}`;
     restoreWindow(app);
+    // A store entry lets Kin's shared close/minimize/restore find the window.
+    if (!hasWindowState(app)) setWindowMode(app, "open");
     setScene((current) => {
       if (current.key !== key) return { key, apps: [app] };
       return current.apps.includes(app)
@@ -123,21 +138,51 @@ export function useSceneAppWindows() {
   }, []);
 
   const closeApps = useCallback(() => {
-    for (const app of appsRef.current) closeWindow(app);
-    setScene({ key: "", apps: [] });
+    const open = appsRef.current;
+    for (const app of open) closeWindow(app);
+    // Idempotent: an empty scene stays the same object (no re-render).
+    setScene((current) =>
+      current.key === "" && current.apps.length === 0
+        ? current
+        : { key: "", apps: [] },
+    );
   }, []);
 
   const closeApp = useCallback((app: TourAppKey) => {
     closeWindow(app);
-    setScene((current) => ({
-      ...current,
-      apps: current.apps.filter((entry) => entry !== app),
-    }));
+    setScene((current) =>
+      current.apps.includes(app)
+        ? {
+            ...current,
+            apps: current.apps.filter((entry) => entry !== app),
+          }
+        : current,
+    );
   }, []);
 
   useEffect(() => {
     if (!active) closeApps();
   }, [active, closeApps]);
+
+  // A scene window closed through the shared executor (an X or Home click,
+  // or Kin's close) leaves the scene; the executor already cleared its entry.
+  useEffect(
+    () =>
+      subscribeWindowState(({ appKey, mode }) => {
+        // Read-only listener: it never writes the store, so it cannot re-emit.
+        if (mode !== "open" || hasWindowState(appKey)) return;
+        if (!appsRef.current.includes(appKey as TourAppKey)) return;
+        setScene((current) =>
+          current.apps.includes(appKey as TourAppKey)
+            ? {
+                ...current,
+                apps: current.apps.filter((entry) => entry !== appKey),
+              }
+            : current,
+        );
+      }),
+    [],
+  );
 
   return { apps: scene.apps, openApp, closeApps, closeApp };
 }
@@ -157,11 +202,13 @@ export function SceneAppWindows({
   /** Raise above a full-screen presentation. */
   elevated?: boolean;
 }) {
+  // The one shared executor, so these controls behave as Kin's close does.
+  const { execute } = useWindowActions();
   if (apps.length === 0) return null;
   return (
     <div
       data-ocid="os.tour.scene_windows"
-      className={`pointer-events-none fixed inset-x-0 top-0 flex max-h-[calc(100dvh-13rem)] flex-col items-center gap-3 overflow-y-auto px-3 pt-[calc(env(safe-area-inset-top,0px)+4.5rem)] md:px-6 ${
+      className={`pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-3 px-3 pb-[13rem] pt-[calc(env(safe-area-inset-top,0px)+4.5rem)] md:px-6 ${
         elevated ? "z-[72]" : "z-[35]"
       }`}
     >
@@ -174,7 +221,8 @@ export function SceneAppWindows({
           if (!control) return;
           event.preventDefault();
           event.stopPropagation();
-          onClose(app);
+          // In place: the scene window closes without leaving the page.
+          execute({ kind: "close", app, onClose: () => onClose(app) });
         };
         return (
           <div
@@ -207,6 +255,8 @@ function DesktopProjection({
   openApp: (app: TourAppKey) => void;
   closeApps: () => void;
 }) {
+  // The floating Kin orb steps aside while the presentation is shown.
+  usePresentationSurface(true);
   return (
     <>
       <ProjectionMode onExit={onExit} openApp={openApp} closeApps={closeApps} />
@@ -238,13 +288,20 @@ function DesktopDiscovery({
 }) {
   // The desktop is a personal surface: no Nation scope, default access.
   useConversationSurface({ nation: null });
+  // The floating Kin orb steps aside while Discovery presents.
+  usePresentationSurface(active);
   const { controller, voice } = useSharedConversation();
   const { startPresentation } = controller;
   const startedRef = useRef(false);
+  // Narrow inputs so these effects rerun only when the values they read
+  // change, not whenever the shared voice object is recreated.
+  const voiceActive = voice.active;
+  const realtimeSupported = voice.realtimeSupported;
+  const stopVoice = voice.stop;
 
   useEffect(() => {
     startRef.current = () => {
-      if (!signedIn || voice.active || !voice.realtimeSupported) return;
+      if (!signedIn || voiceActive || !realtimeSupported) return;
       startedRef.current = true;
       // Output-only presentation voice through the controller.
       startPresentation();
@@ -252,13 +309,13 @@ function DesktopDiscovery({
     return () => {
       startRef.current = null;
     };
-  }, [startRef, signedIn, voice, startPresentation]);
+  }, [startRef, signedIn, voiceActive, realtimeSupported, startPresentation]);
 
   useEffect(() => {
     if (active || !startedRef.current) return;
     startedRef.current = false;
-    if (voice.active) voice.stop();
-  }, [active, voice]);
+    if (voiceActive) stopVoice();
+  }, [active, voiceActive, stopVoice]);
 
   return (
     <>
@@ -290,7 +347,6 @@ export default function OsDesktopPage() {
   const [helpOpen, setHelpOpen] = useState(false);
   // The introduction opens here only when replayed from Help.
   const [introOpen, setIntroOpen] = useState(false);
-  const navigate = useNavigate();
   // Discovery is one shared store: whether the tour is on screen comes from it,
   // so the X, Ask the companion, Exit, Escape and the final step all restore
   // the dock and controls, and a tour paused on Living shows here paused.
@@ -329,6 +385,16 @@ export default function OsDesktopPage() {
   // full-screen presentation.
   const sceneWindows = useSceneAppWindows();
 
+  // Apps open through the one shared opener (access checked there), and Kin
+  // knows which Work windows are on screen.
+  const { controller: sharedController, openAppByKey } =
+    useSharedConversation();
+  const { reportOpenWindows } = sharedController;
+  const sceneKey = sceneWindows.apps.join("|");
+  useEffect(() => {
+    reportOpenWindows(sceneKey ? sceneKey.split("|") : []);
+  }, [reportOpenWindows, sceneKey]);
+  useEffect(() => () => reportOpenWindows([]), [reportOpenWindows]);
   // Any surface (welcome screen, Help) can ask the desktop to start the tour.
   useEffect(() => {
     const onStart = () => startTour();
@@ -509,8 +575,8 @@ export default function OsDesktopPage() {
               data-ocid="os.desktop_header"
               className="sticky top-0 z-30 border-b border-[oklch(var(--os2-border))] bg-[oklch(var(--os2-chrome))] backdrop-blur-xl"
             >
-              <div className="flex items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-3 sm:flex-nowrap sm:px-4 md:gap-3 md:px-6">
+                <div className="min-w-[7rem] flex-1 sm:min-w-0">
                   <p className="text-stamp text-[oklch(var(--os2-cyan))]">
                     SOVEREIGN OS
                   </p>
@@ -532,44 +598,46 @@ export default function OsDesktopPage() {
                     {sampleNation.name}
                   </span>
                 </span>
-                <div className="shrink-0">
-                  <LivingModeToggle workspaceId={modeWorkspaceId} />
+                <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 sm:flex-nowrap sm:gap-2 md:gap-3">
+                  <div className="shrink-0">
+                    <LivingModeToggle workspaceId={modeWorkspaceId} />
+                  </div>
+                  <div className="shrink-0">
+                    <ExhibitionModeControl variant="desktop" />
+                  </div>
+                  <div className="shrink-0">
+                    <OsAccountControl />
+                  </div>
+                  <button
+                    type="button"
+                    data-ocid="os.desktop_apps_button"
+                    aria-label="Open all apps"
+                    aria-haspopup="dialog"
+                    onClick={() => setDrawerOpen(true)}
+                    className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
+                  >
+                    <LayoutGrid className="size-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    data-ocid="os.desktop_help_button"
+                    aria-label="Help"
+                    onClick={() => setHelpOpen(true)}
+                    className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
+                  >
+                    <HelpCircle className="size-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    data-ocid="os.focus_mode_button"
+                    aria-pressed={focusMode}
+                    aria-label="Enter Focus Mode"
+                    onClick={() => desktop.setFocusMode(true)}
+                    className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
+                  >
+                    <Focus className="size-5" aria-hidden="true" />
+                  </button>
                 </div>
-                <div className="shrink-0">
-                  <ExhibitionModeControl variant="desktop" />
-                </div>
-                <div className="shrink-0">
-                  <OsAccountControl />
-                </div>
-                <button
-                  type="button"
-                  data-ocid="os.desktop_apps_button"
-                  aria-label="Open all apps"
-                  aria-haspopup="dialog"
-                  onClick={() => setDrawerOpen(true)}
-                  className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
-                >
-                  <LayoutGrid className="size-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  data-ocid="os.desktop_help_button"
-                  aria-label="Help"
-                  onClick={() => setHelpOpen(true)}
-                  className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
-                >
-                  <HelpCircle className="size-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  data-ocid="os.focus_mode_button"
-                  aria-pressed={focusMode}
-                  aria-label="Enter Focus Mode"
-                  onClick={() => desktop.setFocusMode(true)}
-                  className="os2-focus flex size-11 shrink-0 items-center justify-center rounded-lg text-[oklch(var(--os2-muted))] transition-smooth hover:bg-[oklch(var(--os2-surface-raised))] hover:text-[oklch(var(--os2-foreground))]"
-                >
-                  <Focus className="size-5" aria-hidden="true" />
-                </button>
               </div>
             </header>
           )}
@@ -691,8 +759,9 @@ export default function OsDesktopPage() {
                             Present full screen
                           </button>
                         ) : null}
-                        <Link
-                          to="/os/exhibition"
+                        <button
+                          type="button"
+                          onClick={() => openAppByKey("exhibition")}
                           data-ocid="os.exhibition.open_panel_link"
                           className="os2-focus inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[oklch(var(--os2-cyan)/0.5)] bg-[oklch(var(--os2-surface))] px-3 text-xs font-semibold text-[oklch(var(--os2-cyan))] transition-smooth hover:opacity-90"
                         >
@@ -701,7 +770,7 @@ export default function OsDesktopPage() {
                             aria-hidden="true"
                           />
                           Open Exhibition panel
-                        </Link>
+                        </button>
                         <button
                           type="button"
                           data-ocid="os.exhibition.stop_button"
@@ -812,13 +881,17 @@ export default function OsDesktopPage() {
             <div className="mt-4 border-t border-border pt-4">
               <OsAccountControl variant="panel" />
             </div>
-            <Link
-              to="/os/sample"
+            <button
+              type="button"
+              onClick={() => {
+                setHelpOpen(false);
+                openAppByKey("sample");
+              }}
               data-ocid="os.help_panel.sample_link"
               className="os2-focus mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[oklch(var(--os2-cyan))] px-4 text-sm font-semibold text-[oklch(var(--os2-ground-deep))] transition-smooth hover:opacity-90"
             >
               Explore the Sample Nation
-            </Link>
+            </button>
           </div>
         </SheetContent>
       </Sheet>
@@ -833,7 +906,7 @@ export default function OsDesktopPage() {
         onExplore={() => {
           markIntroSeen();
           setIntroOpen(false);
-          void navigate({ to: "/os/sample" });
+          openAppByKey("sample");
         }}
         onSkip={() => {
           markIntroSeen();

@@ -76,6 +76,7 @@ module {
       { app("census", "/os/governance/control-center", "the Participation Census") with window = ?#census; listed = false },
       { app("dao-preview", "/dao-preview", "DAO Preview") with aliases = ["dao_preview", "daopreview"]; experience = true; listed = false; note = "a narrated visual demonstration that creates nothing" },
       { app("concepts", "/os/concepts", "the Future Concepts") with aliases = ["future-concepts", "future_concepts"]; experience = true; listed = false; note = "the ten Future Concepts" },
+      { app("guided-discovery", "/os", "Guided Discovery") with aliases = ["guided_discovery", "guided-tour", "tour"]; experience = true; note = "the guided tour, started in place on the Kin home" },
     ];
   };
 

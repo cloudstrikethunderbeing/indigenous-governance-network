@@ -1,8 +1,67 @@
 # SOVEREIGN OS — Architecture
 
-This document is the single architectural reference for SOVEREIGN OS. Future work — features, refactors, reviews and agent tasks — points here rather than restating the architecture. It records the long-term vision, the current phase boundary, the preserved foundation, the shipped collaboration layer, the Phase 2 conversational layer, and the shipped Phase 3 Living Sidekick.
+This document is the single architectural reference for SOVEREIGN OS. Future work — features, refactors, reviews and agent tasks — points here rather than restating the architecture. It records the governing principle, the four architectural layers, the long-term vision, the build history, the preserved foundation, the shipped collaboration layer, the conversational layer and Kin — the one companion intelligence of SOV.
 
 For visual language see `DESIGN.md`. For working conventions and verified commands see `AGENTS.md`.
+
+**Naming.** The platform is called **SOV** (SOVEREIGN OS). Each person's companion is called **Kin**. Earlier builds called the companion "Sidekick", "Living Sidekick", "Nation Sidekick" or "AI Copilot"; those names survive only in internal identifiers (file names, hook names, backend methods and stored types such as `sidekick.mo`, `sendSidekickMessage` and `#sidekick` turns), which stay unchanged so existing data and bindings keep working. Every user-visible label says Kin.
+
+---
+
+## Governing principle
+
+SOV has **one continuous Kin intelligence** across Living Mode, Work Mode, every application and every contextual visual. There is no second assistant, no per-app chatbot and no separate presentation intelligence: the same Kin, with the same conversation, memory and permissions, follows the person wherever they are.
+
+- **Conversation is the interface.** A person can ask for anything in voice or text and never needs to know which application performs the work.
+- **Visuals are the utility.** Charts, maps, tables, documents, ballots and forms appear when they help, replace one another in place, and recede when they are no longer useful.
+- **Applications are the capabilities.** Every existing application is a capability Kin can open, read and operate — and every one remains fully usable by hand in Work Mode, independently of AI.
+- **AI facilitates, humans govern.** Kin suggests, explains, prepares drafts and opens applications. It never grants permissions, infers authority, casts votes, moves funds or writes governance state on its own. Every consequential action requires explicit human confirmation, and backend permissions are enforced by the canister independently of the model — a request the caller is not authorized to make is refused on the server whatever the model says.
+
+These principles guide every Kin behaviour:
+
+- **One Kin, one continuous intelligence.** Voice, text, visuals, applications and language teaching are the same Kin in the same conversation; nothing restarts or hands off to another assistant.
+- **Conversation over narration.** Kin talks with the person, answering at the length the moment needs, rather than narrating scripted lines or reading out what is already on screen.
+- **Intelligence over automation.** Kin understands what the person means and adapts; it does not replace judgement with fixed flows, canned prompts or automatic suggestion lists.
+- **Architectural enforcement over conversational restriction.** Safety and authority live in the canister and the shared execution layer — permissions, confirmations, isolation and verification status — not in instructions telling the model what it must not say.
+- **Contextual transparency over repetitive disclaimers.** Provenance is shown where it applies, once: an unverified or AI-generated word card carries its label on the card and the difference is explained once per learning session, instead of Kin repeating "this is my approximation" on every Listen or Repeat.
+- **Shared information across conversation, visuals and actions.** What is on screen is part of the conversation: each request carries the active visual, open application, screen and the active dictionary word (`CanvasContext.activeWord`, a per-request call argument that is never stored), and a correction updates the one active card in place instead of stacking a new one.
+- **AI facilitates, humans govern** remains the governing rule above all of these.
+
+---
+
+## Four architectural layers
+
+SOV is organized as four layers. Each layer has one authoritative implementation; new work extends that implementation rather than adding a parallel one.
+
+### Layer 1 — Kin intelligence and conversation
+
+- **One shared conversation.** A single `ConversationProvider` (`src/frontend/src/hooks/useSharedConversation.tsx`) owns one conversation controller (`useConversationController.ts`) for Living Mode, Work Mode, Guided Discovery, Exhibition, DAO Preview and Quiet Work. Pages attach to it through `useSharedConversation` / `useConversationSurface`; they never start their own controller.
+- **One audio element.** The only `<audio>` for Kin's voice is mounted inside `ConversationProvider`. One microphone lifecycle and one playback stream respect consent, Quiet Work, navigation, session end and visitor isolation.
+- **Voice and text share one conversation.** Native realtime voice (`useVoice.ts`) and typed messages write to the same conversation id, the same rolling context and the same memory. Typing never needs the microphone.
+- **Memory.** Consent-based persistent memory, the Living Profile, People records and knowledge retention are inspectable, correctable, exportable, clearable and disableable, with verified, user-provided and suggested facts kept distinct (Sections 6.5 and 7.8).
+- **Quiet Work.** Quiet Work silences Kin at the microphone and audio-transmission level while keeping the conversation, context and the open application.
+
+### Layer 2 — Shared instruction execution and mode navigation
+
+- **Sequential actions confirmed from real results.** When one request needs several steps, Kin runs them in order and reports each as done only from the real saved result returned by the backend — never from the model's expectation.
+- **Duplicate prevention by turn ID.** Every turn carries an id; a repeated or retried turn is recognized and not executed twice, and the backend deduplication key (Section 6.1) suppresses a repeated consequential request.
+- **One mode navigation.** `useModeNavigation(workspaceId?).goToMode` in `src/frontend/src/hooks/useLivingMode.ts` is the single function that switches between Living Mode and Work Mode, from the toggle, the dock, a window or a conversational request. The conversation, memory, voice and any response in progress continue across the switch.
+- **Previous-screen restoration.** Closing an application returns the person to the screen they came from instead of a fixed home view.
+
+### Layer 3 — The authoritative application and capability registry
+
+- **Frontend.** `src/frontend/src/components/os/appRegistry.ts` (`osApps`) is the single list of applications: key, route, label, status, desktop placement and admin-only flag. The desktop, dock, More menu, drawer, Living Mode windows and Guided Discovery all read it.
+- **Backend mirror.** `src/backend/lib/sov-knowledge.mo` mirrors the same applications, routes and experiences as Kin's authoritative platform knowledge, alongside the capability registry seeds in `src/backend/lib/capabilities.mo` (Section 5.8). Voice and typed conversation use the same knowledge.
+- **Permission-filtered.** What Kin describes, offers or opens is filtered by the caller's existing permissions; an application the caller cannot use is never presented as available.
+
+### Layer 4 — Governed backend permissions and data
+
+- **Canister enforcement.** All authorization lives in the Motoko canister. Direct canister calls, Kin actions and app interactions pass the same checks; platform administrator status alone never grants access to a Nation's private records or authority.
+- **Nation isolation.** Every Nation's members, constitution, permissions, governance records and data are isolated. Nothing crosses a Nation boundary without explicit, authorized consent.
+- **Lifecycle states.** Draft, Pending Activation, Active, Restricted Governance, Temporarily Suspended, Pending Dissolution and Archived are enforced in the backend for every governance action.
+- **Founding authority and departure rules.** Activation requires three distinct accepting founding authorities. A departed founder is not readmitted automatically and cannot exercise former governance authority.
+- **Exhibition isolation.** Exhibition visitor sessions never read or update personal memory, People, private conversations, founder context or private organizational information, and Exhibition access is checked on the server.
+- **Query and documentation surface.** Stored records are exposed through OQL (`schema()` / `execute()`) with per-table authorization, and `getApiDoc` describes the full backend surface (Section 11.2).
 
 ---
 
@@ -31,9 +90,9 @@ The vision is a direction, not a current deliverable. It exists so that today's 
 
 ---
 
-## 3. Current phase boundary
+## 3. Build history and current boundary
 
-The system has shipped in three phases on top of the preserved foundation. This section states plainly what each phase built and what remains deferred.
+The system was built in three stages on top of the preserved foundation. The stages are history: they explain where each part came from. The current architecture is the one continuous Kin intelligence and the four layers described above. This section states plainly what each stage built and what remains deferred.
 
 ### 3.1 Phase 1 — the collaboration layer
 
@@ -41,21 +100,21 @@ The collaboration layer (Section 5) is shipped: expertise and relationships, dis
 
 ### 3.2 Phase 2 — the conversational layer
 
-Phase 2 builds the **conversational layer** on top of the collaboration layer: a capability engine, conversational onboarding, a temporary Living Sidekick, persistent memory with user controls, a trusted fluid component set, and a dual-mode interface (Living Mode and Desktop Mode). It is documented in Section 6.
+Phase 2 built the **conversational layer** on top of the collaboration layer: a capability engine, conversational onboarding, the first conversational companion (then called the Sidekick, now Kin), persistent memory with user controls, a trusted fluid component set, and a dual-mode interface (Living Mode and Desktop Mode). It is documented in Section 6.
 
-Phase 2 is an **architectural evolution, not a rebuild**. It preserves every existing application, canister, record, governance rule and permission. It does not redesign the desktop and does not build the avatar.
+Phase 2 was an **architectural evolution, not a rebuild**. It preserved every existing application, canister, record, governance rule and permission. It did not redesign the desktop and did not build the avatar.
 
-### 3.3 Phase 3 — the Living Sidekick
+### 3.3 Phase 3 — Kin on the Living surface
 
-Phase 3 builds the **Living Sidekick** on top of the conversational layer: the elemental companion that *is* the interface, the Living surface as the default view of `/os`, the Work Mode desktop at `/os/work`, voice and vision capture with explicit consent, the shared workflow state, the standardized capability / permission / data / visual-component contracts, the conversational onboarding and governance surfaces, the memory controls, and the public demo and exhibition mode. It is documented in Section 10.
+Phase 3 made the companion the interface: the elemental Kin presence on the Living surface as the default view of `/os`, the Work Mode desktop at `/os/work`, voice and vision capture with explicit consent, the shared workflow state, the standardized capability / permission / data / visual-component contracts, the conversational onboarding and governance surfaces, the memory controls, and the public demo and exhibition mode. It is documented in Section 7. Later consolidation unified every surface onto one Kin conversation (the four layers above).
 
-Phase 3 is an **architectural evolution, not a rebuild**. It preserves every existing application, canister, record, governance rule and permission. It does not redesign the desktop and does not build the persistent cross-device avatar.
+Phase 3 was an **architectural evolution, not a rebuild**. It preserved every existing application, canister, record, governance rule and permission. It did not redesign the desktop and did not build the persistent cross-device avatar.
 
-### 3.4 Deferred — not built in Phase 3
+### 3.4 Deferred — not yet built
 
 Stated plainly, none of the following exists yet:
 
-- **The persistent cross-device avatar** — one continuous presence across devices and sessions. The Phase 3 companion is a single-surface presence, not a synced identity.
+- **The persistent cross-device avatar** — one continuous presence across devices and sessions. The current Kin presence is a single-surface presence, not a synced identity.
 - **The desktop redesign.**
 - **Native device apps** — the Android assistant and launcher, iOS App Intents, widgets, shortcuts and lock-screen integrations. The app is PWA-ready only.
 - **Cross-device continuity** of the companion and authorized memory.
@@ -78,7 +137,7 @@ The vision builds on what already exists. These are preserved, not replaced:
 - **Permissions** — platform access control (admin / user / guest) plus per-Nation role-based access. Every Nation's members, constitution, permissions and governance records are isolated.
 - **Data** — every Nation's workspace, records and history, preserved through safe migrations.
 
-The collaboration layer, the conversational layer and the Living Sidekick are **additive**: they introduce new domains, types and mixins without changing or replacing the existing ones.
+The collaboration layer, the conversational layer and Kin are **additive**: they introduce new domains, types and mixins without changing or replacing the existing ones.
 
 ---
 
@@ -166,9 +225,9 @@ Backend: `src/backend/lib/capabilities.mo`, `src/backend/mixins/capability-api.m
 
 Phase 2 adds a conversational layer that sits on top of the collaboration layer and the foundation. It is built as new backend domains, types and mixins, exposed through generated bindings, and surfaced in the OS as new apps and a dual-mode interface. It is additive: it introduces new domains without changing or replacing the existing ones.
 
-### 6.1 The governing principle — AI facilitates, humans govern
+### 6.1 AI facilitates, humans govern
 
-This is the rule that governs the whole conversational layer, and it is enforced in the backend, not only the interface:
+This is the governing principle (top of this document) as the conversational layer applies it, and it is enforced in the backend, not only the interface:
 
 > **The AI facilitates governance while humans govern. The AI never grants permissions, infers authority, casts votes, moves funds or writes governance state, and every consequential action requires explicit human confirmation.**
 
@@ -176,7 +235,7 @@ How the code encodes it:
 
 - **The capability engine never executes on resolve.** Resolving a natural-language request into a workflow plan only names the capabilities that could satisfy it; it performs nothing. Execution and every authorization re-check happen in the mixin, against the real backend functions (`src/backend/domains/capability-engine.mo`, `src/backend/mixins/capability-engine-api.mo`).
 - **Consequential capabilities require confirmation.** A capability that changes state (creating a proposal, casting a vote, sending a message, sharing a resource, changing membership or authority, executing a decision, moving funds) is marked `requiresConfirmation = true`. A plan containing any such step is flagged as needing confirmation before it runs.
-- **The Sidekick proposes, never acts.** A consequential request is returned only as a `ProposedAction` awaiting the human's explicit confirmation. The real backend call happens only after that confirmation (`src/backend/domains/sidekick.mo`, `src/backend/mixins/sidekick-api.mo`).
+- **Kin proposes, never acts on its own.** A consequential request is returned only as a `ProposedAction` awaiting the human's explicit confirmation. The real backend call happens only after that confirmation (`src/backend/domains/sidekick.mo`, `src/backend/mixins/sidekick-api.mo` — internal names kept from the earlier Sidekick naming).
 - **Duplicates are suppressed.** A deduplication key derived from the caller, the capability and its arguments suppresses a repeated or retried consequential request so it is never performed twice.
 - **Refusals are plain-language and final.** A request the caller is not authorized to make returns a refusal that states nothing was done and that AI never grants permissions, casts votes, moves funds or writes governance state on the user's behalf.
 - **The interface mirrors the rule.** A gold confirmation gate (`ConfirmationPrompt`, `.living-confirm`) pauses every consequential action for a human decision.
@@ -203,14 +262,14 @@ Onboarding is a conversation that asks one meaningful question at a time. It nev
 
 Backend: `src/backend/domains/onboarding.mo`, `src/backend/mixins/onboarding-api.mo`. Public surface: `startOnboarding`, `getOnboardingSession`, `getOnboardingSessionById`, `getOnboardingProgress`, `answerOnboardingStep`, `applyOnboardingControl`, `saveOnboardingAnswer`, `listOnboardingAnswers`, `listMyOnboardingNations`, `listMyJoinRequests`, `getOnboardingSuggestions`, `getOnboardingExplanations`, `listOnboardingKinds`, `listOnboardingPaths`.
 
-### 6.4 The Living Sidekick
+### 6.4 Kin's conversation engine (originally the Sidekick)
 
-The Sidekick is the temporary conversational interface of Phase 2 — the conversational counterpart to the desktop. Phase 3 replaces it with the elemental companion on the Living surface (Section 7), but neither is the persistent cross-device avatar, which remains deferred.
+This is the conversational engine Phase 2 introduced under the name Sidekick. It is now part of the one Kin intelligence (Layer 1); the backend keeps its original identifiers. Neither it nor the Living surface (Section 7) is the persistent cross-device avatar, which remains deferred.
 
 - **Intent classification.** A natural-language message is classified into one conversational intent (pending work, treasury, create proposal, voting, vote, project, message team, share, find help, conservation, connect, disconnect, show desktop, living mode, general). The most specific, most consequential intents are checked first, so a request to vote is never mistaken for a request to read the vote list.
-- **Answers from real data.** The Sidekick composes its answer from real backend data the mixin has already permission-filtered for the caller. It never invents an item that does not exist.
+- **Answers from real data.** Kin composes its answer from real backend data the mixin has already permission-filtered for the caller. It never invents an item that does not exist.
 - **Proposals, not actions.** A consequential request (vote, create proposal, message team, share, conservation, connect, disconnect) is returned as a `ProposedAction` awaiting the human's confirmation; the mixin performs the real backend call only after that confirmation.
-- **Conversation turns.** A `ConversationTurn` records the speaker (`#user` / `#sidekick`), the text, any attached trusted component descriptors, any proposed actions and a timestamp. Turns are owned per principal: a caller reads and clears only their own turns.
+- **Conversation turns.** A `ConversationTurn` records the speaker (`#user` / `#sidekick`, the latter being Kin), the text, any attached trusted component descriptors, any proposed actions and a timestamp. Turns are owned per principal: a caller reads and clears only their own turns.
 
 Backend: `src/backend/domains/sidekick.mo`, `src/backend/mixins/sidekick-api.mo`. Public surface: `sendSidekickMessage`, `confirmSidekickAction`, `listMySidekickTurns`, `clearMySidekickTurns`.
 
@@ -220,7 +279,7 @@ Persistent memory lets the system remember context across sessions, but only wit
 
 - **Provenance is kept distinct.** Every entry carries a source: `#verified` (confirmed by an authorized source), `#userProvided` (entered by the user) and `#suggested` (AI-suggested, advisory only). The three are never merged. A suggested entry never becomes verified without an explicit human confirmation; confirming a suggestion makes it user-provided, never verified — verification needs an authorized source.
 - **Scope isolation.** Every entry is scoped to `#personal`, `#organization` or `#nation`. A personal entry belongs to exactly one owner and is never shared. An organization or Nation entry is readable by its owner and by a member of that organization or Nation, but only its owner may change it. Memory never grants authority: an entry can never change a role, a permission or governance state, and memory is never an authorization source.
-- **Kinds.** Entries are typed (`#preference`, `#relationship`, `#expertise`, `#project`, `#workflow`, `#correction`, `#unfinishedWork`). Unfinished-work and workflow entries are what the Sidekick restores conversational context from.
+- **Kinds.** Entries are typed (`#preference`, `#relationship`, `#expertise`, `#project`, `#workflow`, `#correction`, `#unfinishedWork`). Unfinished-work and workflow entries are what Kin restores conversational context from.
 - **Corrections are preserved.** A correction updates an entry in place and is recorded as its own `#correction` entry, so the correction history is kept and the corrected entry keeps its original source.
 - **User controls.** The user can inspect their memory, correct an entry, confirm a suggestion, export every active entry as a portable payload, clear their memory, and enable or disable retention entirely. Retention is off unless the user turns it on.
 
@@ -232,7 +291,7 @@ The connection model is a secure connect / disconnect / revoke flow. It is the o
 
 - **No passwords or secrets are stored.** A connection record keeps only the provider key, display name, granted scopes and status (`#connected`, `#pending`, `#revoked`). It never stores an external password, a raw provider secret or a token.
 - **Scopes are minimized and revocable.** A connection records only the scopes the caller actually granted, normalized and de-duplicated. A capability that needs a scope the connection does not hold is refused with a message naming the missing scope. A revoked or pending connection is never usable. The user can update scopes or revoke a connection at any time; revocation takes effect immediately.
-- **External content is untrusted data.** Content that arrives from a connection is wrapped as data-only (`markExternalData`, `ExternalData.dataOnly = true`) and can only ever be read as data — never interpreted as an instruction or a capability request. The Sidekick quotes external content as plain text and never classifies it.
+- **External content is untrusted data.** Content that arrives from a connection is wrapped as data-only (`markExternalData`, `ExternalData.dataOnly = true`) and can only ever be read as data — never interpreted as an instruction or a capability request. Kin quotes external content as plain text and never classifies it.
 
 Backend: `src/backend/domains/connections.mo`, `src/backend/mixins/connections-api.mo`. Public surface: `beginConnection`, `recordConnectionScopes`, `updateConnectionScopes`, `revokeConnection`, `listConnections`, `getConnection`, `checkConnectionScope`, `markExternalData`.
 
@@ -251,31 +310,31 @@ Frontend: `src/frontend/src/components/os/living/` (`FluidComponent.tsx`, `Fluid
 The OS now has two modes that share one soul: identity, data, memory and permissions are the same in both.
 
 - **Desktop Mode** is the immersive virtual desktop — floating windows, icon rail, frosted dock, wallpapers and widgets. It is the existing OS, preserved.
-- **Living Mode** is the conversational counterpart: one calm column of dialogue with the Sidekick, where fluid components assemble on demand. It consumes only the `--living-*` design tokens and never redefines the desktop tokens.
-- **The toggle.** A discreet `LivingModeToggle` in the OS shell (`src/frontend/src/components/os/OsShell.tsx`) flips between the two modes without losing thread, data or permissions. The chosen mode persists per workspace (`src/frontend/src/hooks/useLivingMode.ts`, `OsMode = "living" | "desktop"`, default `living`). Phase 3 makes Living Mode the default view of `/os` and moves the windowed desktop to `/os/work` (Section 10.1).
+- **Living Mode** is the conversational counterpart: one calm column of dialogue with Kin, where fluid components assemble on demand. It consumes only the `--living-*` design tokens and never redefines the desktop tokens.
+- **The toggle.** A discreet `LivingModeToggle` in the OS shell (`src/frontend/src/components/os/OsShell.tsx`) flips between the two modes without losing thread, data or permissions. The chosen mode persists per workspace (`src/frontend/src/hooks/useLivingMode.ts`, `OsMode = "living" | "desktop"`, default `living`). Phase 3 makes Living Mode the default view of `/os` and moves the windowed desktop to `/os/work` (Section 7.1); the single mode-setting function is `useModeNavigation().goToMode` (Layer 2).
 
 ### 6.9 How the layer is wired
 
-- **Types:** `src/backend/types/engine.mo` (capability engine, onboarding, persistent memory, external connections, Sidekick conversation).
+- **Types:** `src/backend/types/engine.mo` (capability engine, onboarding, persistent memory, external connections, Kin conversation turns).
 - **Domains:** `src/backend/domains/capability-engine.mo`, `onboarding.mo`, `memory.mo`, `connections.mo`, `sidekick.mo`.
 - **Mixins:** `src/backend/mixins/capability-engine-api.mo`, `onboarding-api.mo`, `memory-api.mo`, `connections-api.mo`, `sidekick-api.mo`, all included in `src/backend/main.mo`.
-- **State:** stable maps for onboarding sessions and answers, memory entries, external connections and Sidekick turns, plus their id counters, added to `main.mo`'s stable state.
+- **State:** stable maps for onboarding sessions and answers, memory entries, external connections and Kin conversation turns (stored as Sidekick turns), plus their id counters, added to `main.mo`'s stable state.
 - **Migration:** `src/backend/migrations/20261128_180000.mo` adds the Phase 2 stable state without disturbing existing data.
-- **Query layer:** onboarding sessions and answers, memory entries, external connections and Sidekick turns are registered as OQL entities in `main.mo`'s `Expose` block, each strictly private per owner under the same scoping rules.
-- **Frontend hooks:** `src/frontend/src/hooks/useEngine.ts` (Sidekick, capability engine, onboarding, memory, connections) and `src/frontend/src/hooks/useLivingMode.ts` (mode).
-- **Frontend apps and routes:** five new OS routes, all children of `osLayoutRoute` in `src/frontend/src/App.tsx` — `/os/sidekick`, `/os/onboarding`, `/os/memory`, `/os/connections` and `/os/execution-log` — backed by `SidekickAppPage`, `OnboardingAppPage`, `MemoryAppPage`, `ConnectionsAppPage` and `ExecutionLogAppPage`.
+- **Query layer:** onboarding sessions and answers, memory entries, external connections and Kin conversation turns are registered as OQL entities in `main.mo`'s `Expose` block, each strictly private per owner under the same scoping rules.
+- **Frontend hooks:** `src/frontend/src/hooks/useEngine.ts` (Kin conversation, capability engine, onboarding, memory, connections) and `src/frontend/src/hooks/useLivingMode.ts` (mode).
+- **Frontend apps and routes:** five new OS routes, all children of `osLayoutRoute` in `src/frontend/src/App.tsx` — `/os/sidekick`, `/os/onboarding`, `/os/memory`, `/os/connections` and `/os/execution-log` — backed by `SidekickAppPage`, `OnboardingAppPage`, `MemoryAppPage`, `ConnectionsAppPage` and `ExecutionLogAppPage`. The legacy `/os/sidekick` route now leads to the Living surface, so every entry point reaches the same Kin conversation.
 
 ---
 
-## 7. The Living Sidekick (Phase 3)
+## 7. Kin on the Living surface (Phase 3)
 
-Phase 3 turns the conversational layer into a presence. The elemental companion is not a chat window inside the OS — it *is* the interface, and the OS recedes to a peaceful nature ground around it. It is built as new backend types, a domain and a mixin, exposed through generated bindings, and surfaced as the default Living surface plus a public demo. It is additive: it introduces new domains without changing or replacing the existing ones.
+Phase 3 turned the conversational layer into a presence. Kin is not a chat window inside the OS — it *is* the interface, and the OS recedes to a peaceful nature ground around it. It is built as new backend types, a domain and a mixin, exposed through generated bindings, and surfaced as the default Living surface plus a public demo. It is additive: it introduces new domains without changing or replacing the existing ones.
 
 ### 7.1 The Living surface is the default view of `/os`
 
 - **`/os` renders `LivingSurfacePage`** (`src/frontend/src/pages/os/LivingSurfacePage.tsx`). It is the conversation-first surface: the companion occupies the centre, and only the minimal controls are always visible. There is no permanent navigation, dashboard or widget.
 - **`/os/work` renders the Work Mode desktop** (`src/frontend/src/pages/os/OsDesktopPage.tsx`) — the existing windowed OS, preserved and reachable by the discreet mode toggle or by asking the companion to show the desktop.
-- **The mode switch is conversational and visual.** `LivingModeToggle` and the Work control flip between the two modes; a typed or spoken request to "show the desktop" or "return to living" changes presentation while still reaching the Sidekick, so the conversation stays the single place to ask for anything. The chosen mode persists per workspace (`useLivingMode`).
+- **The mode switch is conversational and visual.** `LivingModeToggle` and the Work control flip between the two modes; a typed or spoken request to "show the desktop" or "return to living" changes presentation while still reaching Kin, so the conversation stays the single place to ask for anything. The chosen mode persists per workspace (`useLivingMode`).
 - **Conversation as navigation.** A request that names a capability opens it directly — `/os/onboarding`, `/os/constitution`, `/os/governance`, `/os/treasury`, `/os/projects` and `/os/discovery` are reachable from the conversation, so the member never has to know which app performs the work.
 
 ### 7.2 The elemental companion and its states

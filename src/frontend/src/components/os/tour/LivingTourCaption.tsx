@@ -84,6 +84,16 @@ export default function LivingTourCaption({
   const inviting = status === "inviting";
   const paused = status === "paused";
   const progress = `${Math.round(((stepIndex + 1) / total) * 100)}%`;
+  // A caller's bottom offset feeds the strip's CSS variable, so its
+  // max-height always matches the space actually left above it.
+  const { bottom: bottomOffset, ...restStyle } = style ?? {};
+  const stripStyle =
+    bottomOffset === undefined
+      ? style
+      : ({
+          ...restStyle,
+          "--sov-tour-strip-bottom": `calc(${String(bottomOffset)} + env(keyboard-inset-height, 0px))`,
+        } as CSSProperties);
   // Kin's voice needs one tap when playback is blocked or no session is open;
   // without it the presentation keeps advancing silently with captions.
   const { controller } = useSharedConversation();
@@ -97,7 +107,7 @@ export default function LivingTourCaption({
   return (
     <section
       className="sov-tour-strip pointer-events-auto"
-      style={style}
+      style={stripStyle}
       aria-label={label === "Discovery" ? "Guided Discovery" : label}
       data-ocid="os.tour.caption"
       data-status={status}

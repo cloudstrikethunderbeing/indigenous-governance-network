@@ -26,6 +26,7 @@ Kin speaks in light: greetings, key ideas and now translated words rise as large
 | `--sov-verify-contributed` | `0.36 0.075 185` | `0.79 0.085 185` | community contributed (ring) |
 | `--sov-verify-ai` | `0.5 0.12 60` | `0.82 0.13 88` | AI-generated, unverified (dashed + diamond) |
 | `--sov-verify-corrected` | `0.46 0.12 295` | `0.74 0.13 295` | corrected (filled square) |
+| `--sov-orb-*` / `--sov-hero-*` | sizes only | sizes only | orb 56px, offsets, z 65, panel width/height, hero clamps; colours reuse `--sov-glass*` |
 
 ## Typography
 
@@ -60,12 +61,16 @@ Canvas atmospheric; captions, dock, tour strip and `.sov-glass*` frosted; only `
 - **Living dictionary** — `.sov-lex` column (no card): `.sov-lex-source` (what was asked) → `.sov-lex-word` (translated word, WordStage emerge) → `.sov-lex-pron` → `.sov-lex-meaning` → `.sov-lex-chips` → `.sov-lex-actions`.
 - *Chips* — `.sov-lex-chip` for language, meaning/part of speech and dialect (text only); verification uses `data-verify="verified|contributed|ai|corrected"` with labels "Verified", "Contributed", "AI · unverified", "Corrected". Shape + text, never colour alone.
 - *Actions* — `.sov-lex-action` 44px round icon buttons: Listen (Volume2), Repeat (Repeat), Save (Bookmark, `aria-pressed`), Explore (Compass). `data-active="true"` while playing; always `aria-label`.
+- **Floating Kin orb** — one `.sov-orb-float` button (56px, ≥44px) mounted once; hidden in Living Mode, Exhibition and presentations; wraps existing OrbActivityLayer/`.sov-kin` visuals and states; fixed right `--sov-orb-offset-x`, bottom `--sov-orb-offset-bottom` (desktop `-desktop`) clear of dock and mobile bar; `data-open="true"` while panel shows; `aria-label="Kin"`.
+- **Orb panel** — `.sov-orb-panel` frosted (`--sov-glass-strong`, 20px radius) above the orb, width `--sov-orb-panel-width`, max `--sov-orb-panel-max-height`; `.sov-orb-panel-header` (mono "KIN" label + 44px X) → shared `.sov-captions` → active visual → word card. Escape/X dismiss.
+- **Hero tiers** — `.sov-hero-tier[data-length="short|medium|long"]` uses `--sov-hero-short/medium/long` (min of vw and vh), `word-break: keep-all`, never mid-word breaks.
+- **Compact notice** — `.sov-notice-compact` single-line glass pill with trailing 44px dismiss.
 - **Living Languages (Work Mode)** — existing os2 window frame with existing Tabs: Preserve, Discover, Learn. Lists reuse `.file-row`/existing rows; verification reuses `.sov-lex-chip[data-verify]`; restricted entries show `.sov-glass-pill data-tone="blocked"` "Restricted".
 
 ## Motion
 
 - Existing: emerge 380ms, leave 220ms, sheet 320ms, captions 240ms, word emerge 1.3s; Kin breathe/pulse; spotlight 2.4s; Exhibition drift 24s.
-- New: lex word reuses `sov-word-emerge`; more chevron nudges 2px over 2.4s.
+- New: lex word reuses `sov-word-emerge`; more chevron nudges 2px over 2.4s; orb panel fades in 240ms (`living-context-in`), orb scales 0.94 when open.
 - Reduced motion / `.living-low-bandwidth`: no nudge, no blur, word appears via opacity only.
 
 ## Constraints

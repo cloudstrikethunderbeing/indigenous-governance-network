@@ -47,8 +47,8 @@ export default function SampleFilePreview({
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-foreground/60 backdrop-blur-sm"
       />
-      <div className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-        <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+      <div className="relative z-10 flex max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lg md:max-h-[calc(100dvh-3rem)]">
+        <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
           <span className="min-w-0 flex-1">
             <span className="block truncate font-display text-base font-medium text-foreground">
               {file.name}
@@ -69,7 +69,7 @@ export default function SampleFilePreview({
             <X className="size-5" aria-hidden="true" />
           </button>
         </header>
-        <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+        <div className="flex min-h-0 flex-col items-center gap-3 overflow-y-auto overscroll-contain px-6 py-10 text-center">
           <FileText
             className="size-10 text-muted-foreground"
             aria-hidden="true"

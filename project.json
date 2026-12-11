@@ -1,23 +1,23 @@
 {
-  "overview": "SOVEREIGN OS is a conversation-first operating system where each person's Kin companion helps them run Nations, organizations and DAOs, with guided presentations, governance, treasury and Living Languages.",
+  "overview": "SOV is a conversation-first sovereign operating system where each person's Kin companion helps them run governance, applications and personal knowledge across Living Mode and Work Mode.",
   "features": [
-    "Talk or type with your personal Kin companion",
-    "Guided Discovery, Exclusive Exhibition and DAO Preview presentations that play with the microphone off",
-    "Ask Kin during a presentation and resume from the same scene",
-    "Personal Living Languages vocabulary for every signed-in person",
-    "Community language archives with protected access",
-    "Governance, Members, Treasury, Calendar, Files, Messages and Documents",
-    "Simple default desktop with secondary apps in the More menu",
-    "DAO Launcher with founding authority invitations"
+    "Talk or type with your personal Kin companion in one continuous conversation",
+    "Accurate listening indicators showing Listening, Speaking, Resting and Quiet Work",
+    "Kin rests automatically after a minute of inactivity and resumes with one tap",
+    "Guided Discovery, DAO Preview and Exhibition presentations with live narration",
+    "Nation governance with founding authorities, constitutions and member permissions",
+    "Work Mode desktop with apps, windows and wallpapers",
+    "Living Languages dictionary and My Words",
+    "Mobile-first layouts for phones in portrait and landscape"
   ],
-  "category": "productivity",
+  "category": "operating-system",
   "tags": [
     "governance",
     "dao",
     "ai-companion",
     "voice",
-    "indigenous-languages",
-    "operating-system"
+    "indigenous-sovereignty",
+    "mobile-first"
   ],
-  "last_updated": "2026-12-09T05:18:28.896Z"
+  "last_updated": "2026-12-11T06:31:34.672Z"
 }

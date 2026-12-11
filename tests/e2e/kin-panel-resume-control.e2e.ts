@@ -1,6 +1,6 @@
-// Generated from tests/e2e/specs/default-desktop-and-home.json (spec f124b0fdc894b49f). Edit the spec, not this file.
+// Generated from tests/e2e/specs/kin-panel-resume-control.json (spec 41d3ca2574aab238). Edit the spec, not this file.
 import { test } from "@e2e-dev/web";
-import type { Locator, Screen } from "e2e";
+import type { Agent, Locator, Screen } from "e2e";
 import { expect } from "e2e";
 
 /** Steps this flow's recording found already done; strict replay skips them, as they have nothing to replay. */
@@ -35,6 +35,15 @@ function flowChecks() {
       }
       failed += 1;
       expect.soft(false, `check ${String(index)}`).toBe(true);
+    },
+    /** A prose judgment recorded in the report as evidence; it never fails the test and runs only while recording with no failed check. */
+    async advise(agent: Agent, assertion: string): Promise<void> {
+      if (!recording || failed > 0) return;
+      try {
+        await agent.assert(assertion);
+      } catch {
+        return;
+      }
     },
   };
 }
@@ -82,26 +91,17 @@ async function waitForSignInControl(browser) {
   }
 }
 
-test("default-desktop-and-home", async ({ app, agent, screen, browser }) => {
+test("kin-panel-resume-control", async ({ app, agent, screen, browser }) => {
   const flow = flowChecks();
-  await app.open("/os/work");
+  await app.open("/");
 
   if (!skippedSteps.includes(0)) {
     await waitForSignInControl(browser);
-    await agent.act("Sign in\nDo not do the next step yet: Press More apps");
+    await agent.act("Sign in\nDo not do the next step yet: Press I understand and agree");
   }
-  await flow.check(0, async () => { await expect(await shownText(screen, "Governance")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Governance")).isVisible());
-  await flow.check(1, async () => { await expect(await shownText(screen, "Living Languages")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Living Languages")).isVisible());
-  await flow.check(2, async () => { await expect(await shownText(screen, "Documents")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Documents")).isVisible());
-  await flow.check(3, async () => { await expect(screen.getByText("Copilot", { exact: false, visible: true })).toHaveCount(0); }, async () => (await screen.getByText("Copilot", { exact: false, visible: true }).count()) === 0);
+  await flow.check(0, async () => { await expect(await shownText(screen, "Before we begin")).toBeVisible({ timeout: 15000 }); }, async () => (await shownText(screen, "Before we begin")).isVisible());
 
-  if (!skippedSteps.includes(1)) await agent.act("Press More apps\nDo not do the next step yet: Open Treasury", { maxModelCalls: 20 });
-  await flow.check(4, async () => { await expect(await shownText(screen, "Knowledge")).toBeVisible(); }, async () => (await shownText(screen, "Knowledge")).isVisible());
-
-  if (!skippedSteps.includes(2)) await agent.act("Open Treasury\nDo not do the next step yet: Press Home", { maxModelCalls: 20 });
-  await flow.check(5, async () => { await expect(await shownText(screen, "Treasury", true)).toBeVisible(); }, async () => (await shownText(screen, "Treasury", true)).isVisible());
-
-  if (!skippedSteps.includes(3)) await agent.act("Press Home", { maxModelCalls: 20 });
-  await flow.check(6, async () => { await expect(await shownText(screen, "Governance")).toBeVisible(); }, async () => (await shownText(screen, "Governance")).isVisible());
-  await flow.check(7, async () => { await expect(await shownText(screen, "Messages")).toBeVisible(); }, async () => (await shownText(screen, "Messages")).isVisible());
+  if (!skippedSteps.includes(1)) await agent.act("Press I understand and agree", { maxModelCalls: 20 });
+  await flow.check(1, async () => { await expect(screen.getByText(spacedText("Before we begin"), { exact: false, visible: true })).toHaveCount(0); }, async () => (await screen.getByText(spacedText("Before we begin"), { exact: false, visible: true }).count()) === 0);
+  await flow.advise(agent, "The Kin screen fits the viewport without horizontal overflow and its microphone control is reachable (advisory KinFloatingOrb.tsx:165)");
 });

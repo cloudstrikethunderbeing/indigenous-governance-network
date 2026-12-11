@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-11T07:22:03.163Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"SOVEREIGN\"",
+        "target": {
+          "role": "link",
+          "name": "SOVEREIGN"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"Sign in with Internet Identity\" in \"Your Kin is waiting. Sign in to begin.\"",
+        "target": {
+          "role": "button",
+          "name": "Sign in with Internet Identity",
+          "within": "Your Kin is waiting. Sign in to begin."
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "kin-panel-resume-control.e2e.ts::kin-panel-resume-control",
+      "targetId": "web",
+      "instructionDigest": "d10944cb43d594529861a51cb77908ccdb57da2f8df84e1aee0795c000c43287",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
+    },
+    "summary": "Sign-in worked. /dao-preview had no sign-in control, so I tapped the SOVEREIGN link to go to /, then used \"Sign in with Internet Identity\". The signed-in Kin home now shows a \"More options\" button, an AI disclosure with \"I understand and agree\", and a \"Meet your Kin\" onboarding with Skip and \"Get t…",
+    "startPath": "/dao-preview",
+    "endPath": "/",
+    "endAnchors": [
+      {
+        "text": "SOV"
+      },
+      {
+        "role": "button",
+        "name": "More options"
+      },
+      {
+        "text": "Kin"
+      },
+      {
+        "text": "Before we begin"
+      },
+      {
+        "text": "Your conversation may be processed by an external AI provider (OpenAI or Anthropic) to generate a response. Only the context you authorize is transmitted. The provider processes it under its own terms; SOVEREIGN OS never sends your stored credential or data you have not authorized."
+      },
+      {
+        "role": "button",
+        "name": "I understand and agree"
+      },
+      {
+        "text": "Kin is here. Tap the microphone to talk, or type."
+      },
+      {
+        "role": "button",
+        "name": "Skip"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "link",
+        "name": "SOVEREIGN"
+      },
+      {
+        "text": "Visual demo · creates nothing"
+      },
+      {
+        "text": "Launch Your DAO — Visual Demo"
+      },
+      {
+        "role": "heading",
+        "name": "Your Nation. Your Rules. Your Governance."
+      },
+      {
+        "text": "A sovereign digital community, written in your own constitution and governed by your own people."
+      },
+      {
+        "role": "heading",
+        "name": "The sovereign governance ecosystem"
+      },
+      {
+        "text": "Constitution"
+      },
+      {
+        "text": "Live"
+      }
+    ],
+    "endWaitMs": 26697,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "403fcccf39e2650a7e389bda5a9246bfe8c725769a98b3a749be67a096c16423",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "aec5acc8a8d7ba14d388c35095196d67ae7ad7199ff1168a3230addcf190cf8d",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
-import { useNavigate } from "@tanstack/react-router";
 import {
   Aperture,
+  BookOpen,
   Camera,
   CheckCircle2,
   EyeOff,
@@ -38,6 +38,7 @@ import {
   type StructuredVisual,
   VisualProvenance,
 } from "@/backend";
+import { resolveOpenTarget } from "@/components/os/appRegistry";
 import { useSampleNationId } from "@/components/os/files/useSampleNationId";
 import {
   OrbActivityLayer,
@@ -53,9 +54,11 @@ import DueNotice from "@/components/os/living/DueNotice";
 import EmbeddedPreviewNotice from "@/components/os/living/EmbeddedPreviewNotice";
 import ExternalAiDisclosureNotice from "@/components/os/living/ExternalAiDisclosureNotice";
 import FluidComponent from "@/components/os/living/FluidComponent";
+import { FluidVisualActions } from "@/components/os/living/FluidFrame";
 import InPlaceAppWindow, {
   isRenderableCapability,
 } from "@/components/os/living/InPlaceAppWindow";
+import { Caption } from "@/components/os/living/KinConversationView";
 import KinOnboarding from "@/components/os/living/KinOnboarding";
 import LocalClock from "@/components/os/living/LocalClock";
 import OverflowSheet from "@/components/os/living/OverflowSheet";
@@ -104,8 +107,9 @@ import {
 } from "@/hooks/useIntelligence";
 import { useMyKinSettings } from "@/hooks/useKin";
 import {
+  type WindowAction,
   useActiveNationSelection,
-  useModeNavigation,
+  useWindowActions,
 } from "@/hooks/useLivingMode";
 import { useLocalContext } from "@/hooks/useLocalContext";
 import {
@@ -206,30 +210,6 @@ function recognitionFailureReason(raw: string): string {
     return "the image recognition provider does not serve this region (unsupported_country_region_territory)";
   const text = raw.trim();
   return text ? text : "image recognition is not available right now";
-}
-
-/** One caption line for a speaker. */
-function Caption({
-  speaker,
-  label,
-  children,
-  ocid,
-}: {
-  speaker: "you" | "kin";
-  label: string;
-  children: ReactNode;
-  ocid: string;
-}) {
-  return (
-    <p
-      className="sov-caption break-words"
-      data-speaker={speaker}
-      data-ocid={ocid}
-    >
-      <span className="sov-caption-speaker">{label}</span>
-      {children}
-    </p>
-  );
 }
 
 /** A consequential action awaiting approval: explicit Confirm and Cancel. */
@@ -413,6 +393,36 @@ function PeopleSuggestionPrompt({ refreshKey }: { refreshKey: string }) {
   );
 }
 
+/** Form record kinds (by substring) and the registry app each opens in. */
+const FORM_APPS: Array<[RegExp, string]> = [
+  [/proposal|ballot|vote|governance/, "governance"],
+  [/event|appointment|calendar|meeting/, "calendar"],
+  [/task|project/, "projects"],
+  [/member|invitation|join/, "members"],
+  [/budget|treasury|expense/, "treasury"],
+  [/constitution/, "constitution"],
+  [/file|document/, "files"],
+];
+
+/** The registry key of the app a contextual visual belongs to, if any. */
+function relatedAppOf(visual: StructuredVisual): string | null {
+  const content = visual.content;
+  if (content.__kind__ === "document") return "files";
+  if (content.__kind__ === "image")
+    return content.image.futureConcept ? "concepts" : null;
+  if (content.__kind__ !== "form") return null;
+  const kind = content.form.recordKind.toLowerCase();
+  return FORM_APPS.find(([pattern]) => pattern.test(kind))?.[1] ?? null;
+}
+
+/** Whether a contextual visual is about words in a language. */
+function isLanguageVisual(visual: StructuredVisual): boolean {
+  return (
+    visual.content.__kind__ === "form" &&
+    /vocab|language|word/.test(visual.content.form.recordKind.toLowerCase())
+  );
+}
+
 /** Shown in place of private records while an exhibition masks them. */
 function MaskedRecord({ label }: { label: string }) {
   return (
@@ -476,8 +486,9 @@ function EmergeFrame({
  * Signed out: only the welcome (wordmark, Kin, one line, one sign-in button).
  * Signed in: one viewport with Kin, the latest exchange and a single focus
  * slot (visual, app window, productivity panel or camera) that replaces in
- * place and is the only internal scroller, plus one compact dock. Everything
- * else lives behind the single three-dot menu. The page never scrolls itself.
+ * place, plus one compact dock. The canvas scrolls as one page with no nested
+ * scroll boxes. Everything else lives behind the single three-dot menu. The
+ * page never scrolls itself.
  */
 export default function LivingSurfacePage() {
   return (
@@ -523,7 +534,9 @@ function SignedInSurface() {
   const { activeNation } = useActiveNationSelection(principalText);
   const nationId = activeNation?.id ?? null;
   const workspaceId = (activeNation?.id ?? sampleNationId).toString();
-  const { goToMode } = useModeNavigation(workspaceId);
+  // The one shared window and mode executor, the same one the X/minimize
+  // buttons of InPlaceAppWindow use.
+  const windowActions = useWindowActions(workspaceId);
 
   // Visuals are saved only into a real, writable Nation — never the sample.
   const myNations = useMyNations();
@@ -582,7 +595,6 @@ function SignedInSurface() {
   // Exhibition switches it into the isolated visitor visit while shown.
   const shared = useExhibitionConversation();
   const { controller, inExhibition } = shared;
-  const navigate = useNavigate();
   useConversationSurface({ access: "authenticated", nation: nationId });
   // The device's local context (time zone, locale, offset, clock, granted
   // location) reaches Kin only when it changes; the clock shows it.
@@ -631,10 +643,18 @@ function SignedInSurface() {
     ? openAppDirective.app
     : openCapabilityKey;
   const [mountedApps, setMountedApps] = useState<string[]>([]);
+  // Closed windows stay mounted (hidden) so drafts survive, but they are no
+  // longer open: they are left out of what Kin hears as open windows.
+  const [closedApps, setClosedApps] = useState<string[]>([]);
   useEffect(() => {
     if (!activeAppKey) return;
     setMountedApps((current) =>
       current.includes(activeAppKey) ? current : [...current, activeAppKey],
+    );
+    setClosedApps((current) =>
+      current.includes(activeAppKey)
+        ? current.filter((key) => key !== activeAppKey)
+        : current,
     );
     bringToFront("app");
   }, [activeAppKey, bringToFront]);
@@ -647,6 +667,24 @@ function SignedInSurface() {
   useEffect(() => {
     if (activeVisualId !== null) bringToFront("visual");
   }, [activeVisualId, bringToFront]);
+
+  // A new visual or word replaces the old one, and so do its notices: a
+  // notice left over from before the change clears; one the change itself
+  // raised stays.
+  const dictionaryTerm = controller.dictionaryWord?.term ?? "";
+  const surfaceKey = `${activeVisualId ?? ""}|${dictionaryTerm}`;
+  const controllerNotice = controller.notice;
+  const clearControllerNotice = controller.setNotice;
+  const lastSurfaceRef = useRef({ key: surfaceKey, notice: controllerNotice });
+  useEffect(() => {
+    const last = lastSurfaceRef.current;
+    if (last.key !== surfaceKey) {
+      setNotice(null);
+      if (controllerNotice !== null && controllerNotice === last.notice)
+        clearControllerNotice(null);
+    }
+    lastSurfaceRef.current = { key: surfaceKey, notice: controllerNotice };
+  }, [surfaceKey, controllerNotice, clearControllerNotice]);
   useEffect(() => {
     if (productivityView !== null) bringToFront("productivity");
   }, [productivityView, bringToFront]);
@@ -1001,8 +1039,17 @@ function SignedInSurface() {
     setOpenCapabilityKey(null);
   }
 
-  /** Close the open app; it stays mounted (hidden) so drafts are kept. */
-  function closeApp() {
+  /**
+   * Close an app window; it stays mounted (hidden) so drafts are kept. The
+   * X button and Kin's close both arrive here through the shared executor.
+   */
+  function closeApp(key: string | null) {
+    if (key) {
+      setClosedApps((current) =>
+        current.includes(key) ? current : [...current, key],
+      );
+    }
+    if (key !== null && key !== activeAppKey) return;
     dismiss("app", () => {
       hideApp();
       // Nothing left on the canvas: return to calm Focus Mode.
@@ -1013,7 +1060,8 @@ function SignedInSurface() {
   /** Fade the active visual out and return the canvas to calm Focus Mode. */
   function dismissActiveVisual() {
     dismiss("visual", () => {
-      controller.setActiveVisual(null);
+      // The shared visual action: clears the visual and tells Kin, no AI call.
+      controller.visualActions.dismiss();
       if (activeAppKey === null) controller.clearAmbience();
     });
   }
@@ -1204,7 +1252,7 @@ function SignedInSurface() {
     setMenuOpen(false);
     if (cameraOpen || vision.active) closeCamera("left for Work Mode");
     // The shared mode-setting navigation: records the mode, then moves.
-    goToMode("desktop");
+    windowActions.execute({ kind: "switch_mode", mode: "desktop" });
     // Release the guard once navigation settles, so a blocked navigation
     // never leaves Work Mode unreachable.
     window.setTimeout(() => {
@@ -1213,26 +1261,30 @@ function SignedInSurface() {
   }
 
   /**
-   * Open one of the core experiences Kin names by id. Exhibition opens only
-   * for administrators and Exhibition-access holders; otherwise nothing new
-   * happens and Kin's own refusal stands.
+   * Open any app or experience by its registry key through the one shared
+   * opener: window apps open in place here, experiences and pages by route.
+   * Access (including Exhibition access) is checked there; the camera closes
+   * first through the registered before-leave handler.
    */
   function openExperience(target: string | undefined) {
-    const route =
-      target === "dao-preview"
-        ? "/dao-preview"
-        : target === "languages"
-          ? "/os/languages"
-          : target === "concepts"
-            ? "/os/concepts"
-            : target === "exhibition" && exhibitionAccess.data === true
-              ? "/os/exhibition"
-              : null;
-    if (!route) return;
+    if (!target) return;
+    setMenuOpen(false);
+    const result = shared.openAppByKey(target);
+    if (result.status === "denied")
+      setNotice(`${result.label} is not available for this account.`);
+  }
+
+  // Close the camera (and menu) before Kin or a control navigates away.
+  const beforeLeaveRef = useRef<() => void>(() => undefined);
+  beforeLeaveRef.current = () => {
     setMenuOpen(false);
     if (cameraOpen || vision.active) closeCamera("left Living Mode");
-    void navigate({ to: route });
-  }
+  };
+  const { setBeforeLeave, reportOpenWindows } = controller;
+  useEffect(() => {
+    setBeforeLeave(() => beforeLeaveRef.current());
+    return () => setBeforeLeave(null);
+  }, [setBeforeLeave]);
 
   function openTyping() {
     setTypingOpen((open) => !open);
@@ -1422,9 +1474,50 @@ function SignedInSurface() {
     null;
   const compact = focus !== null;
 
+  // Kin hears every mounted in-place app that is still open (shown, hidden
+  // behind another focus item or minimized), with the visible one first as
+  // the focused app. Closed windows stay mounted only to keep drafts.
+  const visibleAppKey =
+    focus === "app" && activeAppKey !== null && !appsMasked
+      ? activeAppKey
+      : null;
+  const openWindowsKey = appsMasked
+    ? ""
+    : [
+        ...(visibleAppKey ? [visibleAppKey] : []),
+        ...mountedApps.filter(
+          (key) => key !== visibleAppKey && !closedApps.includes(key),
+        ),
+      ].join("|");
+  useEffect(() => {
+    reportOpenWindows(openWindowsKey ? openWindowsKey.split("|") : []);
+  }, [reportOpenWindows, openWindowsKey]);
+  useEffect(() => () => reportOpenWindows([]), [reportOpenWindows]);
+
+  // The active visual's direct controls (no AI request).
+  const { visualActions, visualExpanded } = controller;
+  const visualExpandedShown = visualExpanded && focus === "visual";
+  const relatedAppKey = activeVisual ? relatedAppOf(activeVisual) : null;
+  const relatedTarget = relatedAppKey
+    ? resolveOpenTarget(relatedAppKey)
+    : undefined;
+  useEffect(() => {
+    if (!visualExpandedShown) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") visualActions.expand(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [visualExpandedShown, visualActions]);
+  /** Run a direct visual open, showing a refusal when it opened nothing. */
+  function runVisualOpen(open: () => { status: string; label: string }) {
+    const result = open();
+    if (result.status === "denied" || result.status === "unknown")
+      setNotice(`${result.label} is not available for this account.`);
+  }
   // The orb follows only the controller's real voice, text and tool events.
   const orbState = controller.orbState;
-  const orbCaption = orbCaptionFor(orbState);
+  const orbCaption = orbCaptionFor(orbState, controller.restReason);
   // The existing avatar CSS knows resting, listening, thinking and speaking;
   // the finer real-event activity travels in data-activity.
   const kinState =
@@ -1476,7 +1569,11 @@ function SignedInSurface() {
     activeVisual !== null &&
     visualProvenance(activeVisual) === VisualProvenance.record;
 
-  // React to each new interface directive from Kin exactly once.
+  // React to each new interface directive from Kin exactly once. While the
+  // Living page hosts window directives (livingHostsWindowDirectives), this
+  // handler is their one executor, routed through the shared window executor
+  // so the result matches the X/minimize buttons; the controller only checks
+  // the screen and confirms to Kin once it has really changed.
   const lastDirectiveSeq = useRef<number | null>(null);
   const handleDirective = useRef<(directive: InterfaceDirective) => void>(
     () => undefined,
@@ -1485,21 +1582,46 @@ function SignedInSurface() {
     switch (directive.name) {
       case "window_control": {
         const app = directive.app;
-        if (directive.action === "open" || directive.action === "restore") {
+        if (directive.action === "open") {
           const target = app ?? mountedApps[mountedApps.length - 1];
           if (target) openCapability(target);
           return;
         }
-        if (directive.action === "close" || directive.action === "minimize") {
-          if (!app || app === activeAppKey) hideApp();
-          if (directive.action === "close" && (app ?? activeAppKey)) {
-            const closing = app ?? activeAppKey;
-            setMountedApps((current) => current.filter((k) => k !== closing));
+        if (directive.action === "restore") {
+          const target = app ?? mountedApps[mountedApps.length - 1];
+          if (!target) return;
+          windowActions.execute({ kind: "restore", app: target });
+          // Shown through the one shared opener so Kin sees it focused.
+          const shown = shared.openAppByKey(target);
+          if (shown.status === "denied" || shown.status === "unknown")
+            openCapability(target);
+          return;
+        }
+        if (directive.action === "minimize") {
+          const target = app ?? activeAppKey;
+          if (!target) return;
+          windowActions.execute({ kind: "minimize", app: target });
+          // Like the minimize button, the window stays as its restorable
+          // title bar; it is held on the canvas rather than as Kin's open app.
+          if (target === activeAppKey && openAppDirective?.app === target) {
+            controller.closeOpenApp();
+            setOpenCapabilityKey(target);
           }
+          return;
+        }
+        if (directive.action === "close") {
+          const target = app ?? activeAppKey;
+          const action: WindowAction = {
+            kind: "close",
+            app: target ?? undefined,
+            onClose: () => closeApp(target),
+          };
+          windowActions.execute(action);
         }
         return;
       }
       case "return_to_canvas":
+        windowActions.execute({ kind: "return_to_canvas" });
         hideApp();
         setProductivityView(null);
         if (cameraOpen) closeCamera();
@@ -1509,7 +1631,8 @@ function SignedInSurface() {
         setDismissedVisualKey(answerKey);
         return;
       case "switch_mode":
-        if (directive.mode === "work") openWorkMode();
+        // Already on the Living canvas: only Work Mode is a change here.
+        if (directive.mode !== "living") openWorkMode();
         return;
       case "open_app":
         openExperience(directive.app);
@@ -1528,7 +1651,6 @@ function SignedInSurface() {
     handleDirective.current(interfaceDirective);
   }, [interfaceDirective]);
 
-  const latestKinLine = liveTurn?.assistant ?? activeTurn?.text ?? null;
   const voiceFailed = voice.failure !== null;
 
   return (
@@ -1575,7 +1697,7 @@ function SignedInSurface() {
           >
             <OrbActivityLayer
               activity={orbState}
-              sessionReady={voice.ready && !quietWork}
+              sessionReady={controller.listeningReady}
               levels={voice.levels}
               reducedMotion={reducedMotion || lowBandwidth}
             >
@@ -1642,15 +1764,18 @@ function SignedInSurface() {
             openCapability("languages");
           }}
         />
-
-        {compact && latestKinLine ? (
-          <p
-            className="sov-latest-line"
-            aria-live="polite"
-            data-ocid="living.latest_line"
-          >
-            {latestKinLine}
-          </p>
+        {controller.dictionaryWord && !projectionOpen && !inExhibition ? (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              data-ocid="living.dictionary.my_words_button"
+              onClick={() => runVisualOpen(visualActions.openMyWords)}
+              className="sov-notice-action inline-flex items-center gap-1.5"
+            >
+              <BookOpen className="size-4" aria-hidden="true" />
+              My words
+            </button>
+          </div>
         ) : null}
 
         <div className="sov-focus" data-ocid="living.focus_slot">
@@ -1710,50 +1835,47 @@ function SignedInSurface() {
 
           {activeNotice || (voiceNotice && !voiceFailed) ? (
             <div
-              className="sov-notice"
+              className="sov-notice-compact"
               aria-live="polite"
               data-ocid="living.notice"
             >
-              <p className="break-words text-sm leading-relaxed">
+              <p title={activeNotice ?? voiceNotice ?? undefined}>
                 {activeNotice ?? voiceNotice}
               </p>
-              <div className="sov-notice-actions">
-                {controller.personalContextError ? (
-                  <button
-                    type="button"
-                    onClick={() => void controller.retryPersonalContext()}
-                    data-ocid="living.notice.retry_button"
-                    className="sov-notice-action"
-                  >
-                    Retry
-                  </button>
-                ) : null}
-                {!notice && controller.researchRetryTopic ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const topic = controller.researchRetryTopic;
-                      if (topic) controller.retryResearch(topic);
-                    }}
-                    data-ocid="living.notice.research_retry_button"
-                    className="sov-notice-action inline-flex items-center gap-1.5"
-                  >
-                    <RefreshCw className="size-4" aria-hidden="true" />
-                    Retry
-                  </button>
-                ) : null}
+              {controller.personalContextError ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setNotice(null);
-                    controller.setNotice(null);
-                  }}
-                  data-ocid="living.notice.dismiss_button"
-                  className="sov-notice-action"
+                  aria-label="Retry"
+                  onClick={() => void controller.retryPersonalContext()}
+                  data-ocid="living.notice.retry_button"
                 >
-                  Got it
+                  <RefreshCw className="size-4" aria-hidden="true" />
                 </button>
-              </div>
+              ) : null}
+              {!notice && controller.researchRetryTopic ? (
+                <button
+                  type="button"
+                  aria-label="Retry research"
+                  onClick={() => {
+                    const topic = controller.researchRetryTopic;
+                    if (topic) controller.retryResearch(topic);
+                  }}
+                  data-ocid="living.notice.research_retry_button"
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                aria-label="Dismiss notice"
+                onClick={() => {
+                  setNotice(null);
+                  controller.setNotice(null);
+                }}
+                data-ocid="living.notice.dismiss_button"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
             </div>
           ) : null}
 
@@ -1804,105 +1926,135 @@ function SignedInSurface() {
             <PeopleSuggestionPrompt refreshKey={peopleRefreshKey} />
           ) : null}
 
-          {focus === null ? (
-            <div className="w-full max-w-[34rem]">
-              <ConversationSurface
-                contentKey={viewportKey}
-                hasContent={hasViewportContent}
-                restingMessage={`${kinName} is here. Tap the microphone to talk, or type.`}
-                onRetryResearch={controller.retryResearch}
-              >
-                <div className="sov-captions" aria-live="polite">
-                  {liveTurn ? (
-                    <>
-                      {liveTurn.user ? (
-                        <Caption
-                          speaker="you"
-                          label="You"
-                          ocid="living.live_user_transcript"
-                        >
-                          {cleanMessageText(liveTurn.user)}
-                        </Caption>
-                      ) : null}
-                      {liveTurn.assistant ? (
-                        <Caption
-                          speaker="kin"
-                          label={kinName}
-                          ocid="living.live_assistant_transcript"
-                        >
-                          <LinkifiedText text={liveTurn.assistant} />
-                        </Caption>
-                      ) : null}
-                    </>
-                  ) : (
-                    <>
-                      {latestUser ? (
-                        <Caption
-                          speaker="you"
-                          label="You"
-                          ocid="living.caption.you"
-                        >
-                          {cleanMessageText(latestUser.text)}
-                        </Caption>
-                      ) : null}
-                      {isPending ? (
-                        <Caption
-                          speaker="kin"
-                          label={kinName}
-                          ocid="living.loading_state"
-                        >
-                          {controller.researchStep ? orbCaption : "Thinking…"}
-                        </Caption>
-                      ) : activeTurn?.text ? (
-                        <Caption
-                          speaker="kin"
-                          label={kinName}
-                          ocid="living.caption.kin"
-                        >
-                          <span className="whitespace-pre-wrap">
-                            <LinkifiedText text={activeTurn.text} />
-                          </span>
-                        </Caption>
-                      ) : null}
-                      {!isPending && activeTurn
-                        ? activeTurn.components.map((descriptor, index) => (
-                            <FluidComponent
-                              key={`${activeTurn.id.toString()}-${descriptor.componentKind}-${index.toString()}`}
-                              descriptor={descriptor}
-                              persisted
-                              onOpenCapability={openCapability}
-                            />
-                          ))
-                        : null}
-                    </>
-                  )}
-                  {saveNote ? (
-                    <p
-                      className="text-xs text-[oklch(var(--living-muted))]"
-                      data-ocid="living.save_state"
-                    >
-                      {saveNote}
-                    </p>
-                  ) : null}
-                </div>
-              </ConversationSurface>
-            </div>
-          ) : null}
+          {/* The caption stays available while a visual or app is active;
+              only the resting line steps aside then. */}
+          <div
+            className="w-full max-w-[34rem]"
+            hidden={focus !== null && !hasViewportContent}
+          >
+            <ConversationSurface
+              contentKey={viewportKey}
+              hasContent={hasViewportContent}
+              restingMessage={`${kinName} is here. Tap the microphone to talk, or type.`}
+              onRetryResearch={controller.retryResearch}
+            >
+              <div className="sov-captions" aria-live="polite">
+                {liveTurn ? (
+                  <>
+                    {liveTurn.user ? (
+                      <Caption
+                        speaker="you"
+                        label="You"
+                        ocid="living.live_user_transcript"
+                      >
+                        {cleanMessageText(liveTurn.user)}
+                      </Caption>
+                    ) : null}
+                    {liveTurn.assistant ? (
+                      <Caption
+                        speaker="kin"
+                        label={kinName}
+                        ocid="living.live_assistant_transcript"
+                      >
+                        <LinkifiedText text={liveTurn.assistant} />
+                      </Caption>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    {latestUser ? (
+                      <Caption
+                        speaker="you"
+                        label="You"
+                        ocid="living.caption.you"
+                      >
+                        {cleanMessageText(latestUser.text)}
+                      </Caption>
+                    ) : null}
+                    {isPending ? (
+                      <Caption
+                        speaker="kin"
+                        label={kinName}
+                        ocid="living.loading_state"
+                      >
+                        {controller.researchStep ? orbCaption : "Thinking…"}
+                      </Caption>
+                    ) : activeTurn?.text ? (
+                      <Caption
+                        speaker="kin"
+                        label={kinName}
+                        ocid="living.caption.kin"
+                      >
+                        <span className="whitespace-pre-wrap">
+                          <LinkifiedText text={activeTurn.text} />
+                        </span>
+                      </Caption>
+                    ) : null}
+                    {!isPending && activeTurn
+                      ? activeTurn.components.map((descriptor, index) => (
+                          <FluidComponent
+                            key={`${activeTurn.id.toString()}-${descriptor.componentKind}-${index.toString()}`}
+                            descriptor={descriptor}
+                            persisted
+                            onOpenCapability={openCapability}
+                          />
+                        ))
+                      : null}
+                  </>
+                )}
+                {saveNote ? (
+                  <p
+                    className="text-xs text-[oklch(var(--living-muted))]"
+                    data-ocid="living.save_state"
+                  >
+                    {saveNote}
+                  </p>
+                ) : null}
+              </div>
+            </ConversationSurface>
+          </div>
 
           {focus === "visual" && activeVisual ? (
             <div
-              className={`w-full ${leaving === "visual" ? "animate-sov-emerge-out" : "animate-sov-emerge-in"}`}
+              data-ocid="living.active_visual"
+              data-expanded={visualExpandedShown ? "true" : "false"}
+              className={`w-full ${leaving === "visual" ? "animate-sov-emerge-out" : "animate-sov-emerge-in"} ${
+                visualExpandedShown
+                  ? "rounded-2xl bg-[oklch(var(--living-ground-deep)/0.97)] px-3 py-3"
+                  : ""
+              }`}
             >
               {activeVisualMasked ? (
                 <MaskedRecord label="This record" />
               ) : (
-                <StructuredVisualView
-                  key={activeVisual.visualId}
-                  visual={activeVisual}
-                  onChange={controller.setActiveVisual}
-                  onDismiss={dismissActiveVisual}
-                  onRetryResearch={controller.retryResearch}
-                />
+                <div className="mx-auto flex w-full max-w-5xl flex-col gap-1">
+                  <FluidVisualActions
+                    title="this visual"
+                    expanded={visualExpandedShown}
+                    onExpandChange={visualActions.expand}
+                    openLabel={relatedTarget?.label}
+                    onOpenApp={
+                      relatedTarget
+                        ? () =>
+                            runVisualOpen(() =>
+                              visualActions.openRelatedApp(relatedTarget.key),
+                            )
+                        : undefined
+                    }
+                    onMyWords={
+                      isLanguageVisual(activeVisual)
+                        ? () => runVisualOpen(visualActions.openMyWords)
+                        : undefined
+                    }
+                  />
+                  <StructuredVisualView
+                    key={activeVisual.visualId}
+                    visual={activeVisual}
+                    onChange={controller.setActiveVisual}
+                    onDismiss={dismissActiveVisual}
+                    onRetryResearch={controller.retryResearch}
+                  />
+                </div>
               )}
             </div>
           ) : null}
@@ -1963,7 +2115,7 @@ function SignedInSurface() {
                     : null
                 }
                 canEdit={canEditApps}
-                onClose={closeApp}
+                onClose={() => closeApp(key)}
               />
             </div>
           ))}
@@ -2194,7 +2346,7 @@ function SignedInSurface() {
             <button
               type="button"
               data-ocid="living.mic_button"
-              data-live={voice.active ? "true" : "false"}
+              data-live={controller.listeningReady ? "true" : "false"}
               data-talking={voice.talking ? "true" : "false"}
               aria-pressed={holdToTalk ? voice.talking : voice.active}
               aria-label={

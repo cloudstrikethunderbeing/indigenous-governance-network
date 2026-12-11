@@ -1,4 +1,5 @@
 import List "mo:core/List";
+import Char "mo:core/Char";
 import Text "mo:core/Text";
 import Engine "../types/engine";
 import Intelligence "../types/intelligence";
@@ -77,14 +78,137 @@ module {
     acc.toArray();
   };
 
-  // Whether the lowered text contains a phrase.
-  func hasPhrase(lowered : Text, phrase : Text) : Bool {
-    lowered.contains(#text phrase);
+  // A letter or digit: the characters that make up a word.
+  func isWordChar(c : Char) : Bool { c.isAlphabetic() or c.isDigit() };
+
+  // Whether `pat` occurs at character `i` of `hay` as whole words: a pattern
+  // that starts (ends) with a word character must not be preceded (followed)
+  // by another word character. "i like" does not match "i liked"; "now" does
+  // not match "know".
+  func matchesAt(hay : [Char], i : Nat, pat : [Char]) : Bool {
+    let p = pat.size();
+    if (p == 0 or i + p > hay.size()) { return false };
+    var j = 0;
+    while (j < p) {
+      if (hay[i + j] != pat[j]) { return false };
+      j += 1;
+    };
+    if (isWordChar(pat[0]) and i > 0 and isWordChar(hay[i - 1])) { return false };
+    if (isWordChar(pat[p - 1]) and i + p < hay.size() and isWordChar(hay[i + p])) { return false };
+    true;
   };
 
-  // Whether any of the phrases appears in the lowered text.
+  // The character index of the first whole-word occurrence of `phrase`.
+  func findWhole(hay : [Char], phrase : Text) : ?Nat {
+    let pat = phrase.chars().toArray();
+    var i = 0;
+    while (i + pat.size() <= hay.size()) {
+      if (matchesAt(hay, i, pat)) { return ?i };
+      i += 1;
+    };
+    null;
+  };
+
+  // The character index of the first whole-word occurrence of `phrase` in
+  // `lowered`, or null.
+  public func wholeIndex(lowered : Text, phrase : Text) : ?Nat {
+    findWhole(lowered.chars().toArray(), phrase);
+  };
+
+  // Whether the message mentions `value` (a stored fact) as whole words.
+  public func mentionsWhole(message : Text, value : Text) : Bool {
+    let v = value.trim(#char ' ').toLower();
+    v.size() > 0 and findWhole(message.toLower().chars().toArray(), v) != null;
+  };
+
+  // Whether the lowered text contains a phrase as whole words.
+  func hasPhrase(lowered : Text, phrase : Text) : Bool {
+    findWhole(lowered.chars().toArray(), phrase) != null;
+  };
+
+  // Whether any of the phrases appears in the lowered text as whole words.
   func hasAnyPhrase(lowered : Text, phrases : [Text]) : Bool {
-    phrases.any(func(p) = hasPhrase(lowered, p));
+    let hay = lowered.chars().toArray();
+    phrases.any(func(p) = findWhole(hay, p) != null);
+  };
+
+  // Whether the lowered text starts with any of the phrases as whole words.
+  func startsWithAny(lowered : Text, phrases : [Text]) : Bool {
+    let hay = lowered.chars().toArray();
+    phrases.any(func(p) = matchesAt(hay, 0, p.chars().toArray()));
+  };
+
+  // ---------------------------------------------------------------------
+  // Intentional personal disclosure
+  //
+  // Automatic learning only considers a statement the person makes about
+  // themselves. Questions, requests addressed to Kin, application commands,
+  // instructions about Kin's replies and temporary intentions are not
+  // disclosures, so they never become or replace a profile fact. Explicit
+  // memory edits do not pass through this filter.
+  // ---------------------------------------------------------------------
+
+  let fillerWords : [Text] = ["ok", "okay", "hey", "hi", "so", "and", "then", "just", "now", "um", "uh", "well", "oh", "alright", "right", "yes", "yeah", "no"];
+  let questionWords : [Text] = ["what", "why", "how", "when", "where", "who", "whom", "whose", "which", "can", "could", "would", "will", "do", "does", "did", "is", "are", "should", "shall", "may"];
+  let kinAddress : [Text] = ["kin", "can you", "could you", "would you", "will you", "please", "i want you to", "i need you to", "i'd like you to", "i would like you to", "help me", "i need help", "i need some help", "tell me", "show me", "let me", "let's", "lets"];
+  let replyInstructions : [Text] = ["your response", "your responses", "your answer", "your answers", "your reply", "your replies", "your voice", "be more concise", "be concise", "be brief", "keep it short", "keep it shorter", "speak slower", "speak faster", "talk slower", "slow down"];
+  let commandWords : [Text] = ["open", "close", "show", "hide", "remove", "delete", "clear", "go to", "navigate", "switch", "start", "stop", "pause", "resume", "play", "read", "search", "find", "look up", "set", "turn on", "turn off", "mute", "take a photo", "capture", "create", "add", "schedule", "remind"];
+  let imperativeStarts : [Text] = ["keep", "be", "say", "speak", "talk", "answer", "respond", "reply", "explain", "give", "make", "use", "call", "write", "draft", "send", "check", "get", "tell", "list", "summarize", "summarise", "translate", "describe", "repeat", "continue", "forget", "try", "go", "exit", "leave", "save", "edit", "upload", "download", "print", "view", "see"];
+  let temporaryPhrases : [Text] = ["right now", "today", "tonight", "this morning", "this afternoon", "for a moment", "for a second", "for now", "just now", "in a minute", "later today", "real quick", "quickly"];
+  let valueCommandStarts : [Text] = ["see", "view", "check", "test", "try", "save", "edit", "upload", "download", "print", "exit", "leave", "ask", "talk", "hear", "listen", "know"];
+  // Passing everyday intentions ("I want to grab lunch") are not ambitions.
+  let passingValueStarts : [Text] = ["grab", "eat", "drink", "have a", "have some", "have lunch", "have dinner", "have breakfast", "take a", "watch", "sleep", "nap", "rest", "order", "cook", "head out", "head home", "head to", "pop", "step out", "go eat", "go grab", "go get", "go for a", "go to bed", "go home", "go out", "get some", "get a coffee", "get coffee", "get lunch", "get dinner", "get food", "buy", "pick up", "chat", "hang out", "relax"];
+
+  // The lowered text without leading filler words ("ok so open ..." -> "open ...").
+  func withoutFillers(lowered : Text) : Text {
+    let tokens = _tokens(lowered);
+    var i = 0;
+    while (i < tokens.size() and fillerWords.contains(tokens[i])) { i += 1 };
+    tokens.sliceToArray(i.toInt(), tokens.size().toInt()).values().join(" ");
+  };
+
+  // Whether a message is an intentional personal disclosure rather than a
+  // question, a request to Kin, an app command, an instruction about Kin's
+  // replies or a temporary intention. Deterministic; no state.
+  public func isIntentionalDisclosure(message : Text) : Bool {
+    let lowered = message.toLower().trim(#predicate(func(c) = c == ' ' or c == '\n' or c == '\t' or c == '\r'));
+    if (lowered.size() == 0 or lowered.contains(#char '?')) { return false };
+    let core = withoutFillers(lowered);
+    if (core.size() == 0) { return false };
+    if (startsWithAny(core, questionWords) or startsWithAny(core, commandWords) or startsWithAny(core, imperativeStarts)) {
+      return false;
+    };
+    not (hasAnyPhrase(lowered, kinAddress) or hasAnyPhrase(lowered, replyInstructions) or hasAnyPhrase(lowered, temporaryPhrases));
+  };
+
+  // The sentences of a message (split on . ! ? ; and newlines) that are
+  // intentional disclosures. A sentence ending in '?' is always skipped.
+  func disclosureSentences(message : Text) : [Text] {
+    let out = List.empty<Text>();
+    let buf = List.empty<Char>();
+    for (c in message.chars()) {
+      if (c == '.' or c == '!' or c == '?' or c == ';' or c == '\n') {
+        let sentence = Text.fromIter(buf.values()).trim(#predicate(func(ch) = ch == ' ' or ch == '\t' or ch == '\r'));
+        if (c != '?' and isIntentionalDisclosure(sentence)) { out.add(sentence) };
+        buf.clear();
+      } else {
+        buf.add(c);
+      };
+    };
+    let last = Text.fromIter(buf.values()).trim(#predicate(func(ch) = ch == ' ' or ch == '\t' or ch == '\r'));
+    if (isIntentionalDisclosure(last)) { out.add(last) };
+    out.toArray();
+  };
+
+  // Whether an extracted value is a suitable personal fact.
+  func suitableValue(v : Text) : Bool {
+    let n = v.size();
+    if (n < 2 or n > 120 or v.contains(#char '?')) { return false };
+    let lowered = v.toLower();
+    if (startsWithAny(lowered, ["you", "your", "kin", "to you"]) or hasAnyPhrase(lowered, ["you", "your", "kin"])) {
+      return false;
+    };
+    not (startsWithAny(lowered, commandWords) or startsWithAny(lowered, valueCommandStarts) or startsWithAny(lowered, passingValueStarts));
   };
 
   // The character index of the first occurrence of `needle` in `haystack`, or
@@ -194,24 +318,21 @@ module {
   // correction marker, trimmed. Returns null when the message is not a
   // correction or carries no revised value.
   public func revisedValue(message : Text) : ?Text {
-    let lowered = message.toLower();
-    let marker = correctionMarkers.find(func(m) = hasPhrase(lowered, m));
-    switch (marker) {
-      case (null) { null };
-      case (?m) {
-        // Find the marker's position in the original message (case-insensitive
-        // by scanning the lowered text) and take everything after it.
-        let idx = indexOf(lowered, m);
-        switch (idx) {
-          case (null) { null };
-          case (?i) {
-            let after = message.trimStart(#text (Text.fromIter(message.chars().drop(i + m.size()))));
-            let cleaned = after.trim(#predicate(func(c) = c == ' ' or c == ',' or c == ':' or c == '.' or c == '\t'));
-            if (cleaned.size() == 0) { null } else { ?cleaned };
-          };
+    if (not isIntentionalDisclosure(message)) { return null };
+    let hay = message.toLower().chars().toArray();
+    for (m in correctionMarkers.values()) {
+      switch (findWhole(hay, m)) {
+        case (?i) {
+          // Take everything after the marker in the original message.
+          let after = Text.fromIter(message.chars().drop(i + m.size()));
+          let cleaned = after.trim(#predicate(func(c) = c == ' ' or c == ',' or c == ':' or c == '.' or c == '\t'));
+          if (cleaned.size() == 0) { return null };
+          return ?cleaned;
         };
+        case null {};
       };
     };
+    null;
   };
 
   // ---------------------------------------------------------------------
@@ -228,28 +349,36 @@ module {
   let professionMarkers : [Text] = ["i work as", "i work in", "i am a", "i'm a", "my job is", "my profession is", "i am an", "i'm an"];
   let interestMarkers : [Text] = ["i am interested in", "i'm interested in", "i care about", "i love", "i enjoy", "i like", "my interests are", "i am passionate about", "i'm passionate about"];
   let goalMarkers : [Text] = ["my goal is", "i want to", "i would like to", "i hope to", "i aim to", "my objective is", "i plan to"];
-  let challengeMarkers : [Text] = ["i struggle with", "my challenge is", "i am struggling with", "i'm struggling with", "i find it hard to", "the problem is", "i need help with"];
+  let challengeMarkers : [Text] = ["i struggle with", "my challenge is", "i am struggling with", "i'm struggling with", "i find it hard to", "the problem is"];
   let expertiseMarkers : [Text] = ["i am an expert in", "i'm an expert in", "i have expertise in", "i specialize in", "i am skilled in", "i'm skilled in", "i know a lot about"];
   let preferenceMarkers : [Text] = ["i prefer", "i would rather", "i'd rather", "my preference is", "i like it when"];
 
-  // The value after the first matching marker, trimmed, or null.
-  func valueAfterMarker(message : Text, markers : [Text]) : ?Text {
-    let lowered = message.toLower();
-    let marker = markers.find(func(m) = hasPhrase(lowered, m));
-    switch (marker) {
-      case (null) { null };
-      case (?m) {
-        let idx = indexOf(lowered, m);
-        switch (idx) {
-          case (null) { null };
-          case (?i) {
-            let after = message.trimStart(#text (Text.fromIter(message.chars().drop(i + m.size()))));
-            let cleaned = after.trim(#predicate(func(c) = c == ' ' or c == ',' or c == ':' or c == '.' or c == '\t'));
-            if (cleaned.size() == 0) { null } else { ?cleaned };
-          };
+  // The suitable clause after the first whole-word marker in one sentence,
+  // or null.
+  func valueAfterMarker(sentence : Text, markers : [Text]) : ?Text {
+    let hay = sentence.toLower().chars().toArray();
+    for (m in markers.values()) {
+      switch (findWhole(hay, m)) {
+        case (?i) {
+          let after = Text.fromIter(sentence.chars().drop(i + m.size()));
+          let cleaned = clause(after.trim(#predicate(func(c) = c == ' ' or c == ',' or c == ':' or c == '.' or c == '\t')));
+          if (suitableValue(cleaned)) { return ?cleaned };
         };
+        case null {};
       };
     };
+    null;
+  };
+
+  // The value for the first sentence that yields one for these markers.
+  func valueInSentences(sentences : [Text], markers : [Text]) : ?Text {
+    for (s in sentences.values()) {
+      switch (valueAfterMarker(s, markers)) {
+        case (?v) { return ?v };
+        case null {};
+      };
+    };
+    null;
   };
 
   // The discovered fact: its kind, its value and its source.
@@ -260,32 +389,24 @@ module {
   };
 
   // Extract a profile fact from a plain-language statement, or null when the
-  // statement names no fact. The source is `#userProvided` because the person
-  // stated it themselves.
+  // statement names no fact. Only intentional-disclosure sentences count. The
+  // source is `#userProvided` because the person stated it themselves.
   public func discoverFact(message : Text) : ?DiscoveredFact {
-    switch (valueAfterMarker(message, expertiseMarkers)) {
-      case (?v) { return ?{ kind = #expertise; value = v; source = #userProvided } };
-      case null {};
-    };
-    switch (valueAfterMarker(message, professionMarkers)) {
-      case (?v) { return ?{ kind = #profession; value = v; source = #userProvided } };
-      case null {};
-    };
-    switch (valueAfterMarker(message, challengeMarkers)) {
-      case (?v) { return ?{ kind = #challenge; value = v; source = #userProvided } };
-      case null {};
-    };
-    switch (valueAfterMarker(message, goalMarkers)) {
-      case (?v) { return ?{ kind = #goal; value = v; source = #userProvided } };
-      case null {};
-    };
-    switch (valueAfterMarker(message, interestMarkers)) {
-      case (?v) { return ?{ kind = #interest; value = v; source = #userProvided } };
-      case null {};
-    };
-    switch (valueAfterMarker(message, preferenceMarkers)) {
-      case (?v) { return ?{ kind = #preference; value = v; source = #userProvided } };
-      case null {};
+    let sentences = disclosureSentences(message);
+    if (sentences.size() == 0) { return null };
+    let ordered : [([Text], Intelligence.ProfileFactKind)] = [
+      (expertiseMarkers, #expertise),
+      (professionMarkers, #profession),
+      (challengeMarkers, #challenge),
+      (goalMarkers, #goal),
+      (interestMarkers, #interest),
+      (preferenceMarkers, #preference),
+    ];
+    for ((markers, kind) in ordered.values()) {
+      switch (valueInSentences(sentences, markers)) {
+        case (?v) { return ?{ kind; value = v; source = #userProvided } };
+        case null {};
+      };
     };
     null;
   };
@@ -303,7 +424,8 @@ module {
   // The words that signal a stated change replacing an earlier fact.
   let changeWords : [Text] = ["now", "instead", "new ", "changed", "no longer", "anymore", "any more", "switch", "shifted", "from now on"];
 
-  // Whether the statement says it changes an earlier fact.
+  // Whether the statement says it changes an earlier fact (whole-word match:
+  // "now" does not match "know").
   public func statesChange(message : Text) : Bool {
     let lowered = message.toLower();
     changeWords.any(func(w) = hasPhrase(lowered, w));
@@ -321,13 +443,12 @@ module {
   // Every fact the statement names, the new kinds first, then the earlier
   // single-fact discovery. Only what the person stated.
   public func discoverFacts(message : Text) : [DiscoveredFact] {
+    let sentences = disclosureSentences(message);
+    if (sentences.size() == 0) { return [] };
     let found = List.empty<DiscoveredFact>();
     let add = func(markers : [Text], kind : Intelligence.ProfileFactKind) {
-      switch (valueAfterMarker(message, markers)) {
-        case (?v) {
-          let c = clause(v);
-          if (c.size() >= 2) { found.add({ kind; value = c; source = #userProvided }) };
-        };
+      switch (valueInSentences(sentences, markers)) {
+        case (?v) { found.add({ kind; value = v; source = #userProvided }) };
         case null {};
       };
     };
@@ -339,7 +460,7 @@ module {
     add(decisionMarkers, #decision);
     if (found.size() == 0) {
       switch (discoverFact(message)) {
-        case (?f) { found.add({ f with value = clause(f.value) }) };
+        case (?f) { found.add(f) };
         case null {};
       };
     };

@@ -49,7 +49,7 @@ export default function ModuleDetail({ module, onClose }: ModuleDetailProps) {
         open
         aria-modal="true"
         aria-labelledby="dao-preview-module-title"
-        className="cosmos-panel cosmos-reveal relative m-0 w-full max-w-md rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:rounded-3xl sm:pb-6"
+        className="cosmos-panel cosmos-reveal relative m-0 max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl sm:max-h-[calc(100dvh-3rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:rounded-3xl sm:pb-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">

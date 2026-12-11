@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-07T06:41:25.332Z",
+  "createdAt": "2026-12-10T03:19:17.760Z",
   "payload": {
     "actions": [
       {
@@ -22,10 +22,10 @@
       "agent": "default"
     },
     "recordedBy": {
-      "provider": "anthropic.messages",
-      "model": "claude-opus-5-5"
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
     },
-    "summary": "I opened /os/exhibition, and the \"Exhibition Mode\" page loaded. Its access check still reads \"Checking your access…\". An introduction dialog, \"What would you like to contribute today?\", is open on top with a \"Skip Introduction\" button; I didn't press anything in it.",
+    "summary": "Navigated to /os/exhibition; the Exhibition Mode page loaded, showing the heading \"Exhibition Mode\" and the notice \"Exhibition Mode is not available for this account.\" (An onboarding dialog \"What would you like to contribute today?\" is also open.)",
     "startPath": "/",
     "endPath": "/os/exhibition",
     "endAnchors": [
@@ -38,12 +38,16 @@
         "name": "Expand the sidebar"
       },
       {
+        "role": "button",
+        "name": "Hide navigation"
+      },
+      {
         "role": "link",
         "name": "Home — the desktop"
       },
       {
         "role": "link",
-        "name": "Dashboard — Working"
+        "name": "Kin — Working"
       },
       {
         "role": "link",
@@ -52,10 +56,6 @@
       {
         "role": "link",
         "name": "Governance — Working"
-      },
-      {
-        "role": "link",
-        "name": "Discussions — Working"
       },
       {
         "role": "link",
@@ -94,7 +94,7 @@
         "value": "Kin"
       }
     ],
-    "endWaitMs": 13189,
+    "endWaitMs": 10177,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

@@ -53,15 +53,14 @@
       "flowId": "admin-exhibition-preserved",
       "specDigest": "15797d9cc63f11e0333d2504bbe194bff9cdfd826fc5f395efd72ae1b489e760",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.664Z",
-      "recordedBy": "claude-opus-5-5",
+      "recordedAt": "2026-12-10T03:33:13.166Z",
+      "recordedBy": "deepseek-v4.1-flash",
       "entries": [
         "42d2326d9b8818319db9ae9902b42ec1af45885e43634b9600a1455029d17af9.json",
         "a480acccc9edeee5c410761b212e4a6a01aa14be50fe832f4c6713fb75831e6c.json",
         "dc2fc0336954075973eee1b6ce94ed2251b8109178e9166049eacece33522a4a.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -82,7 +81,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -114,7 +112,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/exhibition"
       ]
@@ -123,13 +121,12 @@
       "flowId": "admin-exhibition-start",
       "specDigest": "ce477bc05427e032ed758fea3b878fda7d1617f18116d56a8a59d01c62d5c08b",
       "status": "recorded",
-      "recordedAt": "2026-12-09T01:21:09.085Z",
-      "recordedBy": "claude-opus-5-5",
+      "recordedAt": "2026-12-10T03:33:13.176Z",
+      "recordedBy": "deepseek-v4.1-flash",
       "entries": [
         "38496f60bfa5c507125ae5f5d1ab5065013b6cadb553fd87c53b192ede3ad42c.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "app-loads",
         "concept-image-upload",
@@ -148,12 +145,10 @@
         "memory-people-switches",
         "memory-retention-status",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -188,7 +183,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/exhibition"
       ]
@@ -222,7 +217,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ],
@@ -240,11 +235,11 @@
         "fbf22ebad2d5b6199aae0e3ce6a0ee15eff6535c429ef0313b6e88751d971e6e.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -254,21 +249,23 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -279,6 +276,7 @@
         "admin-exhibition-start",
         "app-loads",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -288,13 +286,17 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -307,7 +309,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -316,7 +318,7 @@
       "flowId": "concept-image-upload",
       "specDigest": "36e4fecb5eedb285be05599bbca5c75bd7f52c68b83b5e953c527379f4918a58",
       "status": "recorded",
-      "recordedAt": "2026-12-07T09:54:41.542Z",
+      "recordedAt": "2026-12-11T07:48:10.300Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "b8dcc8e80d503da53edc24812202fa9e1176cd3a90d2029552f98c9e090ae8b2.json",
@@ -336,7 +338,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
@@ -357,26 +358,85 @@
         "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/concepts"
       ]
     },
     "dao-preview-controls": {
       "flowId": "dao-preview-controls",
       "specDigest": "871f3c279634b8085a92ae7762c9c36ed405382f6f06fda7316e28423a003702",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:29:38.935Z",
+      "recordedAt": "2026-12-11T07:22:03.349Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "b8b0b4d8120395783ff6e770e5ccbd1e41156f91cfa8a6cf3d56daf553ee4ed7.json",
         "2f0abbc6092b8a0b1c49848844f5fedc9e4026ef5a171f32dee16b170cd6e6f2.json",
         "3cfc76f798058b71b55185144523a7ff3ca2a846f302a29b3028cd63e2b8e4b8.json"
       ],
-      "ranAfter": [],
-      "ranWith": [],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "ranAfter": [
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "people-delete-empty",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "ranWith": [
+        "accept-invitation-page",
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "people-delete-empty",
+        "projects-open-after-sign-in",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "typed-mission-learning",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/dao-preview",
         "/deploy"
@@ -386,10 +446,10 @@
       "flowId": "dao-preview-modules",
       "specDigest": "c77054c2bd3c41bf906decf693a242b494512e122096361986e4a001cd463159",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:01:11.846Z",
+      "recordedAt": "2026-12-10T22:50:35.750Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
-        "38c63b6da8faf0a2eacbc55bce07d53e957391d409833982846405820da6c964.json",
+        "9881fdc78e9c7a7242eea7633d308ca174ab4b30f8a920b10b5f641825710fac.json",
         "1670d2ba73823ddf9b5ee1a6c2534d25092ee42b2321b5b45e65d33367f40b26.json",
         "be2ebb6efb2e4d39932eb3f69455be39518ca012a4d200352eb83f5073159017.json",
         "d4a7f111c2f2c3ae728bf0560517f54a556758d524c363dd616239643540d9d0.json",
@@ -402,11 +462,11 @@
         "8ff110ff00d02d13f587668c5e81c987dff48a129464a3db7dd2cff5c5bcf592.json"
       ],
       "noChangeSteps": [
-        0
+        1
       ],
       "ranAfter": [],
       "ranWith": [],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/deploy",
         "/dao-preview"
@@ -422,7 +482,6 @@
         "92eb7843181c6ac3e437d9f1e21cb308a537fcfb6332e526eb04e7fa96ecb77b.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "app-loads",
         "concept-image-upload",
@@ -444,7 +503,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -477,7 +535,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/demo"
       ],
@@ -487,7 +545,7 @@
       "flowId": "desktop-and-windows",
       "specDigest": "d6c029428e59ed2095594a18aedcc6c08af9c2659392257f7af594f919e67eec",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:56:09.131Z",
+      "recordedAt": "2026-12-11T07:22:03.243Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "d0b98fb3fd41fc553aae575b2795b83ecb4238fdc961438580bcae88249611c6.json",
@@ -502,13 +560,18 @@
       "ranWith": [
         "dao-preview-modules",
         "public-demo"
+      ],
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
+      "visitedPaths": [
+        "/os/work",
+        "/os/governance"
       ]
     },
     "desktop-discovery-controls": {
       "flowId": "desktop-discovery-controls",
       "specDigest": "07663995af2ee94e24085be27a962940aa2947b7a8d3a2ac3dd78c53879ee0e9",
       "status": "recorded",
-      "recordedAt": "2026-12-07T10:12:45.518Z",
+      "recordedAt": "2026-12-11T07:48:10.325Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "e5fbd03e218857a35dc629cd157d19aefb2f6f183ca289d07d0542a5e4dac39d.json",
@@ -516,7 +579,6 @@
         "bb1447d581400176c9408d4ecc281f422fca3f57b0af05114f69cdc0cbe6bef8.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -533,7 +595,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -560,10 +621,6 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/work"
       ]
     },
     "diagnostics-renders": {
@@ -592,7 +649,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/intelligence/diagnostics"
       ],
@@ -602,13 +659,12 @@
       "flowId": "dissolution-withdraw-authority",
       "specDigest": "4acd74955bbd3d8e6eec8f7a0a35da4698075b4ef37e5087b2d3da152ad63ae1",
       "status": "recorded",
-      "recordedAt": "2026-12-09T01:41:32.811Z",
+      "recordedAt": "2026-12-11T07:22:03.341Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "88cb951ec1bb1d3cc20ee80abbfaa0d4fba753168454d427977ca6c9d31f64db.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
@@ -628,13 +684,11 @@
         "memory-people-switches",
         "memory-retention-status",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -671,7 +725,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -680,8 +734,8 @@
       "flowId": "exhibition-admin",
       "specDigest": "5bd07d51d4577598dd1b3cd8eaaf6347571c74622ef8d0872505f8adb580c0a6",
       "status": "recorded",
-      "recordedAt": "2026-12-07T10:12:45.519Z",
-      "recordedBy": "claude-opus-5-5",
+      "recordedAt": "2026-12-10T03:33:13.164Z",
+      "recordedBy": "deepseek-v4.1-flash",
       "entries": [
         "37af4403f8fec9db27e2ee1674a22506a6f5f31edad112a9a61851dda3b66d53.json",
         "e8d90047d33b284e7513a44b8d650f3b9f217c9936b2ef5bd8a22b0eb7e92fb2.json",
@@ -689,7 +743,6 @@
         "a4577e03fada6d77aa5e7d1a7186b04c1e23bc12ddd320766bc17f806140fdcc.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -709,7 +762,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -740,7 +792,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/exhibition"
       ]
@@ -802,13 +854,12 @@
       "flowId": "founder-roster-after-departure",
       "specDigest": "439c5e985ce09f3a1d9c8686c63841dfcead3f13232576f1bcb4c2ab5999d4aa",
       "status": "recorded",
-      "recordedAt": "2026-12-09T01:41:32.811Z",
+      "recordedAt": "2026-12-11T07:22:03.342Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "8776d9ed1247aaf8ce048147ed72c2a1d4f193f435df97ee12eecd3015a2d7c1.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
@@ -829,13 +880,11 @@
         "memory-people-switches",
         "memory-retention-status",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -873,7 +922,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -882,13 +931,12 @@
       "flowId": "future-concepts-gallery",
       "specDigest": "37a27719eb95e9d207f65a94a406c9dc6db7af1171ac2850dabe21f54bfc0241",
       "status": "recorded",
-      "recordedAt": "2026-12-08T23:25:17.308Z",
+      "recordedAt": "2026-12-11T07:48:10.326Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "2f8d5432ee527c865d2ea7ac56bcaeac606ecd1dbfe86de0ba752028489741c4.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -907,7 +955,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -936,29 +983,90 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/concepts"
       ]
     },
     "governance-decisions-open": {
       "flowId": "governance-decisions-open",
       "specDigest": "dab7c651f7e514b332065d3cad9a91d99f481de5e6239fbfc31d035d7f8aac1a",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:56:09.147Z",
+      "recordedAt": "2026-12-11T07:22:03.353Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "d8ac7aaa0fcff196e38f7f98f7b133cc810077ee387a443997cd714f9b3af715.json",
         "bec3e4e87b5536706ea32977975478f89bc99989c15368f1f6b56d258a493b12.json"
       ],
       "ranAfter": [
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
         "dao-preview-controls",
-        "more-options-entries"
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
       ],
       "ranWith": [
+        "accept-invitation-page",
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
         "dao-preview-controls",
-        "more-options-entries"
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "projects-open-after-sign-in",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "typed-mission-learning",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
+      "visitedPaths": [
+        "/"
       ]
     },
     "guest-no-exhibition-checkbox": {
@@ -972,12 +1080,12 @@
         "6c36f3969350ecac1deb80a1b9ecd9ae083d1ad96888df54a2e0dac263edf001.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -987,17 +1095,20 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
         "guest-no-exhibition-url",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
@@ -1005,7 +1116,6 @@
         "second-user-private-memory",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1017,6 +1127,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1027,15 +1138,19 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
         "guest-no-exhibition-url",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -1050,7 +1165,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/members"
       ]
@@ -1065,12 +1180,12 @@
         "5f10cc6fae8f34cab9ddff1ee6b2c65c63e0661e9f2463bac10bc77760a39587.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1080,16 +1195,19 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
@@ -1097,7 +1215,6 @@
         "second-user-private-memory",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1109,6 +1226,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1119,14 +1237,18 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -1141,9 +1263,111 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/exhibition"
+      ]
+    },
+    "kin-labels": {
+      "flowId": "kin-labels",
+      "specDigest": "baf1a8fe96f0b88b12aa1b357c6534f4b322a2bb7b74dbada8fcb7c21d5a93e3",
+      "status": "recorded",
+      "recordedAt": "2026-12-11T07:22:03.354Z",
+      "recordedBy": "claude-opus-5-5",
+      "entries": [
+        "43f526ba27c631cc3f7999b9df475e2431902e5a2601ceb5e0d90bb8d2fd3236.json"
+      ],
+      "ranAfter": [
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "governance-decisions-open",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "ranWith": [
+        "accept-invitation-page",
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "governance-decisions-open",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "projects-open-after-sign-in",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "typed-mission-learning",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
+      "visitedPaths": [
+        "/os/execution-log"
+      ]
+    },
+    "kin-panel-resume-control": {
+      "flowId": "kin-panel-resume-control",
+      "specDigest": "41d3ca2574aab23827780f4e2082a184703a7dcca9bc3b900f4750205db81a2a",
+      "status": "recorded",
+      "recordedAt": "2026-12-11T07:48:10.332Z",
+      "recordedBy": "claude-opus-5-5",
+      "entries": [
+        "87beada63feede1372272b7ce82f6b2ea93f1171cf7199d87c64898884370d08.json",
+        "5bb3c7e709597a0375f35294bde279e990e765db385e3b268f67ed269f97624c.json"
+      ],
+      "ranAfter": [
+        "living-canvas-resting-caption"
+      ],
+      "ranWith": [
+        "living-canvas-resting-caption"
       ]
     },
     "kin-preferences-persist": {
@@ -1160,12 +1384,12 @@
         "ebb170f6545c544d702ff85bd71a25ffc6e0ce0ae15888dc550bc38b721ce848.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1175,21 +1399,23 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1201,6 +1427,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1211,13 +1438,17 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -1230,16 +1461,29 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
+    },
+    "living-canvas-resting-caption": {
+      "flowId": "living-canvas-resting-caption",
+      "specDigest": "92fc6a0144ef0caabf00fe5545fc05ae8f004cc9e8f1e69fe2786fbb72184107",
+      "status": "recorded",
+      "recordedAt": "2026-12-11T07:48:10.332Z",
+      "recordedBy": "claude-opus-5-5",
+      "entries": [
+        "1174fb7478753442bd61f51876adf676560e3c86dc453cbc4534f79abe5c63b7.json",
+        "25eeef4efa3e038b722645378acff86125868d2931eadb78d1518bd995c324c9.json"
+      ],
+      "ranAfter": [],
+      "ranWith": []
     },
     "living-earlier-turns": {
       "flowId": "living-earlier-turns",
       "specDigest": "f75e6f51e48eb242eb0eda26364841caad644805170b02a158e45c499a7fc502",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.642Z",
+      "recordedAt": "2026-12-11T07:22:03.294Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "b057855b6a7c6a25a0205e24903c27d023b326c0968ce5c2f4aafed5c788f739.json",
@@ -1276,7 +1520,95 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
+      "visitedPaths": [
+        "/"
+      ]
+    },
+    "living-home-loads": {
+      "flowId": "living-home-loads",
+      "specDigest": "2365b86790bbd8ca5c5976e488ad4b853e743f18a0f48d582a9df46eb96b9a51",
+      "status": "recorded",
+      "recordedAt": "2026-12-11T07:22:03.355Z",
+      "recordedBy": "claude-opus-5-5",
+      "entries": [
+        "8890383f242dcb996ecde06ac5dafe0e68f39c76b8db9d13bbe20fe0f9c64306.json",
+        "bdba20149ad488bd28ebf142ae1cf77f5d93e90a3df53f1bc8e049ec6645eab1.json"
+      ],
+      "ranAfter": [
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "ranWith": [
+        "accept-invitation-page",
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "more-options-entries",
+        "people-delete-empty",
+        "projects-open-after-sign-in",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "typed-mission-learning",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
+      ],
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1309,7 +1641,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ],
@@ -1319,13 +1651,12 @@
       "flowId": "living-surface-loads",
       "specDigest": "1068a20ee12cd1d23d83b6ac6c757691c22a9d6e8b3d728f3b63422fb1f33e4d",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.659Z",
+      "recordedAt": "2026-12-11T07:22:03.326Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "0c6cd474e80c2829a71ee76c6b0aa1ec341f3ceb3ecbf379c2792471b305d8c6.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -1341,7 +1672,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1368,7 +1698,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1377,7 +1707,7 @@
       "flowId": "living-typed-conversation",
       "specDigest": "b3db05fe79fa7b019fe14951c0de59a84b2b61f3a541aa8f647acbc416e6b68f",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:29:38.934Z",
+      "recordedAt": "2026-12-11T07:22:03.336Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "c6e1e34c0d57ae391dcf0ca03dba3553b5713ab48e1b0309434cb3b951686356.json",
@@ -1387,7 +1717,6 @@
         "2bd808773fd528991971ae4172ba8e6b3fd03be9e14434d86497bde308eb26f6.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -1405,7 +1734,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1434,7 +1762,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1443,7 +1771,7 @@
       "flowId": "members-invite-pathways",
       "specDigest": "0f2fa46d0498472854e683d99aa24e479bb61caab20433d0bbe8490fae5a91b0",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:29:38.920Z",
+      "recordedAt": "2026-12-11T07:48:10.317Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "c1ad9bb951343010afbc08f112d5057046186f602284d3599c93a6bde0c30ecd.json",
@@ -1451,7 +1779,6 @@
         "d95b0e71a1b7fb0f374f405e71e27a277232947352d5a95b4b1cd1c9fb371fae.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -1466,7 +1793,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1491,17 +1817,13 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/members"
       ]
     },
     "memory-people-switches": {
       "flowId": "memory-people-switches",
       "specDigest": "c908848497bd669477dbb2c4b04c1ba40128cf678d101514bf5d88a99c52e0cd",
       "status": "recorded",
-      "recordedAt": "2026-12-09T01:41:32.810Z",
+      "recordedAt": "2026-12-11T07:22:03.277Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "1789f3c920de73b6dd904923e7278be3dc2962c028d87df73fa7e6916f45ec14.json",
@@ -1541,7 +1863,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1550,7 +1872,7 @@
       "flowId": "memory-retention-status",
       "specDigest": "1506f3c355e4ef221e61609bf7ff3a335dcd4a8881463470aafce486a2573c09",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.649Z",
+      "recordedAt": "2026-12-11T07:22:03.318Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "ecbd8678f2108cf276872e0c8497a5343ca202a59c16a51f01b7d8041018598e.json",
@@ -1570,7 +1892,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
@@ -1591,7 +1912,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1600,7 +1921,7 @@
       "flowId": "more-options-entries",
       "specDigest": "7d7fb66aa8cac92ded553b6a6234b5752001b86f7afdccab9a220538c4bcba3b",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:01:11.891Z",
+      "recordedAt": "2026-12-11T07:22:03.351Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "c089dd57ebc9da941e3df5b460b74b79512882bae9a2d4e2b74fc7f8afe0d476.json",
@@ -1608,12 +1929,73 @@
         "3f3db6dc17f4c4b8974b81ee9b1c08b7b9d0d3843884c55f47506fc1ced4ce83.json"
       ],
       "ranAfter": [
-        "dao-preview-controls"
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "people-delete-empty",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
       ],
       "ranWith": [
-        "dao-preview-controls"
+        "accept-invitation-page",
+        "admin-exhibition-preserved",
+        "admin-exhibition-start",
+        "app-loads",
+        "concept-image-upload",
+        "dao-preview-controls",
+        "dao-preview-modules",
+        "demo-projection-gated",
+        "desktop-and-windows",
+        "desktop-discovery-controls",
+        "diagnostics-renders",
+        "dissolution-withdraw-authority",
+        "exhibition-admin",
+        "founder-roster-after-departure",
+        "future-concepts-gallery",
+        "living-earlier-turns",
+        "living-scroll-region",
+        "living-surface-loads",
+        "living-typed-conversation",
+        "members-invite-pathways",
+        "memory-people-switches",
+        "memory-retention-status",
+        "people-delete-empty",
+        "projects-open-after-sign-in",
+        "public-demo",
+        "public-demo-loads",
+        "research-retry",
+        "signed-in-app-still-loads",
+        "signed-out-welcome",
+        "typed-mission-learning",
+        "widget-collapse-hide-restore",
+        "widgets-collapse-hide-restore",
+        "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/",
         "/dao-preview"
@@ -1629,12 +2011,12 @@
         "491dfbe295255bdfc42d3fc6db4146bf318344dba772cf4d7aa1d6d6476686b9.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1644,18 +2026,21 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
         "guest-no-exhibition-checkbox",
         "guest-no-exhibition-url",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
@@ -1663,7 +2048,6 @@
         "second-user-private-memory",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1675,6 +2059,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1685,16 +2070,20 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
         "guest-no-exhibition-checkbox",
         "guest-no-exhibition-url",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -1709,7 +2098,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/exhibition"
       ]
@@ -1718,7 +2107,7 @@
       "flowId": "people-delete-empty",
       "specDigest": "473c616daf7ecb175e7c3ec32054a710b2ed935d6e3db46cae7fbf6788e4d774",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.633Z",
+      "recordedAt": "2026-12-11T07:22:03.292Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "fcd365eac0684a40f9efe74d99db450d74e80d24b4d9de246c40401def9a6529.json",
@@ -1755,7 +2144,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1826,10 +2215,6 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/projects"
       ]
     },
     "public-demo": {
@@ -1847,7 +2232,7 @@
       "ranWith": [
         "dao-preview-modules"
       ],
-      "passedTree": "f652689d787477547a6c586b6ac92c2b07277ca6",
+      "passedTree": "3f5f8734512828f3b6a8fe5351fd181279f511f3",
       "visitedPaths": [
         "/os/demo"
       ],
@@ -1877,7 +2262,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/demo"
       ],
@@ -1887,7 +2272,7 @@
       "flowId": "research-retry",
       "specDigest": "7c312f500a8c8bdff7975dcccf083e2433004f126ecafe096d817044dbf272d0",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.618Z",
+      "recordedAt": "2026-12-11T07:22:03.259Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "63e4cc4fda6f06ca7c68521f3965d411ebacfb5f268c328032eeb372a7c68105.json",
@@ -1917,7 +2302,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -1926,7 +2311,7 @@
       "flowId": "second-member-private-kin",
       "specDigest": "002d0c3ddedd14db4bc0ec29ec658cb4f277430f30fd80222b38f6d0ff00b39f",
       "status": "recorded",
-      "recordedAt": "2026-12-09T00:52:42.001Z",
+      "recordedAt": "2026-12-10T22:50:35.822Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "497a4d68616bff73971422af7b249a00404e4860fc67121a83e5485ffe1b7dd6.json",
@@ -1936,12 +2321,12 @@
         "c4288f182a99dd4a54eabfe53d49e0d3157e9fafb1406314f879d93f22ec7130.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1951,22 +2336,24 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -1978,6 +2365,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -1988,14 +2376,18 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -2008,7 +2400,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/",
         "/os/exhibition"
@@ -2018,7 +2410,7 @@
       "flowId": "second-user-private-memory",
       "specDigest": "38f4f67252ae876cbfb2cfda78de36e5c432c52371838060b3cb4d947ea9cb13",
       "status": "recorded",
-      "recordedAt": "2026-12-09T00:52:42.012Z",
+      "recordedAt": "2026-12-10T22:50:35.829Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "1aba7a3998bf836ff7f48b961c5896d3652ec7d8e11385a367b9c968138ee1e5.json",
@@ -2026,12 +2418,12 @@
         "611b54ddf67144cfbee71b210708253269bf0d0ecb514c898e3c9e24dbdcc6f6.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -2041,23 +2433,25 @@
         "exhibition-admin",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "second-member-private-kin",
         "signed-in-app-still-loads",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -2069,6 +2463,7 @@
         "app-loads",
         "app-loads-landing",
         "concept-image-upload",
+        "dao-preview-controls",
         "dao-preview-modules",
         "demo-projection-gated",
         "desktop-and-windows",
@@ -2079,14 +2474,18 @@
         "existing-apps",
         "founder-roster-after-departure",
         "future-concepts-gallery",
+        "governance-decisions-open",
+        "kin-labels",
         "kin-preferences-persist",
         "living-earlier-turns",
+        "living-home-loads",
         "living-scroll-region",
         "living-surface-loads",
         "living-typed-conversation",
         "members-invite-pathways",
         "memory-people-switches",
         "memory-retention-status",
+        "more-options-entries",
         "people-delete-empty",
         "projects-open-after-sign-in",
         "public-demo",
@@ -2100,7 +2499,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -2109,13 +2508,12 @@
       "flowId": "signed-in-app-still-loads",
       "specDigest": "7744270cb2fff80575f1febd3ba0656f9328aa57586aaae7e618e32a1f1e8912",
       "status": "recorded",
-      "recordedAt": "2026-12-09T00:52:42.015Z",
+      "recordedAt": "2026-12-11T07:22:03.340Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "337e890d242b7432a2c489f11080da43ba8cb438df3b2263cb53d09bbac9732b.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "admin-exhibition-preserved",
         "admin-exhibition-start",
         "app-loads",
@@ -2135,12 +2533,10 @@
         "memory-people-switches",
         "memory-retention-status",
         "people-delete-empty",
-        "projects-open-after-sign-in",
         "public-demo",
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
@@ -2176,7 +2572,7 @@
         "widgets-collapse-hide-restore",
         "work-navigation-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ]
@@ -2208,7 +2604,7 @@
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/"
       ],
@@ -2218,7 +2614,7 @@
       "flowId": "typed-mission-learning",
       "specDigest": "16f1c120907e3d0c0a914ae3f8c563df5cbac00af72570b24e756f8af7e77db7",
       "status": "recorded",
-      "recordedAt": "2026-12-08T21:38:55.647Z",
+      "recordedAt": "2026-12-11T00:48:51.811Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "3de8df3c43dd1742c5e1371508201a1fdd798efe036ad97170db7d04b5f40a80.json",
@@ -2263,17 +2659,13 @@
         "signed-out-welcome",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/"
       ]
     },
     "widget-collapse-hide-restore": {
       "flowId": "widget-collapse-hide-restore",
       "specDigest": "b6b7afe51224752029c510cf509f65b6bf8651038662cd5fba9456d6e09298dc",
       "status": "recorded",
-      "recordedAt": "2026-12-09T03:29:38.905Z",
+      "recordedAt": "2026-12-11T07:48:10.268Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "482916b6a5a19dbf5e231ef39466634bce3d56248db6d3691675ae09aec494b3.json",
@@ -2293,10 +2685,6 @@
         "desktop-and-windows",
         "public-demo",
         "widgets-collapse-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/work"
       ]
     },
     "widgets-collapse-hide-restore": {
@@ -2322,7 +2710,7 @@
         "desktop-and-windows",
         "public-demo"
       ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
+      "passedTree": "4623317df406c39e9f34aa9566f6b97c803c9e85",
       "visitedPaths": [
         "/os/work"
       ]
@@ -2331,7 +2719,7 @@
       "flowId": "work-navigation-hide-restore",
       "specDigest": "8398a0fd882aa02cdf41b46a6f93c35a63e50cadb9ad30c48d27d73e6e8247de",
       "status": "recorded",
-      "recordedAt": "2026-12-07T09:54:41.542Z",
+      "recordedAt": "2026-12-11T07:48:10.314Z",
       "recordedBy": "claude-opus-5-5",
       "entries": [
         "a52569c07508dc45fb9c508b0d4062fe8e009752e4dab531878b6ceb25f06bda.json",
@@ -2339,7 +2727,6 @@
         "816515020b6680ed09df5032e27cf8fb3b3b73b5d7b7771f2bac4a6f1730a8f2.json"
       ],
       "ranAfter": [
-        "accept-invitation-page",
         "app-loads",
         "concept-image-upload",
         "dao-preview-modules",
@@ -2354,7 +2741,6 @@
         "public-demo-loads",
         "research-retry",
         "signed-out-welcome",
-        "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
       ],
@@ -2377,10 +2763,6 @@
         "typed-mission-learning",
         "widget-collapse-hide-restore",
         "widgets-collapse-hide-restore"
-      ],
-      "passedTree": "cea1a44308d5499556296dc2cdf1ccaaee8e034e",
-      "visitedPaths": [
-        "/os/work"
       ]
     }
   }

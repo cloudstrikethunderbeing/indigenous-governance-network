@@ -60,6 +60,13 @@ export type ActionOutcome = { 'denied' : { 'reason' : string } } |
   { 'failed' : { 'reason' : string } };
 export type ActivateFoundingResult = { 'ok' : null } |
   { 'err' : GovernanceError };
+export interface ActiveWord {
+  'status' : string,
+  'meaning' : [] | [string],
+  'entryId' : [] | [bigint],
+  'language' : [] | [string],
+  'phrase' : string,
+}
 export type ActivityAction = { 'fired' : null } |
   { 'created' : null } |
   { 'deleted' : null } |
@@ -334,7 +341,12 @@ export interface CanvasContext {
   'title' : [] | [string],
   'snapshot' : [] | [string],
   'edited' : boolean,
+  'mode' : [] | [string],
+  'page' : [] | [string],
+  'openWindows' : [] | [Array<string>],
   'appKey' : [] | [string],
+  'focusedApp' : [] | [string],
+  'activeWord' : [] | [ActiveWord],
 }
 export type CapabilityAvailability = { 'preview' : null } |
   { 'available' : null } |

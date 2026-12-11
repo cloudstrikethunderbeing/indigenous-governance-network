@@ -1,12 +1,16 @@
 import {
   Activity,
   BookOpen,
+  Briefcase,
   Calendar,
   Compass,
   FileText,
   FolderOpen,
   Gavel,
+  GraduationCap,
+  HeartPulse,
   History,
+  Home,
   Inbox,
   Languages,
   LayoutDashboard,
@@ -190,10 +194,54 @@ export const osApps: OsApp[] = [
     key: "conservation",
     to: "/os/conservation",
     label: "Conservation",
-    description: "Land, water and stewardship records.",
+    description: "Sovereign Environment: lands, waters and stewardship.",
     icon: Leaf,
     status: "preview",
     inDock: false,
+  },
+  /*
+   * Future Sovereign workspaces (Preview). They have no route of their own;
+   * opening one shows the existing Future Concepts preview experience.
+   */
+  {
+    key: "sovereign-health",
+    to: "/os/concepts",
+    label: "Sovereign Health",
+    description: "Community-led health and wellbeing services.",
+    icon: HeartPulse,
+    status: "preview",
+    inDock: false,
+    onDesktop: false,
+  },
+  {
+    key: "sovereign-education",
+    to: "/os/concepts",
+    label: "Sovereign Education",
+    description: "Learning, schools and knowledge on the community's terms.",
+    icon: GraduationCap,
+    status: "preview",
+    inDock: false,
+    onDesktop: false,
+  },
+  {
+    key: "sovereign-enterprise",
+    to: "/os/concepts",
+    label: "Sovereign Enterprise",
+    description: "Community businesses, cooperatives and local economies.",
+    icon: Briefcase,
+    status: "preview",
+    inDock: false,
+    onDesktop: false,
+  },
+  {
+    key: "sovereign-housing",
+    to: "/os/concepts",
+    label: "Sovereign Housing",
+    description: "Homes, housing plans and community building projects.",
+    icon: Home,
+    status: "preview",
+    inDock: false,
+    onDesktop: false,
   },
   {
     key: "settings",
@@ -501,4 +549,130 @@ export function childApps(parentKey: string): OsApp[] {
 /** Look up an app by key, or undefined when it is not registered. */
 export function findApp(key: string): OsApp | undefined {
   return osApps.find((app) => app.key === key);
+}
+
+/** The registered app whose route is exactly this path, if any. */
+export function findAppByRoute(path: string): OsApp | undefined {
+  return osApps.find((app) => app.to === path);
+}
+
+/**
+ * How Kin's open_app keys open: a window app opens in place on the Living
+ * canvas (or as its Work window), an experience or page app by its route.
+ */
+export type OpenTargetKind = "window" | "experience" | "page";
+
+/** One target Kin can open, resolved from an open_app key. */
+export interface OpenTarget {
+  /** The canonical open_app key (backend AppTarget casing for windows). */
+  key: string;
+  kind: OpenTargetKind;
+  route: string;
+  label: string;
+  /** Registry key whose visibility (canSeeApp) decides access; null = any. */
+  accessKey: string | null;
+}
+
+/** Window apps, keyed as the backend AppTarget names them. */
+const WINDOW_TARGETS: Record<string, string | null> = {
+  files: "files",
+  calendar: "calendar",
+  members: "members",
+  governance: "governance",
+  treasury: "treasury",
+  launcher: "launcher",
+  constitution: "constitution",
+  projects: "projects",
+  undrip: "undrip",
+  foundingCouncil: null,
+  census: "governance-control-center",
+};
+
+/** Open targets that are not separate entries in the app registry. */
+const EXTRA_TARGETS: OpenTarget[] = [
+  {
+    key: "foundingCouncil",
+    kind: "window",
+    route: "/os/founding",
+    label: "Founding Council",
+    accessKey: null,
+  },
+  {
+    key: "census",
+    kind: "window",
+    route: "/os/governance/control-center",
+    label: "Participation Census",
+    accessKey: "governance-control-center",
+  },
+  {
+    key: "dao-preview",
+    kind: "experience",
+    route: "/dao-preview",
+    label: "DAO Preview",
+    accessKey: null,
+  },
+  {
+    key: "concepts",
+    kind: "experience",
+    route: "/os/concepts",
+    label: "Future Concepts",
+    accessKey: null,
+  },
+  {
+    key: "guided-discovery",
+    kind: "experience",
+    route: "/os",
+    label: "Guided Discovery",
+    accessKey: null,
+  },
+];
+
+const EXPERIENCE_KEYS = new Set(["languages", "exhibition"]);
+
+/** Normalize an open_app key or route ("/os/files", "Files") for lookup. */
+function openKeyOf(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^\/(os\/)?/, "")
+    .replace(/\/$/, "");
+}
+
+/**
+ * Resolve an open_app key (as Kin or a page names it) to what opens, using
+ * this registry as the single source. Undefined when nothing matches.
+ */
+export function resolveOpenTarget(raw: string): OpenTarget | undefined {
+  const key = openKeyOf(raw);
+  if (!key) return undefined;
+  const extra = EXTRA_TARGETS.find(
+    (target) => target.key.toLowerCase() === key,
+  );
+  if (extra) return extra;
+  const app =
+    osApps.find((entry) => entry.key === key) ??
+    osApps.find((entry) => openKeyOf(entry.to) === key);
+  if (!app) return undefined;
+  const isWindow = app.key in WINDOW_TARGETS;
+  return {
+    key: app.key,
+    kind: isWindow
+      ? "window"
+      : EXPERIENCE_KEYS.has(app.key)
+        ? "experience"
+        : "page",
+    route: app.to,
+    label: app.label,
+    accessKey: isWindow ? (WINDOW_TARGETS[app.key] ?? null) : app.key,
+  };
+}
+
+/** Whether a viewer may open a resolved target (same rules as canSeeApp). */
+export function canOpenTarget(
+  target: OpenTarget,
+  isAdmin: boolean,
+  hasExhibitionAccess = false,
+): boolean {
+  if (target.accessKey === null) return true;
+  return canSeeApp(target.accessKey, isAdmin, hasExhibitionAccess);
 }

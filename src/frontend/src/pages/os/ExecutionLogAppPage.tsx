@@ -16,7 +16,7 @@ const SUMMARY_OUTCOMES: CapabilityOutcome[] = [
 
 /**
  * The Execution Log app: a transparent, read-only record of every action the
- * Sidekick carried out for the caller. Each entry shows the capability, the
+ * Kin carried out for the caller. Each entry shows the capability, the
  * arguments it used, the outcome, a plain-language explanation and the time.
  * The backend keeps this log append-only, so the screen offers no control that
  * changes or deletes an entry.
@@ -36,13 +36,12 @@ export default function ExecutionLogAppPage() {
             Execution Log
           </p>
           <h2 className="font-display text-2xl font-medium tracking-tight text-[oklch(var(--living-foreground))]">
-            What the Sidekick did
+            What Kin did
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-[oklch(var(--living-muted))]">
-            Every action the Sidekick carried out for you, newest first — who
-            asked, what it did, the arguments it used, the outcome and a plain
-            explanation. Entries are kept as written and cannot be edited or
-            removed.
+            Every action Kin carried out for you, newest first — who asked, what
+            it did, the arguments it used, the outcome and a plain explanation.
+            Entries are kept as written and cannot be edited or removed.
           </p>
           <div className="rule-accent" />
         </header>
@@ -117,8 +116,8 @@ export default function ExecutionLogAppPage() {
               Nothing has run yet
             </p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[oklch(var(--living-muted))]">
-              When the Sidekick carries out an action for you, it will appear
-              here with what it did, the outcome and a plain explanation.
+              When Kin carries out an action for you, it will appear here with
+              what it did, the outcome and a plain explanation.
             </p>
           </div>
         ) : (

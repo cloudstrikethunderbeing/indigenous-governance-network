@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-06T06:56:56.778Z",
+  "createdAt": "2026-12-10T03:23:08.109Z",
   "payload": {
     "actions": [
       {
@@ -44,10 +44,10 @@
       "agent": "default"
     },
     "recordedBy": {
-      "provider": "anthropic.messages",
-      "model": "claude-opus-5-5"
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
     },
-    "summary": "I sent \"My mission is to protect salmon rivers\" from the Type a message box, and it now shows in the conversation from You. Kin replied \"Noted your mission.\" No outside AI notice came up.",
+    "summary": "Pressed \"Type a message\", typed \"My mission is to protect salmon rivers\" and sent it. No outside AI notice appeared, so no \"I understand and agree\" was needed. The conversation now shows the message under \"You\" and Kin replied \"Noted your mission.\"",
     "startPath": "/",
     "endPath": "/",
     "endAnchors": [
@@ -69,7 +69,7 @@
         "text": "Kin is here. Tap the microphone to talk, or type."
       }
     ],
-    "endWaitMs": 14009,
+    "endWaitMs": 12779,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

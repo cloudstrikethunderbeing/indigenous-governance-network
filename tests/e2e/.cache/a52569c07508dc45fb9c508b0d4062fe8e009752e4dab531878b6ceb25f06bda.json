@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-07T09:51:39.526Z",
+  "createdAt": "2026-12-11T07:05:00.271Z",
   "payload": {
     "actions": [
       {
@@ -28,47 +28,38 @@
       "provider": "anthropic.messages",
       "model": "claude-opus-5-5"
     },
-    "summary": "I signed in. No welcome or introduction appeared, so there was nothing to skip or close. The app now shows the principal np25g…-rae and a Sign out button on /os/work. The Hide navigation button is still on screen.",
+    "summary": "Sign-in worked. The app now shows a Sign out button and the principal dj77l…-rqe on /os/work, and no welcome or introduction is open. The Hide navigation button is on screen for the next step.",
     "startPath": "/os/work",
     "endPath": "/os/work",
     "endAnchors": [
       {
-        "role": "link",
-        "name": "Intelligence Settings — Working"
-      },
-      {
-        "role": "link",
-        "name": "Usage & Metering — Working"
-      },
-      {
-        "role": "link",
-        "name": "UNDRIP Knowledge — Working"
-      },
-      {
-        "role": "link",
-        "name": "Exhibition Mode — Working"
+        "role": "button",
+        "name": "Exhibition Mode"
       },
       {
         "role": "button",
         "name": "Sign out"
       },
       {
-        "text": "Intelligence Settings"
+        "role": "button",
+        "name": "More apps (26)"
       },
       {
-        "text": "Usage & Metering"
-      },
-      {
-        "text": "UNDRIP Knowledge"
+        "role": "button",
+        "name": "Open Kin: Resting — Tap to resume"
       }
     ],
     "goneAnchors": [
       {
         "role": "button",
         "name": "Sign in"
+      },
+      {
+        "role": "button",
+        "name": "More apps (22)"
       }
     ],
-    "endWaitMs": 23445,
+    "endWaitMs": 10202,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

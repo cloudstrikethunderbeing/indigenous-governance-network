@@ -1,5 +1,104 @@
-import { Maximize2, Minimize2, RotateCcw, Save, X } from "lucide-react";
+import {
+  BookOpen,
+  ExternalLink,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Save,
+  X,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
+
+/** The one Expand / Minimize toggle every fluid surface shares (44px). */
+export function FluidExpandToggle({
+  title,
+  collapsed,
+  onToggle,
+  ocid = "living.component.expand_button",
+}: {
+  title: string;
+  /** True shows Expand; false shows Minimize. */
+  collapsed: boolean;
+  onToggle: () => void;
+  ocid?: string;
+}) {
+  return (
+    <button
+      type="button"
+      data-ocid={ocid}
+      aria-label={collapsed ? `Expand ${title}` : `Minimize ${title}`}
+      aria-expanded={!collapsed}
+      onClick={onToggle}
+      className="living-component-control living-focus"
+    >
+      {collapsed ? (
+        <Maximize2 className="size-4" aria-hidden="true" />
+      ) : (
+        <Minimize2 className="size-4" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
+const VISUAL_ACTION_CLASS =
+  "living-focus inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm text-[oklch(var(--living-muted))] transition-smooth hover:bg-[oklch(var(--living-surface-raised))] hover:text-[oklch(var(--living-foreground))]";
+
+/**
+ * The direct controls of a contextual visual: Open its app, My words (for
+ * language visuals) and the shared Expand / Minimize toggle. Each acts at
+ * once on the client; none asks the AI. Dismiss stays the visual's own close.
+ */
+export function FluidVisualActions({
+  title,
+  expanded,
+  onExpandChange,
+  openLabel,
+  onOpenApp,
+  onMyWords,
+}: {
+  title: string;
+  expanded: boolean;
+  onExpandChange: (expanded: boolean) => void;
+  openLabel?: string;
+  onOpenApp?: () => void;
+  onMyWords?: () => void;
+}) {
+  return (
+    <div
+      className="flex flex-wrap items-center justify-end gap-1"
+      data-ocid="living.visual_actions.panel"
+    >
+      {onOpenApp && openLabel ? (
+        <button
+          type="button"
+          data-ocid="living.visual_actions.open_app_button"
+          onClick={onOpenApp}
+          className={VISUAL_ACTION_CLASS}
+        >
+          <ExternalLink className="size-4" aria-hidden="true" />
+          Open {openLabel}
+        </button>
+      ) : null}
+      {onMyWords ? (
+        <button
+          type="button"
+          data-ocid="living.visual_actions.my_words_button"
+          onClick={onMyWords}
+          className={VISUAL_ACTION_CLASS}
+        >
+          <BookOpen className="size-4" aria-hidden="true" />
+          My words
+        </button>
+      ) : null}
+      <FluidExpandToggle
+        title={title}
+        collapsed={!expanded}
+        onToggle={() => onExpandChange(!expanded)}
+        ocid="living.visual_actions.expand_button"
+      />
+    </div>
+  );
+}
 
 /**
  * The shared frame every trusted fluid component renders inside. It supplies
@@ -65,20 +164,11 @@ export default function FluidFrame({
           {title}
         </h3>
         <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            data-ocid="living.component.expand_button"
-            aria-label={collapsed ? `Expand ${title}` : `Minimize ${title}`}
-            aria-expanded={!collapsed}
-            onClick={() => setCollapsed((value) => !value)}
-            className="living-component-control living-focus"
-          >
-            {collapsed ? (
-              <Maximize2 className="size-4" aria-hidden="true" />
-            ) : (
-              <Minimize2 className="size-4" aria-hidden="true" />
-            )}
-          </button>
+          <FluidExpandToggle
+            title={title}
+            collapsed={collapsed}
+            onToggle={() => setCollapsed((value) => !value)}
+          />
           {onSave ? (
             <button
               type="button"

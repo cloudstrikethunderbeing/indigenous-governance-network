@@ -16,8 +16,12 @@ import { useCallback, useEffect, useState } from "react";
 /** The display state of one floating app window. */
 export type WindowMode = "open" | "minimized" | "maximized";
 
-/** The window event broadcast when any window state changes. */
-const WINDOW_EVENT = "sovereign:window-change";
+/**
+ * The window event broadcast when any window state changes. Pages (such as
+ * the Living canvas) may listen to mirror the shared store; detail carries
+ * `{ appKey, mode }`, where a closed window reports mode "open".
+ */
+export const WINDOW_EVENT = "sovereign:window-change";
 
 /** The in-memory window state, keyed by app key. */
 const windowState = new Map<string, WindowMode>();
@@ -32,6 +36,9 @@ export function getWindowMode(appKey: string): WindowMode {
 
 /** Set the mode for an app and notify every listener. */
 export function setWindowMode(appKey: string, mode: WindowMode): void {
+  // Idempotent: an unchanged mode writes nothing and broadcasts nothing, so a
+  // listener that re-applies the current mode can never start an event loop.
+  if (windowState.get(appKey) === mode) return;
   if (mode === "minimized") {
     const current = getWindowMode(appKey);
     restoreTargets.set(appKey, current === "maximized" ? "maximized" : "open");
@@ -59,12 +66,33 @@ export function restoreWindow(appKey: string): void {
  * (open, not minimized or maximized) and the tray no longer lists it.
  */
 export function closeWindow(appKey: string): void {
+  // Idempotent: a window with no entry is already closed; nothing to emit.
+  if (!windowState.has(appKey) && !restoreTargets.has(appKey)) return;
   windowState.delete(appKey);
   restoreTargets.delete(appKey);
   if (typeof window === "undefined") return;
   window.dispatchEvent(
     new CustomEvent(WINDOW_EVENT, { detail: { appKey, mode: "open" } }),
   );
+}
+
+/** Whether the store holds an entry for an app (it was minimized/maximized). */
+export function hasWindowState(appKey: string): boolean {
+  return windowState.has(appKey);
+}
+
+/** Subscribe to every window change; returns the unsubscribe function. */
+export function subscribeWindowState(
+  listener: (change: { appKey: string; mode: WindowMode }) => void,
+): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const handler = (event: Event) => {
+    const detail = (event as CustomEvent<{ appKey: string; mode: WindowMode }>)
+      .detail;
+    if (detail?.appKey) listener(detail);
+  };
+  window.addEventListener(WINDOW_EVENT, handler);
+  return () => window.removeEventListener(WINDOW_EVENT, handler);
 }
 
 /** Every app key whose window is currently minimized, for the tray and dock. */
@@ -89,7 +117,9 @@ export function useWindowState(appKey: string) {
     if (typeof window === "undefined") return;
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<{ appKey: string }>).detail;
-      if (detail?.appKey === appKey) setMode(getWindowMode(appKey));
+      if (detail?.appKey !== appKey) return;
+      const next = getWindowMode(appKey);
+      setMode((current) => (current === next ? current : next));
     };
     window.addEventListener(WINDOW_EVENT, listener);
     return () => window.removeEventListener(WINDOW_EVENT, listener);

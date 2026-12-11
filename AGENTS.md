@@ -247,6 +247,29 @@
 - No unnecessary refactoring or repeated repair cycles; essential compile and deploy checks only
 - Defer any optional item that materially increases cost
 - Draft only; final planned build before early-access onboarding and development freeze; await owner manual acceptance
+- Work runs in dependency-ordered stages; a failed stage resumes from the last successful checkpoint without restarting the whole consolidation
+- Preserve all previously completed consolidation work; no restart from v80 and no repeated comprehensive audits
+- Essential compilation and draft deployment checks only
+- Draft only; production stays on its existing published version until explicit approval
+- One concise final report covering previously completed, recovered and newly implemented work, limitations, draft version and resource implications
+- No new AI calls, stored data or infrastructure for the Kin and Living Languages corrections
+- No redesign; keep hero typography
+- Essential compile and deploy checks only; no automated browser testing requested
+- Draft only; do not publish (production stays on v80)
+- One concise completion report: implemented corrections, remaining limitations, draft version, resource utilization changes, production unchanged
+- One Kin, one conversation, one mic session, one runtime
+- No new AI calls, stored data, controllers or infrastructure
+- Preserve Kin's latest conversational instructions, governance safeguards, permissions, Quiet Work and vocabulary
+- No automated browser testing; essential compile and deploy checks only
+- Draft only; do not publish
+- Completion report covering draft version, implemented corrections, remaining limitations and current canister memory utilization
+- One Kin. One conversation. Accessible everywhere. Consuming resources only when needed.
+- Green strictly means an active, functioning microphone
+- Do not rely on colour alone to communicate status
+- No new canisters, dependencies, persistent storage, inference calls, duplicate controllers, parallel voice sessions or background polling
+- No unrelated features or architectural refactoring; preserve desktop layouts and visual identity
+- One consolidated draft build; do not publish; await manual validation and explicit publication approval
+- Report compilation and draft deployment status, draft and live versions, backend memory utilization, exact files modified, completed corrections, remaining limitations and a manual validation checklist
 
 ## Accepted Requirements
 
@@ -968,6 +991,48 @@
 - Legacy Sidekick and AI Copilot labels replaced with Kin
 - Manual camera capture and analysis preserved
 - Return the consolidated scope, essential vs optional split, resource impact and credit estimate before building
+- One continuous Kin intelligence across Living Mode, Work Mode, applications and contextual visuals
+- Shared instruction execution, sequential actions, accurate execution confirmations and duplicate prevention
+- Bidirectional mode switching with uninterrupted conversation, memory, voice and responses in progress
+- One authoritative application and capability registry covering every existing application, subject to existing permissions
+- Previous-screen restoration when closing applications
+- Kin awareness of current mode, page, application, open windows and contextual visuals
+- Open Application, Expand, Dismiss and My Words visual controls without additional AI inference
+- Preservation of Quiet Work, microphone consent, Exhibition isolation, invitations and personal data
+- Server-side governance corrections for Pending Activation Nations, departed founders and revoked authority across upgrades
+- Remaining Sidekick terminology replaced with Kin
+- Updated ARCHITECTURE.md and AGENTS.md documenting the governing principle and four architectural layers
+- Staged, checkpointed completion of the remaining consolidation with a draft deployed for manual testing and production unchanged
+- Kin's language teaching shows its target-language phrase with the meaning underneath when no archive entry matches, marked AI-generated/unverified
+- AI-generated vs community-verified explained once per learning session
+- Corrections update the word card in place
+- Repeat slowly works on the active phrase without an entry id
+- Plain-language language errors that never name internal tools or ids
+- Verification status follows actual classification, provenance and approval
+- Active word included in per-request conversation context, not stored
+- Remove 'say it is your approximation' wording from Listen/Repeat
+- Small Living Mode fixes for stacking, clipping, stale notices and outdated cards
+- One consolidated Kin honesty statement and natural reply length instead of rigid sentence limits
+- ARCHITECTURE.md and AGENTS.md record the One Kin principles and retain 'AI facilitates, humans govern'
+- One shared window/navigation handler so close, minimize, restore, return-to-canvas and bidirectional mode switching work identically from the X button and from Kin on every page
+- Kin confirms window and mode actions only after the screen actually changes; server wording changed to 'requested, screen confirms' like open_app
+- One floating Kin orb mounted once, hidden in Living Mode, Exhibition and presentations, reusing existing orb visuals and runtime states, touch-sized and clear of the dock and mobile bar
+- Shared caption/conversation component reused by the Living canvas and a dismissible orb panel showing the active visual and word card
+- Responsive Living canvas with natural page scrolling, no nested or capped scroll boxes, hero text sized by width and height with phrase-length tiers, no mid-word breaks, and compact dismissible notices across all visuals
+- Work Mode mobile header without horizontal overflow and title-bar swipe scrolling the page, without desktop redesign
+- Sovereign Health, Education, Enterprise and Housing added as preview workspaces; Conservation preview describes Sovereign Environment; no routes, backend or data
+- Report draft version, implemented corrections, remaining limitations and current canister memory utilization
+- Shared listeningReady state built on micLive, driving accurate microphone indicators on the floating orb, Living canvas, Projection and other communication surfaces
+- Green only for an active microphone; in push-to-talk only while actively listening
+- Distinct Listening, Speaking / Working, Resting — Tap to resume and Quiet Work — Tap to resume states, not relying on colour alone
+- Accessible 44px microphone control in the floating Kin panel reusing activateCompanion, preserving conversation history and context
+- 60-second inactivity timeout through the existing voice stop pathway, with activity resets, suspensions and a bounded speech safeguard
+- Automatic rest distinguished from Quiet Work; the microphone is never reactivated automatically
+- Safe closing of output-only sessions after presentations, respecting the 400ms transition and pending audio or actions
+- Session status polling stops on close; no duplicate sessions, reconnect loops or orphaned microphone streams
+- Mobile responsive corrections for tour captions and strip, narration controls, the floating Kin panel, dialogs, the Work Mode header and confirmed audit findings at 320–430px, in portrait and landscape, with safe areas, dvh and keyboards
+- No console-warning suppression or changes to the platform createActor warning
+- One consolidated draft build with a full completion report; no automated browser testing or publishing
 
 ## Verified Commands
 
@@ -977,28 +1042,28 @@
 
 ## Learnings
 
-- Language contributor withdraw exists in the backend (custodianWithdrawEntry), but the UI withdraw control lives only in the custodian-only ReviewControls inside LanguageEntryCard.
-- LivingDictionary Listen: when hasRecording is true but fetchLanguageEntry yields no url, Listen stays loading with no approximation fallback.
-- Mixin private functions share main.mo scope; prefix helper names per mixin to avoid M0051. AccessControl.isAdmin and hasPermission trap for unregistered principals; use accessControlState.userRoles.get.
-- Kin join-request review (kinReviewMembershipRequest in sidekick-api.mo) now requires isSidekickNationMember plus the #approve capability from owner, role or delegation; isSidekickAdmin was removed from orgHasCapability.
-- ProjectsAppPage, ProjectTaskBoard, ChatThread and MembersSection now check __kind__ 'err', show too-long messages and keep typed text; MembersSection role description too-long reuses joinRefusalMessage and reads 'That message is too long' (minor wording).
-- LanguageEntryCard shows a contributor-only 'Withdraw my entry' control (usePrincipalScope vs entry.contributor) calling useCustodianWithdrawEntry; custodian ReviewControls unchanged.
-- Speaker recording fallback: useConversationController applyLanguageDirective sets hasRecording false on missing/rejected/8s fetch; LivingDictionary recordingFailed (audio error or 10s) falls back to labelled Kin approximation.
-- Platform-admin Nation bypasses removed from dissolution, census, drafts, intelligence-framework, capability-engine, action-log and living mixins; living getCapture/listFindingsForCapture/getFinding and connections getConnection are owner-only (isLivingAdmin, isConnectionsAdmin removed).
-- DissolutionApiMixin params: nations, nationOwners, nationMembers, nationLifecycles, foundingSetups, foundingAppointments, constitutions, dissolutions, governanceHistory, memberAdmissions, censusEntries, counters; castDissolutionVote uses dissolutionEligibilityFor (EligibilityLib) and records a census #vote; ineligible voters get bare #notAuthorized.
-- CapabilityEngine mixin receives governanceRoles, roleAssignments, roleDelegations, nationLifecycles, foundingSetups after nationOwners; executeWorkflowPlan rechecks membership, lifecycle and capability for every step's Nation (messaging steps need membership, other consequential writes #modify).
-- Open minor gap: capability-engine-api.mo engineStepRefusal (~163) hand-lists lifecycle states instead of LifecycleLib.actionAllowed, so vote/propose steps in a Pending Activation Nation are reported as succeeded (no write occurs).
-- Founder admission backfill (constitutionBackfillFounderAdmissions) runs from main.mo system postupgrade; constitutionAdmitFounder, orgAdmitFounder and sovereignAdmitCreator re-add roster entries and should skip principals with an effective departure (known defect, constitution-api.mo:237).
-- Dissolution isAuthority uses isFoundingAuthorityOf, and departure never changes foundingAppointments, so a departed founder can still withdraw or archive a dissolution (known defect, dissolution-api.mo:576 and 528).
-- GovernanceProposalCard takes high risk from actor.isHighRiskClassification; execution.mo lists exactly six low-risk codes and treats anything else as high risk.
-- The signed-in Kin home shows Welcome, a More options button and Quiet Work; Work Mode is inside the More options menu. The AI disclosure 'I understand and agree' shows only once per user.
-- Stale '(or an authorized administrator)' comments remain in departure-api.mo and roles-api.mo:731.
-- DAO Preview controls are labelled Pause Discovery and Continue (not Pause/Resume); e2e checks should use those labels.
-- After sign-in the Living home may show an AI disclosure and Meet your Kin overlay only for first-time principals; e2e checks after Sign in should target the More options button rather than Welcome or I understand and agree.
-- voice.start({presentation:true}) skips getUserMedia, uses a recvonly transceiver and turn_detection null; usePresentationRegistration keeps presentation voice output-only.
-- Only one <audio ref={voice.remoteAudioRef}> exists, in ConversationProvider (useSharedConversation.tsx); pages must not mount their own.
-- useModeNavigation(workspaceId?).goToMode in useLivingMode.ts is the single mode-setting navigation; OsWindow and OsDock Home are buttons calling goToMode('desktop').
-- appRegistry.ts has OsApp.onDesktop, desktopAppsFor and moreAppsFor; the grid, widget and sidebar show desktopAppsFor plus a More apps toggle; OsDrawer All apps lists every app.
-- Living Languages shows My words to every signed-in user; archive tabs render only with an active archive.
-- Backend awarenessRoute matches appRegistry.ts routes; frontend open_app handles only the four experience keys, so adding more openable apps needs frontend work.
 - Visible 'Sidekick' text still remains in the ExecutionLog, Connections and UsageMetering pages.
+- Governing principle (see ARCHITECTURE.md): one continuous Kin intelligence across Living Mode, Work Mode, applications and contextual visuals; conversation is the interface, visuals the utility, applications the capabilities; AI facilitates, humans govern.
+- Four architectural layers (see ARCHITECTURE.md): 1 Kin intelligence and conversation layer (one ConversationProvider/controller, one audio element); 2 shared instruction-execution and mode-navigation layer (openAppByKey, goToMode, useScreenHistory/returnToPreviousScreen); 3 authoritative app and capability registry (appRegistry.ts resolveOpenTarget mirrored by backend lib/sov-knowledge.mo and gatewayOpenAppEnum); 4 governed backend permissions and data layer.
+- useConversationController owns open_app via openAppByKey; OsWindow close uses returnToPreviousScreen; FluidFrame exports FluidExpandToggle and FluidVisualActions for Open Application, Expand, Dismiss and My Words with no AI call.
+- CanvasContext now carries optional mode, page, openWindows and focusedApp (call argument only, no stored state); canvasContextBlock in intelligence-gateway-api.mo renders them.
+- Known gap: LivingSurfacePage reportOpenWindows sends only the visible app, so Kin's open-windows list omits hidden mounted apps on the Living canvas; report all mounted apps with the visible one as focusedApp.
+- Large files (intelligence-gateway-api.mo 266KB, main.mo 220KB, useConversationController.ts ~3000 lines, LivingSurfacePage.tsx ~2300 lines) need small staged in-place edits; oversized single runs likely caused earlier silent failures.
+- Design principles (see ARCHITECTURE.md): One Kin, one continuous intelligence; conversation over narration; intelligence over automation; architectural enforcement over conversational restriction; contextual transparency over repetitive disclaimers; shared information across conversation, visuals and actions; AI facilitates, humans govern.
+- CanvasContext.activeWord ?{phrase; meaning; language; entryId; status} is a per-request call argument, never stored; buildCanvasContext reads it from dictionaryWordRef. Voice turns (voice.sendText) do not yet send canvas context, so activeWord reaches typed and exhibition turns only.
+- Language word directives carry pronunciation and replacesActive; verified is true only for genuinely community-approved entries (no hardcoded verified for archive matches). kin_repeat_slowly works without an entry id using the active phrase.
+- Kin honesty guidance is one statement in sidekick-inference.mo systemInstruction (shared by voice and typed); a duplicate 'Report only real saved results' line remains near intelligence-gateway-api.mo:1751, and intelligence-gateway.mo connection-test prompt still says at most three sentences (admin tests only).
+- Known minor gap: a kin_repeat_slowly directive for a non-archive phrase can drop the on-screen meaning if Kin omits it (useConversationController.ts ~1635).
+- Open blocker: in local testing, opening Work Mode (/os/work) from More options crashes the browser tab ('Target crashed') with no console errors. This survived idempotent store writes, a read-only useSceneAppWindows listener and a stripped-down KinFloatingOrb. Suspects not yet ruled out: the useWindowActions/waitForScreen executor wiring in OsDesktopPage, OsWindow and InPlaceAppWindow, KinConversationView mounted in the orb panel, and the four preview apps sharing to '/os/concepts'.
+- The Work Mode header (OsDesktopPage.tsx:578) keeps six shrink-0 controls in one no-wrap row, about 394-438px wide, so it overflows a 360-390px phone.
+- The four Sovereign preview apps share to '/os/concepts', so findAppByRoute names Future Concepts as 'Sovereign Health' in Kin's screen context.
+- The More options overflow sheet stacks above the Meet your Kin onboarding sheet via its data-ocid selectors (z-index 71/70); .sov-lex-word wraps only between words.
+- Automatic profile learning now passes through Conversation.isIntentionalDisclosure (domains/conversation.mo) on voice, current typed and legacy typed paths; questions, remarks addressed to Kin, app/screen commands and passing intentions are not learned.
+- Marker matching in conversation.mo is whole-word (findWhole, public wholeIndex and mentionsWhole); discoverName in lib/sidekick-inference.mo uses wholeIndex.
+- learnFact in lib/sidekick-inference.mo replaces an established single-value fact only when Conversation.statesChange(message) is true and the fact is not #confirmed; the legacy typed block in sidekick-api.mo applies the same guard, and its revisedValue branch revises only a fact whose kind is named or whose stored value is mentioned with a stated change.
+- discoverName still runs before the disclosure gate, so 'call me X' inside a question saves a name on purpose (explicit naming request).
+- useWelcome.ts suitable() filters welcome subtitle facts (length about 60, no '?', no you/your/kin, no leading I, no screen commands, single sentence); no suitable fact means no subtitle.
+- mops build warns initialize_root_array is at about 90% of the Wasm complexity limit (pre-existing warning).
+- Signed-in Living canvas shows the AI disclosure ('I understand and agree') and the 'Meet your Kin' onboarding ('Skip') first; e2e flows must dismiss them and check the caption 'Kin is here. Tap the microphone to talk, or type.'
+- controller.listeningReady (built on voice.micLive) is the single source for green listening indicators; controller.restReason ('quiet' | 'auto' | null) drives the Resting vs Quiet Work captions via orbCaptionFor/companionCaptionFor.
+- Work Mode route /os/work crashes the headless test browser (Target crashed); this is a known pre-existing issue.

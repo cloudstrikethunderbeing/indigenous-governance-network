@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "living-home-loads",
+    "kind": "interactive",
+    "goal": "A signed-in person reaches the Living home and opens the More options menu, showing the app still loads and existing navigation works",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Press More options"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "More options"
+        }
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Work Mode"
+      }
+    ]
+  }
+}

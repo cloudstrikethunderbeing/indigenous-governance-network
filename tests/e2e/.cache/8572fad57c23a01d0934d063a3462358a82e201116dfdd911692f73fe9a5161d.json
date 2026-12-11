@@ -1,15 +1,15 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-05T22:15:05.595Z",
+  "createdAt": "2026-12-10T03:09:33.347Z",
   "payload": {
     "actions": [
       {
         "name": "tap",
-        "summary": "tap button \"Earlier · 1 replaced\" in \"What the Sidekick knows about you\"",
+        "summary": "tap button \"Earlier · 1 replaced\" in \"What Kin knows about you\"",
         "target": {
           "role": "button",
           "name": "Earlier · 1 replaced",
-          "within": "What the Sidekick knows about you"
+          "within": "What Kin knows about you"
         }
       }
     ],
@@ -26,10 +26,10 @@
       "agent": "default"
     },
     "recordedBy": {
-      "provider": "anthropic.messages",
-      "model": "claude-opus-5-5"
+      "provider": "caffeine-inference.chat",
+      "model": "deepseek-v4.1-flash"
     },
-    "summary": "I opened the \"Earlier · 1 replaced\" section, and it is now expanded. It lists the replaced fact \"My mission is to protect salmon rivers\" with \"Now: My mission is to restore cedar forests\" and a Delete button.",
+    "summary": "Opened the Earlier section in the Memory panel (button \"Earlier · 1 replaced\" is now expanded). It lists the replaced fact \"You said Mission My mission is to protect salmon rivers\" with \"Now: My mission is to restore cedar forests\" and a Delete button.",
     "startPath": "/",
     "endPath": "/",
     "endAnchors": [
@@ -53,7 +53,7 @@
         "name": "Earlier · 1 replaced"
       }
     ],
-    "endWaitMs": 12594,
+    "endWaitMs": 10797,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

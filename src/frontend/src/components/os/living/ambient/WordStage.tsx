@@ -28,6 +28,24 @@ const FADE_MS = 1100;
 
 type Phase = "emerge" | "evolve" | "hold" | "fade";
 
+type HeroLength = "short" | "medium" | "long";
+
+/**
+ * The hero size tier for a phrase, from its character and word counts, so
+ * long phrases step down instead of breaking words mid-word.
+ */
+export function heroLength(text: string): HeroLength {
+  const trimmed = text.trim();
+  const chars = trimmed.length;
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const longestWord = trimmed
+    .split(/\s+/)
+    .reduce((max, w) => Math.max(max, w.length), 0);
+  if (chars <= 14 && words <= 2 && longestWord <= 10) return "short";
+  if (chars <= 36 && words <= 6 && longestWord <= 14) return "medium";
+  return "long";
+}
+
 function Phrase({
   phrase,
   phase,
@@ -52,7 +70,11 @@ function Phrase({
       {language ? (
         <span className="sov-word-lang">{languageName(language)}</span>
       ) : null}
-      <span className="sov-word-text" lang={language || undefined}>
+      <span
+        className="sov-word-text sov-hero-tier"
+        data-length={heroLength(phrase.text)}
+        lang={language || undefined}
+      >
         {phrase.text}
       </span>
       {phrase.uncertain ? (
@@ -141,6 +163,14 @@ export default function WordStage({
   const current = count > 0 && !done ? list[Math.min(index, count - 1)] : null;
   const { controller } = useSharedConversation();
   const word = controller.dictionaryWord;
+  const hasWord = word !== null;
+
+  // One persistent surface: a word card replaces the phrase sequence, so
+  // outdated phrases never resurface when the card is dismissed.
+  useEffect(() => {
+    if (hasWord) setDone(true);
+  }, [hasWord]);
+
   const content = word
     ? "dictionary"
     : current
@@ -151,7 +181,7 @@ export default function WordStage({
 
   return (
     <div
-      className="sov-word-stage"
+      className="sov-word-stage grid-cols-[minmax(0,1fr)]"
       data-mood={mood}
       data-content={content}
       data-ocid="living.word_stage"
@@ -185,7 +215,12 @@ export default function WordStage({
           data-phase="emerge"
           data-ocid="living.ambient.greeting"
         >
-          <span className="sov-word-text">
+          <span
+            className="sov-word-text sov-hero-tier"
+            data-length={heroLength(
+              greetingName ? `Welcome, ${greetingName}` : "Welcome",
+            )}
+          >
             {greetingName ? (
               <>
                 Welcome,{" "}

@@ -174,7 +174,7 @@ export default function ShareDialog({
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-foreground/40 backdrop-blur-sm"
       />
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-md flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-lg">
+      <div className="relative z-10 flex max-h-[min(90dvh,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-md flex-col overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-lg">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <p className="text-stamp text-accent">Share</p>

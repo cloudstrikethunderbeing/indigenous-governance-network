@@ -555,6 +555,13 @@ module {
   // What is currently on the person's canvas. `snapshot` is a bounded JSON or
   // text rendering of the current field values (truncated by the backend to
   // 4000 characters); `edited` is true when the person changed it by hand.
+  // The visual fields describe the active contextual visual. The optional
+  // situation fields describe the live screen for this turn only and are
+  // never stored: `mode` is "Living" or "Work", `page` the current route,
+  // `openWindows` the keys of open application windows and `focusedApp` the
+  // key of the focused application window. Older callers may omit them.
+  // `activeWord` is the Living Languages word card on screen this turn
+  // (call argument only, never stored).
   public type CanvasContext = {
     appKey : ?Text;
     visualId : ?Text;
@@ -562,6 +569,21 @@ module {
     title : ?Text;
     snapshot : ?Text;
     edited : Bool;
+    mode : ?Text;
+    page : ?Text;
+    openWindows : ?[Text];
+    focusedApp : ?Text;
+    activeWord : ?ActiveWord;
+  };
+
+  // The word card on screen: `status` is the card's label, for example
+  // "aiGenerated", "contributed" or "verified".
+  public type ActiveWord = {
+    phrase : Text;
+    meaning : ?Text;
+    language : ?Text;
+    entryId : ?Nat;
+    status : Text;
   };
 
   // ---------------------------------------------------------------------

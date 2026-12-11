@@ -396,6 +396,17 @@ mixin (
     SidekickInference.storeProfileFact(profileFacts, counters, caller, kind, value, source, Time.now());
   };
 
+  // Whether revised text reads as a personal fact rather than a question or a
+  // remark addressed to Kin: 2-120 characters, no '?', no "you", "your" or "kin".
+  func suitableRevision(value : Text) : Bool {
+    let size = value.trim(#char ' ').size();
+    if (size < 2 or size > 120 or value.contains(#char '?')) { return false };
+    for (w in value.toLower().split(#predicate(func(c) = c < 'a' or c > 'z'))) {
+      if (w == "you" or w == "your" or w == "kin") { return false };
+    };
+    true;
+  };
+
   // The caller's own profile facts, newest first.
   public query ({ caller }) func listMyProfileFacts() : async [Intelligence.ProfileFact] {
     factsForOwner(caller);
@@ -1019,26 +1030,55 @@ mixin (
       };
     };
     var factNote : ?Text = null;
-    switch (Conversation.discoverFact(trimmed)) {
+    // Questions, instructions to Kin, app commands and temporary intentions
+    // never become profile facts; only an intentional personal disclosure does.
+    let disclosure = Conversation.isIntentionalDisclosure(trimmed);
+    switch (if (disclosure) { Conversation.discoverFact(trimmed) } else { null }) {
       case (?fact) {
-        if (retained) {
-          ignore storeFact(caller, fact.kind, fact.value, fact.source);
+        // An established fact of the same kind is replaced only when the
+        // statement says it changes and the person had not confirmed it.
+        let normalized = fact.value.trim(#char ' ').toLower();
+        let established = factsForOwner(caller).find(func(f) =
+          f.kind == fact.kind and f.status == #active and not f.value.startsWith(#text (SidekickInference.namePrefix))
+        );
+        let allowed = switch (established) {
+          case (?existing) {
+            existing.value.trim(#char ' ').toLower() != normalized and Conversation.statesChange(trimmed) and existing.source != #confirmed;
+          };
+          case null { true };
         };
-        factNote := ?Conversation.rememberNote(fact, retained);
+        if (allowed) {
+          if (retained) {
+            ignore storeFact(caller, fact.kind, fact.value, fact.source);
+          };
+          factNote := ?Conversation.rememberNote(fact, retained);
+        };
       };
       case null {
-        // A correction that carries a revised value revises the most recent
-        // fact of the same kind, if one exists.
-        switch (Conversation.revisedValue(trimmed)) {
+        // A correction that carries a revised value revises an earlier fact
+        // only when it is an intentional disclosure, the fact is active and
+        // unconfirmed, the revised text is itself a suitable fact, and the
+        // message either names that fact's kind or mentions the stored value
+        // together with a stated change. Otherwise nothing is revised.
+        switch (if (disclosure) { Conversation.revisedValue(trimmed) } else { null }) {
           case (?revised) {
-            switch (factsForOwner(caller).find(func(f) = f.source != #suggested)) {
-              case (?existing) {
-                if (retained) {
-                  ignore storeFact(caller, existing.kind, revised, #userProvided);
+            if (suitableRevision(revised)) {
+              let namedKinds = Conversation.discoverFacts(trimmed).map(func(d) = d.kind);
+              let changes = Conversation.statesChange(trimmed);
+              let target = factsForOwner(caller).find(func(f) =
+                f.source != #suggested and f.source != #confirmed and f.status == #active
+                and not f.value.startsWith(#text (SidekickInference.namePrefix))
+                and (namedKinds.any(func(k) = k == f.kind) or (changes and Conversation.mentionsWhole(trimmed, f.value)))
+              );
+              switch (target) {
+                case (?existing) {
+                  if (retained) {
+                    ignore storeFact(caller, existing.kind, revised, #userProvided);
+                  };
+                  factNote := ?("I updated your " # Conversation.factKindLabel(existing.kind) # " to \"" # revised # "\".");
                 };
-                factNote := ?("I updated your " # Conversation.factKindLabel(existing.kind) # " to \"" # revised # "\".");
+                case null {};
               };
-              case null {};
             };
           };
           case null {};

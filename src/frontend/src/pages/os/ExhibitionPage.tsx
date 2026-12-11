@@ -51,7 +51,7 @@ function ExhibitionPresentation({
       {openApps.length > 0 ? (
         <div
           data-ocid="exhibition.app_layer"
-          className="fixed inset-0 z-[69] flex flex-col items-center gap-3 overflow-y-auto bg-[oklch(var(--sov-exhibit-ground))] px-3 pb-48 pt-20"
+          className="fixed inset-0 z-[69] flex flex-col items-center gap-3 overflow-y-auto bg-[oklch(var(--sov-exhibit-ground))] px-3 pb-[calc(12rem+env(safe-area-inset-bottom,0px))] pt-[calc(5rem+env(safe-area-inset-top,0px))]"
         >
           {openApps.map((app) => (
             <InPlaceAppWindow

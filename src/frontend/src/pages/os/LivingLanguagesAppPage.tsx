@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { Languages, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import OsWindow from "@/components/os/OsWindow";
 import { findApp } from "@/components/os/appRegistry";
@@ -26,6 +26,8 @@ import { useSharedConversation } from "@/hooks/useSharedConversation";
 
 const ALL = "__all";
 const TAB_CLASS = "min-h-11 flex-1 rounded-full px-3";
+/** The last My words request already shown, across archive mounts. */
+let handledMyWordsSeq = 0;
 
 /** Read an entry id from a query value such as `?entry=12`. */
 function entryIdOf(value: unknown): bigint | null {
@@ -106,6 +108,14 @@ export function LivingLanguagesArchive({
   const [closedKey, setClosedKey] = useState<string | null>(null);
   const [tab, setTab] = useState<string | null>(null);
 
+  // A My words request (from a visual control or Kin) shows the personal tab,
+  // also when it opened this archive; each request applies once.
+  const myWordsSeq = controller.myWordsRequest?.seq ?? 0;
+  useEffect(() => {
+    if (myWordsSeq <= handledMyWordsSeq) return;
+    handledMyWordsSeq = myWordsSeq;
+    setTab("mine");
+  }, [myWordsSeq]);
   const request = controller.languageArchive;
   const focusId = entryId !== undefined ? entryId : (request?.entryId ?? null);
   const focusKey =

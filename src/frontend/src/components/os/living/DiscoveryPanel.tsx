@@ -171,8 +171,8 @@ export default function DiscoveryPanel({ signedIn }: { signedIn: boolean }) {
               No connections noticed yet.
             </p>
             <p className="mt-1 text-sm text-[oklch(var(--living-muted))]">
-              As you talk with the Sidekick, complementary interests and
-              opportunities appear here. You can also note one yourself below.
+              As you talk with Kin, complementary interests and opportunities
+              appear here. You can also note one yourself below.
             </p>
           </div>
         ) : (

@@ -731,8 +731,8 @@ export default function ProjectionMode({
   // and working; every other real state gets the shared orb caption here.
   const activityCaption =
     voiceStartNotice ??
-    (shownOrb !== "quiet" && companionCaptionFor(shownOrb) !== null
-      ? orbCaptionFor(shownOrb)
+    (companionCaptionFor(shownOrb, conversation.restReason) !== null
+      ? orbCaptionFor(shownOrb, conversation.restReason)
       : null);
   const voiceActive = voice.active || voice.speaking;
   const busy = setExhibitionMode.isPending;
@@ -936,7 +936,7 @@ export default function ProjectionMode({
           >
             <OrbActivityLayer
               activity={shownOrb}
-              sessionReady={voice.ready && !conversation.quietWork}
+              sessionReady={conversation.listeningReady}
               levels={voice.levels}
               reducedMotion={reducedMotion}
             >
@@ -1083,7 +1083,10 @@ export default function ProjectionMode({
       </div>
 
       {/* Bottom: concept copy and controls, notices, composer and privacy */}
-      <div className="pointer-events-auto relative z-[2] row-start-3 flex flex-col gap-2 pb-3">
+      <div
+        className="pointer-events-auto relative z-[2] row-start-3 flex min-h-0 flex-col gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:520px)]:max-h-[45dvh] [@media(max-height:520px)]:overflow-y-auto [@media(max-height:520px)]:overscroll-contain"
+        data-ocid="os.projection.bottom_stack"
+      >
         {stage === "explore" && shownConcept ? (
           <div
             data-ocid="os.projection.concept_panel"

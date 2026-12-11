@@ -26,8 +26,8 @@ export default function ConnectionsAppPage() {
             Connections
           </h1>
           <p className="mt-1 text-sm text-[oklch(var(--living-muted))]">
-            Link your own accounts so the Sidekick can help with them — on your
-            terms, and revocable at any time.
+            Link your own accounts so Kin can help with them — on your terms,
+            and revocable at any time.
           </p>
         </header>
         <ConnectionsPanel />

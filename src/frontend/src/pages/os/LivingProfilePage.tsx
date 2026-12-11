@@ -271,8 +271,8 @@ function ReflectionsSection({
           data-ocid="reflections.empty_state"
           className="mt-3 rounded-xl border border-dashed border-[oklch(var(--living-border))] px-4 py-6 text-center text-sm text-[oklch(var(--living-muted))]"
         >
-          Nothing is waiting for you right now. Reflections appear here as the
-          Sidekick builds its understanding.
+          Nothing is waiting for you right now. Reflections appear here as Kin
+          builds its understanding.
         </p>
       ) : (
         <ul className="mt-3 space-y-2">
@@ -606,7 +606,7 @@ export default function LivingProfilePage() {
               aria-hidden="true"
             />
             <h2 className="font-display text-base font-medium text-[oklch(var(--living-foreground))]">
-              What the Sidekick knows about you
+              What Kin knows about you
             </h2>
           </div>
           <MemoryControls signedIn={signedIn} />

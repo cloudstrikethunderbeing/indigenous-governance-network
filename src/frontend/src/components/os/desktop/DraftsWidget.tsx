@@ -205,8 +205,8 @@ export default function DraftsWidget({
           aria-hidden="true"
         />
         <p className="text-sm leading-relaxed text-[oklch(var(--os2-muted))]">
-          No drafts yet. Start a conversation in Living Mode and anything the
-          Sidekick prepares appears here, ready to edit and confirm.
+          No drafts yet. Start a conversation in Living Mode and anything Kin
+          prepares appears here, ready to edit and confirm.
         </p>
         <Link
           to="/os"

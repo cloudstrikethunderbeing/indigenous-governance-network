@@ -5727,8 +5727,13 @@ type CapabilityAvailability =
  };
 type CanvasContext = 
  record {
+   activeWord: opt ActiveWord;
    appKey: opt text;
    edited: bool;
+   focusedApp: opt text;
+   mode: opt text;
+   openWindows: opt vec text;
+   page: opt text;
    snapshot: opt text;
    title: opt text;
    visualId: opt text;
@@ -6089,6 +6094,14 @@ type ActivityAction =
    fired;
    rescheduled;
    snoozed;
+ };
+type ActiveWord = 
+ record {
+   entryId: opt nat;
+   language: opt text;
+   meaning: opt text;
+   phrase: text;
+   status: text;
  };
 type ActivateFoundingResult = 
  variant {

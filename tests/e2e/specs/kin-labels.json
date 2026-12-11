@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "kin-labels",
+    "kind": "interactive",
+    "goal": "The Execution Log app shows Kin wording and no Sidekick text",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "startPath": "/os/execution-log",
+    "steps": [
+      "Sign in"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Kin"
+      },
+      {
+        "afterStep": 0,
+        "expectNoText": "Sidekick"
+      }
+    ]
+  }
+}

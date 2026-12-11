@@ -57,6 +57,7 @@ import {
   sampleTreasurySummary,
 } from "@/data/sampleNation";
 import { useNationProjects } from "@/hooks/useCollective";
+import { useWindowActions } from "@/hooks/useLivingMode";
 import {
   useCastNationVote,
   useDiscussionThreads,
@@ -66,6 +67,7 @@ import {
   useNationTreasurySummary,
   useNationWorkspaceView,
 } from "@/hooks/useSovereign";
+import { useWindowState } from "@/hooks/useWindowState";
 import { GuardianCalendarDemo } from "@/pages/os/CalendarAppPage";
 import { GuardianDiscussionsDemo } from "@/pages/os/DiscussionsAppPage";
 import { GuardianGovernanceDemo } from "@/pages/os/GovernanceAppPage";
@@ -132,7 +134,13 @@ export default function InPlaceAppWindow({
   hidden?: boolean;
   onClose: () => void;
 }) {
-  const [minimized, setMinimized] = useState(false);
+  // Minimized state lives in the shared window store, and every control runs
+  // through the one shared executor (the same one Kin's directives use).
+  const { mode: windowMode } = useWindowState(capabilityKey);
+  const minimized = windowMode === "minimized";
+  const { execute } = useWindowActions();
+  const closeInPlace = () =>
+    execute({ kind: "close", app: capabilityKey, onClose });
   const [editing, setEditing] = useState(
     canEdit && directive?.mode === AppOpenMode.edit,
   );
@@ -195,7 +203,12 @@ export default function InPlaceAppWindow({
           type="button"
           data-ocid={`living.window.minimize_button.${capabilityKey}`}
           aria-label={minimized ? `Restore ${label}` : `Minimize ${label}`}
-          onClick={() => setMinimized((current) => !current)}
+          onClick={() =>
+            execute({
+              kind: minimized ? "restore" : "minimize",
+              app: capabilityKey,
+            })
+          }
           className={ICON_BUTTON}
         >
           {minimized ? (
@@ -208,7 +221,7 @@ export default function InPlaceAppWindow({
           type="button"
           data-ocid={`living.window.close_button.${capabilityKey}`}
           aria-label={`Close ${label}`}
-          onClick={onClose}
+          onClick={closeInPlace}
           className={ICON_BUTTON}
         >
           <X className="size-4" aria-hidden="true" />

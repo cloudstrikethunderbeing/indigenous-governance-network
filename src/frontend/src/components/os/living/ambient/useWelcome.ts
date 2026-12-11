@@ -29,6 +29,30 @@ function shared(fact: LivingProfileFactView): boolean {
   );
 }
 
+const ADDRESSES_KIN = /\b(?:you|your|yours|kin)\b/i;
+const FIRST_PERSON = /^i(?![a-z])/i;
+const SCREEN_REQUEST =
+  /\b(?:remove|show|open|delete|hide|close|clear|display|go\s+to|navigate|switch|start|stop|play|search)\b/i;
+const MULTI_SENTENCE = /[!;]\s*\S|\.\s+\S/;
+
+/**
+ * Whether a fact value reads as a short personal fact that can be reflected
+ * back, rather than a question, a request to Kin or a raw transcription.
+ */
+function suitable(raw: string): boolean {
+  const value = raw.trim();
+  return (
+    value.length > 0 &&
+    value.length <= 60 &&
+    !value.includes("?") &&
+    !value.endsWith("!") &&
+    !ADDRESSES_KIN.test(value) &&
+    !FIRST_PERSON.test(value) &&
+    !SCREEN_REQUEST.test(value) &&
+    !MULTI_SENTENCE.test(value)
+  );
+}
+
 export interface Welcome {
   /** The name the person shared, or null. */
   name: string | null;
@@ -48,11 +72,15 @@ export function welcomeFromProfile(facts: LivingProfileFactView[]): Welcome {
     }
     if (!place) {
       const match = PLACE_PATTERN.exec(value);
-      if (match) place = match[1].trim().replace(/[.!]+$/, "");
+      const candidate = match?.[1].trim().replace(/\.+$/, "");
+      if (candidate && suitable(candidate)) place = candidate;
     }
   }
   const pick = (category: LivingProfileCategory) =>
-    usable.find((fact) => fact.category === category)?.value.trim() ?? null;
+    usable
+      .find((fact) => fact.category === category && suitable(fact.value))
+      ?.value.trim()
+      .replace(/\.+$/, "") ?? null;
   const ambition = pick(LivingProfileCategory.ambition);
   const expertise = pick(LivingProfileCategory.expertise);
   const interest = pick(LivingProfileCategory.interest);

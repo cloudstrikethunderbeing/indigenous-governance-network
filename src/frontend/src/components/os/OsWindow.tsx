@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import OsStatusMarker from "@/components/os/OsStatusMarker";
 import type { OsApp } from "@/components/os/appRegistry";
-import { useModeNavigation } from "@/hooks/useLivingMode";
+import { useWindowActions } from "@/hooks/useLivingMode";
 import { useWindowState } from "@/hooks/useWindowState";
 
 /**
@@ -14,8 +14,8 @@ import { useWindowState } from "@/hooks/useWindowState";
  * - Minimize collapses the body and leaves the chrome bar visible and
  *   clickable, with a Restore control, so the header never appears frozen.
  * - Maximize fills the workspace; restore returns the previous size.
- * - Close dismisses the window, clears its state and returns to the desktop,
- *   so reopening the app starts fresh.
+ * - Close dismisses the window, clears its state and returns to the screen
+ *   shown before it opened, so reopening the app starts fresh.
  *
  * The body is the app's own content.
  */
@@ -26,16 +26,17 @@ export default function OsWindow({
   app: OsApp;
   children: ReactNode;
 }) {
-  const { mode, minimize, restore, toggleMaximize, close } = useWindowState(
-    app.key,
-  );
-  const { goToMode } = useModeNavigation();
+  const { mode, toggleMaximize } = useWindowState(app.key);
+  // The one shared executor: Kin's window and mode directives run the same.
+  const { execute } = useWindowActions();
   const minimized = mode === "minimized";
   const maximized = mode === "maximized";
 
+  // Close returns to the screen shown before this app opened (the Living
+  // canvas, the Work desktop or the previous app); the desktop is the
+  // fallback when nothing was recorded. The conversation is never touched.
   function closeWindow() {
-    close();
-    goToMode("desktop");
+    execute({ kind: "close", app: app.key, fallback: "desktop" });
   }
 
   return (
@@ -73,7 +74,7 @@ export default function OsWindow({
             type="button"
             data-ocid={`os.window.restore_button.${app.key}`}
             aria-label={`Restore ${app.label}`}
-            onClick={restore}
+            onClick={() => execute({ kind: "restore", app: app.key })}
             className="os2-window-control os2-window-control-restore os2-focus"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
@@ -87,7 +88,7 @@ export default function OsWindow({
               type="button"
               data-ocid={`os.window.home_button.${app.key}`}
               aria-label="Home — return to the desktop"
-              onClick={() => goToMode("desktop")}
+              onClick={() => execute({ kind: "switch_mode", mode: "desktop" })}
               className="os2-window-control os2-focus"
             >
               <Home className="size-4" aria-hidden="true" />
@@ -96,7 +97,7 @@ export default function OsWindow({
               type="button"
               data-ocid={`os.window.minimize_button.${app.key}`}
               aria-label={`Minimize ${app.label}`}
-              onClick={minimize}
+              onClick={() => execute({ kind: "minimize", app: app.key })}
               className="os2-window-control os2-focus"
             >
               <Minus className="size-4" aria-hidden="true" />

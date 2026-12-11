@@ -512,8 +512,8 @@ export default function ConnectionsPanel() {
               No accounts connected yet
             </p>
             <p className="max-w-xs text-xs text-[oklch(var(--living-muted))]">
-              Connect a provider below to let the Sidekick work with your own
-              files, calendar or messages — only within the scopes you grant.
+              Connect a provider below to let Kin work with your own files,
+              calendar or messages — only within the scopes you grant.
             </p>
           </div>
         ) : (

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-03T01:00:06.396Z",
+  "createdAt": "2026-12-11T07:01:24.609Z",
   "payload": {
     "actions": [
       {
@@ -25,50 +25,41 @@
       "agent": "default"
     },
     "recordedBy": {
-      "provider": "caffeine-inference.chat",
-      "model": "deepseek-v4.1-flash"
+      "provider": "anthropic.messages",
+      "model": "claude-opus-5-5"
     },
-    "summary": "Signed in via the app's Sign in button; Internet Identity completed and the header now shows the principal crony…-cae and a Sign out button on /os/work.",
+    "summary": "Sign-in worked. The /os/work desktop now shows a Sign out button and the principal dj77l…-rqe. The Community Pulse widget is expanded, and its \"Collapse Community Pulse\" button is on screen.",
     "startPath": "/os/work",
     "endPath": "/os/work",
     "endAnchors": [
       {
-        "role": "link",
-        "name": "Intelligence Settings — Working"
-      },
-      {
-        "role": "link",
-        "name": "Usage & Metering — Working"
-      },
-      {
-        "role": "link",
-        "name": "UNDRIP Knowledge — Working"
-      },
-      {
-        "role": "link",
-        "name": "Exhibition Mode — Working"
+        "role": "button",
+        "name": "Exhibition Mode"
       },
       {
         "role": "button",
         "name": "Sign out"
       },
       {
-        "text": "Intelligence Settings"
+        "role": "button",
+        "name": "More apps (26)"
       },
       {
-        "text": "Usage & Metering"
-      },
-      {
-        "text": "UNDRIP Knowledge"
+        "role": "button",
+        "name": "Open Kin: Resting — Tap to resume"
       }
     ],
     "goneAnchors": [
       {
         "role": "button",
         "name": "Sign in"
+      },
+      {
+        "role": "button",
+        "name": "More apps (22)"
       }
     ],
-    "endWaitMs": 20406,
+    "endWaitMs": 10204,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

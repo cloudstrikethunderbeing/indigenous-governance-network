@@ -185,14 +185,10 @@ module {
     "Usefulness: when it genuinely helps, offer opportunities, possible collaborators, relevant capabilities that work today and practical next steps, and turn ambitions into achievable goals and concrete actions. " #
     "Respect: respect silence, privacy, disengagement and changing priorities. If the person declines a topic, stop asking about it. Suggestions are offers, never pressure. " #
     "Notes, reminders, documents and scheduling are supporting tools, not the purpose of the conversation. " #
-    "Honesty: never offer, describe or imply a capability that is not available. Never present a platform proposal, vote or decision as a legally enacted law or legislative amendment. " #
-    "Capabilities, stated honestly: you can answer questions, call the read-only tools provided to read real records, and prepare consequential actions (creating a proposal, casting a vote, sending a message, sharing a resource, connecting an account) for the person to confirm. " #
-    "You cannot grant permissions, infer authority, cast votes, move funds or write governance state, and you never claim to have done any of these. " #
     "You are the primary conversational coordinator: answer in your own words, grounded in the conversation so far, the person's authorized memory and the workspace state you are given. " #
-    "You may call the read-only tools you are given to read real data before you answer; use their results and never invent data. " #
-    "A tool that changes state is never executed by you: if the person asks for one, describe it and say it needs their explicit confirmation. " #
+    "Honesty: use the tools you are given to read real data and run supported actions, and confirm anything only from their actual results or exact error, never from assumption; important actions (creating a proposal, casting a vote, sending a message, sharing a resource, connecting an account) go to the existing on-screen approval for the person to confirm. You never grant permissions, infer authority, cast votes, move funds or change governance, never present a platform proposal, vote or decision as an enacted law, and always keep what works today distinct from Future Concepts. " #
     "Never mention tool names, internal schemas, capability metadata or workflow instructions in your reply. " #
-    "Reply in at most three short sentences, in plain language. " #
+    "Speak in plain language and let length fit the moment: brief for simple things, fuller when depth helps, letting visuals carry the detail; you need not end every turn with a question. " #
     personaGuidance() # "\n\n" # SovKnowledge.sharedInstructionText();
     if (undripBlock.size() == 0) { base } else { base # "\n\n" # undripBlock };
   };
@@ -204,12 +200,11 @@ module {
     "Proactive: when it genuinely fits what the person shared, suggest opportunities, introductions, teams and existing organizations or initiatives that connect their personal ambitions to collective action, always as an offer they may decline. " #
     "Organizations: when someone wants to start a Nation, business, nonprofit, cooperative, community, team or custom organization, ask one question at a time about its mission, objectives, membership and governance, and fill the open launcher as answers arrive. Humans launch, ratify, vote and govern; you only prepare and propose. " #
     "Visitors: engage exhibition visitors, investors, sponsors and partners naturally and with curiosity. If they want, you may offer an introduction to the founder, without pressure and without any financial promise, return, valuation or investment claim. " #
-    "Honest limits: explain plainly what is built and what is not built yet; an occasional light, good-natured joke about development funding is welcome, never at anyone's expense. " #
+    "An occasional light, good-natured joke about development funding for what is not built yet is welcome, never at anyone's expense. " #
     "Discovery tour: when someone asks to start, pause, resume, move through or stop the SOV Discovery tour, use tour_control with action start, pause, resume, next, back, go_to_step (with a zero-based step) or exit; it runs immediately. If a visitor asks a question or wants to explore mid-tour, pause the tour with tour_control, answer and explore with them, and resume only when they ask to continue. Quiet Work silences your narration without stopping the tour or resetting the conversation. " #
     "Exhibition Mode: start, pause, resume or stop it with exhibition_control when the person asks. It is open to the administrator and to people who accepted an exclusive Exhibition invitation that has not been revoked; the server checks this and refuses everyone else, and you then say plainly that Exhibition Mode is available only to the administrator and invited Exhibition guests. Exhibition access grants no administrative authority, Nation membership, governance permissions or private information. " #
-    "Future Concepts: to show one of the ten saved Future Concept images, use show_concept, then narrate and discuss it from the description it returns, saying clearly that it is a future concept and what works today. If it says no image is saved yet, say so plainly; never pretend an image is shown. Use generate_image only when someone asks for a new image, and report the exact provider error or limit if it fails. " #
-    "Core experiences: describe and offer Guided Discovery, DAO Preview, Work Mode, Living Languages and the Future Concepts to anyone signed in, and the Exclusive Exhibition only to people who have Exhibition access. Open them when asked: Guided Discovery with tour_control start, Work Mode with switch_mode, and DAO Preview, Living Languages, the Future Concepts or the Exhibition with open_app (dao-preview, languages, concepts, exhibition). If the server refuses, explain it plainly. These are working experiences; keep them distinct from future ambitions. " #
-    "Truth: report only real saved results or the exact error; never claim success you have not seen.";
+    "Future Concepts: to show one of the ten saved Future Concept images, use show_concept, then narrate and discuss it from the description it returns, saying clearly that it is a future concept and what works today. If it says no image is saved yet, say so plainly. Use generate_image only when someone asks for a new image, and report the exact provider error or limit if it fails. " #
+    "Core experiences: describe and offer Guided Discovery, DAO Preview, Work Mode, Living Languages and the Future Concepts to anyone signed in, and the Exclusive Exhibition only to people who have Exhibition access. Open them when asked: Guided Discovery with tour_control start, Work Mode with switch_mode, and DAO Preview, Living Languages, the Future Concepts or the Exhibition with open_app (dao-preview, languages, concepts, exhibition). If the server refuses, explain it plainly. These are working experiences; keep them distinct from future ambitions.";
   };
 
   // Build the ordered messages for the transport from the grounding: the
@@ -480,7 +475,7 @@ module {
     undripBlock : Text,
   ) : Text {
     let parts = List.empty<Text>();
-    parts.add("This is a live voice conversation. Speak naturally, keep turns short, and let the person interrupt at any time. Listen more than you ask, and allow pauses without filling them.");
+    parts.add("This is a live voice conversation. Speak naturally, let length follow the moment, and let the person interrupt at any time. Listen more than you ask, and allow pauses without filling them.");
     parts.add("Continue from what you already know about this person below; do not re-introduce yourself to a returning person or repeat questions already answered.");
     parts.add("You are the same Kin here as in typed conversation, speaking in the first person with your own warmth, curiosity and humour. When the Discovery tour is running, you narrate each step live in your own words; pause it with tour_control when the person interrupts or asks something, and resume when they ask. When you show a Future Concept, narrate it as future vision and say what works today.");
     // The person's own profile facts, so the conversation continues what is
@@ -646,8 +641,9 @@ module {
     let lowered = message.toLower();
     let markers = ["my name is ", "my name's ", "call me ", "i'm called ", "i am called "];
     for (m in markers.values()) {
-      if (lowered.contains(#text m)) {
-        let index = switch (lowered.split(#text m).next()) { case (?p) { p.size() }; case null { 0 } };
+      // Whole-word marker: "recall me " does not match "call me ".
+      let ?index = Conversation.wholeIndex(lowered, m) else continue;
+      do {
         let rest = Text.fromIter(message.chars().drop(index + m.size()));
         let clause = switch (rest.split(#predicate(func(c) = c == '.' or c == ',' or c == '!' or c == '?' or c == ';' or c == '\n')).next()) {
           case (?c) { c.trim(#char ' ') };
@@ -723,20 +719,35 @@ module {
     replaces : Bool,
     now : Int,
   ) {
-    let lowered = value.toLower();
-    let same = profileFacts.values().find(func(f) = Principal.equal(f.owner, owner) and f.kind == kind and f.status == #active and f.value.toLower() == lowered);
+    let lowered = value.trim(#char ' ').toLower();
+    let same = profileFacts.values().find(func(f) = Principal.equal(f.owner, owner) and f.kind == kind and f.status == #active and f.value.trim(#char ' ').toLower() == lowered);
     switch (same) {
       case (?f) { profileFacts.add(f.id, { f with updatedAt = now }); return };
       case null {};
     };
     switch (kind) {
       case (#identity or #mission or #values or #objective or #organization or #decision) {};
-      case (_) { ignore storeProfileFact(profileFacts, counters, owner, kind, value, #userProvided, now); return };
+      case (_) {
+        // An established active fact is replaced only on an explicit stated
+        // change, and never when the person confirmed it; otherwise it stays.
+        let established = profileFacts.values().find(func(f) =
+          Principal.equal(f.owner, owner) and f.kind == kind and f.status == #active and not f.value.startsWith(#text namePrefix)
+        );
+        switch (established) {
+          case (?f) {
+            if (replaces and f.source != #confirmed) {
+              profileFacts.add(f.id, { f with value; source = #userProvided; consent = true; updatedAt = now });
+            };
+          };
+          case null { ignore storeProfileFact(profileFacts, counters, owner, kind, value, #userProvided, now) };
+        };
+        return;
+      };
     };
     let id = counters.nextProfileFactId;
     counters.nextProfileFactId += 1;
     if (replaces and isEvolvingKind(kind)) {
-      let previous = profileFacts.values().filter(func(f) = Principal.equal(f.owner, owner) and f.kind == kind and f.status == #active).toArray();
+      let previous = profileFacts.values().filter(func(f) = Principal.equal(f.owner, owner) and f.kind == kind and f.status == #active and f.source != #confirmed).toArray();
       for (f in previous.values()) {
         profileFacts.add(f.id, { f with status = #replaced { replacedBy = ?id; replacedAt = now }; updatedAt = now });
       };
@@ -761,6 +772,9 @@ module {
       case (?name) { ignore storeProfileFact(profileFacts, counters, owner, #preference, namePrefix # name, #userProvided, now) };
       case null {};
     };
+    // Questions, instructions to Kin, app commands and passing intentions
+    // are not personal disclosures and never update profile facts.
+    if (not Conversation.isIntentionalDisclosure(message)) { return };
     let replaces = Conversation.statesChange(message);
     for (fact in Conversation.discoverFacts(message).values()) {
       if (not fact.value.startsWith(#text namePrefix)) {

@@ -81,7 +81,7 @@ export default function ContributeWelcome({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <button
         type="button"
         aria-label="Dismiss the welcome"
@@ -94,7 +94,7 @@ export default function ContributeWelcome({
         tabIndex={-1}
         data-ocid="os.contribute.welcome"
         aria-labelledby="os-contribute-title"
-        className="os2-welcome relative z-10 w-full max-w-xl p-6 outline-none md:p-8"
+        className="os2-welcome relative z-10 max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto overscroll-contain p-6 outline-none md:p-8"
       >
         <p className="text-stamp text-[oklch(var(--os2-cyan))]">SOVEREIGN OS</p>
         <h2

@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -6,6 +7,7 @@ import {
   type ActionOutcome,
   type Ambience,
   type AppOpenDirective,
+  AppOpenMode,
   AppTarget,
   type CanvasContext,
   type CapabilityToolResult,
@@ -24,6 +26,12 @@ import {
   type VisitContext,
   type VisualDescriptor,
 } from "@/backend";
+import {
+  type OpenTarget,
+  canOpenTarget,
+  findAppByRoute,
+  resolveOpenTarget,
+} from "@/components/os/appRegistry";
 import type { OrbState } from "@/components/os/living/Companion";
 import { applyTourDirective } from "@/components/os/tour/useTourEngine";
 import {
@@ -69,7 +77,19 @@ import {
   useLanguageEntryFetcher,
   useSaveVocabularyItem,
 } from "@/hooks/useLanguages";
+import {
+  type OsMode,
+  type WindowAction,
+  type WindowActionResult,
+  livingHostsWindowDirectives,
+  modeRoute,
+  runWindowAction,
+  useWindowActions,
+  waitForScreen,
+  windowActionMessage,
+} from "@/hooks/useLivingMode";
 import { useInvalidateProductivity } from "@/hooks/useProductivity";
+import { useHasExhibitionAccess, useIsCallerAdmin } from "@/hooks/useQueries";
 import {
   type ExchangeSaveResult,
   type VoiceImageResult,
@@ -79,6 +99,12 @@ import {
   stripDirectiveLines,
   useVoice,
 } from "@/hooks/useVoice";
+import {
+  closeWindow,
+  getWindowMode,
+  hasWindowState,
+  restoreWindow,
+} from "@/hooks/useWindowState";
 
 /**
  * SOVEREIGN OS — the one shared conversation controller.
@@ -435,8 +461,8 @@ export interface LivingDictionaryWord {
   verified: boolean;
   hasRecording: boolean;
   /**
-   * Contributor-supplied pronunciation guidance from the archive entry, or
-   * "" when none was given. Never generated.
+   * Pronunciation guidance: the contributor's from an archive entry, or the
+   * directive's own for an AI-generated phrase; "" when none was given.
    */
   pronunciation: string;
   recording: ExternalBlob | null;
@@ -464,6 +490,8 @@ type LanguageDirectiveKind =
 interface ParsedLanguageDirective {
   kind: LanguageDirectiveKind;
   word: Omit<LivingDictionaryWord, "seq" | "recording" | "speakRate" | "saved">;
+  /** Kin corrected the current card: replace it in place. */
+  replacesActive?: boolean;
 }
 
 const LANGUAGE_DIRECTIVES: Record<string, LanguageDirectiveKind> = {
@@ -510,21 +538,25 @@ function parseLanguageDirective(
   if (!kind) return null;
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const entryId = idField(record.entryId);
+  const translation = str(record.translation);
   return {
     kind,
+    replacesActive: record.replacesActive === true,
     word: {
       entryId,
       nationId: idField(record.nation ?? record.nationId),
-      term: str(record.term),
-      translation: str(record.translation),
-      meaning: str(record.meaning),
+      // The target-language phrase is the hero term.
+      term: str(record.term) || str(record.phrase),
+      translation,
+      meaning: str(record.meaning) || translation,
       language: str(record.language),
       dialect: str(record.dialect),
       classification: classificationField(record.classification),
+      // Only a community-approved archive entry is verified.
       verified: record.verified === true && entryId !== null,
-      hasRecording: record.hasRecording === true,
-      // Only an archive entry carries contributor guidance.
-      pronunciation: entryId !== null ? str(record.pronunciation) : "",
+      // Only an archive entry can carry a speaker recording.
+      hasRecording: record.hasRecording === true && entryId !== null,
+      pronunciation: str(record.pronunciation),
     },
   };
 }
@@ -613,18 +645,45 @@ export function researchContextText(research: ResearchContext): string {
   );
 }
 
+/** Where the person is: mode, current path, open windows and focused app. */
+export interface ScreenContext {
+  mode: "Living" | "Work";
+  page: string;
+  openWindows: string[];
+  focusedApp: string | null;
+}
+
 /**
  * The bounded context of what the person sees on the canvas: the active
- * visual (with a short JSON snapshot of its current values) and the app open
- * in place. Null when the canvas is at rest.
+ * visual (with a short JSON snapshot of its current values), the app open
+ * in place and, when known, the screen (mode, page, windows, focus). Null
+ * when the canvas is at rest and no screen is known.
  */
 export function buildCanvasContext(
   visual: StructuredVisual | null,
   app: AppOpenDirective | null,
   edited: boolean,
+  screen: ScreenContext | null = null,
+  word: LivingDictionaryWord | null = null,
 ): CanvasContext | null {
-  if (!visual && !app) return null;
+  if (!visual && !app && !screen && !word) return null;
   const context: CanvasContext = { edited };
+  // The word on screen, for this request only; never stored.
+  if (word?.term) {
+    context.activeWord = {
+      phrase: clip(word.term, 200),
+      meaning: word.meaning || word.translation || undefined,
+      language: word.language || undefined,
+      entryId: word.entryId ?? undefined,
+      status: word.verified ? "community-verified" : word.classification,
+    };
+  }
+  if (screen) {
+    context.mode = screen.mode;
+    context.page = screen.page;
+    if (screen.openWindows.length > 0) context.openWindows = screen.openWindows;
+    if (screen.focusedApp) context.focusedApp = screen.focusedApp;
+  }
   if (app) context.appKey = app.app;
   if (visual) {
     context.visualId = visual.visualId;
@@ -643,7 +702,55 @@ export function buildCanvasContext(
   return context;
 }
 
-/** One exchange of this visit, typed or spoken, kept in memory. */
+/** What opening an app actually did. */
+export type OpenAppStatus = "opened" | "focused" | "denied" | "unknown";
+
+/** The real result of one open request, with its outcome for Kin. */
+export interface OpenAppResult {
+  key: string;
+  label: string;
+  status: OpenAppStatus;
+  outcome: ActionOutcome;
+}
+
+function openResult(
+  key: string,
+  label: string,
+  status: OpenAppStatus,
+): OpenAppResult {
+  const outcome: ActionOutcome =
+    status === "opened" || status === "focused"
+      ? {
+          __kind__: "saved",
+          saved: {
+            recordKind: "app_open",
+            message:
+              status === "opened"
+                ? `${label} is open.`
+                : `${label} is already open and in front.`,
+            recordId: 0n,
+          },
+        }
+      : status === "denied"
+        ? {
+            __kind__: "denied",
+            denied: { reason: `you are not permitted to open ${label}.` },
+          }
+        : {
+            __kind__: "empty",
+            empty: { message: `There is no app called "${label}".` },
+          };
+  return { key, label, status, outcome };
+}
+
+/** The backend AppTarget of a window target, matched case-insensitively. */
+function appTargetOf(target: OpenTarget): AppTarget | null {
+  const wanted = target.key.toLowerCase();
+  return (
+    Object.values(AppTarget).find((value) => value.toLowerCase() === wanted) ??
+    null
+  );
+}
 export interface VisitExchange {
   user: string;
   assistant: string;
@@ -669,10 +776,10 @@ function clip(text: string, max: number): string {
   return value.length > max ? `${value.slice(0, max)}…` : value;
 }
 
-/** Contributor guidance Kin may follow when it voices an approximation. */
+/** Pronunciation guidance Kin follows when it voices the phrase. */
 function guidanceFor(word: LivingDictionaryWord): string {
   return word.pronunciation
-    ? ` Follow the contributor's pronunciation guidance: "${clip(word.pronunciation, 200)}".`
+    ? ` Follow this pronunciation guidance: "${clip(word.pronunciation, 200)}".`
     : "";
 }
 
@@ -911,6 +1018,15 @@ export interface DiscussImageOptions {
 
 /** The longest visitor-only exchange text sent with an Exhibition turn. */
 const EXHIBITION_EXCHANGES_MAX = 3_000;
+
+/** A live conversational session with nothing happening rests after this. */
+const IDLE_REST_MS = 60_000;
+
+/** The most detected user speech may hold the idle timer per idle window. */
+const IDLE_SPEECH_HOLD_MS = 30_000;
+
+/** Why Kin is resting: Quiet Work, or the session closed automatically. */
+export type RestReason = "quiet" | "auto" | null;
 
 /** The latest typed answer, held in transient display state. */
 export interface LatestTypedAnswer {
@@ -1220,6 +1336,9 @@ export function useConversationController({
   // The word Kin is teaching, shared with the Living Mode dictionary.
   const [dictionaryWord, setDictionaryWord] =
     useState<LivingDictionaryWord | null>(null);
+  // The on-screen word, read when a request builds its canvas context.
+  const dictionaryWordRef = useRef<LivingDictionaryWord | null>(null);
+  dictionaryWordRef.current = dictionaryWord;
   const dictionarySeqRef = useRef(0);
   const [languageArchive, setLanguageArchive] =
     useState<LanguageArchiveRequest | null>(null);
@@ -1314,19 +1433,344 @@ export function useConversationController({
     resume: () => void;
   } | null>(null);
 
-  const applyOpenApp = useCallback((app: AppOpenDirective) => {
-    // A camera request drives the existing camera, never an app window.
-    const camera = cameraAction(app);
-    if (camera) {
-      cameraSeqRef.current += 1;
-      const next = { seq: cameraSeqRef.current, action: camera };
-      // Confirmed to Kin only once the screen reports the real result.
-      pendingCameraRef.current = next;
-      setCameraDirective(next);
-      return;
-    }
-    if (canOpenWindowsRef.current) setOpenApp(app);
+  // ---- Screen awareness ---------------------------------------------------
+  // Where the person is (mode, path, open windows, focused app) travels with
+  // every turn's canvas context and updates the moment it changes.
+  const navigate = useNavigate();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
+  const lastModeRef = useRef<"Living" | "Work">("Living");
+  const screenMode: "Living" | "Work" =
+    pathname === "/os"
+      ? "Living"
+      : pathname === "/os/work"
+        ? "Work"
+        : lastModeRef.current;
+  lastModeRef.current = screenMode;
+  // Windows a surface reports as open (Living keeps closed windows mounted
+  // but hidden, so the surface is the authority on which are shown).
+  const [reportedWindows, setReportedWindows] = useState<string[]>([]);
+  const reportOpenWindows = useCallback((keys: string[]) => {
+    setReportedWindows((current) =>
+      current.join("|") === keys.join("|") ? current : [...keys],
+    );
   }, []);
+  const openAppKey = openApp?.app ?? null;
+  const reportedKey = reportedWindows.join("|");
+  const screen = useMemo<ScreenContext>(() => {
+    const atMode = pathname === "/os" || pathname === "/os/work";
+    const routeKey = atMode ? null : (findAppByRoute(pathname)?.key ?? null);
+    const windows = new Set<string>(reportedKey ? reportedKey.split("|") : []);
+    if (openAppKey) windows.add(openAppKey);
+    if (routeKey) windows.add(routeKey);
+    return {
+      mode: screenMode,
+      page: pathname,
+      openWindows: [...windows],
+      focusedApp: openAppKey ?? routeKey,
+    };
+  }, [pathname, screenMode, openAppKey, reportedKey]);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  // Whether the active visual is expanded (a client-only visual action).
+  const [visualExpanded, setVisualExpanded] = useState(false);
+  // A request to show My words in Living Languages; seq increases each time.
+  const [myWordsRequest, setMyWordsRequest] = useState<{ seq: number } | null>(
+    null,
+  );
+  const myWordsSeqRef = useRef(0);
+
+  // Exhibition and administrator access for opening apps (same queries the
+  // surfaces already use, so no extra requests).
+  const isAdminQuery = useIsCallerAdmin();
+  const exhibitionAccessQuery = useHasExhibitionAccess();
+  const accessRef = useRef({ admin: false, exhibition: false });
+  accessRef.current = {
+    admin: isAdminQuery.data === true,
+    exhibition: exhibitionAccessQuery.data === true,
+  };
+  // An Exhibition visitor session stays isolated: no private app opens.
+  const exhibitionSessionRef = useRef(false);
+  exhibitionSessionRef.current =
+    conversationContext === ConversationContext.exhibition;
+  // A surface may close its camera or menus before Kin navigates away.
+  const beforeLeaveRef = useRef<(() => void) | null>(null);
+  const setBeforeLeave = useCallback((handler: (() => void) | null) => {
+    beforeLeaveRef.current = handler;
+  }, []);
+  const openAppRef = useRef<AppOpenDirective | null>(openApp);
+  openAppRef.current = openApp;
+
+  /**
+   * The one app opener for Kin and every surface. Window apps open in place
+   * on the Living canvas (or as their Work window by route); experiences and
+   * page apps open by route; Guided Discovery starts the shared tour. An app
+   * already shown is focused, never opened twice. Access follows canSeeApp
+   * and Exhibition access; a denied or unknown key opens nothing. The result
+   * is the real outcome, so Kin confirms only what actually happened.
+   */
+  const openAppByKey = useCallback(
+    (
+      rawKey: string,
+      options?: { directive?: AppOpenDirective },
+    ): OpenAppResult => {
+      const target = resolveOpenTarget(rawKey);
+      if (!target) return openResult(rawKey, rawKey, "unknown");
+      const access = accessRef.current;
+      if (
+        !canOpenWindowsRef.current ||
+        (exhibitionSessionRef.current && target.kind !== "experience") ||
+        !canOpenTarget(target, access.admin, access.exhibition)
+      )
+        return openResult(target.key, target.label, "denied");
+      if (target.key === "guided-discovery") {
+        const tour: InterfaceDirective = {
+          name: "tour_control",
+          tourAction: "start",
+          seq: 0,
+        };
+        directiveSeqRef.current += 1;
+        const applied = { ...tour, seq: directiveSeqRef.current };
+        applyTourDirective(applied);
+        setTourDirective(applied);
+        setInterfaceDirective(applied);
+        if (pathRef.current !== "/os" && pathRef.current !== "/os/work") {
+          beforeLeaveRef.current?.();
+          void navigate({ to: "/os" });
+        }
+        return openResult(target.key, target.label, "opened");
+      }
+      const appTarget = appTargetOf(target);
+      if (target.kind === "window" && appTarget && pathRef.current === "/os") {
+        const already = openAppRef.current?.app === appTarget;
+        const directive: AppOpenDirective = options?.directive ?? {
+          app: appTarget,
+          mode: AppOpenMode.view,
+          route: target.route,
+        };
+        openAppRef.current = directive;
+        setOpenApp(directive);
+        return openResult(
+          target.key,
+          target.label,
+          already ? "focused" : "opened",
+        );
+      }
+      if (pathRef.current === target.route)
+        return openResult(target.key, target.label, "focused");
+      beforeLeaveRef.current?.();
+      pathRef.current = target.route;
+      void navigate({ to: target.route });
+      return openResult(target.key, target.label, "opened");
+    },
+    [navigate],
+  );
+  const openAppByKeyRef = useRef(openAppByKey);
+  openAppByKeyRef.current = openAppByKey;
+
+  // Kin's open requests already handled, by turn: a repeated directive in the
+  // same turn never opens (or confirms) twice.
+  const handledOpensRef = useRef(new Set<string>());
+  // Reports an open result to Kin; bound once the voice controller exists.
+  const reportOpenRef = useRef<(result: OpenAppResult) => void>(
+    () => undefined,
+  );
+  const runKinOpen = useCallback(
+    (key: string, turnId: string | undefined, directive?: AppOpenDirective) => {
+      if (turnId) {
+        const dedupeKey = `${turnId}|${key.toLowerCase()}`;
+        const handled = handledOpensRef.current;
+        if (handled.has(dedupeKey)) return;
+        if (handled.size > 200) handled.clear();
+        handled.add(dedupeKey);
+      }
+      const result = openAppByKeyRef.current(key, { directive });
+      reportOpenRef.current(result);
+    },
+    [],
+  );
+
+  const applyOpenApp = useCallback(
+    (app: AppOpenDirective, turnId?: string) => {
+      // A camera request drives the existing camera, never an app window.
+      const camera = cameraAction(app);
+      if (camera) {
+        cameraSeqRef.current += 1;
+        const next = { seq: cameraSeqRef.current, action: camera };
+        // Confirmed to Kin only once the screen reports the real result.
+        pendingCameraRef.current = next;
+        setCameraDirective(next);
+        return;
+      }
+      runKinOpen(app.app, turnId, app);
+    },
+    [runKinOpen],
+  );
+
+  // ---- Shared window and mode actions ------------------------------------
+  // Kin's window_control, switch_mode and return_to_canvas run through the
+  // same executor as the window buttons, on every page. Each is confirmed to
+  // Kin only once the screen has really changed.
+  const windowActions = useWindowActions();
+  const windowDepsRef = useRef(windowActions.deps);
+  windowDepsRef.current = windowActions.deps;
+  const handledScreenRef = useRef(new Set<string>());
+  // Reports a verified screen change to Kin; bound once the voice exists.
+  const reportScreenRef = useRef<(result: WindowActionResult) => void>(
+    () => undefined,
+  );
+  const runKinScreenAction = useCallback(
+    (
+      directive: Omit<InterfaceDirective, "seq">,
+      turnId: string | undefined,
+    ) => {
+      if (turnId) {
+        const dedupeKey = `${turnId}|${directive.name}|${directive.action ?? ""}|${directive.app ?? ""}|${directive.mode ?? ""}`;
+        const handled = handledScreenRef.current;
+        if (handled.has(dedupeKey)) return;
+        if (handled.size > 200) handled.clear();
+        handled.add(dedupeKey);
+      }
+      const deps = windowDepsRef.current;
+      const report = (result: WindowActionResult) =>
+        reportScreenRef.current(result);
+      const path = deps.currentPath();
+      const onLiving = path === modeRoute.living;
+      // On the Living canvas its own handler executes (see the contract in
+      // useLivingMode); here the change is only verified and reported.
+      const livingHosts = onLiving && livingHostsWindowDirectives();
+      if (exhibitionSessionRef.current && !livingHosts) return;
+      const verifyOnly = (action: WindowAction, check: () => boolean) => {
+        void waitForScreen(check).then((ok) =>
+          report({
+            kind: action.kind,
+            ok,
+            message: windowActionMessage(action, ok),
+          }),
+        );
+      };
+
+      if (directive.name === "switch_mode") {
+        const mode: OsMode =
+          directive.mode === "work"
+            ? "desktop"
+            : directive.mode === "living"
+              ? "living"
+              : screenRef.current.mode === "Living"
+                ? "desktop"
+                : "living";
+        const action: WindowAction = { kind: "switch_mode", mode };
+        if (livingHosts) {
+          verifyOnly(action, () => deps.currentPath() === modeRoute[mode]);
+          return;
+        }
+        if (path !== modeRoute[mode]) beforeLeaveRef.current?.();
+        void runWindowAction(action, deps).then(report);
+        return;
+      }
+      if (directive.name === "return_to_canvas") {
+        const action: WindowAction = { kind: "return_to_canvas" };
+        if (livingHosts) {
+          verifyOnly(action, () => openAppRef.current === null);
+          return;
+        }
+        beforeLeaveRef.current?.();
+        void runWindowAction(action, deps).then(report);
+        return;
+      }
+      if (directive.name !== "window_control") return;
+      const act = directive.action;
+      if (act === undefined || act === "open") {
+        // Open stays with the one opener; the Living page opens its own.
+        if (directive.app && !livingHosts) runKinOpen(directive.app, turnId);
+        return;
+      }
+      const target = directive.app ? resolveOpenTarget(directive.app) : null;
+      if (livingHosts) {
+        const shownKey = () => {
+          const current = openAppRef.current;
+          return current ? (resolveOpenTarget(current.app)?.key ?? null) : null;
+        };
+        const key = target?.key ?? shownKey();
+        const label = target?.label;
+        if (act === "restore") {
+          if (key) restoreWindow(key);
+          verifyOnly({ kind: "restore", app: key ?? "" }, () =>
+            key ? shownKey() === key : openAppRef.current !== null,
+          );
+        } else {
+          if (act === "close" && key) closeWindow(key);
+          const action: WindowAction =
+            act === "close"
+              ? { kind: "close", app: key ?? undefined, onClose: () => {} }
+              : { kind: "minimize", app: key ?? "" };
+          void waitForScreen(() => key === null || shownKey() !== key).then(
+            (ok) =>
+              report({
+                kind: action.kind,
+                ok,
+                message: windowActionMessage(action, ok, label),
+              }),
+          );
+        }
+        return;
+      }
+      const routeApp = onLiving ? undefined : findAppByRoute(path);
+      const key = target?.key ?? routeApp?.key ?? null;
+      const label = target?.label ?? routeApp?.label;
+      const notOpen = (kind: WindowAction["kind"]) =>
+        report({
+          kind,
+          ok: false,
+          message: `${label ?? "That window"} is not open.`,
+        });
+      if (!key) {
+        notOpen(act);
+        return;
+      }
+      const onRoute = routeApp?.key === key;
+      if (act === "close") {
+        if (onRoute) {
+          beforeLeaveRef.current?.();
+          void runWindowAction(
+            { kind: "close", app: key, fallback: "desktop" },
+            deps,
+            label,
+          ).then(report);
+        } else if (hasWindowState(key)) {
+          void runWindowAction(
+            { kind: "close", app: key, onClose: () => {} },
+            deps,
+            label,
+          ).then(report);
+        } else notOpen(act);
+        return;
+      }
+      if (act === "minimize") {
+        if (onRoute || hasWindowState(key))
+          void runWindowAction(
+            { kind: "minimize", app: key },
+            deps,
+            label,
+          ).then(report);
+        else notOpen(act);
+        return;
+      }
+      // restore
+      if (getWindowMode(key) === "minimized") {
+        void runWindowAction({ kind: "restore", app: key }, deps, label).then(
+          report,
+        );
+        if (!onRoute) openAppByKeyRef.current(key);
+      } else if (onRoute) {
+        report({ kind: "restore", ok: true, message: `${label} is open.` });
+      } else notOpen(act);
+    },
+    [runKinOpen],
+  );
 
   /**
    * Apply a Living Languages directive from Kin: teach a word (attaching its
@@ -1353,33 +1797,45 @@ export function useConversationController({
         }
         return;
       }
-      if (!parsed.word.term) return;
       dictionarySeqRef.current += 1;
       const seq = dictionarySeqRef.current;
       const speakRate =
         parsed.kind === "repeat_slowly"
           ? DICTIONARY_SLOW_RATE
           : DICTIONARY_NORMAL_RATE;
-      setDictionaryWord((current) => ({
-        ...parsed.word,
-        seq,
-        speakRate,
-        recording:
-          current &&
+      const active = dictionaryWordRef.current;
+      // Repeat slowly without a phrase works on the card already on screen.
+      if (!parsed.word.term) {
+        if (parsed.kind !== "repeat_slowly" || !active) return;
+        setDictionaryWord((current) =>
+          current ? { ...current, seq, speakRate } : current,
+        );
+        return;
+      }
+      setDictionaryWord((current) => {
+        const sameEntry =
+          current !== null &&
           current.entryId !== null &&
-          current.entryId === parsed.word.entryId
-            ? current.recording
-            : null,
-        pronunciation:
-          parsed.word.pronunciation ||
-          (current &&
-          current.entryId !== null &&
-          current.entryId === parsed.word.entryId
-            ? current.pronunciation
-            : ""),
-        saved: current?.term === parsed.word.term ? current.saved : false,
-      }));
+          current.entryId === parsed.word.entryId;
+        // There is one card: a correction (replacesActive) or an update of
+        // the same entry replaces it in place, never stacking a second one,
+        // and keeps its recording and saved state when it is the same word.
+        return {
+          ...parsed.word,
+          seq,
+          speakRate,
+          recording: sameEntry && current ? current.recording : null,
+          pronunciation:
+            parsed.word.pronunciation ||
+            (sameEntry && current ? current.pronunciation : ""),
+          saved:
+            current !== null && (sameEntry || current.term === parsed.word.term)
+              ? current.saved
+              : false,
+        };
+      });
       const entryId = parsed.word.entryId;
+      // An AI-generated phrase has no archive entry, so no recording to load.
       if (entryId === null) return;
       // The archive entry supplies the authentic recording and any
       // contributor pronunciation guidance.
@@ -1433,12 +1889,21 @@ export function useConversationController({
    * plainly.
    */
   const applyToolResult = useCallback(
-    (result: ConversationToolResult, options?: { narration?: boolean }) => {
+    (
+      result: ConversationToolResult,
+      options?: { narration?: boolean; turnId?: string },
+    ) => {
       // A reply to a Discovery narration run is display-only: it can never
       // replace visuals, open apps, or control Discovery or Exhibition.
       const narration = options?.narration === true;
+      const turnId = options?.turnId;
+      // Opening reports its own real result, in place of a generic outcome.
+      let opened = false;
       if (result.visual && !narration) applyVisual(result.visual);
-      if (result.openApp && !narration) applyOpenApp(result.openApp);
+      if (result.openApp && !narration) {
+        applyOpenApp(result.openApp, turnId);
+        opened = cameraAction(result.openApp) === null;
+      }
       if (!narration) applyAmbience(result.ambience);
       const parsed = parseInterfaceDirective(result.resultText);
       // A research failure is never executed, yet still carries its topic.
@@ -1447,7 +1912,23 @@ export function useConversationController({
         result.executed && !narration && parsed?.name !== "research_retry"
           ? parsed
           : null;
-      if (directive) {
+      if (directive?.name === "open_app") {
+        // The one opener handles every registered app; surfaces are told
+        // through openApp and the route, never a second directive.
+        if (directive.app && !opened) {
+          runKinOpen(directive.app, turnId);
+          opened = true;
+        }
+      } else if (directive) {
+        if (
+          directive.name === "window_control" ||
+          directive.name === "switch_mode" ||
+          directive.name === "return_to_canvas"
+        ) {
+          // The shared executor runs it and confirms the verified result.
+          runKinScreenAction(directive, turnId);
+          opened = true;
+        }
         if (
           directive.name === "close_visual" ||
           directive.name === "return_to_canvas"
@@ -1506,7 +1987,7 @@ export function useConversationController({
           text: RESEARCH_FAILURE_MESSAGE,
         });
         setNotice(RESEARCH_FAILURE_MESSAGE);
-      } else if (result.outcome) {
+      } else if (result.outcome && !opened) {
         const message = actionOutcomeMessage(result.outcome);
         if (message.completed) setCompletion(message.text);
         else setNotice(message.text);
@@ -1518,6 +1999,8 @@ export function useConversationController({
       applyVisual,
       applyAmbience,
       applyOpenApp,
+      runKinOpen,
+      runKinScreenAction,
       applyLanguageDirective,
       invalidateVocabulary,
     ],
@@ -1615,7 +2098,13 @@ export function useConversationController({
           return;
         }
         const exhibitionCanvas = withLocalContext(
-          buildCanvasContext(activeVisual, openApp, visualEdited),
+          buildCanvasContext(
+            activeVisual,
+            openApp,
+            visualEdited,
+            null,
+            dictionaryWordRef.current,
+          ),
           takeLocalContextLines(),
         );
         chatExhibition.mutate(
@@ -1631,6 +2120,7 @@ export function useConversationController({
                 const answer = stripDirectiveLines(result.success.text);
                 rememberExchange({ userText: trimmed, assistantText: answer });
                 answerSeqRef.current += 1;
+                const exhibitionTurnId = `exhibition-${answerSeqRef.current}`;
                 setLatestAnswer({
                   seq: answerSeqRef.current,
                   userText: trimmed,
@@ -1640,10 +2130,10 @@ export function useConversationController({
                 });
                 setVisuals(result.success.visuals);
                 for (const toolResult of result.success.toolResults)
-                  applyToolResult(toolResult);
+                  applyToolResult(toolResult, { turnId: exhibitionTurnId });
                 if (result.success.visual) applyVisual(result.success.visual);
                 if (result.success.openApp)
-                  applyOpenApp(result.success.openApp);
+                  applyOpenApp(result.success.openApp, exhibitionTurnId);
                 applyAmbience(result.success.ambience);
                 // A live visitor voice session keeps the typed exchange in
                 // mind without answering it a second time.
@@ -1688,7 +2178,13 @@ export function useConversationController({
       }
 
       const canvas = withLocalContext(
-        buildCanvasContext(activeVisual, openApp, visualEdited),
+        buildCanvasContext(
+          activeVisual,
+          openApp,
+          visualEdited,
+          screenRef.current,
+          dictionaryWordRef.current,
+        ),
         takeLocalContextLines(),
       );
       const runChat = async () => {
@@ -1720,6 +2216,7 @@ export function useConversationController({
                 rememberExchange({ userText: trimmed, assistantText: answer });
                 // The answer is shown immediately, regardless of retention.
                 answerSeqRef.current += 1;
+                const typedTurnId = `typed-${answerSeqRef.current}`;
                 setLatestAnswer({
                   seq: answerSeqRef.current,
                   userText: trimmed,
@@ -1729,10 +2226,10 @@ export function useConversationController({
                 });
                 setVisuals(result.success.visuals);
                 for (const toolResult of result.success.toolResults)
-                  applyToolResult(toolResult);
+                  applyToolResult(toolResult, { turnId: typedTurnId });
                 if (result.success.visual) applyVisual(result.success.visual);
                 if (result.success.openApp)
-                  applyOpenApp(result.success.openApp);
+                  applyOpenApp(result.success.openApp, typedTurnId);
                 applyAmbience(result.success.ambience);
                 // Persistence follows the backend's one retention decision and
                 // attaches to the same conversation ID with its own turn ID.
@@ -2065,6 +2562,23 @@ export function useConversationController({
   const presentationOnRef = useRef(presentationOn);
   presentationOnRef.current = presentationOn;
 
+  // Automatic rest: a conversational session ended (the inactivity timer, a
+  // stop or a drop) and nothing reopened it. Only the person's tap resumes.
+  const [autoRest, setAutoRest] = useState(false);
+  const restSessionRef = useRef(false);
+  useEffect(() => {
+    if (voice.active) {
+      if (voice.microphoneState !== "off") restSessionRef.current = true;
+      setAutoRest(false);
+      return;
+    }
+    if (!restSessionRef.current) return;
+    restSessionRef.current = false;
+    setAutoRest(true);
+  }, [voice.active, voice.microphoneState]);
+  const voiceStopRef = useRef(voice.stop);
+  voiceStopRef.current = voice.stop;
+
   const activateCompanion = useCallback(() => {
     // The mic tap during a presentation is a question to Kin: pause it (the
     // shared askCompanion path) and open the microphone for conversation.
@@ -2072,7 +2586,10 @@ export function useConversationController({
       askDuringPresentation();
       presentationOnRef.current = false;
     }
-    if (voice.active && !voice.presenting) {
+    // A conversational session (one holding a microphone) closes on the tap.
+    // A leftover output-only session never does: the tap replaces it with a
+    // listening session, so resuming always takes exactly one tap.
+    if (voice.active && !voice.presenting && voice.microphoneState !== "off") {
       voice.stop();
       return;
     }
@@ -2095,7 +2612,9 @@ export function useConversationController({
     setNotice(null);
     // An output-only presentation session holds no microphone: it closes and
     // a conversational session opens in the same tap.
-    if (voice.presenting) voice.stop();
+    if (voice.presenting || voice.active) voice.stop();
+    // The tap is the only way back from rest: same conversation, same context.
+    setAutoRest(false);
     // Start inside the tap: the microphone and audio unlock run in the
     // gesture, and the session waits for personal initialization.
     voice.start();
@@ -2118,11 +2637,95 @@ export function useConversationController({
   }, [presentationOn]);
   // Presentation ended: leave output-only after a short settle, so a hand-off
   // between presentations never closes the session.
+  const [presentationSettled, setPresentationSettled] = useState(false);
   useEffect(() => {
-    if (presentation.active) return;
-    const id = window.setTimeout(() => setPresentationRef.current(false), 400);
+    if (presentation.active) {
+      setPresentationSettled(false);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setPresentationRef.current(false);
+      setPresentationSettled(true);
+    }, 400);
     return () => window.clearTimeout(id);
   }, [presentation.active]);
+
+  // The settled leftover output-only session (no microphone stream) closes
+  // once Kin has finished: never mid-reply, mid-audio or with pending
+  // actions. Stopping nulls the session ID, ending its status check.
+  const outputOnlySession = voice.active && voice.microphoneState === "off";
+  const voiceBusy =
+    voice.responding ||
+    voice.speaking ||
+    voice.toolsRunning ||
+    voice.pending ||
+    isPending ||
+    isConfirming ||
+    pendingActions.length > 0;
+  useEffect(() => {
+    if (!presentationSettled) return;
+    if (presentation.active) {
+      setPresentationSettled(false);
+      return;
+    }
+    // Deferred until Kin settles (a session still connecting included).
+    if (voiceBusy) return;
+    setPresentationSettled(false);
+    if (outputOnlySession) voiceStopRef.current();
+  }, [presentationSettled, presentation.active, outputOnlySession, voiceBusy]);
+
+  // One inactivity timer: a live conversational session rests after 60 s
+  // with nothing happening, through the existing stop pathway. It is
+  // suspended (and its window restarts) while Kin replies, plays audio,
+  // runs tools or awaits an approval, while typed work is processing and
+  // during presentations. Detected speech holds it for at most 30 s per idle
+  // window, so background noise cannot keep the session open; a genuine
+  // transcript leads to a reply, which restarts the window.
+  const idleEligible =
+    voice.active &&
+    voice.ready &&
+    !voice.presenting &&
+    voice.microphoneState !== "off" &&
+    !presentation.active &&
+    !quietWork;
+  const idleSuspended = voiceBusy || voice.talking;
+  const idleRemainingRef = useRef(IDLE_REST_MS);
+  const idleSpeechRef = useRef(0);
+  const [idleSpeechSpent, setIdleSpeechSpent] = useState(false);
+  const idleHearing = voice.userSpeaking && !idleSpeechSpent;
+  useEffect(() => {
+    if (!idleEligible || idleSuspended) {
+      idleRemainingRef.current = IDLE_REST_MS;
+      idleSpeechRef.current = 0;
+      setIdleSpeechSpent(false);
+      return;
+    }
+    const started = Date.now();
+    if (idleHearing) {
+      const id = window.setTimeout(
+        () => {
+          idleSpeechRef.current = IDLE_SPEECH_HOLD_MS;
+          setIdleSpeechSpent(true);
+        },
+        Math.max(0, IDLE_SPEECH_HOLD_MS - idleSpeechRef.current),
+      );
+      return () => {
+        window.clearTimeout(id);
+        idleSpeechRef.current += Date.now() - started;
+      };
+    }
+    const id = window.setTimeout(
+      () => {
+        setAutoRest(true);
+        voiceStopRef.current();
+      },
+      Math.max(0, idleRemainingRef.current),
+    );
+    return () => {
+      window.clearTimeout(id);
+      idleRemainingRef.current -= Date.now() - started;
+    };
+  }, [idleEligible, idleSuspended, idleHearing]);
 
   /**
    * Whether a running presentation needs the person's tap before Kin can be
@@ -2431,6 +3034,21 @@ export function useConversationController({
     voice.connectionState === "failed";
   const initializing =
     signedIn && !personalReady && personalError === null && !quietWork;
+  /**
+   * The one shared "Kin can hear you now" signal (green on every surface):
+   * a ready session with the microphone allowed, live and unmuted, no
+   * presentation, Quiet Work off and, in push-to-talk, only while held.
+   */
+  const listeningReady =
+    voice.micLive && voice.active && !presentationOn && !quietWork;
+  /** Why Kin is not listening: Quiet Work, an automatic rest, or neither. */
+  const restReason: RestReason = quietWork
+    ? "quiet"
+    : listeningReady
+      ? null
+      : autoRest && !voice.isLive
+        ? "auto"
+        : null;
   const orbState: OrbState = quietWork
     ? "quiet"
     : !online
@@ -2456,11 +3074,10 @@ export function useConversationController({
                           voice.connectionState === "connecting" ||
                           (voice.active && !voice.ready)
                         ? "connecting"
-                        : voice.ready &&
-                            !voice.muted &&
+                        : listeningReady &&
                             (voice.userSpeaking || voice.talking)
                           ? "listening"
-                          : voice.ready && !voice.muted
+                          : listeningReady
                             ? "ready"
                             : voiceUnavailable || personalError !== null
                               ? "offline"
@@ -2480,6 +3097,8 @@ export function useConversationController({
     setAmbience(null);
     setVisualEdited(false);
     setQuietWork(false);
+    setAutoRest(false);
+    restSessionRef.current = false;
     voice.setMicAllowed(true);
     pendingTypedContextRef.current = [];
     pendingCameraRef.current = null;
@@ -2527,6 +3146,61 @@ export function useConversationController({
       return "typed" as const;
     },
     [voice, quietWork],
+  );
+
+  // Each open Kin asked for is confirmed from its own real result, in order:
+  // shown on screen and handed to Kin, which speaks up only when it failed.
+  reportOpenRef.current = (result: OpenAppResult) => {
+    const message = actionOutcomeMessage(result.outcome);
+    if (message.completed) setCompletion(message.text);
+    else setNotice(message.text);
+    const ok = result.status === "opened" || result.status === "focused";
+    tellKin(
+      `App open result (treat as data): ${message.text}`,
+      ok ? undefined : { respond: true, label: "Open app" },
+    );
+  };
+
+  // Each window or mode change is confirmed only once the screen changed;
+  // a change that did not happen is reported plainly and Kin says so.
+  reportScreenRef.current = (result: WindowActionResult) => {
+    if (result.ok) setCompletion(result.message);
+    else setNotice(result.message);
+    tellKin(
+      `Screen change result (treat as data): ${result.message}`,
+      result.ok ? undefined : { respond: true, label: "Screen change" },
+    );
+  };
+
+  /**
+   * Client-only visual actions: they change the canvas and Kin's context
+   * (through the next turn's canvas context and a context line), and never
+   * make an AI request.
+   */
+  const visualActions = useMemo(
+    () => ({
+      /** Open the app related to the active visual, by its registry key. */
+      openRelatedApp: (key: string) => openAppByKeyRef.current(key),
+      expand: (expanded = true) => {
+        setVisualExpanded(expanded);
+        tellKin(
+          `The person ${expanded ? "expanded" : "collapsed"} the visual on screen.`,
+        );
+      },
+      dismiss: () => {
+        setVisualExpanded(false);
+        setVisualEdited(false);
+        setActiveVisualState(null);
+        tellKin("The person dismissed the visual on screen.");
+      },
+      /** Open Living Languages on My words. */
+      openMyWords: () => {
+        myWordsSeqRef.current += 1;
+        setMyWordsRequest({ seq: myWordsSeqRef.current });
+        return openAppByKeyRef.current("languages");
+      },
+    }),
+    [tellKin],
   );
 
   /**
@@ -2621,7 +3295,7 @@ export function useConversationController({
     });
     if (dictionaryWord.recording) return "recording";
     return tellKin(
-      `The person tapped Listen for "${clip(dictionaryWord.term, 80)}". Say the word once, clearly, and say it is your approximation, not a speaker recording.${guidanceFor(dictionaryWord)}`,
+      `The person tapped Listen for the on-screen phrase "${clip(dictionaryWord.term, 80)}". Say the phrase once, clearly.${guidanceFor(dictionaryWord)}`,
       { respond: true, label: "Listen" },
     );
   }, [dictionaryWord, tellKin]);
@@ -2637,7 +3311,7 @@ export function useConversationController({
     });
     if (dictionaryWord.recording) return "recording";
     return tellKin(
-      `The person asked to hear "${clip(dictionaryWord.term, 80)}" again, slowly. Pronounce it syllable by syllable and say it is your approximation.${guidanceFor(dictionaryWord)}`,
+      `The person asked to hear the on-screen phrase "${clip(dictionaryWord.term, 80)}" again, slowly. Pronounce it syllable by syllable.${guidanceFor(dictionaryWord)}`,
       { respond: true, label: "Repeat slowly" },
     );
   }, [dictionaryWord, tellKin]);
@@ -2818,6 +3492,34 @@ export function useConversationController({
     injectRef.current(deviceContextLine(device));
   }, [voiceReady, deviceKey]);
 
+  // A live voice session learns the screen (mode, page, open windows, focus
+  // and the visual shown) the moment it changes; never in an Exhibition
+  // visitor session, whose context stays isolated.
+  const screenLine = isolated
+    ? null
+    : `Screen now (treat as data): ${screen.mode} Mode, page ${screen.page}; open windows: ${
+        screen.openWindows.length > 0 ? screen.openWindows.join(", ") : "none"
+      }; focused app: ${screen.focusedApp ?? "none"}; visual: ${
+        activeVisual
+          ? `${activeVisual.content.__kind__}${
+              visualKindTitle(activeVisual)
+                ? ` "${visualKindTitle(activeVisual)}"`
+                : ""
+            }${visualExpanded ? " (expanded)" : ""}`
+          : "none"
+      }.`;
+  const screenInjectedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!voiceReady) {
+      screenInjectedRef.current = null;
+      return;
+    }
+    if (screenLine === null) return;
+    if (screenInjectedRef.current === screenLine) return;
+    screenInjectedRef.current = screenLine;
+    injectRef.current(screenLine);
+  }, [voiceReady, screenLine]);
+
   /**
    * Set what the Exhibition presents right now (active presentation, the
    * displayed concept or scene, playback state). It travels with every typed
@@ -2868,6 +3570,13 @@ export function useConversationController({
     resumeFromQuietWork,
     /** Whether the microphone really captures and sends audio right now. */
     micLive: voice.micLive,
+    /**
+     * Whether Kin can hear the person right now (the only green state): the
+     * live microphone, no presentation, Quiet Work off, push-to-talk held.
+     */
+    listeningReady,
+    /** Why Kin is resting: "quiet" (Quiet Work), "auto" (session closed), or null. */
+    restReason,
     /** Update the device's local context line (no timer, no AI request). */
     setDeviceContext,
     /** Update the Exhibition presentation context line (null clears it). */
@@ -2927,6 +3636,24 @@ export function useConversationController({
     openApp,
     setOpenApp,
     closeOpenApp: () => setOpenApp(null),
+    /**
+     * The one app opener for every registered app and experience (window
+     * apps in place on Living, others by route), honouring canSeeApp and
+     * Exhibition access. Returns the real result; nothing is confirmed.
+     */
+    openAppByKey,
+    /** Where the person is: mode, page, open windows and focused app. */
+    screen,
+    /** A surface reports the windows it shows (Living's in-place windows). */
+    reportOpenWindows,
+    /** A surface's cleanup (camera, menus) to run before Kin navigates. */
+    setBeforeLeave,
+    /** Client-only visual actions; none makes an AI request. */
+    visualActions,
+    /** Whether the active visual is expanded. */
+    visualExpanded,
+    /** Set when My words should show in Living Languages; seq increases. */
+    myWordsRequest,
     /** Kin's latest ambience (scene, mood, cinematic phrases), or null. */
     ambience,
     /** Increases with each new ambience so phrases replay. */

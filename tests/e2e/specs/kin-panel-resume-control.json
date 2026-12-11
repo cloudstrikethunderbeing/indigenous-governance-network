@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "kin-panel-resume-control",
+    "kind": "interactive",
+    "goal": "Signed-in user accepts the AI disclosure and the Kin screen stays within the viewport with its controls reachable (advisory KinFloatingOrb.tsx:165: the panel mic resumes listening while resting)",
+    "requirementIndexes": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "acceptanceCriteriaIndexes": [
+      6,
+      12,
+      13,
+      14
+    ],
+    "steps": [
+      "Sign in",
+      "Press I understand and agree"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Before we begin"
+      },
+      {
+        "afterStep": 1,
+        "expectNoText": "Before we begin"
+      },
+      {
+        "afterStep": 1,
+        "assert": "The Kin screen fits the viewport without horizontal overflow and its microphone control is reachable (advisory KinFloatingOrb.tsx:165)"
+      }
+    ]
+  }
+}

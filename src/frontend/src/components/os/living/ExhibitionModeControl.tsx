@@ -171,7 +171,7 @@ export default function ExhibitionModeControl({
         <div
           data-ocid="exhibition.panel"
           aria-label="Exhibition Mode"
-          className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[oklch(var(--living-border))] bg-[oklch(var(--living-surface))] p-3 shadow-lg"
+          className="absolute right-0 z-50 mt-2 max-h-[min(32rem,calc(100dvh-6rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[oklch(var(--living-border))] bg-[oklch(var(--living-surface))] p-3 shadow-lg"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-[oklch(var(--living-foreground))]">

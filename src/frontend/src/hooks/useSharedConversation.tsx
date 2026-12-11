@@ -15,6 +15,7 @@ import {
   ConversationOwnership,
   type SidekickConversationId,
 } from "@/backend";
+import { KinFloatingOrb } from "@/components/os/living/KinFloatingOrb";
 import { useRegisterNarrationVoice } from "@/components/os/tour/useTourNarration";
 import {
   type ConversationAccess,
@@ -25,6 +26,7 @@ import { useSharedActor } from "@/hooks/useEngine";
 import {
   useActiveNationSelection,
   useModeNavigation,
+  useScreenHistory,
 } from "@/hooks/useLivingMode";
 
 /** Fired once when Exhibition ends, so Exhibition-only Reveal/Hide clears. */
@@ -55,6 +57,10 @@ export interface SharedConversation {
   goToWorkMode: () => void;
   /** Client-side switch to the Living surface. */
   goToLivingMode: () => void;
+  /** Open any registered app or experience through the one opener. */
+  openAppByKey: ConversationController["openAppByKey"];
+  /** Return to the screen shown before the current one opened. */
+  returnToPreviousScreen: (path?: string) => boolean;
   /** Used by useConversationSurface; surfaces call that hook instead. */
   setSurface: (config: ConversationSurfaceConfig | null) => void;
 }
@@ -154,7 +160,10 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const { goToMode } = useModeNavigation();
+  const { goToMode, returnToPreviousScreen } = useModeNavigation();
+  // Every route change is recorded once here, above the router outlet, so
+  // closing an app returns to the screen shown before it opened.
+  useScreenHistory();
   const goToWorkMode = useCallback(() => goToMode("desktop"), [goToMode]);
   const goToLivingMode = useCallback(() => goToMode("living"), [goToMode]);
   const setSurface = useCallback(
@@ -171,6 +180,8 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       exitExhibition,
       goToWorkMode,
       goToLivingMode,
+      openAppByKey: controller.openAppByKey,
+      returnToPreviousScreen,
       setSurface,
     }),
     [
@@ -181,6 +192,7 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       exitExhibition,
       goToWorkMode,
       goToLivingMode,
+      returnToPreviousScreen,
       setSurface,
     ],
   );
@@ -191,6 +203,12 @@ export function ConversationProvider({ children }: { children: ReactNode }) {
       {/* biome-ignore lint/a11y/useMediaCaption: live realtime voice stream; each screen shows captions */}
       <audio ref={voice.remoteAudioRef} autoPlay className="hidden" />
       {children}
+      {/* The one floating Kin orb, on the same controller and voice. */}
+      <KinFloatingOrb
+        controller={controller}
+        signedIn={signedIn}
+        exhibition={exhibition}
+      />
     </SharedConversationContext.Provider>
   );
 }
